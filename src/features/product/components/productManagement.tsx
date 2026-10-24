@@ -1,32 +1,14 @@
-import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { PackageSearch, Plus } from 'lucide-react';
-import { ProductCreateDrawer } from './productCreateDrawer';
+import { productAdminPaths } from '../productAdminPaths';
 
 /**
- * Displays the admin catalog entry and opens the product creation drawer shell.
+ * Displays the admin catalog entry and links to the standalone creation page.
  * Listing is explicitly unavailable until the backend supports admin product
  * reads; this page does not infer an empty catalog or request public products.
  * @returns {React.JSX.Element} Catalog heading, creation action and listing notice.
  */
 export function ProductManagement() {
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
-
-  /**
-   * Opens the creation shell from the catalog action.
-   * @returns {void} Opens the drawer without submitting or fetching products.
-   */
-  function handleOpenCreate() {
-    setIsCreateOpen(true);
-  }
-
-  /**
-   * Dismisses the shell through its close action or native Escape handling.
-   * @returns {void} Closes the drawer; the dialog restores focus to its opener.
-   */
-  function handleCloseCreate() {
-    setIsCreateOpen(false);
-  }
-
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
       <div className="flex flex-col justify-between gap-space-md pb-space-md lg:flex-row lg:items-end">
@@ -42,16 +24,13 @@ export function ProductManagement() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenCreate}
-          aria-haspopup="dialog"
-          aria-controls="product-create-drawer"
+        <Link
+          to={productAdminPaths.create}
           className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-primary px-space-lg py-3 font-label-md uppercase tracking-wider text-on-primary shadow-sm transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
           <Plus aria-hidden="true" className="h-4 w-4" />
           Create product
-        </button>
+        </Link>
       </div>
 
       <section
@@ -86,8 +65,6 @@ export function ProductManagement() {
           </p>
         </div>
       </section>
-
-      <ProductCreateDrawer isOpen={isCreateOpen} onClose={handleCloseCreate} />
     </div>
   );
 }

@@ -124,7 +124,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             {/* Navigation Items */}
             <nav className="flex flex-col gap-1">
               {navItems.map((item) => {
-                const isActive = location.pathname === item.href;
+                const isActive =
+                  location.pathname === item.href ||
+                  location.pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
 
                 return (

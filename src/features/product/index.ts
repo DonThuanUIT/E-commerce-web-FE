@@ -8,3 +8,5 @@ export * from './services/categoryService';
 export * from './hooks/productKeys';
 export * from './hooks/useProductAdmin';
 export { ProductManagement } from './components/productManagement';
+export { ProductCreate } from './components/productCreate';
+export { productAdminPaths } from './productAdminPaths';

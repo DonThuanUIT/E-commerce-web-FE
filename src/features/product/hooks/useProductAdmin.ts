@@ -6,13 +6,15 @@ import { categoryKeys, productAdminKeys, productKeys } from './productKeys.ts';
 
 /**
  * Loads the full admin category tree with the application's freshness defaults.
+ * @param {boolean} [enabled=true] - Controls whether category fetching is enabled.
  * @returns {UseQueryResult<CategoryTreeResponse[], Error>} Tree data (possibly empty),
  * pending/error state and refetch controls. Obsolete requests are cancelled.
  */
-export function useCategoryTree() {
+export function useCategoryTree(enabled = true) {
   return useQuery({
     queryKey: categoryKeys.adminTree(),
     queryFn: ({ signal }) => categoryService.getAdminCategoryTree(signal),
+    enabled,
   });
 }
 
