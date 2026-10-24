@@ -22,10 +22,6 @@ export const staffRoutes: RouteObject[] = [
     element: React.createElement(PlaceholderAdminPage),
   },
   {
-    path: '/admin/products',
-    element: React.createElement(PlaceholderAdminPage),
-  },
-  {
     path: '/admin/inventory',
     element: React.createElement(PlaceholderAdminPage),
   },

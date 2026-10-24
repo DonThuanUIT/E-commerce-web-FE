@@ -2,7 +2,6 @@ import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
-  Package,
   Boxes,
   Truck,
   RotateCcw,
@@ -29,13 +28,6 @@ const FEATURE_METAS: Record<string, FeatureMeta> = {
     description:
       'Real-time business intelligence reports, traffic analytics, and operational health metrics.',
     icon: LayoutDashboard,
-  },
-  '/admin/products': {
-    title: 'Catalog & Products',
-    category: 'CATALOG MANAGEMENT',
-    description:
-      'Manage catalog items, fashion variants, sizing specifications, and lookbook assets.',
-    icon: Package,
   },
   '/admin/inventory': {
     title: 'Inventory Management',

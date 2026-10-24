@@ -1,0 +1,14 @@
+import { ProductManagement } from '../../../features/product';
+import { AdminLayout } from '../adminLayout';
+
+/**
+ * Composes the catalog feature within the shared admin navigation and header.
+ * @returns {React.JSX.Element} Admin Products page with the catalog entry shell.
+ */
+export function ProductAdminPage() {
+  return (
+    <AdminLayout>
+      <ProductManagement />
+    </AdminLayout>
+  );
+}

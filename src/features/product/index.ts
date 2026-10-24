@@ -7,3 +7,4 @@ export * from './services/productAdminService';
 export * from './services/categoryService';
 export * from './hooks/productKeys';
 export * from './hooks/useProductAdmin';
+export { ProductManagement } from './components/productManagement';

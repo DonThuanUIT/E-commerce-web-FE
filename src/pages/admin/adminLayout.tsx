@@ -42,7 +42,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'Catalog & Products',
       href: '/admin/products',
       icon: Package,
-      ready: false,
+      ready: true,
     },
     {
       name: 'Inventory Management',
