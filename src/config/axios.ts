@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { setupResponseInterceptor } from './interceptors/responseInterceptor';
+import { setupResponseInterceptor } from './interceptors/responseInterceptor.ts';
 
 /**
  * Shared HTTP client for feature services using paths relative to the API root.
@@ -13,7 +13,7 @@ import { setupResponseInterceptor } from './interceptors/responseInterceptor';
  * CNWeb envelope through `response.data` and handle errors in their own workflow.
  */
 export const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_BE_API_URL?.trim() || '/api',
+  baseURL: import.meta.env?.VITE_BE_API_URL?.trim() || '/api',
   timeout: 10_000,
   headers: {
     Accept: 'application/json',
