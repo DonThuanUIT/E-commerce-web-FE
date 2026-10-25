@@ -279,7 +279,7 @@ test('server field paths survive normalization, keeping variant prices independe
       ],
     }),
   );
-  assert.equal(failure.message, 'Invalid fields');
+  assert.equal(failure.message, 'Please review the highlighted fields.');
   assert.deepEqual(failure.fieldErrors, {
     'variants[0].sku': 'Invalid SKU',
     'variants[0].price': 'Invalid price',

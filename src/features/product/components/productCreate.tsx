@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import saveDraftIcon from '../assets/save-draft.svg';
 import publishIcon from '../assets/publish-product.svg';
 import { useProductCreateForm } from '../hooks/useProductCreateForm';
@@ -8,24 +8,26 @@ import { ProductDetailsFields } from './productDetailsFields';
 import { ProductImageFields } from './productImageFields';
 import { ProductPricingFields } from './productPricingFields';
 import { ProductVariantBuilder } from './productVariantBuilder';
+import { ProductCreateResult } from './productCreateResult';
+import { ProductStatusBadge } from './productStatusBadge';
 
 /**
  * Renders the standalone Figma Create/Edit layout with a two-column card canvas.
  * Profile and SKU fields occupy the main column; imagery and pricing occupy the
- * side column. Save Draft creates the product; publishing remains unavailable
- * until its separate workflow is integrated. Request failures retain all fields.
- * @returns {React.JSX.Element} Product creation page with breadcrumbs and top actions.
+ * side column. Save Draft retains the server result and unlocks Publish for DRAFT
+ * products. Failed writes retain inputs/results and allow manual retry.
+ * @returns {React.JSX.Element} Creation form, saved result and guarded publish action.
  */
 export function ProductCreate() {
   const form = useProductCreateForm();
-  const { mutation } = form;
+  const { mutation, publishMutation, savedProduct } = form;
 
   return (
     <form
       id="product-create-form"
       noValidate
       onSubmit={form.submit}
-      aria-busy={mutation.isPending}
+      aria-busy={form.isBusy}
       className="mx-auto max-w-7xl space-y-6 px-4 pb-8 pt-8 sm:px-8 lg:pt-[72px]"
     >
       <div className="space-y-3">
@@ -57,27 +59,25 @@ export function ProductCreate() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h1 className="min-w-0 break-words font-headline text-base font-semibold text-on-surface">
-              Create Product: {form.values.name || 'New Silhouette'}
+              {savedProduct ? 'Product' : 'Create Product'}:{' '}
+              {savedProduct?.name || form.values.name || 'New Silhouette'}
             </h1>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-surface-container-high px-2.5 py-1 font-label text-xs uppercase tracking-wider text-secondary">
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 rounded-full bg-secondary"
-              />
-              {mutation.isSuccess ? 'Draft saved' : 'Draft'}
-            </span>
+            <ProductStatusBadge status={savedProduct?.status ?? 2} />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {mutation.isSuccess ? (
+            {savedProduct ? (
               <button
+                key="create-another"
                 type="button"
+                disabled={form.isBusy}
                 onClick={form.startAnother}
-                className="min-h-10 cursor-pointer rounded-lg border border-[#e5e7eb] bg-white px-4 font-body text-sm shadow-2xs hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+                className="min-h-10 cursor-pointer rounded-lg border border-[#e5e7eb] bg-white px-4 font-body text-sm shadow-2xs hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Create another
               </button>
             ) : (
               <button
+                key="save-draft"
                 type="submit"
                 disabled={mutation.isPending || !form.categories.length}
                 className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e5e7eb] bg-white px-4 font-body text-sm text-on-surface shadow-2xs hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
@@ -95,12 +95,26 @@ export function ProductCreate() {
             )}
             <button
               type="button"
-              disabled
-              title="Publishing is not available yet."
-              className="inline-flex min-h-10 cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-primary px-4 font-body text-sm text-on-primary shadow-2xs disabled:opacity-60"
+              disabled={savedProduct?.status !== 2 || form.isBusy}
+              onClick={form.publish}
+              title={
+                savedProduct ? undefined : 'Save a draft before publishing.'
+              }
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 font-body text-sm text-on-primary shadow-2xs hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <img src={publishIcon} alt="" />
-              Publish Product
+              {publishMutation.isPending ? (
+                <Loader2
+                  aria-hidden="true"
+                  className="h-3 w-3 animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <img src={publishIcon} alt="" />
+              )}
+              {publishMutation.isPending
+                ? 'Publishing…'
+                : savedProduct?.status === 1
+                  ? 'Published'
+                  : 'Publish Product'}
             </button>
           </div>
         </div>
@@ -124,20 +138,7 @@ export function ProductCreate() {
           </div>
         </div>
       )}
-      {mutation.isSuccess && (
-        <div
-          role="status"
-          className="flex gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 font-body text-sm text-emerald-800"
-        >
-          <CheckCircle2
-            aria-hidden="true"
-            className="mt-0.5 h-4 w-4 shrink-0"
-          />
-          <p className="min-w-0 break-words">
-            Draft created successfully: {mutation.data.name}.
-          </p>
-        </div>
-      )}
+      {savedProduct && <ProductCreateResult product={savedProduct} />}
 
       <fieldset
         disabled={form.isLocked}

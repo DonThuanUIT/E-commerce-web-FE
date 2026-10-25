@@ -25,7 +25,7 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span>Docket ref.</span>
           <span className="max-w-full break-all rounded-sm bg-surface-container px-2 py-1 text-on-surface">
-            {form.mutation.data?.id || 'New product'}
+            {form.savedProduct?.id || 'New product'}
           </span>
         </div>
         <h2 id="product-details-heading" className="font-normal">

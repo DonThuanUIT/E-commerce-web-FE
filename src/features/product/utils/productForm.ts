@@ -1,10 +1,8 @@
-import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type { CreateProductCommand } from '../types/productAdmin';
 import type { CategoryTreeResponse } from '../types/category';
 import type {
   ProductCategoryOption,
   ProductFormErrors,
-  ProductFormFailure,
   ProductFormValues,
 } from '../types/productForm';
 import type { ProductAttributeOption } from '../types/productAttribute';
@@ -15,6 +13,7 @@ import {
   validateProductVariants,
 } from './productVariants.ts';
 export { parseProductPrice, formatProductPrice } from './productPrice.ts';
+export { getProductFormFailure } from './productErrors.ts';
 
 /**
  * Allocates a blank draft without a preselected category or gallery image.
@@ -146,42 +145,5 @@ export function buildCreateProductCommand(
       isPrimary: image.isPrimary,
     })),
     variants: values.variants.map(buildProductVariantInput),
-  };
-}
-
-/**
- * Preserves request field feedback and gives auth/transport failures useful copy.
- * @param {unknown} error - Rejected create operation from the shared API boundary.
- * @returns {ProductFormFailure} Banner plus field errors without guessing a SKU row.
- */
-export function getProductFormFailure(error: unknown): ProductFormFailure {
-  if (error instanceof ApiRequestError) {
-    const fieldErrors = Object.fromEntries(
-      error.fieldErrors.map(({ field, message }) => [field, message]),
-    );
-    if (
-      ['PRODUCT_SKU_CONFLICT', 'INVALID_ATTRIBUTE_VALUE'].includes(
-        error.code,
-      ) &&
-      !error.fieldErrors.some(({ field }) =>
-        /^variants\[\d+\](?:\.|$)/.test(field),
-      )
-    ) {
-      fieldErrors.variants =
-        error.code === 'PRODUCT_SKU_CONFLICT'
-          ? 'A SKU conflicts with an existing SKU. Review the variants and try again.'
-          : 'The selected size or color references are invalid. Review the variants and try again.';
-    }
-    const message =
-      error.status === 401
-        ? 'Sign in with a staff account before creating products.'
-        : error.status === 403
-          ? 'Your staff account does not have permission to create products.'
-          : error.message;
-    return { message, fieldErrors };
-  }
-  return {
-    message: 'Unable to create the product. Please try again.',
-    fieldErrors: {},
   };
 }

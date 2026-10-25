@@ -23,13 +23,17 @@ import {
   generateProductVariants,
   validateProductVariants,
 } from '../utils/productVariants';
-import { useCategoryTree, useCreateProduct } from './useProductAdmin';
+import {
+  useCategoryTree,
+  useCreateProduct,
+  usePublishProduct,
+} from './useProductAdmin';
 
 /**
- * Owns an unsaved create draft, variant selections, validation, gallery and mutation.
- * @returns {object} Draft, category states, inline errors, submission state and handlers.
- * Failed submissions preserve the draft on this page. Successful creation locks it
- * until the user explicitly starts another; failed submissions retain all values.
+ * Owns the create draft, validation and create/publish lifecycle on this page.
+ * @returns {object} Editable inputs, saved API result, lookup/error states and write
+ * handlers. Creation locks the inputs until explicitly reset; publish failures
+ * retain the saved DRAFT and allow manual retry. Neither write retries automatically.
  */
 export function useProductCreateForm() {
   const [values, setValues] = useState(createProductFormValues);
@@ -40,10 +44,13 @@ export function useProductCreateForm() {
     Record<string, string[]>
   >({});
   const attributes = productAttributeOptions;
-  const submitLock = useRef(false);
+  const requestLock = useRef(false);
   const categoryQuery = useCategoryTree();
   const categories = flattenProductCategories(categoryQuery.data ?? []);
   const mutation = useCreateProduct();
+  const publishMutation = usePublishProduct();
+  const savedProduct = publishMutation.data ?? mutation.data;
+  const isBusy = mutation.isPending || publishMutation.isPending;
   const isLocked = mutation.isPending || mutation.isSuccess;
 
   /**
@@ -394,7 +401,7 @@ export function useProductCreateForm() {
    */
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (submitLock.current || isLocked) return;
+    if (requestLock.current || isLocked) return;
     const nextErrors = validateProductForm(values, categories, attributes);
     setErrors(nextErrors);
     setMessage(null);
@@ -402,7 +409,7 @@ export function useProductCreateForm() {
       setMessage('Please review the highlighted fields.');
       return;
     }
-    submitLock.current = true;
+    requestLock.current = true;
     try {
       await mutation.mutateAsync(buildCreateProductCommand(values));
     } catch (error: unknown) {
@@ -410,17 +417,39 @@ export function useProductCreateForm() {
       setErrors(failure.fieldErrors);
       setMessage(failure.message);
     } finally {
-      submitLock.current = false;
+      requestLock.current = false;
     }
   }
 
   /**
-   * Starts another product only after the current create request has settled.
-   * @returns {void} Clears the saved result, draft, validation and custom slug mode.
+   * Publishes only the persisted DRAFT; repeat clicks share the create/write lock.
+   * @returns {Promise<void>} Replaces the displayed result from the publish response
+   * on success. Failure keeps the DRAFT and input values with mapped feedback.
+   */
+  async function publish(): Promise<void> {
+    if (requestLock.current || isBusy || savedProduct?.status !== 2) return;
+    requestLock.current = true;
+    setErrors({});
+    setMessage(null);
+    try {
+      await publishMutation.mutateAsync(savedProduct.id);
+    } catch (error: unknown) {
+      const failure = getProductFormFailure(error, 'publish');
+      setErrors(failure.fieldErrors);
+      setMessage(failure.message);
+    } finally {
+      requestLock.current = false;
+    }
+  }
+
+  /**
+   * Starts another product only after all create/publish requests have settled.
+   * @returns {void} Clears both mutation results, inputs, feedback and selections.
    */
   function startAnother() {
-    if (submitLock.current) return;
+    if (requestLock.current || isBusy) return;
     mutation.reset();
+    publishMutation.reset();
     setValues(createProductFormValues());
     setErrors({});
     setMessage(null);
@@ -433,6 +462,9 @@ export function useProductCreateForm() {
     errors,
     message,
     mutation,
+    publishMutation,
+    savedProduct,
+    isBusy,
     categories,
     categoryQuery,
     isLocked,
@@ -454,6 +486,7 @@ export function useProductCreateForm() {
     moveImage,
     markPrimary,
     submit,
+    publish,
     startAnother,
   };
 }
