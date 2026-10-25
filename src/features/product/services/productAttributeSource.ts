@@ -1,0 +1,26 @@
+import type { ProductAttributeOption } from '../types/productAttribute';
+
+/**
+ * Temporary, team-approved lookup matching the companion backend's seed migration
+ * V20261015110000__create_products_and_inventory_tables.sql. These identifiers
+ * require that seed data in the target database; they are not an API contract.
+ * Keep IDs here and replace this source when the backend exposes attribute lookup.
+ */
+export const productAttributeOptions: ProductAttributeOption[] = [
+  {
+    id: '33333333-3333-3333-3333-333333333332',
+    name: 'Kích cỡ',
+    values: [
+      { id: '44444444-4444-4444-4444-444444444443', label: 'M' },
+      { id: '44444444-4444-4444-4444-444444444444', label: 'L' },
+    ],
+  },
+  {
+    id: '33333333-3333-3333-3333-333333333331',
+    name: 'Màu sắc',
+    values: [
+      { id: '44444444-4444-4444-4444-444444444441', label: 'Đen' },
+      { id: '44444444-4444-4444-4444-444444444442', label: 'Trắng' },
+    ],
+  },
+];

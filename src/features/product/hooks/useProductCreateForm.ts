@@ -4,6 +4,8 @@ import type {
   ProductFormErrors,
   ProductFormFieldName,
   ProductImageDraft,
+  ProductVariantDraft,
+  ProductVariantFieldName,
 } from '../types/productForm';
 import {
   buildCreateProductCommand,
@@ -14,10 +16,17 @@ import {
   suggestProductSlug,
   validateProductForm,
 } from '../utils/productForm';
+import { productAttributeOptions } from '../services/productAttributeSource';
+import {
+  createProductVariantDraft,
+  duplicateProductSkuMessage,
+  generateProductVariants,
+  validateProductVariants,
+} from '../utils/productVariants';
 import { useCategoryTree, useCreateProduct } from './useProductAdmin';
 
 /**
- * Owns an unsaved create draft and its validation, gallery operations and mutation.
+ * Owns an unsaved create draft, variant selections, validation, gallery and mutation.
  * @returns {object} Draft, category states, inline errors, submission state and handlers.
  * Failed submissions preserve the draft on this page. Successful creation locks it
  * until the user explicitly starts another; failed submissions retain all values.
@@ -27,6 +36,10 @@ export function useProductCreateForm() {
   const [isSlugEdited, setIsSlugEdited] = useState(false);
   const [errors, setErrors] = useState<ProductFormErrors>({});
   const [message, setMessage] = useState<string | null>(null);
+  const [selectedAttributes, setSelectedAttributes] = useState<
+    Record<string, string[]>
+  >({});
+  const attributes = productAttributeOptions;
   const submitLock = useRef(false);
   const categoryQuery = useCategoryTree();
   const categories = flattenProductCategories(categoryQuery.data ?? []);
@@ -47,7 +60,7 @@ export function useProductCreateForm() {
       [field]: value,
       ...(updateSlug ? { slug: suggestProductSlug(value) } : {}),
     }));
-    const path = field === 'sku' ? 'variants[0].sku' : field;
+    const path = field;
     setErrors((previous) =>
       Object.fromEntries(
         Object.entries(previous).filter(
@@ -64,8 +77,8 @@ export function useProductCreateForm() {
    * @returns {void} Updates its inline error without normalizing product strings.
    */
   function blurField(field: ProductFormFieldName) {
-    const path = field === 'sku' ? 'variants[0].sku' : field;
-    const nextErrors = validateProductForm(values, categories);
+    const path = field;
+    const nextErrors = validateProductForm(values, categories, attributes);
     setErrors((previous) => {
       const remaining = Object.fromEntries(
         Object.entries(previous).filter(([key]) => key !== path),
@@ -180,6 +193,201 @@ export function useProductCreateForm() {
   }
 
   /**
+   * Applies a row operation and clears stale indexed feedback after structural edits.
+   * @param {(rows: ProductVariantDraft[]) => ProductVariantDraft[]} update - Immutable row update.
+   * @returns {void} Retains other product inputs and their validation messages.
+   */
+  function changeVariants(
+    update: (rows: ProductVariantDraft[]) => ProductVariantDraft[],
+  ) {
+    setValues((previous) => ({
+      ...previous,
+      variants: update(previous.variants),
+    }));
+    setErrors((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(([key]) => !key.startsWith('variants')),
+      ),
+    );
+    setMessage(null);
+  }
+
+  /**
+   * Edits one variant input; SKU errors are rechecked across all duplicate rows.
+   * @param {string} id - Stable local row identity.
+   * @param {ProductVariantFieldName} field - Editable scalar variant field.
+   * @param {string} value - Unmodified input text.
+   * @returns {void} Updates the matching field and preserves unrelated row feedback.
+   */
+  function changeVariantField(
+    id: string,
+    field: ProductVariantFieldName,
+    value: string,
+  ) {
+    const rows = values.variants.map((row) =>
+      row.id === id ? { ...row, [field]: value } : row,
+    );
+    const index = rows.findIndex((row) => row.id === id);
+    setValues((previous) => ({ ...previous, variants: rows }));
+    setErrors((previous) => {
+      const next = Object.fromEntries(
+        Object.entries(previous).filter(
+          ([key, error]) =>
+            key !== `variants[${index}].${field}` &&
+            !(field === 'sku' && error === duplicateProductSkuMessage),
+        ),
+      );
+      if (field === 'sku') {
+        const validation = validateProductVariants(rows, attributes);
+        for (const [key, error] of Object.entries(validation))
+          if (key.endsWith('.sku') && !next[key]) next[key] = error;
+      }
+      return next;
+    });
+    setMessage(null);
+  }
+
+  /**
+   * Validates a row on blur and formats valid selling/comparison prices.
+   * @param {string} id - Stable row identity.
+   * @param {ProductVariantFieldName} field - Scalar input losing focus.
+   * @returns {void} Keeps errors on the matching field without changing strings.
+   */
+  function blurVariantField(id: string, field: ProductVariantFieldName) {
+    const index = values.variants.findIndex((row) => row.id === id);
+    const path = `variants[${index}].${field}`;
+    const validation = validateProductVariants(values.variants, attributes);
+    setErrors((previous) => {
+      const next = { ...previous };
+      delete next[path];
+      if (validation[path]) next[path] = validation[path];
+      return next;
+    });
+    if (field === 'price' || field === 'compareAtPrice')
+      setValues((previous) => ({
+        ...previous,
+        variants: previous.variants.map((row) =>
+          row.id === id
+            ? {
+                ...row,
+                [field]: formatProductPrice(
+                  row[field],
+                  field === 'compareAtPrice',
+                ),
+              }
+            : row,
+        ),
+      }));
+  }
+
+  /**
+   * Replaces one attribute reference with a value verified against its lookup group.
+   * @param {string} id - Stable row identity.
+   * @param {string} attributeId - Existing attribute to replace or remove.
+   * @param {string} valueId - Owned value UUID; empty removes the reference.
+   * @returns {void} Maintains one value per attribute and clears its attribute feedback;
+   * unknown values do nothing and unrelated row errors are preserved.
+   */
+  function changeVariantAttribute(
+    id: string,
+    attributeId: string,
+    valueId: string,
+  ) {
+    const attribute = attributes.find((option) => option.id === attributeId);
+    if (
+      !attribute ||
+      (valueId && !attribute.values.some((value) => value.id === valueId))
+    )
+      return;
+    const index = values.variants.findIndex((row) => row.id === id);
+    setValues((previous) => ({
+      ...previous,
+      variants: previous.variants.map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              attributes: [
+                ...row.attributes.filter(
+                  (reference) => reference.attributeId !== attributeId,
+                ),
+                ...(valueId
+                  ? [{ attributeId, attributeValueId: valueId }]
+                  : []),
+              ],
+            }
+          : row,
+      ),
+    }));
+    setErrors((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).filter(
+          ([key]) => !key.startsWith(`variants[${index}].attributes`),
+        ),
+      ),
+    );
+    setMessage(null);
+  }
+
+  /**
+   * Toggles a confirmed lookup value in the combination selection.
+   * @param {string} attributeId - Confirmed lookup group.
+   * @param {string} valueId - Value belonging to the group.
+   * @returns {void} Updates selection only; edited rows are never removed automatically.
+   */
+  function toggleAttributeValue(attributeId: string, valueId: string) {
+    if (
+      !attributes.some(
+        (attribute) =>
+          attribute.id === attributeId &&
+          attribute.values.some((value) => value.id === valueId),
+      )
+    )
+      return;
+    setSelectedAttributes((previous) => {
+      const selected = previous[attributeId] ?? [];
+      return {
+        ...previous,
+        [attributeId]: selected.includes(valueId)
+          ? selected.filter((id) => id !== valueId)
+          : [...selected, valueId],
+      };
+    });
+  }
+
+  /**
+   * Appends selected missing combinations with a snapshot of the current base price.
+   * @returns {void} Retains all existing edited SKU, image and monetary drafts.
+   */
+  function generateVariants() {
+    changeVariants((rows) =>
+      generateProductVariants(
+        rows,
+        attributes,
+        selectedAttributes,
+        values.basePrice,
+      ),
+    );
+  }
+
+  /**
+   * Appends one independently editable, attribute-free SKU row.
+   * @returns {void} Copies the current base price without linking future price edits.
+   */
+  function addVariant() {
+    const row = createProductVariantDraft(values.basePrice);
+    changeVariants((rows) => [...rows, row]);
+  }
+
+  /**
+   * Removes a row by identity; submission still requires at least one variant.
+   * @param {string} id - Local identity of the row to remove.
+   * @returns {void} Clears indexed feedback made stale by the new payload order.
+   */
+  function removeVariant(id: string) {
+    changeVariants((rows) => rows.filter((row) => row.id !== id));
+  }
+
+  /**
    * Validates then creates one draft, with a synchronous guard against duplicate submits.
    * @param {FormEvent<HTMLFormElement>} event - Native form submission event.
    * @returns {Promise<void>} Updates inline/banner feedback; failures preserve the draft.
@@ -187,7 +395,7 @@ export function useProductCreateForm() {
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     if (submitLock.current || isLocked) return;
-    const nextErrors = validateProductForm(values, categories);
+    const nextErrors = validateProductForm(values, categories, attributes);
     setErrors(nextErrors);
     setMessage(null);
     if (Object.keys(nextErrors).length) {
@@ -217,6 +425,7 @@ export function useProductCreateForm() {
     setErrors({});
     setMessage(null);
     setIsSlugEdited(false);
+    setSelectedAttributes({});
   }
 
   return {
@@ -227,6 +436,15 @@ export function useProductCreateForm() {
     categories,
     categoryQuery,
     isLocked,
+    attributes,
+    selectedAttributes,
+    toggleAttributeValue,
+    generateVariants,
+    addVariant,
+    removeVariant,
+    changeVariantField,
+    blurVariantField,
+    changeVariantAttribute,
     changeField,
     blurField,
     restoreSuggestedSlug,

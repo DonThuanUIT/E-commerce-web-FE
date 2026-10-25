@@ -29,7 +29,7 @@ export function ProductPricingFields({ form }: ProductPricingFieldsProps) {
             Pricing &amp; Ledger
           </h2>
           <p className="mt-1 font-body text-sm leading-6 text-secondary">
-            Reference price for the product and its initial SKU.
+            Reference price, copied when adding new variants.
           </p>
         </div>
         <img src={ledgerIcon} alt="" />

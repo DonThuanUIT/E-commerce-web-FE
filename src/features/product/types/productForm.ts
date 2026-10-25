@@ -1,3 +1,5 @@
+import type { AttributeValueRef } from './productAdmin';
+
 /** Editable image reference; local IDs keep inputs stable during reordering. */
 export interface ProductImageDraft {
   /** Browser-generated row identity, never sent to the backend. */
@@ -7,6 +9,28 @@ export interface ProductImageDraft {
   /** Whether this image is marked as primary. */
   isPrimary: boolean;
 }
+
+/** Editable SKU row; prices stay textual until validation and serialization. */
+export interface ProductVariantDraft {
+  /** Stable browser identity, excluded from the payload. */
+  id: string;
+  /** Required, unique SKU text preserved without trimming. */
+  sku: string;
+  /** Required non-negative whole VND. */
+  price: string;
+  /** Optional signed whole VND; empty means omitted. */
+  compareAtPrice: string;
+  /** Optional image URL text, preserved as entered. */
+  imageUrl: string;
+  /** At most one value per attribute, verified against the lookup source. */
+  attributes: AttributeValueRef[];
+}
+
+/** Scalar inputs editable within one variant row. */
+export type ProductVariantFieldName = Exclude<
+  keyof ProductVariantDraft,
+  'id' | 'attributes'
+>;
 
 /** Unsaved product fields; prices remain text until validated for serialization. */
 export interface ProductFormValues {
@@ -22,14 +46,17 @@ export interface ProductFormValues {
   basePrice: string;
   /** Selected category UUID; empty until explicitly chosen. */
   categoryId: string;
-  /** Initial SKU, at most 100 characters; its price equals the base price. */
-  sku: string;
+  /** Independently priced SKUs; at least one row is required on submission. */
+  variants: ProductVariantDraft[];
   /** Ordered gallery, possibly empty. */
   images: ProductImageDraft[];
 }
 
 /** Scalar form fields available to controlled inputs. */
-export type ProductFormFieldName = Exclude<keyof ProductFormValues, 'images'>;
+export type ProductFormFieldName = Exclude<
+  keyof ProductFormValues,
+  'images' | 'variants'
+>;
 
 /** Inline messages keyed by backend paths, including indexed image/SKU fields. */
 export type ProductFormErrors = Record<string, string>;
@@ -46,6 +73,6 @@ export interface ProductCategoryOption {
 export interface ProductFormFailure {
   /** Banner text, independent of per-field messages. */
   message: string;
-  /** Field paths from the backend, with initial variant price mapped to basePrice. */
+  /** Exact backend field paths; section feedback never guesses a failing row. */
   fieldErrors: ProductFormErrors;
 }

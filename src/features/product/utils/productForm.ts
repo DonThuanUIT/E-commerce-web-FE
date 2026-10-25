@@ -7,11 +7,14 @@ import type {
   ProductFormFailure,
   ProductFormValues,
 } from '../types/productForm';
-
-/** Whole-VND formatter using Vietnamese thousands separators without decimals. */
-const vndFormatter = new Intl.NumberFormat('vi-VN', {
-  maximumFractionDigits: 0,
-});
+import type { ProductAttributeOption } from '../types/productAttribute';
+import { parseProductPrice } from './productPrice.ts';
+import {
+  buildProductVariantInput,
+  createProductVariantDraft,
+  validateProductVariants,
+} from './productVariants.ts';
+export { parseProductPrice, formatProductPrice } from './productPrice.ts';
 
 /**
  * Allocates a blank draft without a preselected category or gallery image.
@@ -25,7 +28,7 @@ export function createProductFormValues(): ProductFormValues {
     material: '',
     basePrice: '',
     categoryId: '',
-    sku: '',
+    variants: [createProductVariantDraft()],
     images: [],
   };
 }
@@ -43,27 +46,6 @@ export function suggestProductSlug(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-}
-
-/**
- * Parses non-negative whole VND while preventing JavaScript precision loss.
- * @param {string} value - Digits or strictly grouped text such as 1.299.000.
- * @returns {number | null} Safe integer including zero, or null for invalid input.
- */
-export function parseProductPrice(value: string): number | null {
-  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(value)) return null;
-  const amount = Number(value.replaceAll('.', ''));
-  return Number.isSafeInteger(amount) && amount >= 0 ? amount : null;
-}
-
-/**
- * Formats valid price input on blur while leaving invalid text available to fix.
- * @param {string} value - Current price draft.
- * @returns {string} Vietnamese grouped integer, or the unchanged invalid draft.
- */
-export function formatProductPrice(value: string): string {
-  const amount = parseProductPrice(value);
-  return amount === null ? value : vndFormatter.format(amount);
 }
 
 /**
@@ -105,20 +87,21 @@ export function flattenProductCategories(
 }
 
 /**
- * Validates the initial-SKU create form without trimming any submitted strings.
+ * Validates the product and variant drafts without trimming any submitted strings.
  * @param {ProductFormValues} values - Current draft, including ordered image rows.
  * @param {ProductCategoryOption[]} categories - Selectable nodes from the admin tree.
+ * @param {ProductAttributeOption[]} [attributes=[]] - Confirmed size/color lookup groups.
  * @returns {ProductFormErrors} Inline messages using backend request field paths.
  */
 export function validateProductForm(
   values: ProductFormValues,
   categories: ProductCategoryOption[],
+  attributes: ProductAttributeOption[] = [],
 ): ProductFormErrors {
-  const errors: ProductFormErrors = {};
+  const errors = validateProductVariants(values.variants, attributes);
   for (const [field, label, value, maximum] of [
     ['name', 'Product name', values.name, 255],
     ['slug', 'Slug', values.slug, 255],
-    ['variants[0].sku', 'SKU', values.sku, 100],
   ] as const) {
     if (!value.trim()) errors[field] = `${label} is required.`;
     else if (value.length > maximum)
@@ -140,7 +123,7 @@ export function validateProductForm(
 }
 
 /**
- * Serializes a validated draft with one attribute-free SKU at the base price.
+ * Serializes a validated product with independently priced variant rows.
  * @param {ProductFormValues} values - Valid draft; original strings are preserved.
  * @returns {CreateProductCommand} Payload with sequential image ordering and no sizeChartId.
  * @throws {Error} Price cannot be represented as non-negative whole VND safely.
@@ -162,7 +145,7 @@ export function buildCreateProductCommand(
       displayOrder,
       isPrimary: image.isPrimary,
     })),
-    variants: [{ sku: values.sku, price: basePrice, attributes: [] }],
+    variants: values.variants.map(buildProductVariantInput),
   };
 }
 
@@ -174,11 +157,21 @@ export function buildCreateProductCommand(
 export function getProductFormFailure(error: unknown): ProductFormFailure {
   if (error instanceof ApiRequestError) {
     const fieldErrors = Object.fromEntries(
-      error.fieldErrors.map(({ field, message }) => [
-        field === 'variants[0].price' ? 'basePrice' : field,
-        message,
-      ]),
+      error.fieldErrors.map(({ field, message }) => [field, message]),
     );
+    if (
+      ['PRODUCT_SKU_CONFLICT', 'INVALID_ATTRIBUTE_VALUE'].includes(
+        error.code,
+      ) &&
+      !error.fieldErrors.some(({ field }) =>
+        /^variants\[\d+\](?:\.|$)/.test(field),
+      )
+    ) {
+      fieldErrors.variants =
+        error.code === 'PRODUCT_SKU_CONFLICT'
+          ? 'A SKU conflicts with an existing SKU. Review the variants and try again.'
+          : 'The selected size or color references are invalid. Review the variants and try again.';
+    }
     const message =
       error.status === 401
         ? 'Sign in with a staff account before creating products.'

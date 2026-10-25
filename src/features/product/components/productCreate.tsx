@@ -7,7 +7,7 @@ import { productAdminPaths } from '../productAdminPaths';
 import { ProductDetailsFields } from './productDetailsFields';
 import { ProductImageFields } from './productImageFields';
 import { ProductPricingFields } from './productPricingFields';
-import { ProductInitialVariantFields } from './productInitialVariantFields';
+import { ProductVariantBuilder } from './productVariantBuilder';
 
 /**
  * Renders the standalone Figma Create/Edit layout with a two-column card canvas.
@@ -147,7 +147,7 @@ export function ProductCreate() {
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-6">
             <ProductDetailsFields form={form} />
-            <ProductInitialVariantFields form={form} />
+            <ProductVariantBuilder form={form} />
           </div>
           <div className="min-w-0 space-y-6">
             <ProductImageFields form={form} />

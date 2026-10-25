@@ -14,6 +14,8 @@ import {
 } from '../src/features/product/utils/productForm.ts';
 import { formatProductDescription } from '../src/features/product/utils/productDescription.ts';
 
+import { createProductVariantDraft } from '../src/features/product/utils/productVariants.ts';
+
 const categories = [{ id: 'category-uuid', label: 'Clothing / Polo' }];
 const validDraft = {
   ...createProductFormValues(),
@@ -23,7 +25,7 @@ const validDraft = {
   description: ' Description\n',
   categoryId: categories[0].id,
   basePrice: '299.000',
-  sku: ' POLO-M ',
+  variants: [{ ...createProductVariantDraft('299.000'), sku: ' POLO-M ' }],
 };
 
 test('description toolbar formats selected text while preserving surrounding text', () => {
@@ -168,7 +170,7 @@ test('validation uses backend field paths for required, length and nested errors
       name: ' ',
       slug: 'x'.repeat(256),
       material: 'x'.repeat(256),
-      sku: ' ',
+      variants: [{ ...validDraft.variants[0], sku: ' ' }],
       basePrice: '1.5',
       categoryId: 'removed-category',
       images: [{ id: 'image', imageUrl: ' ', isPrimary: false }],
@@ -188,9 +190,13 @@ test('validation uses backend field paths for required, length and nested errors
     ].sort(),
   );
   assert.ok(
-    validateProductForm({ ...validDraft, sku: 'x'.repeat(101) }, categories)[
-      'variants[0].sku'
-    ],
+    validateProductForm(
+      {
+        ...validDraft,
+        variants: [{ ...validDraft.variants[0], sku: 'x'.repeat(101) }],
+      },
+      categories,
+    )['variants[0].sku'],
   );
   assert.deepEqual(
     validateProductForm(
@@ -199,7 +205,7 @@ test('validation uses backend field paths for required, length and nested errors
         name: 'x'.repeat(255),
         slug: 'x'.repeat(255),
         material: 'x'.repeat(255),
-        sku: 'x'.repeat(100),
+        variants: [{ ...validDraft.variants[0], sku: 'x'.repeat(100) }],
       },
       categories,
     ),
@@ -246,7 +252,7 @@ test('serialization preserves all product strings and excludes lookup/local IDs'
 test('serialization retains empty arrays and zero but rejects unsafe money', () => {
   const result = buildCreateProductCommand({ ...validDraft, basePrice: '0' });
   assert.equal(result.basePrice, 0);
-  assert.equal(result.variants[0].price, 0);
+  assert.equal(result.variants[0].price, 299000);
   assert.deepEqual(result.images, []);
   assert.deepEqual(result.variants[0].attributes, []);
   assert.throws(
@@ -259,7 +265,7 @@ test('serialization retains empty arrays and zero but rejects unsafe money', () 
   );
 });
 
-test('server field paths survive normalization, mapping initial SKU price to its input', () => {
+test('server field paths survive normalization, keeping variant prices independent from the base price', () => {
   const failure = getProductFormFailure(
     new ApiRequestError({
       status: 400,
@@ -276,7 +282,7 @@ test('server field paths survive normalization, mapping initial SKU price to its
   assert.equal(failure.message, 'Invalid fields');
   assert.deepEqual(failure.fieldErrors, {
     'variants[0].sku': 'Invalid SKU',
-    basePrice: 'Invalid price',
+    'variants[0].price': 'Invalid price',
     'images[0].imageUrl': 'Invalid image',
   });
 });
