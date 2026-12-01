@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Plus, Tag } from 'lucide-react';
 import { useCoupons } from '../hooks/useCoupons';
 import type { Coupon } from '../types/couponType';
@@ -14,7 +14,13 @@ export function CouponManagement({ staffId }: { staffId: string }) {
   const { rows, queries, lookup, save, disable } = useCoupons(staffId);
   const [editor, setEditor] = useState<Coupon | 'new' | null>(null);
   const [disabling, setDisabling] = useState<Coupon | null>(null);
+  const [now, setNow] = useState(Date.now);
   const busy = lookup.isPending || save.isPending || disable.isPending;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -162,9 +168,9 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             {rows.map((coupon) => {
               const status = !coupon.active
                 ? 'Disabled'
-                : Date.now() >= Date.parse(coupon.endsAt)
+                : now >= Date.parse(coupon.endsAt)
                   ? 'Expired'
-                  : Date.now() < Date.parse(coupon.startsAt)
+                  : now < Date.parse(coupon.startsAt)
                     ? 'Scheduled'
                     : 'Active';
               return (
