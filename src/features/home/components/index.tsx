@@ -44,6 +44,12 @@ const Home = () => {
         >
           Shopping Bag
         </Link>
+        <Link
+          to="/account/orders"
+          className="ml-4 inline-block text-sm underline underline-offset-4"
+        >
+          Order History
+        </Link>
       </div>
     </div>
   );
