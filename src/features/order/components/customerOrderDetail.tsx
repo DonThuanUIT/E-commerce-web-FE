@@ -55,6 +55,14 @@ export function CustomerOrderDetail({ orderId }: { orderId: string }) {
               <CancelOrderPanel key={data.id} orderId={data.id} />
             </section>
           )}
+          {['DELIVERED', 'COMPLETED'].includes(data.status.code) && (
+            <Link
+              to={`/account/orders/${data.id}/return`}
+              className="mt-5 inline-block border border-neutral-300 bg-white px-4 py-2 text-sm"
+            >
+              Request a return or exchange
+            </Link>
+          )}
           {data.cancelledAt && (
             <p
               role="status"
