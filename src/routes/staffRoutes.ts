@@ -1,6 +1,7 @@
 import React from 'react';
 import type { RouteObject } from 'react-router-dom';
 import { StaffAdminPage } from '../pages/admin/staff/page';
+import { CouponAdminPage } from '../pages/admin/marketing/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
 import { StaffAdminLoginPage } from '../pages/admin/login/page';
 import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
@@ -53,7 +54,7 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/marketing',
-    element: React.createElement(PlaceholderAdminPage),
+    Component: CouponAdminPage,
   },
   {
     path: '/admin/settings',
