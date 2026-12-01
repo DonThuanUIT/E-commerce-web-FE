@@ -38,6 +38,12 @@ const Home = () => {
             /products/ao-polo-the-thao-nam-phoi-vien
           </code>
         </p>
+        <Link
+          to="/cart"
+          className="inline-block text-sm underline underline-offset-4"
+        >
+          Shopping Bag
+        </Link>
       </div>
     </div>
   );

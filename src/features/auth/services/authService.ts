@@ -43,12 +43,16 @@ export const authService = {
   async login(
     request: LoginUserRequest,
     signal?: AbortSignal,
+    guestCartToken?: string | null,
   ): Promise<CustomerSessionResponse> {
     const response = await axiosInstance.post<
       ApiResponse<CustomerSessionResponse>
     >('/v1/auth/login', request, {
       signal,
       withCredentials: true,
+      ...(guestCartToken && {
+        headers: { 'X-Guest-Cart-Token': guestCartToken },
+      }),
     });
 
     if (response.data && response.data.success && response.data.data) {

@@ -6,6 +6,7 @@ import { productRoutes } from './productRoutes';
 import { staffRoutes } from './staffRoutes';
 import { auditLogRoutes } from './auditLogRoutes';
 import { wishlistRoutes } from './wishlistRoutes';
+import { cartRoutes } from './cartRoutes';
 
 /**
  * Shared browser-history router composing all application routes.
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
   ...addressRoutes,
   ...productRoutes,
   ...wishlistRoutes,
+  ...cartRoutes,
   ...staffRoutes,
   ...auditLogRoutes,
 ]);

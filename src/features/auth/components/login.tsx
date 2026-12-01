@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Headphones } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  customerCartQuery,
+  guestCartKey,
+  guestCartTokenStorage,
+} from '../../cart';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
@@ -11,6 +17,7 @@ import { EditorialHero } from './editorialHero';
  */
 const Login: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -30,14 +37,31 @@ const Login: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const session = await authService.login({
-        email: email.trim(),
-        password,
-      });
+      const guestToken = guestCartTokenStorage.get();
+      const session = await authService.login(
+        {
+          email: email.trim(),
+          password,
+        },
+        undefined,
+        guestToken,
+      );
       customerTokenStorage.setSession(session.accessToken, session.customer);
+      if (guestToken) guestCartTokenStorage.clear(guestToken);
+      queryClient.removeQueries({ queryKey: guestCartKey, exact: true });
+      const cartQuery = customerCartQuery(session.customer.id);
+      await queryClient.invalidateQueries({
+        queryKey: cartQuery.queryKey,
+        refetchType: 'none',
+      });
+      void queryClient.prefetchQuery(cartQuery);
       const rawRedirect = searchParams.get('redirect');
       const target =
-        rawRedirect && rawRedirect.startsWith('/') ? rawRedirect : '/';
+        rawRedirect &&
+        rawRedirect.startsWith('/') &&
+        !rawRedirect.startsWith('//')
+          ? rawRedirect
+          : '/';
       navigate(target, { replace: true });
     } catch (err) {
       if (err instanceof ApiRequestError) {

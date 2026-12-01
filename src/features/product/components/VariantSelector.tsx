@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Check,
   Heart,
@@ -8,13 +9,13 @@ import {
   Truck,
   ShieldCheck,
 } from 'lucide-react';
-import type { ProductDetail, ProductVariantDetail } from '../types/product';
+import type { ProductDetail } from '../types/product';
+import { useCartMutations } from '../../cart';
 import { useProductWishlistStatus } from '../../wishlist';
 import { SizeGuideModal } from './SizeGuideModal';
 
 interface VariantSelectorProps {
   product: ProductDetail;
-  onAddToCart?: (variant: ProductVariantDetail, quantity: number) => void;
 }
 
 /**
@@ -35,8 +36,8 @@ function formatVND(amount: number): string {
  */
 export const VariantSelector: React.FC<VariantSelectorProps> = ({
   product,
-  onAddToCart,
 }) => {
+  const { add } = useCartMutations();
   // 1. Extract unique colors and sizes from variants
   const colorOptions = useMemo(() => {
     const map = new Map<string, { value: string; colorHex: string | null }>();
@@ -140,15 +141,17 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const isOutOfStock = !activeVariant || activeVariant.availableStock <= 0;
 
   // Handle Add to Cart
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (isOutOfStock || !activeVariant) return;
-    if (onAddToCart) {
-      onAddToCart(activeVariant, 1);
+    try {
+      await add.mutateAsync({ variantId: activeVariant.id, quantity: 1 });
+      setAddFeedback(
+        `Added ${product.name} (${selectedColor} - Size ${selectedSize}) to cart!`,
+      );
+      setTimeout(() => setAddFeedback(null), 3000);
+    } catch {
+      setAddFeedback(null);
     }
-    setAddFeedback(
-      `Added ${product.name} (${selectedColor} - Size ${selectedSize}) to cart!`,
-    );
-    setTimeout(() => setAddFeedback(null), 3000);
   };
 
   return (
@@ -363,7 +366,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            disabled={isOutOfStock}
+            disabled={isOutOfStock || add.isPending}
             onClick={handleAddToCart}
             className={`flex flex-1 items-center justify-center gap-2 rounded-md py-3.5 text-sm font-semibold tracking-wide transition-all ${
               isOutOfStock
@@ -375,7 +378,9 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             <span>
               {isOutOfStock
                 ? 'OUT OF STOCK'
-                : `ADD TO CART — ${formatVND(currentPrice)}`}
+                : add.isPending
+                  ? 'ADDING…'
+                  : `ADD TO CART — ${formatVND(currentPrice)}`}
             </span>
           </button>
 
@@ -407,9 +412,17 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             {wishlistFeedback}
           </div>
         )}
+        {add.error && (
+          <p role="alert" className="text-sm text-error">
+            {add.error.message}
+          </p>
+        )}
         {addFeedback && (
           <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-            {addFeedback}
+            {addFeedback}{' '}
+            <Link to="/cart" className="underline underline-offset-4">
+              View bag
+            </Link>
           </div>
         )}
       </div>
