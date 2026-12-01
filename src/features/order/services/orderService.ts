@@ -24,4 +24,11 @@ export const orderService = {
     );
     return unwrap(data);
   },
+  async cancel(id: string, reason: string) {
+    const { data } = await axiosInstance.post<ApiResponse<OrderDetail>>(
+      `${base}/${encodeURIComponent(id)}/cancel`,
+      { reason },
+    );
+    return unwrap(data);
+  },
 };

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useOrderDetail } from '../hooks/useOrders';
 import { formatOrderAmount, formatOrderDate } from '../utils/orderPresentation';
 import { AccountOrderLayout } from './accountOrderLayout';
+import { CancelOrderPanel } from './cancelOrderPanel';
 
 export function CustomerOrderDetail({ orderId }: { orderId: string }) {
   const order = useOrderDetail(orderId);
@@ -49,6 +50,20 @@ export function CustomerOrderDetail({ orderId }: { orderId: string }) {
               <p className="text-neutral-600">{data.paymentStatus.name}</p>
             </div>
           </header>
+          {['PENDING', 'CONFIRMED'].includes(data.status.code) && (
+            <section className="mt-5" aria-label="Order actions">
+              <CancelOrderPanel key={data.id} orderId={data.id} />
+            </section>
+          )}
+          {data.cancelledAt && (
+            <p
+              role="status"
+              className="mt-5 border border-neutral-200 bg-white p-4 text-sm"
+            >
+              Cancelled on {formatOrderDate(data.cancelledAt)}
+              {data.cancelReason && ` · ${data.cancelReason}`}
+            </p>
+          )}
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_17rem]">
             <section className="border border-neutral-200 bg-white p-5">
               <h2 className="border-b border-neutral-200 pb-4 font-serif text-2xl">
