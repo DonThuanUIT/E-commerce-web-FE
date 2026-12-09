@@ -1,10 +1,13 @@
 import { WishlistGrid } from '../../../features/wishlist';
 import { CustomerProtectedRoute } from '../../../features/auth';
+import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 
 const WishlistPage = () => {
   return (
     <CustomerProtectedRoute>
-      <WishlistGrid />
+      <AccountLayout>
+        <WishlistGrid />
+      </AccountLayout>
     </CustomerProtectedRoute>
   );
 };
