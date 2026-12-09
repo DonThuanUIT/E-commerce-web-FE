@@ -1,10 +1,11 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { addressRoutes } from './addressRoutes';
+import { auditLogRoutes } from './auditLogRoutes';
 import { authRoutes } from './authRoutes';
+import { cartRoutes } from './cartRoutes';
 import { homeRoutes } from './homeRoutes';
 import { productRoutes } from './productRoutes';
 import { staffRoutes } from './staffRoutes';
-import { auditLogRoutes } from './auditLogRoutes';
 import { wishlistRoutes } from './wishlistRoutes';
 
 /**
@@ -15,6 +16,7 @@ export const router = createBrowserRouter([
   ...authRoutes,
   ...addressRoutes,
   ...productRoutes,
+  ...cartRoutes,
   ...wishlistRoutes,
   ...staffRoutes,
   ...auditLogRoutes,

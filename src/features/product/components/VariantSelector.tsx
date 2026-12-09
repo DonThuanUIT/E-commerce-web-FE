@@ -1,7 +1,11 @@
 import React, { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
+  ArrowRight,
   Check,
   Heart,
+  Minus,
+  Plus,
   Ruler,
   ShoppingBag,
   Sparkles,
@@ -9,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
+import { useCart } from '../../cart';
 import { useProductWishlistStatus } from '../../wishlist';
 import { SizeGuideModal } from './SizeGuideModal';
 
@@ -84,12 +89,18 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     sizeOptions[0] ||
     '';
 
+  const navigate = useNavigate();
   const [selectedColor, setSelectedColor] = useState<string>(initialColor);
   const [selectedSize, setSelectedSize] = useState<string>(initialSize);
+  const [quantity, setQuantity] = useState<number>(1);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
-  const [addFeedback, setAddFeedback] = useState<string | null>(null);
+  const [addFeedback, setAddFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const [wishlistFeedback, setWishlistFeedback] = useState<string | null>(null);
 
+  const { addItem, isAdding } = useCart();
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
 
@@ -138,17 +149,41 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const currentPrice = activeVariant ? activeVariant.price : product.basePrice;
   const comparePrice = activeVariant?.compareAtPrice;
   const isOutOfStock = !activeVariant || activeVariant.availableStock <= 0;
+  const maxSelectableQuantity = activeVariant
+    ? Math.min(99, Math.max(1, activeVariant.availableStock))
+    : 1;
+  const clampedQuantity = Math.min(quantity, maxSelectableQuantity);
 
-  // Handle Add to Cart
-  const handleAddToCart = () => {
-    if (isOutOfStock || !activeVariant) return;
-    if (onAddToCart) {
-      onAddToCart(activeVariant, 1);
+  // Handle Add to Cart / Buy Now
+  const handleAddToCart = async (redirectToCheckout = false) => {
+    if (isOutOfStock || !activeVariant || isAdding) return;
+    setAddFeedback(null);
+
+    try {
+      await addItem({
+        variantId: activeVariant.id,
+        quantity: clampedQuantity,
+      });
+      if (onAddToCart) {
+        onAddToCart(activeVariant, clampedQuantity);
+      }
+      if (redirectToCheckout) {
+        navigate('/checkout');
+        return;
+      }
+      setAddFeedback({
+        type: 'success',
+        message: `Đã thêm ${clampedQuantity} sản phẩm "${product.name}" (${selectedColor} - Size ${selectedSize}) vào giỏ hàng.`,
+      });
+    } catch (err) {
+      setAddFeedback({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Không thể thêm vào giỏ hàng. Vui lòng thử lại.',
+      });
     }
-    setAddFeedback(
-      `Added ${product.name} (${selectedColor} - Size ${selectedSize}) to cart!`,
-    );
-    setTimeout(() => setAddFeedback(null), 3000);
   };
 
   return (
@@ -358,24 +393,55 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         </div>
       )}
 
-      {/* 4. Action Buttons (Add to Cart & Wishlist) */}
+      {/* 4. Action Buttons (Quantity, Add to Cart, Buy Now & Wishlist) */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-3">
+          {/* Quantity Selector */}
+          <div className="inline-flex h-12 items-center rounded-md border border-neutral-300 bg-white">
+            <button
+              type="button"
+              disabled={isOutOfStock || clampedQuantity <= 1}
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              aria-label="Giảm số lượng"
+              className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Minus className="h-3.5 w-3.5" />
+            </button>
+            <span className="min-w-[30px] text-center text-sm font-semibold text-neutral-900">
+              {isOutOfStock ? 0 : clampedQuantity}
+            </span>
+            <button
+              type="button"
+              disabled={
+                isOutOfStock || clampedQuantity >= maxSelectableQuantity
+              }
+              onClick={() =>
+                setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))
+              }
+              aria-label="Tăng số lượng"
+              className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
           <button
             type="button"
-            disabled={isOutOfStock}
-            onClick={handleAddToCart}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-md py-3.5 text-sm font-semibold tracking-wide transition-all ${
+            disabled={isOutOfStock || isAdding}
+            onClick={() => handleAddToCart(false)}
+            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md text-xs font-semibold tracking-wide uppercase transition-all sm:text-sm ${
               isOutOfStock
                 ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
-                : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99]'
+                : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60'
             }`}
           >
             <ShoppingBag className="h-4 w-4" />
             <span>
               {isOutOfStock
-                ? 'OUT OF STOCK'
-                : `ADD TO CART — ${formatVND(currentPrice)}`}
+                ? 'HẾT HÀNG'
+                : isAdding
+                  ? 'ĐANG THÊM...'
+                  : `THÊM VÀO GIỎ — ${formatVND(currentPrice * clampedQuantity)}`}
             </span>
           </button>
 
@@ -389,11 +455,11 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 ? 'Xóa khỏi yêu thích'
                 : 'Lưu vào danh sách yêu thích'
             }
-            className={`flex h-12 w-12 items-center justify-center rounded-md border transition-all ${
+            className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-md border transition-all ${
               isWishlisted
                 ? 'border-rose-500 bg-rose-50 text-rose-600'
                 : 'border-neutral-300 text-neutral-600 hover:border-neutral-900 hover:text-neutral-900'
-            } ${isToggling ? 'opacity-50 cursor-wait' : ''}`}
+            } ${isToggling ? 'cursor-wait opacity-50' : ''}`}
           >
             <Heart
               className={`h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`}
@@ -401,15 +467,51 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           </button>
         </div>
 
+        {/* Buy Now CTA */}
+        <button
+          type="button"
+          disabled={isOutOfStock || isAdding}
+          onClick={() => handleAddToCart(true)}
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 bg-white text-xs font-semibold tracking-wider text-neutral-900 uppercase transition hover:bg-neutral-900 hover:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:text-neutral-400 disabled:hover:bg-white"
+        >
+          <span>MUA NGAY</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </button>
+
         {/* Feedback Alerts */}
         {wishlistFeedback && (
           <div className="rounded-md border border-neutral-300 bg-neutral-50 p-3 text-xs text-neutral-800">
             {wishlistFeedback}
+            {!isAuthenticated && (
+              <>
+                {' '}
+                <Link
+                  to="/auth/login"
+                  className="font-semibold text-black underline underline-offset-2"
+                >
+                  Đăng nhập ngay
+                </Link>
+              </>
+            )}
           </div>
         )}
         {addFeedback && (
-          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-            {addFeedback}
+          <div
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-xs ${
+              addFeedback.type === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                : 'border-rose-200 bg-rose-50 text-rose-800'
+            }`}
+          >
+            <span>{addFeedback.message}</span>
+            {addFeedback.type === 'success' && (
+              <Link
+                to="/cart"
+                className="font-semibold underline underline-offset-2 hover:text-emerald-950"
+              >
+                Xem giỏ hàng →
+              </Link>
+            )}
           </div>
         )}
       </div>

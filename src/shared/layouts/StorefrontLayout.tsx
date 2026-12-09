@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
+import { useCart } from '../../features/cart/hooks/useCart';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
 
 interface StorefrontLayoutProps {
@@ -39,6 +40,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
   const customer = customerTokenStorage.getCustomerProfile();
   const { data: categoryTree = [] } = useCategoryTree();
+  const { itemCount: cartItemCount } = useCart();
 
   const headerNavLinks = [
     { label: 'Tất cả sản phẩm', to: '/products' },
@@ -157,6 +159,11 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
               className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-[#333333] transition hover:border-[#eaeaea] hover:bg-[#fafafa] hover:text-black"
             >
               <ShoppingBag className="h-4 w-4" />
+              {cartItemCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-black px-1 text-[10px] font-semibold text-white">
+                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                </span>
+              )}
             </Link>
 
             {isAuthenticated ? (
