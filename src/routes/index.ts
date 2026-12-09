@@ -3,6 +3,7 @@ import { addressRoutes } from './addressRoutes';
 import { auditLogRoutes } from './auditLogRoutes';
 import { authRoutes } from './authRoutes';
 import { cartRoutes } from './cartRoutes';
+import { checkoutRoutes } from './checkoutRoutes';
 import { homeRoutes } from './homeRoutes';
 import { productRoutes } from './productRoutes';
 import { staffRoutes } from './staffRoutes';
@@ -17,6 +18,7 @@ export const router = createBrowserRouter([
   ...addressRoutes,
   ...productRoutes,
   ...cartRoutes,
+  ...checkoutRoutes,
   ...wishlistRoutes,
   ...staffRoutes,
   ...auditLogRoutes,
