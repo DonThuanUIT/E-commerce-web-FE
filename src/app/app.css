@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -54,6 +54,7 @@
   --font-body: 'JetBrains Mono', monospace;
   --font-label: 'JetBrains Mono', monospace;
   --font-mono: 'JetBrains Mono', monospace;
+  --font-storefront: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --radius-DEFAULT: 0.125rem;
   --radius-lg: 0.25rem;
@@ -157,4 +158,11 @@ body {
   margin: 0;
   background-color: var(--color-surface-container-low, #f3f4f6);
   color: var(--color-on-surface, #191c1e);
+}
+
+/* Monochrome Atelier customer storefront theme */
+.storefront-theme {
+  font-family: var(--font-storefront);
+  background-color: #fafafa;
+  color: #333333;
 }
