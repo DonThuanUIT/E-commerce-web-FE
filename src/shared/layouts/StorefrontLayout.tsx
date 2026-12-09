@@ -66,6 +66,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
     customerTokenStorage.clear();
     queryClient.removeQueries({ queryKey: ['wishlist'] });
     queryClient.removeQueries({ queryKey: ['orders'] });
+    queryClient.removeQueries({ queryKey: ['returns'] });
     queryClient.invalidateQueries({ queryKey: ['cart'] });
     setIsAccountMenuOpen(false);
     setIsMobileMenuOpen(false);

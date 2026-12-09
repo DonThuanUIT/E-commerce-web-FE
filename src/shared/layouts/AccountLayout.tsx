@@ -53,6 +53,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
     customerTokenStorage.clear();
     queryClient.removeQueries({ queryKey: ['wishlist'] });
     queryClient.removeQueries({ queryKey: ['orders'] });
+    queryClient.removeQueries({ queryKey: ['returns'] });
     queryClient.invalidateQueries({ queryKey: ['cart'] });
     navigate('/');
   };

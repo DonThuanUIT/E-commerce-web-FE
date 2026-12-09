@@ -5,3 +5,7 @@ export * from './services/orderService';
 export * from './hooks/useOrders';
 export * from './components/CheckoutView';
 export * from './components/OrderSuccessView';
+export * from './components/CancelOrderModal';
+export * from './components/OrderHistoryView';
+export * from './components/OrderDetailView';
+export * from './components/ShipmentTrackingView';
