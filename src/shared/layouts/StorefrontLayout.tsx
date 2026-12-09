@@ -13,16 +13,12 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
 
 interface StorefrontLayoutProps {
   children: React.ReactNode;
 }
-
-const FALLBACK_NAV_LINKS = [
-  { label: 'Tất cả sản phẩm', to: '/products' },
-  { label: 'Tra cứu đơn hàng', to: '/track-order' },
-];
 
 /**
  * Shared customer storefront shell following the Monochrome Atelier design system.
@@ -42,6 +38,16 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
 
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
   const customer = customerTokenStorage.getCustomerProfile();
+  const { data: categoryTree = [] } = useCategoryTree();
+
+  const headerNavLinks = [
+    { label: 'Tất cả sản phẩm', to: '/products' },
+    ...categoryTree.slice(0, 4).map((cat) => ({
+      label: cat.name,
+      to: `/categories/${cat.slug}`,
+    })),
+    { label: 'Tra cứu đơn', to: '/track-order' },
+  ];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,7 +108,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
             </Link>
 
             <nav className="hidden items-center gap-6 lg:flex">
-              {FALLBACK_NAV_LINKS.map((item) => (
+              {headerNavLinks.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
@@ -248,7 +254,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
               />
             </form>
             <div className="flex flex-col space-y-1">
-              {FALLBACK_NAV_LINKS.map((item) => (
+              {headerNavLinks.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
