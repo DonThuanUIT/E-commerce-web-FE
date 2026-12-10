@@ -16,7 +16,7 @@ export const OrderStatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-label-sm uppercase ${getOrderStatusBadgeClass(code)}`}
+      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-label-sm whitespace-nowrap uppercase ${getOrderStatusBadgeClass(code)}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
       <span>{label}</span>
@@ -36,7 +36,7 @@ export const PaymentStatusBadge: React.FC<PaymentBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-label-sm uppercase ${getPaymentStatusBadgeClass(code)}`}
+      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-label-sm whitespace-nowrap uppercase ${getPaymentStatusBadgeClass(code)}`}
     >
       <span>{label}</span>
     </span>

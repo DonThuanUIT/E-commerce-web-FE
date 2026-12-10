@@ -121,7 +121,7 @@ export const AdminOrderManagement: React.FC = () => {
   const totalElements = data?.totalElements ?? 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
       {/* Header matching Stitch Screen 4 & AuditLogHeader */}
       <div className="flex flex-col justify-between gap-space-md border-b border-[#e5e7eb] pb-space-md md:flex-row md:items-end">
         <div className="flex flex-col">
