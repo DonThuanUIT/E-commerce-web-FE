@@ -149,19 +149,21 @@ export const AdminOrderDetailView: React.FC = () => {
               </span>
             </div>
 
-            <div className="mt-2 flex flex-wrap items-center gap-4 font-body-sm text-secondary">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-body-sm text-secondary">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <Clock className="h-3.5 w-3.5" />
                 Đặt lúc: {formatAdminDateTime(order.placedAt)}
               </span>
-              <span>•</span>
-              <span>Cập nhật: {formatAdminDateTime(order.updatedAt)}</span>
-              <span>•</span>
-              <span className="font-mono text-[11px]">ID: {order.id}</span>
+              <span className="whitespace-nowrap">
+                Cập nhật: {formatAdminDateTime(order.updatedAt)}
+              </span>
+              <span className="font-mono text-[11px] break-all">
+                ID: {order.id}
+              </span>
             </div>
           </div>
 
-          <div className="text-left md:text-right">
+          <div className="shrink-0 text-left md:text-right">
             <p className="font-label-sm uppercase text-secondary">
               Tổng thanh toán
             </p>

@@ -123,14 +123,18 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e5e7eb] bg-surface-container-low font-label-sm uppercase text-secondary">
-              <th className="px-4 py-3">Mã đơn hàng</th>
-              <th className="px-4 py-3">Ngày đặt</th>
-              <th className="px-4 py-3">Khách hàng / Người nhận</th>
-              <th className="px-4 py-3">Thanh toán</th>
-              <th className="px-4 py-3">Trạng thái</th>
-              <th className="px-4 py-3 text-center">SL</th>
-              <th className="px-4 py-3 text-right">Tổng tiền</th>
-              <th className="px-4 py-3 text-right">Thao tác</th>
+              <th className="px-3 py-3 whitespace-nowrap">Mã đơn</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">Ngày đặt</th>
+              <th className="px-2.5 py-3">Khách hàng</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">Thanh toán</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">Trạng thái</th>
+              <th className="px-2 py-3 text-center whitespace-nowrap">SL</th>
+              <th className="px-2.5 py-3 text-right whitespace-nowrap">
+                Tổng tiền
+              </th>
+              <th className="px-3 py-3 text-right whitespace-nowrap">
+                Thao tác
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#e5e7eb] font-body-sm">
@@ -139,11 +143,11 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
                 key={order.id}
                 className="transition-colors hover:bg-surface-container-low/60"
               >
-                <td className="px-4 py-3.5 align-middle">
-                  <div className="flex items-center gap-1.5">
+                <td className="px-3 py-3 align-middle whitespace-nowrap">
+                  <div className="flex items-center gap-1">
                     <Link
                       to={`/admin/orders/${order.id}`}
-                      className="font-mono font-semibold text-on-surface hover:underline"
+                      className="font-mono text-xs font-semibold text-on-surface hover:underline"
                     >
                       #{order.orderCode}
                     </Link>
@@ -162,48 +166,48 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
                   </div>
                 </td>
 
-                <td className="px-4 py-3.5 align-middle whitespace-nowrap text-secondary">
+                <td className="px-2.5 py-3 align-middle whitespace-nowrap text-secondary">
                   {formatAdminDateTime(order.placedAt)}
                 </td>
 
-                <td className="px-4 py-3.5 align-middle">
+                <td className="max-w-[190px] px-2.5 py-3 align-middle">
                   <div className="flex flex-col">
-                    <span className="font-medium text-on-surface">
+                    <span className="truncate font-medium text-on-surface">
                       {order.recipientName}
                     </span>
-                    <span className="text-[11px] text-secondary">
+                    <span className="truncate text-[11px] text-secondary">
                       {order.recipientPhone}
                       {order.guestEmail ? ` • ${order.guestEmail}` : ''}
                     </span>
-                    <span className="mt-1 inline-block w-fit rounded bg-surface-container px-1.5 py-0.5 font-label-sm uppercase text-secondary">
-                      {order.customerId ? 'Thành viên' : 'Khách vãng lai'}
+                    <span className="mt-1 inline-block w-fit rounded bg-surface-container px-1.5 py-0.5 text-[9px] font-semibold uppercase text-secondary">
+                      {order.customerId ? 'Thành viên' : 'Vãng lai'}
                     </span>
                   </div>
                 </td>
 
-                <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                <td className="px-2.5 py-3 align-middle whitespace-nowrap">
                   <PaymentStatusBadge paymentStatus={order.paymentStatus} />
                 </td>
 
-                <td className="px-4 py-3.5 align-middle whitespace-nowrap">
+                <td className="px-2.5 py-3 align-middle whitespace-nowrap">
                   <OrderStatusBadge status={order.status} />
                 </td>
 
-                <td className="px-4 py-3.5 text-center align-middle font-mono text-on-surface">
+                <td className="px-2 py-3 text-center align-middle font-mono text-on-surface">
                   {order.totalItems}
                 </td>
 
-                <td className="px-4 py-3.5 text-right align-middle font-mono font-semibold whitespace-nowrap text-on-surface">
+                <td className="px-2.5 py-3 text-right align-middle font-mono font-semibold whitespace-nowrap text-on-surface">
                   {formatAdminVND(order.grandTotal)}
                 </td>
 
-                <td className="px-4 py-3.5 text-right align-middle whitespace-nowrap">
+                <td className="px-3 py-3 text-right align-middle whitespace-nowrap">
                   <Link
                     to={`/admin/orders/${order.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 font-label-sm uppercase tracking-wider text-on-primary transition hover:bg-neutral-800"
+                    className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 font-label-sm uppercase tracking-wider text-on-primary transition hover:bg-neutral-800"
                   >
                     <Eye className="h-3.5 w-3.5" />
-                    Xem chi tiết
+                    Chi tiết
                   </Link>
                 </td>
               </tr>
