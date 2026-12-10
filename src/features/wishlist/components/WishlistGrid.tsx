@@ -1,22 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Heart,
-  RefreshCw,
-  ShoppingBag,
-  Sparkles,
-  Trash2,
-} from 'lucide-react';
+import { Heart, RefreshCw, ShoppingBag, Sparkles, Trash2 } from 'lucide-react';
+import { formatVND } from '../../../shared/utils/formatters';
 import { useWishlist } from '../hooks/useWishlist';
 import type { WishlistItem } from '../types/wishlistType';
-
-function formatVND(amount: number): string {
-  return new Intl.NumberFormat('vi-VN', {
-    style: 'currency',
-    currency: 'VND',
-  }).format(amount);
-}
 
 export const WishlistGrid: React.FC = () => {
   const { items, isLoading, isError, error, refetch, removeFromWishlist } =
@@ -87,25 +74,8 @@ export const WishlistGrid: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Top Header */}
-      <header className="border-b border-neutral-200">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link
-            to="/"
-            className="flex items-center gap-2 text-xs font-medium text-neutral-600 transition-colors hover:text-neutral-900"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Tiếp tục mua sắm</span>
-          </Link>
-          <span className="text-sm font-bold tracking-widest text-neutral-900 uppercase">
-            ATELIER MAISON
-          </span>
-          <div className="w-20" />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="rounded-md border border-[#eaeaea] bg-white p-6">
+      <div>
         {/* Title & Count */}
         <div className="mb-8 border-b border-neutral-200 pb-6">
           <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-neutral-400 uppercase">
@@ -147,7 +117,7 @@ export const WishlistGrid: React.FC = () => {
               mới nhất và nhấn vào biểu tượng trái tim để lưu lại xem sau.
             </p>
             <Link
-              to="/products/ao-polo-the-thao-nam-phoi-vien"
+              to="/products"
               className="mt-6 inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-6 py-3 text-xs font-semibold text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-95"
             >
               <Sparkles className="h-4 w-4" />
@@ -231,7 +201,7 @@ export const WishlistGrid: React.FC = () => {
             })}
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 };

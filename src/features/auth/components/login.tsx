@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Headphones } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { EditorialHero } from './editorialHero';
@@ -11,6 +13,7 @@ import { EditorialHero } from './editorialHero';
  */
 const Login: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -35,6 +38,8 @@ const Login: React.FC = () => {
         password,
       });
       customerTokenStorage.setSession(session.accessToken, session.customer);
+      guestCartTokenStorage.clear();
+      await queryClient.invalidateQueries({ queryKey: ['cart'] });
       const rawRedirect = searchParams.get('redirect');
       const target =
         rawRedirect && rawRedirect.startsWith('/') ? rawRedirect : '/';
