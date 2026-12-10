@@ -43,7 +43,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
-  const navItems = [
+  const navItems: Array<{
+    name: string;
+    href: string;
+    icon: React.ElementType;
+    permission?: string | string[];
+    ready: boolean;
+  }> = [
     {
       name: 'Overview',
       href: '/admin/overview',
@@ -75,8 +81,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'Orders & Shipments',
       href: '/admin/orders',
       icon: Truck,
-      permission: 'shipment:read',
-      ready: false,
+      permission: ['order:read', 'order:write', 'shipment:read'],
+      ready: true, // Implemented in US-47
     },
     {
       name: 'Returns & Refunds',
@@ -122,9 +128,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     },
   ];
 
-  const visibleNavItems = navItems.filter(
-    (item) => !item.permission || permissions.includes(item.permission),
-  );
+  const visibleNavItems = navItems.filter((item) => {
+    if (!item.permission) return true;
+    return Array.isArray(item.permission)
+      ? item.permission.some((perm) => permissions.includes(perm))
+      : permissions.includes(item.permission);
+  });
 
   return (
     <StaffProtectedRoute>
@@ -157,7 +166,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               {/* Navigation Items */}
               <nav className="flex flex-col gap-1">
                 {visibleNavItems.map((item) => {
-                  const isActive = location.pathname === item.href;
+                  const isActive =
+                    location.pathname === item.href ||
+                    location.pathname.startsWith(`${item.href}/`);
                   const Icon = item.icon;
 
                   return (
