@@ -96,7 +96,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       href: '/admin/customers',
       icon: UserCheck,
       permission: 'customer:read',
-      ready: false,
+      ready: true, // Implemented in US-38
     },
     {
       name: 'Marketing & Coupons',
