@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   User,
 } from 'lucide-react';
+import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import {
   OrderStatusBadge,
   PaymentStatusBadge,
@@ -265,7 +266,8 @@ const OrdersSection: React.FC<{
 
 const ReturnsSection: React.FC<{
   returnRequests: AdminCustomerReturnSummary[];
-}> = ({ returnRequests }) => (
+  canViewOrderDetail: boolean;
+}> = ({ returnRequests, canViewOrderDetail }) => (
   <div className="overflow-hidden rounded-lg border border-[#e5e7eb] bg-surface-container-lowest shadow-sm">
     <div className="flex items-center justify-between border-b border-[#e5e7eb] bg-surface-container-low px-5 py-3.5">
       <div className="flex items-center gap-2">
@@ -308,7 +310,17 @@ const ReturnsSection: React.FC<{
                 className="transition-colors hover:bg-surface-container-low/60"
               >
                 <td className="px-4 py-3 align-middle font-mono text-xs font-semibold whitespace-nowrap text-on-surface">
-                  #{req.orderCode}
+                  {canViewOrderDetail ? (
+                    <Link
+                      to={`/admin/orders/${req.orderId}`}
+                      className="inline-flex items-center gap-1 hover:underline"
+                    >
+                      #{req.orderCode}
+                      <ExternalLink className="h-3 w-3 text-secondary" />
+                    </Link>
+                  ) : (
+                    <>#{req.orderCode}</>
+                  )}
                 </td>
                 <td className="px-3 py-3 align-middle whitespace-nowrap">
                   <ReturnTypeBadge type={req.type} />
@@ -379,6 +391,14 @@ export const AdminCustomerDetailView: React.FC = () => {
   }
 
   if (isError || !dossier) {
+    const errorStatus = error instanceof ApiRequestError ? error.status : 0;
+    const errorHeading =
+      errorStatus === 403
+        ? 'Bạn không có quyền truy cập hồ sơ khách hàng'
+        : errorStatus === 404
+          ? 'Không tìm thấy hồ sơ khách hàng'
+          : 'Không thể tải hồ sơ khách hàng';
+
     return (
       <div className="mx-auto max-w-3xl p-4 sm:p-8">
         <Link
@@ -392,7 +412,7 @@ export const AdminCustomerDetailView: React.FC = () => {
         <div className="mt-6 rounded-lg border border-error/40 bg-surface-container-lowest p-8 text-center shadow-sm">
           <AlertCircle className="mx-auto h-9 w-9 text-error" />
           <h2 className="mt-3 font-headline-sm text-on-surface uppercase">
-            Không tìm thấy hồ sơ khách hàng
+            {errorHeading}
           </h2>
           <p className="mt-1 font-body-sm text-secondary">
             {error instanceof Error
@@ -493,7 +513,10 @@ export const AdminCustomerDetailView: React.FC = () => {
       <OrdersSection orders={orders} canViewOrderDetail={canViewOrderDetail} />
 
       {/* Related Return Requests */}
-      <ReturnsSection returnRequests={returnRequests} />
+      <ReturnsSection
+        returnRequests={returnRequests}
+        canViewOrderDetail={canViewOrderDetail}
+      />
     </div>
   );
 };

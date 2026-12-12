@@ -24,7 +24,13 @@ export const AdminCustomerManagement: React.FC = () => {
   const rawPage = Number.parseInt(searchParams.get('page') || '0', 10);
   const page = Number.isFinite(rawPage) && rawPage >= 0 ? rawPage : 0;
 
+  const [prevUrlKeyword, setPrevUrlKeyword] = useState(urlKeyword);
   const [searchInput, setSearchInput] = useState(urlKeyword);
+
+  if (urlKeyword !== prevUrlKeyword) {
+    setPrevUrlKeyword(urlKeyword);
+    setSearchInput(urlKeyword);
+  }
 
   const updateUrlParams = useCallback(
     (updates: Record<string, string | null>, resetPage = true) => {
