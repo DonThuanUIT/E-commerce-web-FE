@@ -1,34 +1,113 @@
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
-import type { OrderDetail, OrderSummary } from '../types/orderType';
+import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
+import type {
+  CancelOrderPayload,
+  OrderDetail,
+  OrderSummary,
+  PlaceOrderPayload,
+  PlacedOrder,
+  ShipmentTrackingTimeline,
+} from '../types/orderType';
 
-function unwrap<T>(data: ApiResponse<T>) {
-  if (!data.success) throw new Error(data.error.message);
-  return data.data;
+function buildCheckoutHeaders(): Record<string, string> | undefined {
+  if (customerTokenStorage.getAccessToken()) {
+    return undefined;
+  }
+  const guestToken = guestCartTokenStorage.getToken();
+  return guestToken ? { 'X-Guest-Cart-Token': guestToken } : undefined;
 }
 
-const base = '/v1/orders';
-
+/**
+ * Service handling customer orders, order placement, cancellation, and shipment tracking.
+ */
 export const orderService = {
-  async list(signal?: AbortSignal) {
-    const { data } = await axiosInstance.get<ApiResponse<OrderSummary[]>>(
-      base,
+  async placeOrder(payload: PlaceOrderPayload): Promise<PlacedOrder> {
+    const response = await axiosInstance.post<ApiResponse<PlacedOrder>>(
+      '/v1/orders',
+      payload,
+      {
+        headers: buildCheckoutHeaders(),
+      },
+    );
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không thể đặt hàng. Vui lòng thử lại.',
+    );
+  },
+
+  async getMyOrders(signal?: AbortSignal): Promise<OrderSummary[]> {
+    const response = await axiosInstance.get<ApiResponse<OrderSummary[]>>(
+      '/v1/orders',
       { signal },
     );
-    return unwrap(data);
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không thể tải danh sách đơn hàng',
+    );
   },
-  async detail(id: string, signal?: AbortSignal) {
-    const { data } = await axiosInstance.get<ApiResponse<OrderDetail>>(
-      `${base}/${encodeURIComponent(id)}`,
+
+  async getMyOrderDetail(
+    orderId: string,
+    signal?: AbortSignal,
+  ): Promise<OrderDetail> {
+    const response = await axiosInstance.get<ApiResponse<OrderDetail>>(
+      `/v1/orders/${encodeURIComponent(orderId)}`,
       { signal },
     );
-    return unwrap(data);
-  },
-  async cancel(id: string, reason: string) {
-    const { data } = await axiosInstance.post<ApiResponse<OrderDetail>>(
-      `${base}/${encodeURIComponent(id)}/cancel`,
-      { reason },
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không thể tải chi tiết đơn hàng',
     );
-    return unwrap(data);
+  },
+
+  async cancelMyOrder(
+    orderId: string,
+    payload: CancelOrderPayload,
+  ): Promise<OrderDetail> {
+    const response = await axiosInstance.post<ApiResponse<OrderDetail>>(
+      `/v1/orders/${encodeURIComponent(orderId)}/cancel`,
+      payload,
+    );
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không thể huỷ đơn hàng này',
+    );
+  },
+
+  async trackShipment(
+    trackingCode: string,
+    signal?: AbortSignal,
+  ): Promise<ShipmentTrackingTimeline> {
+    const response = await axiosInstance.get<
+      ApiResponse<ShipmentTrackingTimeline>
+    >(`/v1/shipments/track/${encodeURIComponent(trackingCode.trim())}`, {
+      signal,
+    });
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không tìm thấy thông tin vận đơn',
+    );
   },
 };

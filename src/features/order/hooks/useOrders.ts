@@ -1,40 +1,78 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
+import { EMPTY_CART } from '../../cart/types/cartType';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import { orderService } from '../services/orderService';
+import type { CancelOrderPayload, PlaceOrderPayload } from '../types/orderType';
+import { placedOrderStorage } from '../utils/placedOrderStorage';
 
-const orderOwner = () =>
-  customerTokenStorage.getCustomerProfile()?.id ?? 'signed-in';
 export const orderKeys = {
-  list: () => ['orders', orderOwner(), 'list'] as const,
-  detail: (id: string) => ['orders', orderOwner(), 'detail', id] as const,
+  all: ['orders'] as const,
+  list: () => [...orderKeys.all, 'list'] as const,
+  detail: (orderId: string) => [...orderKeys.all, 'detail', orderId] as const,
+  tracking: (trackingCode: string) =>
+    ['shipment-tracking', trackingCode] as const,
 };
 
-export function useOrders() {
-  return useQuery({
-    queryKey: orderKeys.list(),
-    queryFn: ({ signal }) => orderService.list(signal),
-  });
-}
-
-export function useOrderDetail(id: string) {
-  return useQuery({
-    queryKey: orderKeys.detail(id),
-    queryFn: ({ signal }) => orderService.detail(id, signal),
-    enabled: Boolean(id),
-  });
-}
-
-export function useCancelOrder(id: string) {
+export function usePlaceOrder() {
   const queryClient = useQueryClient();
-  const detailKey = orderKeys.detail(id);
-  const listKey = orderKeys.list();
 
   return useMutation({
-    mutationFn: (reason: string) => orderService.cancel(id, reason),
-    onSuccess: async (order) => {
-      await queryClient.cancelQueries({ queryKey: detailKey, exact: true });
-      queryClient.setQueryData(detailKey, order);
-      await queryClient.invalidateQueries({ queryKey: listKey, exact: true });
+    mutationFn: (payload: PlaceOrderPayload) =>
+      orderService.placeOrder(payload),
+    onSuccess: (placedOrder) => {
+      placedOrderStorage.save(placedOrder);
+      guestCartTokenStorage.clear();
+      queryClient.setQueryData(['cart', 'customer'], EMPTY_CART);
+      queryClient.setQueryData(['cart', 'guest'], EMPTY_CART);
+      queryClient.invalidateQueries({ queryKey: ['cart'] });
+      queryClient.invalidateQueries({ queryKey: orderKeys.all });
     },
+  });
+}
+
+export function useMyOrders() {
+  return useQuery({
+    queryKey: orderKeys.list(),
+    queryFn: ({ signal }) => orderService.getMyOrders(signal),
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+export function useOrderDetail(orderId: string | undefined) {
+  return useQuery({
+    queryKey: orderKeys.detail(orderId || ''),
+    queryFn: ({ signal }) => orderService.getMyOrderDetail(orderId!, signal),
+    enabled: Boolean(orderId),
+    staleTime: 1000 * 30,
+    retry: 1,
+  });
+}
+
+export function useCancelOrder() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      orderId,
+      payload,
+    }: {
+      orderId: string;
+      payload: CancelOrderPayload;
+    }) => orderService.cancelMyOrder(orderId, payload),
+    onSuccess: (updatedOrder) => {
+      queryClient.setQueryData(orderKeys.detail(updatedOrder.id), updatedOrder);
+      queryClient.invalidateQueries({ queryKey: orderKeys.list() });
+    },
+  });
+}
+
+export function useShipmentTracking(trackingCode: string) {
+  const normalized = trackingCode.trim();
+  return useQuery({
+    queryKey: orderKeys.tracking(normalized),
+    queryFn: ({ signal }) => orderService.trackShipment(normalized, signal),
+    enabled: Boolean(normalized),
+    retry: false,
   });
 }

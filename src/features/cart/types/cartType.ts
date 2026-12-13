@@ -1,16 +1,24 @@
+import type { ProductAttributeDetail } from '../../product/types/product';
+
+export interface CartVariantSummary {
+  variantId: string;
+  sku: string;
+  productId: string;
+  productName: string;
+  productSlug: string;
+  imageUrl: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  attributes: ProductAttributeDetail[];
+  availableStock: number;
+  purchasable: boolean;
+}
+
 export interface CartItem {
   id: string;
   quantity: number;
   lineTotal: number;
-  variant: {
-    variantId: string;
-    productName: string;
-    productSlug: string;
-    imageUrl: string | null;
-    attributes: { attributeName: string; value: string }[];
-    availableStock: number;
-    purchasable: boolean;
-  };
+  variant: CartVariantSummary;
 }
 
 export interface Cart {
@@ -20,3 +28,20 @@ export interface Cart {
   itemCount: number;
   subtotal: number;
 }
+
+export interface AddCartItemPayload {
+  variantId: string;
+  quantity: number;
+}
+
+export interface UpdateCartItemPayload {
+  quantity: number;
+}
+
+export const EMPTY_CART: Cart = {
+  id: null,
+  guestToken: null,
+  items: [],
+  itemCount: 0,
+  subtotal: 0,
+};

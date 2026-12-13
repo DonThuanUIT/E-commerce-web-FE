@@ -6,72 +6,86 @@ import {
 } from '@tanstack/react-query';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import { cartService } from '../services/cartService';
-import type { Cart } from '../types/cartType';
-import { guestCartTokenStorage } from '../utils/guestCartTokenStorage';
+import {
+  EMPTY_CART,
+  type AddCartItemPayload,
+  type Cart,
+  type UpdateCartItemPayload,
+} from '../types/cartType';
 
-export const guestCartKey = ['cart', 'guest'] as const;
-const customerCartKey = (id: string) => ['cart', 'customer', id] as const;
+export const CART_QUERY_KEY = ['cart'] as const;
 
-export function customerCartQuery(id: string) {
+export const GUEST_CART_QUERY_KEY = [...CART_QUERY_KEY, 'guest'] as const;
+
+export function cartQueryOptions(customerId?: string) {
   return queryOptions({
-    queryKey: customerCartKey(id),
-    queryFn: ({ signal }) => cartService.get(null, signal),
+    queryKey: customerId
+      ? ([...CART_QUERY_KEY, 'customer', customerId] as const)
+      : GUEST_CART_QUERY_KEY,
+    queryFn: ({ signal }) => cartService.getCart(signal),
+    staleTime: 1000 * 30,
+    retry: 1,
   });
-}
-
-function useCartIdentity() {
-  return customerTokenStorage.getAccessToken()
-    ? (customerTokenStorage.getCustomerProfile()?.id ?? 'signed-in')
-    : null;
 }
 
 export function useCart() {
-  const customerId = useCartIdentity();
-  return useQuery({
-    queryKey: customerId ? customerCartKey(customerId) : guestCartKey,
-    queryFn: ({ signal }) =>
-      cartService.get(customerId ? null : guestCartTokenStorage.get(), signal),
-  });
-}
-
-export function useCartMutations() {
   const queryClient = useQueryClient();
-  const customerId = useCartIdentity();
-  const queryKey = customerId ? customerCartKey(customerId) : guestCartKey;
-  const getGuestToken = () => (customerId ? null : guestCartTokenStorage.get());
-  const scope = { id: queryKey.join(':') };
-  const onSuccess = async (cart: Cart) => {
-    if (
-      !customerId &&
-      cart.guestToken &&
-      !customerTokenStorage.getAccessToken()
-    ) {
-      guestCartTokenStorage.set(cart.guestToken);
-    }
-    await queryClient.cancelQueries({ queryKey, exact: true });
-    queryClient.setQueryData(queryKey, cart);
+  const customerId = customerTokenStorage.getAccessToken()
+    ? (customerTokenStorage.getCustomerProfile()?.id ?? 'signed-in')
+    : undefined;
+  const options = cartQueryOptions(customerId);
+  const query = useQuery(options);
+  const scope = { id: options.queryKey.join(':') };
+
+  const syncCartCache = async (updatedCart: Cart) => {
+    await queryClient.cancelQueries({
+      queryKey: options.queryKey,
+      exact: true,
+    });
+    queryClient.setQueryData(options.queryKey, updatedCart);
   };
-  const add = useMutation({
+
+  const addMutation = useMutation({
     scope,
-    onSuccess,
+    mutationFn: (payload: AddCartItemPayload) => cartService.addItem(payload),
+    onSuccess: syncCartCache,
+  });
+
+  const updateMutation = useMutation({
+    scope,
     mutationFn: ({
-      variantId,
-      quantity,
+      itemId,
+      payload,
     }: {
-      variantId: string;
-      quantity: number;
-    }) => cartService.add(variantId, quantity, getGuestToken()),
+      itemId: string;
+      payload: UpdateCartItemPayload;
+    }) => cartService.updateItemQuantity(itemId, payload),
+    onSuccess: syncCartCache,
   });
-  const update = useMutation({
+
+  const removeMutation = useMutation({
     scope,
-    onSuccess,
-    mutationFn: ({ id, quantity }: { id: string; quantity: number }) =>
-      cartService.update(id, quantity, getGuestToken()),
+    mutationFn: (itemId: string) => cartService.removeItem(itemId),
+    onSuccess: syncCartCache,
   });
-  const remove = useMutation({
-    scope,
-    onSuccess,
-    mutationFn: (id: string) => cartService.remove(id, getGuestToken()),
-  });
-  return { add, update, remove };
+
+  const cart = query.data ?? EMPTY_CART;
+
+  return {
+    cart,
+    items: cart.items,
+    itemCount: cart.itemCount,
+    subtotal: cart.subtotal,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.error,
+    refetch: query.refetch,
+    addItem: addMutation.mutateAsync,
+    isAdding: addMutation.isPending,
+    updateQuantity: (itemId: string, quantity: number) =>
+      updateMutation.mutateAsync({ itemId, payload: { quantity } }),
+    isUpdating: updateMutation.isPending,
+    removeItem: removeMutation.mutateAsync,
+    isRemoving: removeMutation.isPending,
+  };
 }

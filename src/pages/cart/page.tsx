@@ -1,5 +1,16 @@
-import { ShoppingCart } from '../../features/cart';
+import React from 'react';
+import { ShoppingCartView } from '../../features/cart';
+import { StorefrontLayout } from '../../shared/layouts/StorefrontLayout';
 
-export function CartPage() {
-  return <ShoppingCart />;
-}
+/**
+ * Shopping Cart page accessible to both guests and signed-in customers (US-12, US-13).
+ */
+const CartPage: React.FC = () => {
+  return (
+    <StorefrontLayout>
+      <ShoppingCartView />
+    </StorefrontLayout>
+  );
+};
+
+export default CartPage;

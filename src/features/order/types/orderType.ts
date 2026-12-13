@@ -4,9 +4,15 @@ export interface OrderStatusInfo {
   name: string;
 }
 
-export interface OrderItem {
+export interface OrderPaymentStatusInfo {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export interface OrderItemSummary {
   id: string;
-  variantId: string | null;
+  variantId: string;
   productName: string;
   sku: string;
   attributesSummary: string | null;
@@ -16,35 +22,93 @@ export interface OrderItem {
   lineTotal: number;
 }
 
-interface OrderHeader {
+export interface OrderRecipient {
+  name: string;
+  phone: string;
+  address: string;
+  note: string | null;
+}
+
+export interface OrderPricing {
+  subtotal: number;
+  discountTotal: number;
+  shippingFee: number;
+  grandTotal: number;
+  couponCode: string | null;
+}
+
+export interface OrderDetail {
   id: string;
   orderCode: string;
   status: OrderStatusInfo;
-  paymentStatus: OrderStatusInfo;
+  paymentStatus: OrderPaymentStatusInfo;
+  recipient: OrderRecipient;
+  pricing: OrderPricing;
   placedAt: string;
-}
-
-export interface OrderSummary extends OrderHeader {
-  grandTotal: number;
-  totalItems: number;
-  firstItem: OrderItem | null;
-}
-
-export interface OrderDetail extends OrderHeader {
-  recipient: {
-    name: string;
-    phone: string;
-    address: string;
-    note: string | null;
-  };
-  pricing: {
-    subtotal: number;
-    discountTotal: number;
-    shippingFee: number;
-    grandTotal: number;
-    couponCode: string | null;
-  };
   cancelledAt: string | null;
   cancelReason: string | null;
-  items: OrderItem[];
+  items: OrderItemSummary[];
+}
+
+export interface OrderSummary {
+  id: string;
+  orderCode: string;
+  status: OrderStatusInfo;
+  paymentStatus: OrderPaymentStatusInfo;
+  placedAt: string;
+  grandTotal: number;
+  totalItems: number;
+  firstItem: OrderItemSummary | null;
+}
+
+export interface PlacedOrder {
+  order: OrderDetail;
+  reservationExpiresAt: string;
+}
+
+export interface PlaceOrderPayload {
+  recipientName: string;
+  phone: string;
+  address: string;
+  note?: string;
+  guestEmail?: string;
+}
+
+export interface CancelOrderPayload {
+  reason: string;
+}
+
+export interface ShipmentInfo {
+  id: string;
+  orderId: string;
+  carrierId: string;
+  carrierName: string;
+  carrierCode: string;
+  trackingCode: string;
+  status: number;
+  statusName: string;
+  shippingFeeActual: number | null;
+  packedBy: string | null;
+  packedAt: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  trackingUrl: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ShipmentTrackingEvent {
+  id: string;
+  shipmentId: string;
+  status: number;
+  statusName: string;
+  location: string | null;
+  description: string | null;
+  occurredAt: string;
+  createdAt: string;
+}
+
+export interface ShipmentTrackingTimeline {
+  shipment: ShipmentInfo;
+  events: ShipmentTrackingEvent[];
 }

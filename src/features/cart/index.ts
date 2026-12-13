@@ -1,7 +1,5 @@
-export { ShoppingCart } from './components/shoppingCart';
-export {
-  customerCartQuery,
-  guestCartKey,
-  useCartMutations,
-} from './hooks/useCart';
-export { guestCartTokenStorage } from './utils/guestCartTokenStorage';
+export * from './types/cartType';
+export * from './utils/guestCartTokenStorage';
+export * from './services/cartService';
+export * from './hooks/useCart';
+export * from './components/ShoppingCartView';

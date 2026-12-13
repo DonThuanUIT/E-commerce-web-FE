@@ -1,10 +1,15 @@
 import { CustomerProtectedRoute } from '../../../features/auth';
-import { OrderHistory } from '../../../features/order';
+import { OrderHistoryView } from '../../../features/order';
+import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 
-export function AccountOrdersPage() {
+const AccountOrdersPage = () => {
   return (
     <CustomerProtectedRoute>
-      <OrderHistory />
+      <AccountLayout>
+        <OrderHistoryView />
+      </AccountLayout>
     </CustomerProtectedRoute>
   );
-}
+};
+
+export default AccountOrdersPage;

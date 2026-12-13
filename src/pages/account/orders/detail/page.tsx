@@ -1,12 +1,15 @@
-import { useParams } from 'react-router-dom';
 import { CustomerProtectedRoute } from '../../../../features/auth';
-import { CustomerOrderDetail } from '../../../../features/order';
+import { OrderDetailView } from '../../../../features/order';
+import { AccountLayout } from '../../../../shared/layouts/AccountLayout';
 
-export function AccountOrderDetailPage() {
-  const { orderId } = useParams();
+const AccountOrderDetailPage = () => {
   return (
     <CustomerProtectedRoute>
-      {orderId && <CustomerOrderDetail orderId={orderId} />}
+      <AccountLayout>
+        <OrderDetailView />
+      </AccountLayout>
     </CustomerProtectedRoute>
   );
-}
+};
+
+export default AccountOrderDetailPage;

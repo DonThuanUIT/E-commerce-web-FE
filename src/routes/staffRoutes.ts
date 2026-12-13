@@ -1,5 +1,9 @@
 import React from 'react';
 import type { RouteObject } from 'react-router-dom';
+import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
+import { AdminCustomersPage } from '../pages/admin/customers/page';
+import { AdminOrdersPage } from '../pages/admin/orders/page';
+import { AdminOrderDetailPage } from '../pages/admin/orders/detail/page';
 import { StaffAdminPage } from '../pages/admin/staff/page';
 import { CouponAdminPage } from '../pages/admin/marketing/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
@@ -42,7 +46,11 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/orders',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminOrdersPage),
+  },
+  {
+    path: '/admin/orders/:orderId',
+    element: React.createElement(AdminOrderDetailPage),
   },
   {
     path: '/admin/returns',
@@ -50,7 +58,11 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/customers',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminCustomersPage),
+  },
+  {
+    path: '/admin/customers/:customerId',
+    element: React.createElement(AdminCustomerDetailPage),
   },
   {
     path: '/admin/marketing',

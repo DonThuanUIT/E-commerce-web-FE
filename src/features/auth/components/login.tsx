@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Headphones } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  customerCartQuery,
-  guestCartKey,
-  guestCartTokenStorage,
-} from '../../cart';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Headphones } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import {
+  cartQueryOptions,
+  GUEST_CART_QUERY_KEY,
+} from '../../cart/hooks/useCart';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { EditorialHero } from './editorialHero';
@@ -37,29 +37,32 @@ const Login: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const guestToken = guestCartTokenStorage.get();
+      const guestToken = guestCartTokenStorage.getToken();
       const session = await authService.login(
-        {
-          email: email.trim(),
-          password,
-        },
+        { email: email.trim(), password },
         undefined,
         guestToken,
       );
       customerTokenStorage.setSession(session.accessToken, session.customer);
-      if (guestToken) guestCartTokenStorage.clear(guestToken);
-      queryClient.removeQueries({ queryKey: guestCartKey, exact: true });
-      const cartQuery = customerCartQuery(session.customer.id);
+      if (guestToken && guestCartTokenStorage.getToken() === guestToken) {
+        guestCartTokenStorage.clear();
+      }
+      queryClient.removeQueries({
+        queryKey: GUEST_CART_QUERY_KEY,
+        exact: true,
+      });
+      const customerCart = cartQueryOptions(session.customer.id);
       await queryClient.invalidateQueries({
-        queryKey: cartQuery.queryKey,
+        queryKey: customerCart.queryKey,
         refetchType: 'none',
       });
-      void queryClient.prefetchQuery(cartQuery);
+      void queryClient.prefetchQuery(customerCart);
       const rawRedirect = searchParams.get('redirect');
       const target =
         rawRedirect &&
         rawRedirect.startsWith('/') &&
-        !rawRedirect.startsWith('//')
+        !rawRedirect.startsWith('//') &&
+        !rawRedirect.includes('\\')
           ? rawRedirect
           : '/';
       navigate(target, { replace: true });

@@ -1,10 +1,13 @@
 import { AddressBook } from '../../../features/address';
 import { CustomerProtectedRoute } from '../../../features/auth';
+import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 
 const AddressesPage = () => {
   return (
     <CustomerProtectedRoute>
-      <AddressBook />
+      <AccountLayout>
+        <AddressBook />
+      </AccountLayout>
     </CustomerProtectedRoute>
   );
 };

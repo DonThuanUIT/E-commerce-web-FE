@@ -1,5 +1,6 @@
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import type {
   CustomerSessionResponse,
   LoginUserRequest,
@@ -43,16 +44,16 @@ export const authService = {
   async login(
     request: LoginUserRequest,
     signal?: AbortSignal,
-    guestCartToken?: string | null,
+    guestCartToken = guestCartTokenStorage.getToken(),
   ): Promise<CustomerSessionResponse> {
     const response = await axiosInstance.post<
       ApiResponse<CustomerSessionResponse>
     >('/v1/auth/login', request, {
       signal,
       withCredentials: true,
-      ...(guestCartToken && {
-        headers: { 'X-Guest-Cart-Token': guestCartToken },
-      }),
+      headers: guestCartToken
+        ? { 'X-Guest-Cart-Token': guestCartToken }
+        : undefined,
     });
 
     if (response.data && response.data.success && response.data.data) {
