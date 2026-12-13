@@ -9,8 +9,10 @@ export const orderKeys = {
   all: ['orders'] as const,
   list: () => [...orderKeys.all, 'list'] as const,
   detail: (orderId: string) => [...orderKeys.all, 'detail', orderId] as const,
+  orderTracking: (orderId: string) =>
+    [...orderKeys.all, 'tracking', orderId] as const,
   tracking: (trackingCode: string) =>
-    ['shipment-tracking', trackingCode] as const,
+    ['shipment-tracking', trackingCode.trim().toUpperCase()] as const,
 };
 
 export function usePlaceOrder() {
@@ -74,5 +76,15 @@ export function useShipmentTracking(trackingCode: string) {
     queryFn: ({ signal }) => orderService.trackShipment(normalized, signal),
     enabled: Boolean(normalized),
     retry: false,
+  });
+}
+
+export function useOrderTracking(orderId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: orderKeys.orderTracking(orderId || ''),
+    queryFn: ({ signal }) => orderService.getMyOrderTracking(orderId!, signal),
+    enabled: Boolean(orderId) && enabled,
+    staleTime: 1000 * 30,
+    retry: 1,
   });
 }
