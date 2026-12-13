@@ -1,6 +1,7 @@
 export * from './types/orderType';
 export * from './utils/orderValidation';
 export * from './utils/placedOrderStorage';
+export * from './utils/shipmentStatus';
 export * from './services/orderService';
 export * from './hooks/useOrders';
 export * from './components/CheckoutView';
@@ -8,4 +9,5 @@ export * from './components/OrderSuccessView';
 export * from './components/CancelOrderModal';
 export * from './components/OrderHistoryView';
 export * from './components/OrderDetailView';
+export * from './components/ShipmentTimelinePanel';
 export * from './components/ShipmentTrackingView';
