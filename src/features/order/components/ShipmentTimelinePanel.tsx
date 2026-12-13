@@ -16,6 +16,7 @@ import {
   SHIPMENT_TIMELINE_MILESTONES,
   getShipmentStatusLabel,
   getShipmentStepIndex,
+  isSafeExternalUrl,
   isTerminalNegativeShipmentStatus,
   normalizeShipmentStatusCode,
   sortTrackingEventsDesc,
@@ -131,17 +132,18 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
             </Link>
           )}
 
-          {showExternalCarrierLink && shipment.trackingUrl && (
-            <a
-              href={shipment.trackingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black transition hover:border-black"
-            >
-              <span>Trang ĐVVC</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          )}
+          {showExternalCarrierLink &&
+            isSafeExternalUrl(shipment.trackingUrl) && (
+              <a
+                href={shipment.trackingUrl!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black transition hover:border-black"
+              >
+                <span>Trang ĐVVC</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
         </div>
       </div>
 

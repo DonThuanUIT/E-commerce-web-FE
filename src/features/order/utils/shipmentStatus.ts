@@ -120,3 +120,7 @@ export function sortTrackingEventsDesc(
     return safeBCreated - safeACreated;
   });
 }
+
+export function isSafeExternalUrl(url?: string | null): boolean {
+  return Boolean(url && /^https?:\/\//i.test(url.trim()));
+}

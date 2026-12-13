@@ -9,6 +9,7 @@ import {
 import {
   getShipmentStatusLabel,
   getShipmentStepIndex,
+  isSafeExternalUrl,
   isTerminalNegativeShipmentStatus,
   normalizeShipmentStatusCode,
   sortTrackingEventsDesc,
@@ -323,6 +324,14 @@ test('shipmentStatus helpers normalize statuses, map Vietnamese labels, and sort
   assert.equal(getShipmentStepIndex(5, 'CANCELLED'), -1);
   assert.equal(isTerminalNegativeShipmentStatus(5, 'CANCELLED'), true);
   assert.equal(isTerminalNegativeShipmentStatus(7, 'IN_TRANSIT'), false);
+  assert.equal(
+    isSafeExternalUrl('https://donhang.ghn.vn/?order_code=GHN-1'),
+    true,
+  );
+  assert.equal(isSafeExternalUrl('http://localhost:8080/track'), true);
+  assert.equal(isSafeExternalUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeExternalUrl(''), false);
+  assert.equal(isSafeExternalUrl(null), false);
 
   const rawEvents = [
     {

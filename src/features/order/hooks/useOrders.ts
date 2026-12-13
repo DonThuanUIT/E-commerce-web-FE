@@ -64,6 +64,9 @@ export function useCancelOrder() {
     }) => orderService.cancelMyOrder(orderId, payload),
     onSuccess: (updatedOrder) => {
       queryClient.setQueryData(orderKeys.detail(updatedOrder.id), updatedOrder);
+      queryClient.invalidateQueries({
+        queryKey: orderKeys.orderTracking(updatedOrder.id),
+      });
       queryClient.invalidateQueries({ queryKey: orderKeys.list() });
     },
   });
