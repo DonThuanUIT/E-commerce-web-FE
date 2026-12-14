@@ -1004,8 +1004,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           </button>
 
           <p className="text-[11px] leading-relaxed text-[#71717a]">
-            Điều kiện áp dụng: đơn hàng ở trạng thái Đã giao / Hoàn tất trong
-            vòng 14 ngày gần nhất và sản phẩm chưa vượt quá số lượng đã mua.
+            Điều kiện áp dụng: đơn hàng ở trạng thái Đã giao (DELIVERED) trong
+            thời hạn đổi trả (chưa tự động hoàn tất) và sản phẩm chưa vượt quá
+            số lượng đã mua.
           </p>
         </div>
       </aside>
