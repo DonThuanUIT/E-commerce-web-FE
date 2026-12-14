@@ -4,6 +4,16 @@ export const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const HTTP_URL_REGEX = /^https?:\/\/\S+$/i;
+export const RETURN_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const RETURN_IMAGE_LIMIT = 6;
+export const RETURN_IMAGE_BYTES_LIMIT = 2 * 1024 * 1024;
+
+const IMAGE_DATA_URL_REGEX =
+  /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/i;
+
+export function isReturnEvidenceUrl(value: string): boolean {
+  return HTTP_URL_REGEX.test(value) || IMAGE_DATA_URL_REGEX.test(value);
+}
 
 export interface ReturnFormItemDraft {
   orderItemId: string;
@@ -163,11 +173,12 @@ export function validateReturnForm(
     .filter(Boolean);
 
   if (cleanedImageUrls.length === 0) {
+    errors.imageUrls = 'Vui lòng thêm ít nhất một ảnh bằng chứng.';
+  } else if (cleanedImageUrls.length > RETURN_IMAGE_LIMIT) {
+    errors.imageUrls = `Chỉ được gửi tối đa ${RETURN_IMAGE_LIMIT} ảnh bằng chứng.`;
+  } else if (cleanedImageUrls.some((url) => !isReturnEvidenceUrl(url))) {
     errors.imageUrls =
-      'Vui lòng cung cấp ít nhất một đường dẫn ảnh bằng chứng.';
-  } else if (cleanedImageUrls.some((url) => !HTTP_URL_REGEX.test(url))) {
-    errors.imageUrls =
-      'Mỗi ảnh bằng chứng phải là URL hợp lệ bắt đầu bằng http:// hoặc https://.';
+      'Hãy chọn ảnh JPEG, PNG, WebP hoặc nhập đường dẫn bắt đầu bằng http:// hoặc https://.';
   }
 
   const estimate =
