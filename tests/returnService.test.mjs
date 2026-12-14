@@ -4,6 +4,7 @@ import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import {
   computeExchangeFinancialEstimate,
+  isReturnEvidenceUrl,
   validateReturnForm,
 } from '../src/features/returns/utils/returnValidation.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
@@ -26,6 +27,31 @@ function jsonResponse(config, data, status = 200) {
 
 const VALID_UUID_1 = '11111111-1111-4111-8111-111111111111';
 const VALID_UUID_2 = '22222222-2222-4222-8222-222222222222';
+
+test('validateReturnForm accepts image files and existing links together', () => {
+  const uploaded = 'data:image/png;base64,iVBORw0KGgo=';
+  const validation = validateReturnForm({
+    orderId: VALID_UUID_1,
+    type: 'REFUND',
+    reasonCategory: 'DEFECTIVE',
+    items: [{ orderItemId: 'item-1', quantity: 1, maxQuantity: 1 }],
+    imageUrls: [uploaded, 'https://example.com/proof.jpg'],
+    bankName: 'Vietcombank',
+    bankAccountNumber: '0123456789',
+    bankAccountHolder: 'NGUYEN VAN A',
+  });
+
+  assert.equal(validation.valid, true);
+  assert.deepEqual(validation.cleanedImageUrls, [
+    uploaded,
+    'https://example.com/proof.jpg',
+  ]);
+  assert.equal(
+    isReturnEvidenceUrl('data:image/svg+xml;base64,PHN2Zz4='),
+    false,
+  );
+  assert.equal(isReturnEvidenceUrl('blob:http://localhost/image'), false);
+});
 
 test('validateReturnForm enforces bank details for REFUND and proof image URLs', () => {
   const invalid = validateReturnForm({

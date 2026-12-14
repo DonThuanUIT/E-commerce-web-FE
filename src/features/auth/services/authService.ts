@@ -60,8 +60,8 @@ export const authService = {
   async login(
     request: LoginUserRequest,
     signal?: AbortSignal,
+    guestCartToken = guestCartTokenStorage.getToken(),
   ): Promise<CustomerSessionResponse> {
-    const guestCartToken = guestCartTokenStorage.getToken();
     const response = await axiosInstance.post<
       ApiResponse<CustomerSessionResponse>
     >('/v1/auth/login', request, {

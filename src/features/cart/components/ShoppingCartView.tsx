@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Tag,
   Trash2,
   Truck,
 } from 'lucide-react';
@@ -42,8 +41,6 @@ export const ShoppingCartView: React.FC = () => {
 
   const [pendingItemId, setPendingItemId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [couponCode, setCouponCode] = useState('');
-  const [couponNotice, setCouponNotice] = useState<string | null>(null);
 
   const hasValidPurchasableItems = items.some(
     (item) =>
@@ -92,14 +89,6 @@ export const ShoppingCartView: React.FC = () => {
     } finally {
       setPendingItemId(null);
     }
-  };
-
-  const handleCouponPreview = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!couponCode.trim()) return;
-    setCouponNotice(
-      'Tính năng áp dụng mã giảm giá khi đặt hàng sẽ được mở khóa ở bản cập nhật US-17.',
-    );
   };
 
   if (isLoading) {
@@ -360,32 +349,6 @@ export const ShoppingCartView: React.FC = () => {
                   VND
                 </span>
               </div>
-
-              {/* Coupon Preview Form (US-17 placeholder notice) */}
-              <form onSubmit={handleCouponPreview} className="space-y-2">
-                <label className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-                  <Tag className="h-3 w-3" />
-                  <span>Mã giảm giá</span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={couponCode}
-                    onChange={(e) => setCouponCode(e.target.value)}
-                    placeholder="Nhập mã ưu đãi..."
-                    className="h-10 flex-1 rounded-md border border-[#eaeaea] bg-white px-3 text-xs text-[#333333] focus:border-black focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="h-10 cursor-pointer rounded-md border border-[#eaeaea] bg-white px-4 text-xs font-semibold text-black uppercase transition hover:border-black"
-                  >
-                    Áp dụng
-                  </button>
-                </div>
-                {couponNotice && (
-                  <p className="text-[11px] text-[#71717a]">{couponNotice}</p>
-                )}
-              </form>
 
               <div className="space-y-2.5 border-t border-[#eaeaea] pt-4 text-xs">
                 <div className="flex justify-between text-[#71717a]">

@@ -14,6 +14,7 @@ import {
   RETURN_REFUND_STATUS_LABELS,
   type ReturnRequestSummary,
 } from '../types/returnType';
+import { HTTP_URL_REGEX, isReturnEvidenceUrl } from '../utils/returnValidation';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
@@ -496,21 +497,26 @@ export const ReturnListView: React.FC = () => {
                       Ảnh bằng chứng đã gửi ({detail.imageUrls.length})
                     </h3>
                     <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                      {detail.imageUrls.map((url, idx) => (
-                        <a
-                          key={`${url}-${idx}`}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="group block overflow-hidden rounded border border-[#eaeaea] bg-[#fafafa]"
-                        >
-                          <img
-                            src={url}
-                            alt={`Proof ${idx + 1}`}
-                            className="aspect-square w-full object-cover transition group-hover:scale-105"
-                          />
-                        </a>
-                      ))}
+                      {detail.imageUrls
+                        .filter(isReturnEvidenceUrl)
+                        .map((url, idx) => (
+                          <a
+                            key={`${url}-${idx}`}
+                            href={url}
+                            target={
+                              HTTP_URL_REGEX.test(url) ? '_blank' : undefined
+                            }
+                            download={HTTP_URL_REGEX.test(url) ? undefined : ''}
+                            rel="noreferrer"
+                            className="group block overflow-hidden rounded border border-[#eaeaea] bg-[#fafafa]"
+                          >
+                            <img
+                              src={url}
+                              alt={`Ảnh bằng chứng ${idx + 1}`}
+                              className="aspect-square w-full object-cover transition group-hover:scale-105"
+                            />
+                          </a>
+                        ))}
                     </div>
                   </div>
                 )}

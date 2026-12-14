@@ -27,5 +27,8 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   if (permissions.includes('audit:read')) {
     return '/admin/audit-logs';
   }
+  if (permissions.includes('coupon:write')) {
+    return '/admin/marketing';
+  }
   return '/admin/overview';
 }

@@ -3,6 +3,10 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Headphones } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import {
+  cartQueryOptions,
+  GUEST_CART_QUERY_KEY,
+} from '../../cart/hooks/useCart';
 import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
@@ -33,16 +37,34 @@ const Login: React.FC = () => {
 
     setIsSubmitting(true);
     try {
-      const session = await authService.login({
-        email: email.trim(),
-        password,
-      });
+      const guestToken = guestCartTokenStorage.getToken();
+      const session = await authService.login(
+        { email: email.trim(), password },
+        undefined,
+        guestToken,
+      );
       customerTokenStorage.setSession(session.accessToken, session.customer);
-      guestCartTokenStorage.clear();
-      await queryClient.invalidateQueries({ queryKey: ['cart'] });
+      if (guestToken && guestCartTokenStorage.getToken() === guestToken) {
+        guestCartTokenStorage.clear();
+      }
+      queryClient.removeQueries({
+        queryKey: GUEST_CART_QUERY_KEY,
+        exact: true,
+      });
+      const customerCart = cartQueryOptions(session.customer.id);
+      await queryClient.invalidateQueries({
+        queryKey: customerCart.queryKey,
+        refetchType: 'none',
+      });
+      void queryClient.prefetchQuery(customerCart);
       const rawRedirect = searchParams.get('redirect');
       const target =
-        rawRedirect && rawRedirect.startsWith('/') ? rawRedirect : '/';
+        rawRedirect &&
+        rawRedirect.startsWith('/') &&
+        !rawRedirect.startsWith('//') &&
+        !rawRedirect.includes('\\')
+          ? rawRedirect
+          : '/';
       navigate(target, { replace: true });
     } catch (err) {
       if (err instanceof ApiRequestError) {

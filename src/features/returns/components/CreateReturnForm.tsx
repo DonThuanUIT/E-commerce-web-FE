@@ -35,6 +35,10 @@ import {
 } from '../types/returnType';
 import {
   computeExchangeFinancialEstimate,
+  isReturnEvidenceUrl,
+  RETURN_IMAGE_BYTES_LIMIT,
+  RETURN_IMAGE_LIMIT,
+  RETURN_IMAGE_TYPES,
   validateReturnForm,
   type ReturnFormValidationErrors,
 } from '../utils/returnValidation';
@@ -273,7 +277,12 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
   >(null);
   const [reasonCategory, setReasonCategory] = useState('DEFECTIVE');
   const [customerNote, setCustomerNote] = useState('');
-  const [imageUrls, setImageUrls] = useState<string[]>(['']);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<
+    { name: string; size: number; url: string }[]
+  >([]);
+  const [readingImages, setReadingImages] = useState(false);
+  const [imageFileError, setImageFileError] = useState('');
   const [bankName, setBankName] = useState('');
   const [bankAccountNumber, setBankAccountNumber] = useState('');
   const [bankAccountHolder, setBankAccountHolder] = useState('');
@@ -341,17 +350,93 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
   };
 
   const handleAddImageField = () => {
-    setImageUrls((prev) => (prev.length >= 6 ? prev : [...prev, '']));
+    if (imageUrls.length + imageFiles.length < RETURN_IMAGE_LIMIT) {
+      setImageUrls((prev) => [...prev, '']);
+    }
   };
 
   const handleRemoveImageField = (index: number) => {
-    setImageUrls((prev) =>
-      prev.length <= 1 ? [''] : prev.filter((_, idx) => idx !== index),
+    setImageUrls((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleImageFiles = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (!files.length) return;
+
+    setImageFileError('');
+    if (
+      imageFiles.length + imageUrls.length + files.length >
+      RETURN_IMAGE_LIMIT
+    ) {
+      setImageFileError(`Chỉ được đính kèm tối đa ${RETURN_IMAGE_LIMIT} ảnh.`);
+      return;
+    }
+    if (
+      files.some(
+        (file) => !RETURN_IMAGE_TYPES.includes(file.type) || file.size === 0,
+      )
+    ) {
+      setImageFileError('Vui lòng chọn ảnh JPEG, PNG hoặc WebP.');
+      return;
+    }
+    const bytes = [...imageFiles, ...files].reduce(
+      (sum, file) => sum + file.size,
+      0,
     );
+    if (bytes > RETURN_IMAGE_BYTES_LIMIT) {
+      setImageFileError(
+        'Tổng dung lượng ảnh chọn từ thiết bị không được vượt quá 2 MB.',
+      );
+      return;
+    }
+
+    setReadingImages(true);
+    try {
+      const selected = await Promise.all(
+        files.map(
+          (file) =>
+            new Promise<{ name: string; size: number; url: string }>(
+              (resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (
+                    typeof reader.result === 'string' &&
+                    isReturnEvidenceUrl(reader.result)
+                  ) {
+                    resolve({
+                      name: file.name,
+                      size: file.size,
+                      url: reader.result,
+                    });
+                  } else {
+                    reject(new Error('Định dạng ảnh không được hỗ trợ.'));
+                  }
+                };
+                reader.onerror = reader.onabort = () =>
+                  reject(new Error('Không thể đọc ảnh.'));
+                reader.readAsDataURL(file);
+              },
+            ),
+        ),
+      );
+      setImageFiles((previous) => [...previous, ...selected]);
+      setValidationErrors((previous) => ({
+        ...previous,
+        imageUrls: undefined,
+      }));
+    } catch {
+      setImageFileError('Không thể đọc ảnh đã chọn. Vui lòng thử lại.');
+    } finally {
+      setReadingImages(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (readingImages || createMutation.isPending) return;
     setSubmitError(null);
 
     const validation = validateReturnForm({
@@ -368,7 +453,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         originalUnitPrice: orderItem.unitPrice,
         exchangeUnitPrice: draft.exchangeUnitPrice,
       })),
-      imageUrls,
+      imageUrls: [...imageFiles.map((file) => file.url), ...imageUrls],
       bankName,
       bankAccountNumber,
       bankAccountHolder,
@@ -750,39 +835,100 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-medium text-black">
-                Đường dẫn ảnh bằng chứng (http/https) *
-              </label>
+              <span className="text-xs font-medium text-black">
+                Ảnh bằng chứng *
+              </span>
               <button
                 type="button"
                 onClick={handleAddImageField}
+                disabled={
+                  readingImages ||
+                  imageFiles.length + imageUrls.length >= RETURN_IMAGE_LIMIT
+                }
                 className="inline-flex items-center gap-1 text-xs font-medium text-black underline underline-offset-4 hover:text-[#52525b]"
               >
-                <ImagePlus className="h-3.5 w-3.5" />
-                Thêm ảnh
+                Thêm đường dẫn ảnh
               </button>
             </div>
 
+            <label className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-[#eaeaea] p-3 text-xs font-medium text-black">
+              <ImagePlus className="h-4 w-4" aria-hidden="true" />
+              Chọn ảnh từ thư viện
+              <input
+                type="file"
+                accept={RETURN_IMAGE_TYPES.join(',')}
+                multiple
+                disabled={
+                  readingImages ||
+                  createMutation.isPending ||
+                  imageFiles.length + imageUrls.length >= RETURN_IMAGE_LIMIT
+                }
+                onChange={handleImageFiles}
+                className="min-w-0 max-w-full text-xs"
+              />
+            </label>
+            <p className="my-2 text-xs text-[#71717a]">
+              JPEG, PNG hoặc WebP · Tối đa 6 ảnh, tổng dung lượng tệp 2 MB.
+            </p>
+            {readingImages && (
+              <p role="status" className="text-xs">
+                Đang đọc ảnh…
+              </p>
+            )}
+            {imageFileError && (
+              <p role="alert" className="mb-2 text-xs text-rose-700">
+                {imageFileError}
+              </p>
+            )}
+            {imageFiles.length > 0 && (
+              <ul className="mb-3 flex flex-wrap gap-3">
+                {imageFiles.map((file, index) => (
+                  <li key={index} className="grid w-28 gap-1 text-xs">
+                    <img
+                      src={file.url}
+                      alt={file.name}
+                      className="h-20 w-full rounded border border-[#eaeaea] object-cover"
+                    />
+                    <span className="truncate" title={file.name}>
+                      {file.name}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Xóa ảnh ${file.name}`}
+                      disabled={readingImages || createMutation.isPending}
+                      className="w-fit text-rose-700 underline"
+                      onClick={() => {
+                        setImageFiles((previous) =>
+                          previous.filter((_, i) => i !== index),
+                        );
+                        setImageFileError('');
+                      }}
+                    >
+                      Xóa
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="space-y-2">
               {imageUrls.map((url, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <input
                     type="url"
+                    aria-label={`Đường dẫn ảnh ${idx + 1}`}
                     value={url}
                     onChange={(e) => handleImageChange(idx, e.target.value)}
                     placeholder="https://images.unsplash.com/..."
                     className="h-10 flex-1 rounded-md border border-[#eaeaea] px-3 text-xs text-black focus:border-black focus:outline-none"
                   />
-                  {imageUrls.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveImageField(idx)}
-                      aria-label="Xoá ảnh"
-                      className="flex h-10 w-10 items-center justify-center rounded-md border border-[#eaeaea] text-[#71717a] hover:border-rose-300 hover:text-rose-700"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveImageField(idx)}
+                    aria-label="Xoá ảnh"
+                    className="flex h-10 w-10 items-center justify-center rounded-md border border-[#eaeaea] text-[#71717a] hover:border-rose-300 hover:text-rose-700"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
                 </div>
               ))}
             </div>
@@ -992,7 +1138,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
           <button
             type="submit"
-            disabled={createMutation.isPending || !isOrderEligible}
+            disabled={
+              readingImages || createMutation.isPending || !isOrderEligible
+            }
             className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-black px-5 text-xs font-medium tracking-[0.08em] text-white uppercase transition hover:bg-[#222222] disabled:cursor-not-allowed disabled:bg-[#d4d4d8] disabled:text-[#71717a]"
           >
             {createMutation.isPending && (

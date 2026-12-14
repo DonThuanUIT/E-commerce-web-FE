@@ -102,8 +102,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'Marketing & Coupons',
       href: '/admin/marketing',
       icon: Tag,
-      permission: 'marketing:read',
-      ready: false,
+      permission: 'coupon:write',
+      ready: true,
     },
     {
       name: 'Staff & Roles',

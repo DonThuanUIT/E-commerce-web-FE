@@ -6,6 +6,7 @@ import { AdminCustomersPage } from '../pages/admin/customers/page';
 import { AdminOrdersPage } from '../pages/admin/orders/page';
 import { AdminOrderDetailPage } from '../pages/admin/orders/detail/page';
 import { StaffAdminPage } from '../pages/admin/staff/page';
+import { CouponAdminPage } from '../pages/admin/marketing/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
 import { StaffAdminLoginPage } from '../pages/admin/login/page';
 import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
@@ -66,7 +67,7 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/marketing',
-    element: React.createElement(PlaceholderAdminPage),
+    Component: CouponAdminPage,
   },
   {
     path: '/admin/settings',

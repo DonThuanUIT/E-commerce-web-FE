@@ -7,10 +7,33 @@ import type {
 } from '../types/adminOrderType';
 import { buildAdminOrderQueryParams } from '../utils/adminOrderQuery';
 
+export type AdminOrderAction = 'confirm' | 'start-packing';
+
 /**
  * Administrative Order Query API Service (`/api/v1/admin/orders`, US-47).
  */
 export const adminOrderService = {
+  async transitionOrder({
+    orderId,
+    action,
+  }: {
+    orderId: string;
+    action: AdminOrderAction;
+  }): Promise<AdminOrderDetail> {
+    const response = await staffAxios.post<ApiResponse<AdminOrderDetail>>(
+      `/v1/admin/orders/${encodeURIComponent(orderId)}/${action}`,
+    );
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message ||
+        'Không thể cập nhật trạng thái đơn hàng.',
+    );
+  },
+
   async getOrders(
     params: AdminOrderQueryParams = {},
     signal?: AbortSignal,

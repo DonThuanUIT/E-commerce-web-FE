@@ -19,7 +19,8 @@ import { useAddresses } from '../../address/hooks/useAddresses';
 import type { CustomerAddress } from '../../address/types/addressType';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import { useCart } from '../../cart';
-import { usePlaceOrder } from '../hooks/useOrders';
+import { useCouponPreview, usePlaceOrder } from '../hooks/useOrders';
+import type { CouponPricing } from '../types/orderType';
 import {
   validatePlaceOrderPayload,
   type CheckoutFieldErrors,
@@ -55,8 +56,25 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 }) => {
   const navigate = useNavigate();
   const sandbox = useSandboxEnabled();
-  const { items, itemCount, subtotal, isLoading: isCartLoading } = useCart();
+  const {
+    cart,
+    items,
+    itemCount,
+    subtotal,
+    isLoading: isCartLoading,
+  } = useCart();
   const placeOrderMutation = usePlaceOrder();
+  const couponPreview = useCouponPreview();
+  const cartSnapshot = JSON.stringify([
+    cart.id,
+    isAuthenticated,
+    items.map((item) => [
+      item.variant.variantId,
+      item.quantity,
+      item.lineTotal,
+      item.variant.purchasable,
+    ]),
+  ]);
 
   const [guestEmail, setGuestEmail] = useState('');
   const [recipientName, setRecipientName] = useState(
@@ -69,9 +87,45 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   const [note, setNote] = useState('');
   const [fieldErrors, setFieldErrors] = useState<CheckoutFieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    pricing: CouponPricing;
+    cartSnapshot: string;
+  } | null>(null);
+  const [couponNeedsRefresh, setCouponNeedsRefresh] = useState(false);
+
+  const couponStale = Boolean(
+    appliedCoupon &&
+    (appliedCoupon.cartSnapshot !== cartSnapshot || couponNeedsRefresh),
+  );
+  const couponPricing = couponStale ? undefined : appliedCoupon?.pricing;
+
+  const applyCoupon = async () => {
+    setCouponError(null);
+    try {
+      const pricing = await couponPreview.mutateAsync(couponCode);
+      setAppliedCoupon({ pricing, cartSnapshot });
+      setCouponCode(pricing.couponCode);
+      setCouponNeedsRefresh(false);
+    } catch (err) {
+      setCouponError(
+        err instanceof Error ? err.message : 'Không thể kiểm tra mã giảm giá.',
+      );
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponCode('');
+    setCouponError(null);
+    setCouponNeedsRefresh(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (couponPreview.isPending || couponStale || placeOrderMutation.isPending)
+      return;
     setSubmitError(null);
 
     const payload = {
@@ -80,6 +134,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       address: address.trim(),
       note: note.trim() || undefined,
       guestEmail: isAuthenticated ? undefined : guestEmail.trim(),
+      couponCode: couponPricing?.couponCode,
+      expectedGrandTotal: couponPricing?.grandTotal,
     };
 
     const validationErrors = validatePlaceOrderPayload(
@@ -99,8 +155,9 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
         state: { placedOrder },
       });
     } catch (err) {
-      if (err instanceof ApiRequestError) {
-        setSubmitError(err.message);
+      if (err instanceof ApiRequestError && err.code.startsWith('COUPON_')) {
+        setCouponNeedsRefresh(true);
+        setCouponError(err.message);
       } else if (err instanceof Error) {
         setSubmitError(err.message);
       } else {
@@ -512,16 +569,101 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           </div>
 
           <div className="space-y-2 border-t border-[#eaeaea] pt-4 text-xs">
+            <label
+              htmlFor="checkout-coupon"
+              className="font-semibold text-black"
+            >
+              Mã giảm giá
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <input
+                id="checkout-coupon"
+                value={couponCode}
+                maxLength={50}
+                disabled={
+                  Boolean(couponPricing) ||
+                  couponPreview.isPending ||
+                  placeOrderMutation.isPending
+                }
+                onChange={(event) => {
+                  setCouponCode(event.target.value);
+                  setCouponError(null);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter') return;
+                  event.preventDefault();
+                  if (
+                    couponCode.trim() &&
+                    !couponPricing &&
+                    !couponPreview.isPending
+                  )
+                    void applyCoupon();
+                }}
+                className="h-10 min-w-0 flex-1 rounded-md border border-[#eaeaea] px-3 text-black disabled:bg-[#fafafa]"
+              />
+              {!couponPricing && (
+                <button
+                  type="button"
+                  onClick={() => void applyCoupon()}
+                  disabled={
+                    !couponCode.trim() ||
+                    couponPreview.isPending ||
+                    placeOrderMutation.isPending
+                  }
+                  className="h-10 rounded-md border border-[#eaeaea] px-3 font-semibold text-black disabled:opacity-50"
+                >
+                  {couponPreview.isPending ? 'Đang kiểm tra…' : 'Áp dụng'}
+                </button>
+              )}
+              {appliedCoupon && (
+                <button
+                  type="button"
+                  onClick={removeCoupon}
+                  disabled={
+                    couponPreview.isPending || placeOrderMutation.isPending
+                  }
+                  className="h-10 rounded-md border border-[#eaeaea] px-3 font-semibold text-black disabled:opacity-50"
+                >
+                  Gỡ mã
+                </button>
+              )}
+            </div>
+            {couponError ? (
+              <p role="alert" className="text-red-700">
+                {couponError}
+              </p>
+            ) : couponStale ? (
+              <p role="status" className="text-[#71717a]">
+                Vui lòng áp dụng lại hoặc gỡ mã để tiếp tục.
+              </p>
+            ) : couponPricing ? (
+              <p role="status" className="text-emerald-700">
+                Đã áp dụng mã {couponPricing.couponCode}.
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2 border-t border-[#eaeaea] pt-4 text-xs">
             <div className="flex justify-between text-[#71717a]">
               <span>Tạm tính</span>
               <span className="font-medium text-[#333333]">
-                {formatVND(subtotal)}
+                {formatVND(couponPricing?.subtotal ?? subtotal)}
               </span>
             </div>
             <div className="flex justify-between text-[#71717a]">
               <span>Phí giao hàng tiêu chuẩn</span>
-              <span className="font-medium text-emerald-700">Miễn phí</span>
+              <span className="font-medium text-emerald-700">
+                {couponPricing?.shippingFee
+                  ? formatVND(couponPricing.shippingFee)
+                  : 'Miễn phí'}
+              </span>
             </div>
+            {couponPricing && (
+              <div className="flex justify-between text-emerald-700">
+                <span>Giảm giá</span>
+                <span>-{formatVND(couponPricing.discountTotal)}</span>
+              </div>
+            )}
           </div>
 
           <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
@@ -529,13 +671,17 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               Tổng thanh toán
             </span>
             <span className="text-xl font-bold text-black">
-              {formatVND(subtotal)}
+              {formatVND(couponPricing?.grandTotal ?? subtotal)}
             </span>
           </div>
 
           <button
             type="submit"
-            disabled={placeOrderMutation.isPending}
+            disabled={
+              placeOrderMutation.isPending ||
+              couponPreview.isPending ||
+              couponStale
+            }
             className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#1f1f1f] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span>

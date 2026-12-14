@@ -15,7 +15,11 @@ import {
   RotateCcw,
   User,
 } from 'lucide-react';
-import { useAdminOrderDetail } from '../hooks/useAdminOrders';
+import { useStaffPermission } from '../../staffAuth/hooks/useStaffPermission';
+import {
+  useAdminOrderDetail,
+  useAdminOrderTransition,
+} from '../hooks/useAdminOrders';
 import {
   formatAdminDateTime,
   formatAdminVND,
@@ -39,6 +43,8 @@ export const AdminOrderDetailView: React.FC = () => {
     refetch,
     isRefetching,
   } = useAdminOrderDetail(orderId);
+  const canUpdateOrder = useStaffPermission('order:write');
+  const transition = useAdminOrderTransition();
 
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -94,6 +100,15 @@ export const AdminOrderDetailView: React.FC = () => {
     );
   }
 
+  const orderAction =
+    order.status.code === 'PENDING'
+      ? 'confirm'
+      : order.status.code === 'CONFIRMED'
+        ? 'start-packing'
+        : null;
+  const isConfirmation = orderAction === 'confirm';
+  const ActionIcon = isConfirmation ? Check : Package;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
       {/* Top Breadcrumb & Actions */}
@@ -110,18 +125,50 @@ export const AdminOrderDetailView: React.FC = () => {
           <span className="text-on-surface">#{order.orderCode}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => refetch()}
-          disabled={isRefetching}
-          className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container px-3.5 font-label-sm uppercase text-on-surface transition hover:bg-surface-container-high disabled:opacity-50"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${isRefetching ? 'animate-spin' : ''}`}
-          />
-          Làm mới
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {canUpdateOrder && orderAction && (
+            <button
+              type="button"
+              onClick={() =>
+                transition.mutate({ orderId: order.id, action: orderAction })
+              }
+              disabled={transition.isPending}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 font-label-sm text-on-primary disabled:opacity-50"
+            >
+              <ActionIcon aria-hidden="true" className="h-3.5 w-3.5" />
+              {transition.isPending
+                ? 'Đang cập nhật…'
+                : isConfirmation
+                  ? 'Xác nhận đơn'
+                  : 'Bắt đầu đóng gói'}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isRefetching}
+            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container px-3.5 font-label-sm uppercase text-on-surface transition hover:bg-surface-container-high disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${isRefetching ? 'animate-spin' : ''}`}
+            />
+            Làm mới
+          </button>
+        </div>
       </div>
+
+      {transition.isError && transition.variables.orderId === order.id && (
+        <p role="alert" className="text-error">
+          {transition.error.message}
+        </p>
+      )}
+      {transition.isSuccess && transition.variables.orderId === order.id && (
+        <p role="status" className="text-emerald-700">
+          {transition.variables.action === 'confirm'
+            ? 'Đơn hàng đã được xác nhận.'
+            : 'Đơn hàng đã chuyển sang đóng gói.'}
+        </p>
+      )}
 
       {/* Header Summary Card */}
       <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-6 shadow-sm">
