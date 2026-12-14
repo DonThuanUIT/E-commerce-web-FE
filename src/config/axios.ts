@@ -21,7 +21,16 @@ export const axiosInstance = axios.create({
   },
 });
 
+// A reset on another device revokes the old token. It must not block re-entry.
+const publicAuthPaths = new Set([
+  '/v1/auth/login',
+  '/v1/auth/register',
+  '/v1/auth/forgot-password',
+  '/v1/auth/reset-password',
+]);
+
 axiosInstance.interceptors.request.use((config) => {
+  if (publicAuthPaths.has(config.url ?? '')) return config;
   if (
     typeof window !== 'undefined' &&
     typeof window.localStorage !== 'undefined'

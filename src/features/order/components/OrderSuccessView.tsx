@@ -1,3 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
+import { getPayment, useSandboxEnabled } from '../services/sepay';
+import { SepayPanel } from './SepayPanel';
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -47,6 +50,23 @@ export const OrderSuccessView: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [placedOrder?.reservationExpiresAt]);
 
+  const sandbox = useSandboxEnabled();
+  const status = useQuery({
+    queryKey: ['sepay-status', placedOrder?.order.id],
+    enabled: sandbox && !!placedOrder,
+    queryFn: () => {
+      if (!placedOrder) throw new Error('Missing order');
+      return getPayment(placedOrder);
+    },
+    retry: false,
+    gcTime: 0,
+    refetchInterval: (query) =>
+      query.state.data?.orderStatus === 'PENDING' &&
+      !query.state.error &&
+      Date.now() < Date.parse(placedOrder?.reservationExpiresAt ?? '')
+        ? 8000
+        : false,
+  });
   if (!placedOrder) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
@@ -81,6 +101,8 @@ export const OrderSuccessView: React.FC = () => {
   const { order, reservationExpiresAt } = placedOrder;
   const expiresAtMs = new Date(reservationExpiresAt).getTime();
   const remainingMs = Math.max(0, expiresAtMs - nowMs);
+  const paid = status.data?.paymentStatus === 'PAID';
+  const cancelled = status.data?.orderStatus === 'CANCELLED';
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
@@ -100,20 +122,40 @@ export const OrderSuccessView: React.FC = () => {
         </p>
       </div>
 
-      {/* Reservation Countdown Banner (US-15 / US-16) */}
-      <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 sm:flex-row">
-        <div className="flex items-center gap-2.5">
-          <Clock className="h-4 w-4 shrink-0" />
-          <span>
-            Thời gian giữ chỗ tồn kho đến:{' '}
-            <strong>{formatDateTime(reservationExpiresAt)}</strong>
-          </span>
-        </div>
-        <span className="rounded bg-white px-2.5 py-1 font-semibold text-amber-950">
-          Còn lại: {formatCountdown(remainingMs)}
-        </span>
-      </div>
+      {paid || cancelled ? (
+        <p role="status" className="mt-6 rounded-md bg-zinc-100 p-4 text-sm">
+          {paid ? 'Đã xác nhận thanh toán.' : 'Đơn hàng đã hủy.'}
+        </p>
+      ) : (
+        <>
+          <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 sm:flex-row">
+            <div className="flex items-center gap-2.5">
+              <Clock className="h-4 w-4 shrink-0" />
+              <span>
+                Thời gian giữ chỗ tồn kho đến:{' '}
+                <strong>{formatDateTime(reservationExpiresAt)}</strong>
+              </span>
+            </div>
+            <span className="rounded bg-white px-2.5 py-1 font-semibold text-amber-950">
+              Còn lại: {formatCountdown(remainingMs)}
+            </span>
+          </div>
 
+          {sandbox && !status.isLoading && remainingMs > 0 && (
+            <SepayPanel
+              placed={placedOrder}
+              checking={status.isFetching}
+              unavailable={
+                !status.data ||
+                status.isError ||
+                status.data.orderStatus !== 'PENDING' ||
+                status.data.paymentStatus !== 'UNPAID'
+              }
+              refresh={() => void status.refetch()}
+            />
+          )}
+        </>
+      )}
       {/* Order Specification Card */}
       <div className="mt-6 rounded-md border border-[#eaeaea] bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaeaea] pb-4">
@@ -125,10 +167,18 @@ export const OrderSuccessView: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800 uppercase">
-              {order.status.name}
+              {cancelled
+                ? 'Đã hủy'
+                : paid
+                  ? status.data?.orderStatus === 'CONFIRMED'
+                    ? 'Đã xác nhận'
+                    : status.data?.orderStatus
+                  : order.status.name}
             </span>
-            <span className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-800 uppercase">
-              {order.paymentStatus.name}
+            <span
+              className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${paid ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}
+            >
+              {paid ? 'Đã thanh toán' : order.paymentStatus.name}
             </span>
           </div>
         </div>

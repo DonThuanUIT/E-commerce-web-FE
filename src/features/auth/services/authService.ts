@@ -12,6 +12,22 @@ import type {
  * Service to handle customer authentication & registration REST endpoints.
  */
 export const authService = {
+  async forgotPassword(email: string): Promise<void> {
+    await axiosInstance.post('/v1/auth/forgot-password', { email });
+  },
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await axiosInstance.post(
+      '/v1/auth/reset-password',
+      { token, newPassword },
+      { withCredentials: true },
+    );
+  },
+  async logout(): Promise<void> {
+    await axiosInstance.post('/v1/auth/logout', null, {
+      withCredentials: true,
+    });
+  },
+
   /**
    * Registers a new customer account.
    *

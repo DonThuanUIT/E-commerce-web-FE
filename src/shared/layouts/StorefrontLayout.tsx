@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { CustomerLogoutButton } from '../../features/auth/components/customerLogoutButton';
 import {
   Heart,
-  LogOut,
   MapPin,
   Menu,
   Package,
   RotateCcw,
+  Ruler,
   Search,
   ShoppingBag,
   User,
@@ -29,7 +29,6 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
   children,
 }) => {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -60,17 +59,6 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
     } else {
       navigate('/products');
     }
-  };
-
-  const handleLogout = () => {
-    customerTokenStorage.clear();
-    queryClient.removeQueries({ queryKey: ['wishlist'] });
-    queryClient.removeQueries({ queryKey: ['orders'] });
-    queryClient.removeQueries({ queryKey: ['returns'] });
-    queryClient.invalidateQueries({ queryKey: ['cart'] });
-    setIsAccountMenuOpen(false);
-    setIsMobileMenuOpen(false);
-    navigate('/');
   };
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
@@ -171,6 +159,8 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
               <div className="relative">
                 <button
                   type="button"
+                  aria-label="Tài khoản"
+                  aria-expanded={isAccountMenuOpen}
                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
                   className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] transition hover:border-black"
                 >
@@ -194,12 +184,28 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                       </p>
                     </div>
                     <Link
+                      to="/account/profile"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
+                    >
+                      <User className="h-3.5 w-3.5" />
+                      <span>Hồ sơ cá nhân</span>
+                    </Link>
+                    <Link
                       to="/account/addresses"
                       onClick={() => setIsAccountMenuOpen(false)}
                       className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
                     >
                       <MapPin className="h-3.5 w-3.5" />
                       <span>Sổ địa chỉ</span>
+                    </Link>
+                    <Link
+                      to="/account/measurements"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
+                    >
+                      <Ruler className="h-3.5 w-3.5" />
+                      <span>Số đo cơ thể</span>
                     </Link>
                     <Link
                       to="/account/orders"
@@ -225,14 +231,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                       <Heart className="h-3.5 w-3.5" />
                       <span>Danh sách yêu thích</span>
                     </Link>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-md border-t border-[#eaeaea] px-3 py-2 text-left text-xs text-rose-600 hover:bg-rose-50"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      <span>Đăng xuất</span>
-                    </button>
+                    <CustomerLogoutButton className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-md border-t border-[#eaeaea] px-3 py-2 text-left text-xs text-rose-600 hover:bg-rose-50" />
                   </div>
                 )}
               </div>

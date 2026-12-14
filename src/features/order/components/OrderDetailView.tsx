@@ -9,8 +9,13 @@ import {
   XCircle,
 } from 'lucide-react';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
-import { useCancelOrder, useOrderDetail } from '../hooks/useOrders';
+import {
+  useCancelOrder,
+  useOrderDetail,
+  useOrderTracking,
+} from '../hooks/useOrders';
 import { CancelOrderModal } from './CancelOrderModal';
+import { ShipmentTimelinePanel } from './ShipmentTimelinePanel';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
@@ -27,6 +32,12 @@ export const OrderDetailView: React.FC = () => {
     error,
     refetch,
   } = useOrderDetail(orderId);
+  const {
+    data: tracking,
+    isLoading: isTrackingLoading,
+    isError: isTrackingError,
+    refetch: refetchTracking,
+  } = useOrderTracking(orderId, Boolean(order));
   const cancelMutation = useCancelOrder();
 
   const [isCancelOpen, setIsCancelOpen] = useState(false);
@@ -119,11 +130,19 @@ export const OrderDetailView: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to="/track-order"
+            to={
+              tracking?.shipment.trackingCode
+                ? `/track-order/${encodeURIComponent(tracking.shipment.trackingCode)}`
+                : '/track-order'
+            }
             className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] hover:border-black"
           >
             <Truck className="h-3.5 w-3.5" />
-            <span>Tra cứu vận đơn</span>
+            <span>
+              {tracking?.shipment.trackingCode
+                ? `Tra cứu #${tracking.shipment.trackingCode}`
+                : 'Tra cứu vận đơn'}
+            </span>
           </Link>
 
           {canReturn && (
@@ -168,6 +187,60 @@ export const OrderDetailView: React.FC = () => {
           )}
         </div>
       )}
+
+      {/* Embedded Shipment Tracking Timeline (US-22) */}
+      <section aria-label="Hành trình vận chuyển" className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+            Hành trình vận chuyển &amp; vị trí đơn hàng
+          </h2>
+        </div>
+
+        {isTrackingLoading ? (
+          <div className="space-y-3 rounded-md border border-[#eaeaea] bg-[#fafafa] p-5">
+            <div className="h-5 w-44 animate-pulse rounded bg-[#eeeeee]" />
+            <div className="h-24 animate-pulse rounded bg-[#eeeeee]" />
+          </div>
+        ) : isTrackingError ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+            <span>
+              Không thể tải dữ liệu hành trình vận chuyển vào lúc này.
+            </span>
+            <button
+              type="button"
+              onClick={() => refetchTracking()}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-amber-300 bg-white px-3 py-1 font-medium text-amber-900 hover:bg-amber-100"
+            >
+              <RefreshCw className="h-3 w-3" />
+              <span>Tải lại</span>
+            </button>
+          </div>
+        ) : tracking ? (
+          <ShipmentTimelinePanel
+            timeline={tracking}
+            compact
+            showExternalCarrierLink
+            detailLinkToTrackingPage
+          />
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-[#d4d4d8] bg-[#fafafa] p-4 text-xs text-[#52525b]">
+            <div className="flex items-center gap-2.5">
+              <Truck className="h-4 w-4 shrink-0 text-[#71717a]" />
+              <span>
+                {order.cancelledAt
+                  ? 'Đơn hàng đã bị hủy nên không phát sinh mã vận đơn.'
+                  : 'Đơn hàng chưa có mã vận đơn. Lịch trình chi tiết sẽ hiển thị ngay khi đơn được bàn giao cho đơn vị vận chuyển.'}
+              </span>
+            </div>
+            <Link
+              to="/track-order"
+              className="font-semibold text-black underline underline-offset-4 hover:text-[#52525b]"
+            >
+              Tra cứu theo mã khác
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* Recipient & Pricing Info */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

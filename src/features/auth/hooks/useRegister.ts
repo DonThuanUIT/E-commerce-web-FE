@@ -92,6 +92,7 @@ export function useRegister() {
         password: values.password,
       });
 
+      setValues(initialValues);
       setRegisteredUser(result);
       setIsSuccess(true);
     } catch (err: unknown) {
@@ -108,11 +109,7 @@ export function useRegister() {
         }
 
         // Map duplicate email status or code
-        if (
-          err.status === 409 ||
-          err.code === 'EMAIL_ALREADY_REGISTERED' ||
-          err.message.toLowerCase().includes('email')
-        ) {
+        if (err.status === 409 || err.code === 'EMAIL_ALREADY_REGISTERED') {
           serverErrors.email =
             'This email is already registered in the system. Please sign in or use another address.';
         }

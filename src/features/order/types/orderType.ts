@@ -64,6 +64,7 @@ export interface OrderSummary {
 }
 
 export interface PlacedOrder {
+  guestPaymentProof?: string | null;
   order: OrderDetail;
   reservationExpiresAt: string;
 }

@@ -127,4 +127,24 @@ export const orderService = {
       response.data?.error?.message || 'Không tìm thấy thông tin vận đơn',
     );
   },
+
+  async getMyOrderTracking(
+    orderId: string,
+    signal?: AbortSignal,
+  ): Promise<ShipmentTrackingTimeline | null> {
+    const response = await axiosInstance.get<
+      ApiResponse<ShipmentTrackingTimeline | null>
+    >(`/v1/orders/${encodeURIComponent(orderId)}/tracking`, {
+      signal,
+    });
+
+    if (response.data?.success) {
+      return response.data.data ?? null;
+    }
+
+    throw new Error(
+      response.data?.error?.message ||
+        'Không thể tải thông tin hành trình vận đơn',
+    );
+  },
 };

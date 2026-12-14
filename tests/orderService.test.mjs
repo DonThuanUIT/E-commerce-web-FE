@@ -6,6 +6,14 @@ import {
   validateCancelReason,
   validatePlaceOrderPayload,
 } from '../src/features/order/utils/orderValidation.ts';
+import {
+  getShipmentStatusLabel,
+  getShipmentStepIndex,
+  isSafeExternalUrl,
+  isTerminalNegativeShipmentStatus,
+  normalizeShipmentStatusCode,
+  sortTrackingEventsDesc,
+} from '../src/features/order/utils/shipmentStatus.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 
 function createClient(adapter) {
@@ -142,8 +150,8 @@ test('order and shipment tracking HTTP contracts match backend endpoints', async
             carrierName: 'Giao Hàng Nhanh',
             carrierCode: 'GHN',
             trackingCode: 'GHN-2026-0001',
-            status: 2,
-            statusName: 'Đang giao hàng',
+            status: 7,
+            statusName: 'IN_TRANSIT',
             shippingFeeActual: 30000,
             packedBy: null,
             packedAt: '2026-12-09T09:00:00Z',
@@ -156,14 +164,83 @@ test('order and shipment tracking HTTP contracts match backend endpoints', async
           events: [
             {
               id: 'ev-1',
-              status: 2,
-              statusName: 'Đang trung chuyển',
+              shipmentId: 'ship-1',
+              status: 7,
+              statusName: 'IN_TRANSIT',
               location: 'Kho phân loại TP.HCM',
-              note: null,
+              description: 'Kiện hàng đang trung chuyển',
               occurredAt: '2026-12-09T10:00:00Z',
+              createdAt: '2026-12-09T10:00:00Z',
             },
           ],
         },
+        error: null,
+      });
+    }
+
+    if (config.url === '/v1/orders/ord-1/tracking') {
+      return jsonResponse(config, {
+        success: true,
+        data: {
+          shipment: {
+            id: 'ship-1',
+            orderId: 'ord-1',
+            carrierId: 'car-1',
+            carrierName: 'Giao Hàng Nhanh',
+            carrierCode: 'GHN',
+            trackingCode: 'GHN-20261101-0002',
+            status: 4,
+            statusName: 'DELIVERED',
+            shippingFeeActual: 30000,
+            packedBy: null,
+            packedAt: '2026-12-09T09:00:00Z',
+            shippedAt: '2026-12-10T09:00:00Z',
+            deliveredAt: '2026-12-12T15:00:00Z',
+            trackingUrl: 'https://donhang.ghn.vn/?order_code=GHN-20261101-0002',
+            createdAt: '2026-12-09T09:00:00Z',
+            updatedAt: '2026-12-12T15:00:00Z',
+          },
+          events: [
+            {
+              id: 'ev-3',
+              shipmentId: 'ship-1',
+              status: 4,
+              statusName: 'DELIVERED',
+              location: '123 Nguyễn Huệ, Q1',
+              description: 'Giao hàng thành công',
+              occurredAt: '2026-12-12T15:00:00Z',
+              createdAt: '2026-12-12T15:00:00Z',
+            },
+            {
+              id: 'ev-2',
+              shipmentId: 'ship-1',
+              status: 7,
+              statusName: 'IN_TRANSIT',
+              location: 'Kho trung chuyển Miền Nam',
+              description: 'Đang trung chuyển',
+              occurredAt: '2026-12-11T10:00:00Z',
+              createdAt: '2026-12-11T10:00:00Z',
+            },
+            {
+              id: 'ev-1',
+              shipmentId: 'ship-1',
+              status: 2,
+              statusName: 'PICKED_UP',
+              location: 'Bưu cục GHN Quận 1',
+              description: 'Đã lấy hàng',
+              occurredAt: '2026-12-10T09:00:00Z',
+              createdAt: '2026-12-10T09:00:00Z',
+            },
+          ],
+        },
+        error: null,
+      });
+    }
+
+    if (config.url === '/v1/orders/ord-empty/tracking') {
+      return jsonResponse(config, {
+        success: true,
+        data: null,
         error: null,
       });
     }
@@ -210,6 +287,20 @@ test('order and shipment tracking HTTP contracts match backend endpoints', async
   assert.equal(tracked.data.data.shipment.carrierCode, 'GHN');
   assert.equal(tracked.data.data.events.length, 1);
 
+  const orderTracked = await client.get('/v1/orders/ord-1/tracking');
+  assert.equal(
+    orderTracked.data.data.shipment.trackingCode,
+    'GHN-20261101-0002',
+  );
+  assert.deepEqual(
+    orderTracked.data.data.events.map((e) => e.statusName),
+    ['DELIVERED', 'IN_TRANSIT', 'PICKED_UP'],
+  );
+
+  const emptyOrderTracking = await client.get('/v1/orders/ord-empty/tracking');
+  assert.equal(emptyOrderTracking.data.success, true);
+  assert.equal(emptyOrderTracking.data.data, null);
+
   await assert.rejects(
     () => client.get('/v1/shipments/track/MISSING'),
     (err) => {
@@ -220,4 +311,66 @@ test('order and shipment tracking HTTP contracts match backend endpoints', async
   );
 
   assert.equal(requests[0].guestHeader, 'guest-1');
+});
+
+test('shipmentStatus helpers normalize statuses, map Vietnamese labels, and sort events newest-first', () => {
+  assert.equal(normalizeShipmentStatusCode(7, null), 'IN_TRANSIT');
+  assert.equal(normalizeShipmentStatusCode(2, 'picked_up'), 'PICKED_UP');
+  assert.equal(getShipmentStatusLabel(7, 'IN_TRANSIT'), 'Đang trung chuyển');
+  assert.equal(getShipmentStatusLabel(4, 'DELIVERED'), 'Giao hàng thành công');
+  assert.equal(getShipmentStepIndex(2, 'PICKED_UP'), 1);
+  assert.equal(getShipmentStepIndex(7, 'IN_TRANSIT'), 2);
+  assert.equal(getShipmentStepIndex(4, 'DELIVERED'), 4);
+  assert.equal(getShipmentStepIndex(5, 'CANCELLED'), -1);
+  assert.equal(isTerminalNegativeShipmentStatus(5, 'CANCELLED'), true);
+  assert.equal(isTerminalNegativeShipmentStatus(7, 'IN_TRANSIT'), false);
+  assert.equal(
+    isSafeExternalUrl('https://donhang.ghn.vn/?order_code=GHN-1'),
+    true,
+  );
+  assert.equal(isSafeExternalUrl('http://localhost:8080/track'), true);
+  assert.equal(isSafeExternalUrl('javascript:alert(1)'), false);
+  assert.equal(isSafeExternalUrl(''), false);
+  assert.equal(isSafeExternalUrl(null), false);
+
+  const rawEvents = [
+    {
+      id: 'ev-picked',
+      shipmentId: 's-1',
+      status: 2,
+      statusName: 'PICKED_UP',
+      location: 'Bưu cục Q1',
+      description: 'Đã lấy hàng',
+      occurredAt: '2026-12-01T10:00:00Z',
+      createdAt: '2026-12-01T10:00:00Z',
+    },
+    {
+      id: 'ev-delivered',
+      shipmentId: 's-1',
+      status: 4,
+      statusName: 'DELIVERED',
+      location: '123 Nguyễn Huệ',
+      description: 'Đã giao',
+      occurredAt: '2026-12-03T15:00:00Z',
+      createdAt: '2026-12-03T15:00:00Z',
+    },
+    {
+      id: 'ev-transit',
+      shipmentId: 's-1',
+      status: 7,
+      statusName: 'IN_TRANSIT',
+      location: 'Kho Bình Tân',
+      description: 'Đang trung chuyển',
+      occurredAt: '2026-12-02T12:00:00Z',
+      createdAt: '2026-12-02T12:00:00Z',
+    },
+  ];
+
+  const sorted = sortTrackingEventsDesc(rawEvents);
+  assert.deepEqual(
+    sorted.map((e) => e.id),
+    ['ev-delivered', 'ev-transit', 'ev-picked'],
+  );
+  // Original array must remain untouched
+  assert.equal(rawEvents[0].id, 'ev-picked');
 });

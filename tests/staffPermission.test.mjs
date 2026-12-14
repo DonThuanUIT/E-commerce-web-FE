@@ -1,3 +1,4 @@
+import { getDefaultAdminRoute } from '../src/features/staffAuth/utils/rbacNavigation.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { useStaffAuthStore } from '../src/features/staffAuth/stores/useStaffAuthStore.ts';
@@ -77,4 +78,15 @@ test('useStaffAuthStore hasPermission and hasAnyPermission work correctly', () =
 
   // Reset store
   useStaffAuthStore.setState({ staff: null, isAuthenticated: false });
+});
+
+test('inventory access supports both stock readers and writers', () => {
+  for (const permission of ['inventory:read', 'inventory:write']) {
+    assert.equal(getDefaultAdminRoute([permission]), '/admin/inventory');
+  }
+  assert.notEqual(getDefaultAdminRoute([]), '/admin/inventory');
+  assert.equal(
+    hasStaffPermission({ permissions: ['inventory:read'] }, 'inventory:write'),
+    false,
+  );
 });

@@ -9,7 +9,10 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   if (permissions.includes('product:read')) {
     return '/admin/products';
   }
-  if (permissions.includes('inventory:read')) {
+  if (
+    permissions.includes('inventory:read') ||
+    permissions.includes('inventory:write')
+  ) {
     return '/admin/inventory';
   }
   if (

@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
+import { measurementRoutes } from './measurementRoutes';
 import { addressRoutes } from './addressRoutes';
 import { auditLogRoutes } from './auditLogRoutes';
 import { authRoutes } from './authRoutes';
@@ -18,6 +19,7 @@ export const router = createBrowserRouter([
   ...homeRoutes,
   ...authRoutes,
   ...addressRoutes,
+  ...measurementRoutes,
   ...productRoutes,
   ...cartRoutes,
   ...checkoutRoutes,

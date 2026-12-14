@@ -74,8 +74,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'Inventory Management',
       href: '/admin/inventory',
       icon: Boxes,
-      permission: 'inventory:read',
-      ready: false,
+      permission: ['inventory:read', 'inventory:write'],
+      ready: true,
     },
     {
       name: 'Orders & Shipments',

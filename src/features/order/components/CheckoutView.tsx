@@ -1,3 +1,4 @@
+import { useSandboxEnabled } from '../services/sepay';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -54,6 +55,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   onSelectAddress,
 }) => {
   const navigate = useNavigate();
+  const sandbox = useSandboxEnabled();
   const {
     cart,
     items,
@@ -488,25 +490,26 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               <CreditCard className="h-5 w-5 text-[#71717a]" />
             </div>
 
-            <div className="flex items-center justify-between rounded-md border border-[#eaeaea] bg-white p-4 opacity-70">
-              <div className="flex items-center gap-3">
-                <QrCode className="h-4 w-4 text-[#71717a]" />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <p className="text-xs font-semibold text-[#333333]">
-                      Thanh toán mã QR động (VietQR / VNPAY)
+            {sandbox && (
+              <div className="flex items-center justify-between rounded-md border border-[#eaeaea] bg-white p-4">
+                <div className="flex items-center gap-3">
+                  <QrCode className="h-4 w-4 text-[#71717a]" />
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs font-semibold text-[#333333]">
+                        Thanh toán QR sau khi đặt đơn
+                      </p>
+                      <span className="rounded bg-[#f3f3f3] px-1.5 py-0.5 text-[9px] font-semibold text-[#71717a] uppercase">
+                        SePay Sandbox
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-[#71717a]">
+                      Mở mã QR ở trang xác nhận đơn. Chỉ dùng thử nghiệm.
                     </p>
-                    <span className="rounded bg-[#f3f3f3] px-1.5 py-0.5 text-[9px] font-semibold text-[#71717a] uppercase">
-                      Mở khóa ở US-19
-                    </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-[#71717a]">
-                    Cổng quét mã tự động xác nhận webhook đang được tích hợp ở
-                    giai đoạn thanh toán trực tuyến.
-                  </p>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
       </div>

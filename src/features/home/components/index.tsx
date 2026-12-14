@@ -17,7 +17,11 @@ import {
  * Monochrome Atelier Lookbook Home Page implementing US-06 (public catalog showcase).
  */
 const Home = () => {
-  const { data: categories = [] } = useCategoryTree();
+  const {
+    data: categories = [],
+    isError: categoryError,
+    refetch: reloadCategories,
+  } = useCategoryTree();
   const {
     data: productPage,
     isLoading,
@@ -84,7 +88,7 @@ const Home = () => {
       </section>
 
       {/* 2. Categories Navigation Strip */}
-      {categories.length > 0 && (
+      {(categories.length > 0 || categoryError) && (
         <section className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-6 lg:px-10">
           <div className="mb-6 flex items-end justify-between">
             <div>
@@ -103,25 +107,51 @@ const Home = () => {
             </Link>
           </div>
 
+          {categoryError && (
+            <p role="alert" className="mb-4 text-sm">
+              Chưa tải được danh mục.{' '}
+              <button
+                type="button"
+                onClick={() => reloadCategories()}
+                className="underline underline-offset-4"
+              >
+                Thử lại
+              </button>
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {categories.slice(0, 8).map((cat) => (
-              <Link
+              <div
                 key={cat.id}
-                to={`/categories/${cat.slug}`}
-                className="group flex flex-col justify-between rounded-md border border-[#eaeaea] bg-white p-5 transition hover:border-black"
+                className="rounded-md border border-[#eaeaea] bg-white p-5"
               >
-                <div className="flex items-center justify-between">
+                <Link
+                  to={`/categories/${encodeURIComponent(cat.slug)}`}
+                  className="group flex items-center justify-between gap-2 hover:underline"
+                >
                   <span className="text-xs font-semibold tracking-wider text-black uppercase">
                     {cat.name}
                   </span>
-                  <ArrowRight className="h-4 w-4 text-[#71717a] transition group-hover:translate-x-1 group-hover:text-black" />
-                </div>
-                {cat.children && cat.children.length > 0 && (
-                  <p className="mt-2 truncate text-[11px] text-[#71717a]">
-                    {cat.children.map((c) => c.name).join(' • ')}
-                  </p>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#71717a] transition group-hover:translate-x-1"
+                  />
+                </Link>
+                {cat.children.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                    {cat.children.map((child) => (
+                      <li key={child.id}>
+                        <Link
+                          className="inline-block py-1 text-xs text-neutral-600 underline-offset-4 hover:underline"
+                          to={`/categories/${encodeURIComponent(child.slug)}`}
+                        >
+                          {child.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
-              </Link>
+              </div>
             ))}
           </div>
         </section>
