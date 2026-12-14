@@ -24,6 +24,7 @@ import type {
   OrderDetail,
   OrderItemSummary,
 } from '../../order/types/orderType';
+import { canRequestOrderReturn } from '../../order/utils/orderValidation';
 import { productService } from '../../product/services/productService';
 import type { ProductVariantDetail } from '../../product/types/product';
 import { useCreateReturnRequest } from '../hooks/useReturns';
@@ -40,8 +41,6 @@ import {
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
-
-const ELIGIBLE_ORDER_STATUSES = new Set(['DELIVERED', 'COMPLETED']);
 
 interface ItemDraftState {
   selected: boolean;
@@ -285,9 +284,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
     useState<ReturnFormValidationErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const isOrderEligible = ELIGIBLE_ORDER_STATUSES.has(
-    order.status.code.toUpperCase(),
-  );
+  const isOrderEligible = canRequestOrderReturn(order.status.code);
 
   const selectedItems = useMemo(() => {
     return order.items
@@ -433,8 +430,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                 Đơn hàng đang ở trạng thái &quot;{order.status.name}&quot;
               </p>
               <p className="mt-1">
-                Hệ thống chỉ cho phép tạo yêu cầu đổi trả sau khi đơn hàng ở
-                trạng thái Đã giao (DELIVERED) hoặc Hoàn tất (COMPLETED).
+                Hệ thống chỉ cho phép tạo yêu cầu đổi trả khi đơn hàng ở trạng
+                thái Đã giao (DELIVERED) và còn trong thời hạn đổi trả (không áp
+                dụng cho đơn đã Hoàn tất / COMPLETED).
               </p>
             </div>
           </div>
@@ -1024,10 +1022,7 @@ export const CreateReturnForm: React.FC = () => {
   const { data: myOrders = [], isLoading: loadingOrders } = useMyOrders();
 
   const eligibleOrders = useMemo(
-    () =>
-      myOrders.filter((o) =>
-        ELIGIBLE_ORDER_STATUSES.has(o.status.code.toUpperCase()),
-      ),
+    () => myOrders.filter((o) => canRequestOrderReturn(o.status.code)),
     [myOrders],
   );
 
@@ -1082,9 +1077,8 @@ export const CreateReturnForm: React.FC = () => {
           ) : eligibleOrders.length === 0 ? (
             <div className="rounded border border-[#eaeaea] bg-[#fafafa] p-4 text-xs text-[#52525b]">
               Hiện tại bạn chưa có đơn hàng nào ở trạng thái{' '}
-              <span className="font-semibold text-black">Đã giao</span> hoặc{' '}
-              <span className="font-semibold text-black">Hoàn tất</span> để tạo
-              yêu cầu đổi trả.{' '}
+              <span className="font-semibold text-black">Đã giao</span> còn
+              trong thời hạn để tạo yêu cầu đổi trả.{' '}
               <Link
                 to="/account/orders"
                 className="font-medium text-black underline underline-offset-4"
