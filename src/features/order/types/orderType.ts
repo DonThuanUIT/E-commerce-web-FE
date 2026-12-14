@@ -37,6 +37,8 @@ export interface OrderPricing {
   couponCode: string | null;
 }
 
+export type CouponPricing = OrderPricing & { couponCode: string };
+
 export interface OrderDetail {
   id: string;
   orderCode: string;
@@ -72,6 +74,8 @@ export interface PlaceOrderPayload {
   address: string;
   note?: string;
   guestEmail?: string;
+  couponCode?: string;
+  expectedGrandTotal?: number;
 }
 
 export interface CancelOrderPayload {

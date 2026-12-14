@@ -185,6 +185,12 @@ export const OrderSuccessView: React.FC = () => {
           ))}
         </div>
 
+        {order.pricing.couponCode && (
+          <div className="flex justify-between border-t border-[#eaeaea] pt-4 text-xs text-emerald-700">
+            <span>Giảm giá ({order.pricing.couponCode})</span>
+            <span>-{formatVND(order.pricing.discountTotal)}</span>
+          </div>
+        )}
         <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
           <span className="text-xs font-semibold tracking-wider text-[#71717a] uppercase">
             Tổng tiền thanh toán

@@ -30,6 +30,10 @@ export function usePlaceOrder() {
   });
 }
 
+export function useCouponPreview() {
+  return useMutation({ mutationFn: orderService.previewCoupon });
+}
+
 export function useMyOrders() {
   return useQuery({
     queryKey: orderKeys.list(),

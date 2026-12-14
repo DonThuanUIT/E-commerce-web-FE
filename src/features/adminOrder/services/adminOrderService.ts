@@ -11,6 +11,20 @@ import { buildAdminOrderQueryParams } from '../utils/adminOrderQuery';
  * Administrative Order Query API Service (`/api/v1/admin/orders`, US-47).
  */
 export const adminOrderService = {
+  async startPacking(orderId: string): Promise<AdminOrderDetail> {
+    const response = await staffAxios.post<ApiResponse<AdminOrderDetail>>(
+      `/v1/admin/orders/${encodeURIComponent(orderId)}/start-packing`,
+    );
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không thể bắt đầu đóng gói đơn hàng.',
+    );
+  },
+
   async getOrders(
     params: AdminOrderQueryParams = {},
     signal?: AbortSignal,

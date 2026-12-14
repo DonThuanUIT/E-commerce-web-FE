@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { adminOrderService } from '../services/adminOrderService';
 import type { AdminOrderQueryParams } from '../types/adminOrderType';
 
@@ -29,5 +30,29 @@ export function useAdminOrderDetail(orderId: string | undefined) {
     queryFn: ({ signal }) => adminOrderService.getOrderDetail(orderId!, signal),
     enabled: Boolean(orderId),
     staleTime: 1000 * 30,
+  });
+}
+
+export function useStartPacking() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: adminOrderService.startPacking,
+    onSuccess: async (order) => {
+      const detailKey = adminOrderKeys.detail(order.id);
+      await queryClient.cancelQueries({ queryKey: detailKey });
+      queryClient.setQueryData(detailKey, order);
+      await queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() });
+    },
+    onError: async (error, orderId) => {
+      if (error instanceof ApiRequestError && error.status === 409) {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: adminOrderKeys.detail(orderId),
+          }),
+          queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() }),
+        ]);
+      }
+    },
   });
 }

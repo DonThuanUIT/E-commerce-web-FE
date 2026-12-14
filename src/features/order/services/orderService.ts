@@ -4,6 +4,7 @@ import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import type {
   CancelOrderPayload,
+  CouponPricing,
   OrderDetail,
   OrderSummary,
   PlaceOrderPayload,
@@ -23,6 +24,22 @@ function buildCheckoutHeaders(): Record<string, string> | undefined {
  * Service handling customer orders, order placement, cancellation, and shipment tracking.
  */
 export const orderService = {
+  async previewCoupon(couponCode: string): Promise<CouponPricing> {
+    const response = await axiosInstance.post<ApiResponse<CouponPricing>>(
+      '/v1/orders/coupon-preview',
+      { couponCode: couponCode.trim() },
+      { headers: buildCheckoutHeaders() },
+    );
+
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Không thể kiểm tra mã giảm giá.',
+    );
+  },
+
   async placeOrder(payload: PlaceOrderPayload): Promise<PlacedOrder> {
     const response = await axiosInstance.post<ApiResponse<PlacedOrder>>(
       '/v1/orders',
