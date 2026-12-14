@@ -3,6 +3,7 @@ import test from 'node:test';
 import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import {
+  canRequestOrderReturn,
   validateCancelReason,
   validatePlaceOrderPayload,
 } from '../src/features/order/utils/orderValidation.ts';
@@ -67,6 +68,15 @@ test('validateCancelReason rejects blank and oversized reasons', () => {
   assert.ok(validateCancelReason('   '));
   assert.ok(validateCancelReason('x'.repeat(501)));
   assert.equal(validateCancelReason('Muốn đổi sang màu khác'), null);
+});
+
+test('canRequestOrderReturn allows only DELIVERED orders and blocks COMPLETED orders (US-49)', () => {
+  assert.equal(canRequestOrderReturn('DELIVERED'), true);
+  assert.equal(canRequestOrderReturn(' delivered '), true);
+  assert.equal(canRequestOrderReturn('COMPLETED'), false);
+  assert.equal(canRequestOrderReturn('PENDING'), false);
+  assert.equal(canRequestOrderReturn('CANCELLED'), false);
+  assert.equal(canRequestOrderReturn(null), false);
 });
 
 test('order and shipment tracking HTTP contracts match backend endpoints', async () => {

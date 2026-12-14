@@ -16,6 +16,7 @@ import {
 } from '../../../shared/utils/formatters';
 import { useCancelOrder, useMyOrders } from '../hooks/useOrders';
 import type { OrderSummary } from '../types/orderType';
+import { canRequestOrderReturn } from '../utils/orderValidation';
 import { CancelOrderModal, type CancelTargetOrder } from './CancelOrderModal';
 
 const FALLBACK_IMAGE =
@@ -249,8 +250,7 @@ export const OrderHistoryView: React.FC = () => {
             const paymentCode = order.paymentStatus?.code?.toUpperCase() || '';
             const canCancel =
               statusCode === 'PENDING' || statusCode === 'CONFIRMED';
-            const canReturn =
-              statusCode === 'DELIVERED' || statusCode === 'COMPLETED';
+            const canReturn = canRequestOrderReturn(statusCode);
 
             return (
               <div
