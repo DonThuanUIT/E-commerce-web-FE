@@ -1,62 +1,56 @@
-import { useState } from 'react';
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { couponService } from '../services/couponService';
 import type { Coupon, CouponCommand } from '../types/couponType';
 
 const detailKey = (staffId: string, id: string) =>
-  ['coupons', staffId, id] as const;
+  ['coupons', staffId, 'details', id] as const;
 
-export function useCoupons(staffId: string) {
-  const storageKey = `atelier_coupon_ids:${staffId}`;
-  const [ids, setIds] = useState<string[]>(() => {
-    try {
-      const saved: unknown = JSON.parse(
-        localStorage.getItem(storageKey) ?? '[]',
-      );
-      return Array.isArray(saved)
-        ? saved.filter((id): id is string => typeof id === 'string')
-        : [];
-    } catch {
-      return [];
-    }
-  });
+export function useCoupons(staffId: string, linkedIds: string[], page: number) {
   const client = useQueryClient();
-  const queries = useQueries({
-    queries: ids.map((id) => ({
+  const listKey = ['coupons', staffId, 'list'] as const;
+  const list = useQuery({
+    queryKey: [...listKey, page],
+    queryFn: ({ signal }) => couponService.list(page, signal),
+    enabled: linkedIds.length === 0,
+  });
+  const details = useQueries({
+    queries: linkedIds.map((id) => ({
       queryKey: detailKey(staffId, id),
       queryFn: ({ signal }: { signal: AbortSignal }) =>
         couponService.get(id, signal),
     })),
   });
 
-  function remember(coupon: Coupon) {
+  function updateCache(coupon: Coupon) {
     client.setQueryData(detailKey(staffId, coupon.id), coupon);
-    if (ids.includes(coupon.id)) return;
-    const nextIds = [coupon.id, ...ids];
-    setIds(nextIds);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(nextIds));
-    } catch {
-      // The loaded coupon remains available in this session.
-    }
+    void client.invalidateQueries({ queryKey: listKey });
   }
 
   const lookup = useMutation({
     mutationFn: (id: string) => couponService.get(id),
-    onSuccess: remember,
+    onSuccess: (coupon) =>
+      client.setQueryData(detailKey(staffId, coupon.id), coupon),
   });
   const save = useMutation({
     mutationFn: ({ command, id }: { command: CouponCommand; id?: string }) =>
       couponService.save(command, id),
-    onSuccess: remember,
+    onSuccess: updateCache,
   });
   const disable = useMutation({
     mutationFn: couponService.disable,
-    onSuccess: remember,
+    onSuccess: updateCache,
   });
   return {
-    rows: queries.flatMap((query) => (query.data ? [query.data] : [])),
-    queries,
+    rows: linkedIds.length
+      ? details.flatMap((query) => (query.data ? [query.data] : []))
+      : (list.data?.items ?? []),
+    queries: linkedIds.length ? details : [list],
+    pagination: linkedIds.length ? undefined : list.data,
     lookup,
     save,
     disable,

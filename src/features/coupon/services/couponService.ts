@@ -1,8 +1,8 @@
 import { staffAxios } from '../../staffAuth/services/staffAxios';
-import type { ApiResponse } from '../../../shared/types/apiType';
+import type { ApiResponse, PageResponse } from '../../../shared/types/apiType';
 import type { Coupon, CouponCommand } from '../types/couponType';
 
-function unwrap(data: ApiResponse<Coupon>) {
+function unwrap<T>(data: ApiResponse<T>) {
   if (!data.success) throw new Error(data.error.message);
   return data.data;
 }
@@ -10,6 +10,13 @@ function unwrap(data: ApiResponse<Coupon>) {
 const base = '/v1/admin/coupons';
 
 export const couponService = {
+  async list(page: number, signal?: AbortSignal) {
+    const { data } = await staffAxios.get<ApiResponse<PageResponse<Coupon>>>(
+      base,
+      { params: { page, size: 20 }, signal },
+    );
+    return unwrap(data);
+  },
   async get(id: string, signal?: AbortSignal) {
     const { data } = await staffAxios.get<ApiResponse<Coupon>>(
       `${base}/${id}`,

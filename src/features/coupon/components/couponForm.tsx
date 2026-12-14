@@ -86,7 +86,7 @@ export function CouponForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-5 border border-neutral-200 bg-white p-5 sm:p-7"
+      className="space-y-5 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5"
     >
       <h2 className="font-headline-sm">
         {coupon ? 'Edit coupon' : 'Create coupon'}
