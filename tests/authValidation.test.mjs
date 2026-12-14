@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   EMAIL_REGEX,
   PASSWORD_REGEX,
+  passwordProblem,
   validateRegisterForm,
 } from '../src/features/auth/utils/validation.ts';
 
@@ -117,4 +118,20 @@ test('validateRegisterForm accepts valid inputs', () => {
   const errors = validateRegisterForm(validValues);
 
   assert.deepEqual(errors, {});
+});
+
+test('password recovery enforces matching, mixed case, digits and the UTF-8 byte limit', () => {
+  const check = (password, confirm = password) => {
+    const data = new FormData();
+    data.set('newPassword', password);
+    data.set('confirmPassword', confirm);
+    return passwordProblem(data);
+  };
+  const boundary = 'Ab12' + 'é'.repeat(34);
+  assert.equal(check(boundary), undefined);
+  assert.ok(check(boundary + 'a'));
+  assert.ok(check('Ab1'));
+  assert.ok(check('lowercase9'));
+  assert.ok(check('Uppercase'));
+  assert.ok(check(boundary, 'different'));
 });
