@@ -1,3 +1,4 @@
+import { InventoryPage } from '../pages/admin/inventory/page';
 import React from 'react';
 import type { RouteObject } from 'react-router-dom';
 import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
@@ -41,7 +42,7 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/inventory',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(InventoryPage),
   },
   {
     path: '/admin/orders',
