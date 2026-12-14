@@ -178,12 +178,12 @@ const Login: React.FC = () => {
                 />
                 <span className="text-neutral-600">Remember this device</span>
               </label>
-              <a
-                href="#forgot"
+              <Link
+                to="/auth/forgot-password"
                 className="text-neutral-500 transition hover:text-neutral-900"
               >
                 Forgot Password?
-              </a>
+              </Link>
             </div>
 
             {/* Submit Button */}
