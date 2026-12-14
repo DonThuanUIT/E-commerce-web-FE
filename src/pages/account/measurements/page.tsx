@@ -5,7 +5,7 @@ import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 const MeasurementsPage = () => {
   return (
     <CustomerProtectedRoute>
-      <AccountLayout>
+      <AccountLayout contentFirstOnMobile>
         <MeasurementForm />
       </AccountLayout>
     </CustomerProtectedRoute>
