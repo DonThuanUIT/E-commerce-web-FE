@@ -22,6 +22,7 @@ const Register: React.FC = () => {
     errors,
     isSubmitting,
     isSuccess,
+    registeredUser,
     generalError,
     handleChange,
     handleSubmit,
@@ -68,9 +69,12 @@ const Register: React.FC = () => {
             </span>
           </div>
 
-          {isSuccess ? (
+          {isSuccess && registeredUser ? (
             /* Success Confirmation State */
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-6 text-neutral-900 shadow-sm space-y-5">
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-6 text-neutral-900 shadow-sm space-y-5"
+            >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                   <CheckCircle2 className="h-6 w-6" />
@@ -80,21 +84,21 @@ const Register: React.FC = () => {
                     Account Registered Successfully!
                   </h3>
                   <p className="text-xs text-emerald-700">
-                    Your customer credentials have been recorded.
+                    Verify your email before signing in.
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2 rounded-lg bg-white/80 p-4 text-xs leading-relaxed text-neutral-700 border border-emerald-100">
                 <p>
-                  We have dispatched a verification email to:
-                  <strong className="block font-semibold text-neutral-900 mt-1">
-                    {values.email}
+                  Check your inbox for a verification link at
+                  <strong className="block break-all font-semibold text-neutral-900 mt-1">
+                    {registeredUser.email}
                   </strong>
                 </p>
                 <p className="text-neutral-500">
-                  Please check your inbox (or spam folder) and click the
-                  confirmation link to activate your account before signing in.
+                  Open the link to confirm your email address. If you can’t find
+                  the message, check your spam folder.
                 </p>
               </div>
 
@@ -108,7 +112,11 @@ const Register: React.FC = () => {
                 </Link>
                 <button
                   type="button"
-                  onClick={resetForm}
+                  onClick={() => {
+                    setShowPassword(false);
+                    setShowConfirmPassword(false);
+                    resetForm();
+                  }}
                   className="w-full py-2 text-center text-xs text-neutral-500 underline underline-offset-4 transition hover:text-neutral-900 cursor-pointer"
                 >
                   Register another account
@@ -130,7 +138,10 @@ const Register: React.FC = () => {
 
               {/* General Error Banner */}
               {generalError && (
-                <div className="mb-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
+                <div
+                  role="alert"
+                  className="mb-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"
+                >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
                   <span className="leading-relaxed">{generalError}</span>
                 </div>
@@ -152,6 +163,10 @@ const Register: React.FC = () => {
                   </div>
                   <input
                     id="fullName"
+                    aria-invalid={Boolean(errors.fullName)}
+                    aria-describedby={
+                      errors.fullName ? 'fullName-error' : undefined
+                    }
                     name="fullName"
                     type="text"
                     value={values.fullName}
@@ -166,7 +181,10 @@ const Register: React.FC = () => {
                     }`}
                   />
                   {errors.fullName && (
-                    <p className="mt-1.5 text-xs text-red-600">
+                    <p
+                      id="fullName-error"
+                      className="mt-1.5 text-xs text-red-600"
+                    >
                       {errors.fullName}
                     </p>
                   )}
@@ -187,6 +205,8 @@ const Register: React.FC = () => {
                   </div>
                   <input
                     id="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     name="email"
                     type="email"
                     value={values.email}
@@ -201,7 +221,7 @@ const Register: React.FC = () => {
                     }`}
                   />
                   {errors.email && (
-                    <p className="mt-1.5 text-xs text-red-600">
+                    <p id="email-error" className="mt-1.5 text-xs text-red-600">
                       {errors.email}
                     </p>
                   )}
@@ -223,6 +243,10 @@ const Register: React.FC = () => {
                   <div className="relative">
                     <input
                       id="password"
+                      aria-invalid={Boolean(errors.password)}
+                      aria-describedby={
+                        errors.password ? 'password-error' : undefined
+                      }
                       name="password"
                       type={showPassword ? 'text' : 'password'}
                       value={values.password}
@@ -253,7 +277,10 @@ const Register: React.FC = () => {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="mt-1.5 text-xs text-red-600">
+                    <p
+                      id="password-error"
+                      className="mt-1.5 text-xs text-red-600"
+                    >
                       {errors.password}
                     </p>
                   )}
@@ -275,6 +302,12 @@ const Register: React.FC = () => {
                   <div className="relative">
                     <input
                       id="confirmPassword"
+                      aria-invalid={Boolean(errors.confirmPassword)}
+                      aria-describedby={
+                        errors.confirmPassword
+                          ? 'confirmPassword-error'
+                          : undefined
+                      }
                       name="confirmPassword"
                       type={showConfirmPassword ? 'text' : 'password'}
                       value={values.confirmPassword}
@@ -307,7 +340,10 @@ const Register: React.FC = () => {
                     </button>
                   </div>
                   {errors.confirmPassword && (
-                    <p className="mt-1.5 text-xs text-red-600">
+                    <p
+                      id="confirmPassword-error"
+                      className="mt-1.5 text-xs text-red-600"
+                    >
                       {errors.confirmPassword}
                     </p>
                   )}
