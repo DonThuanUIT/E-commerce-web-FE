@@ -131,6 +131,7 @@ export const ORDER_STATUS_OPTIONS: ReadonlyArray<{
   { code: 'PACKING', label: 'Đang đóng gói' },
   { code: 'SHIPPING', label: 'Đang giao' },
   { code: 'DELIVERED', label: 'Đã giao' },
+  { code: 'COMPLETED', label: 'Hoàn tất' },
   { code: 'CANCELLED', label: 'Đã huỷ' },
   { code: 'RETURNED', label: 'Trả hàng / Hoàn tiền' },
 ];
@@ -148,6 +149,7 @@ export const ORDER_PAYMENT_STATUS_OPTIONS: ReadonlyArray<{
 export function getOrderStatusBadgeClass(code?: string): string {
   switch (code?.toUpperCase()) {
     case 'DELIVERED':
+    case 'COMPLETED':
       return 'bg-emerald-50 text-emerald-800 border-emerald-200';
     case 'CONFIRMED':
     case 'PACKING':

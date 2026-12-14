@@ -69,3 +69,7 @@ export function validateCancelReason(reason: string): string | null {
   }
   return null;
 }
+
+export function canRequestOrderReturn(statusCode?: string | null): boolean {
+  return (statusCode || '').trim().toUpperCase() === 'DELIVERED';
+}

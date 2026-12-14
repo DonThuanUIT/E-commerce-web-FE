@@ -4,6 +4,10 @@ import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import { formatAdminVND } from '../src/features/adminOrder/utils/adminOrderFormatters.ts';
 import {
+  ORDER_STATUS_OPTIONS,
+  getOrderStatusBadgeClass,
+} from '../src/features/adminOrder/types/adminOrderType.ts';
+import {
   buildAdminOrderQueryParams,
   buildLocalDateRangeIso,
 } from '../src/features/adminOrder/utils/adminOrderQuery.ts';
@@ -263,5 +267,17 @@ test('admin order HTTP contracts cover list filters, full detail payload, 403 RB
       assert.equal(err.code, 'ORDER_NOT_FOUND');
       return true;
     },
+  );
+});
+
+test('ORDER_STATUS_OPTIONS and getOrderStatusBadgeClass support COMPLETED status (US-49)', () => {
+  assert.ok(
+    ORDER_STATUS_OPTIONS.some(
+      (opt) => opt.code === 'COMPLETED' && opt.label === 'Hoàn tất',
+    ),
+  );
+  assert.equal(
+    getOrderStatusBadgeClass('COMPLETED'),
+    getOrderStatusBadgeClass('DELIVERED'),
   );
 });
