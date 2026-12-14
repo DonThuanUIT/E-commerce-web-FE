@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  CheckCircle2,
   MapPin,
   RefreshCw,
   RotateCcw,
@@ -14,6 +15,7 @@ import {
   useOrderDetail,
   useOrderTracking,
 } from '../hooks/useOrders';
+import { canRequestOrderReturn } from '../utils/orderValidation';
 import { CancelOrderModal } from './CancelOrderModal';
 import { ShipmentTimelinePanel } from './ShipmentTimelinePanel';
 
@@ -83,7 +85,8 @@ export const OrderDetailView: React.FC = () => {
 
   const statusCode = order.status?.code?.toUpperCase() || '';
   const canCancel = statusCode === 'PENDING' || statusCode === 'CONFIRMED';
-  const canReturn = statusCode === 'DELIVERED' || statusCode === 'COMPLETED';
+  const canReturn = canRequestOrderReturn(statusCode);
+  const isCompletedOrder = statusCode === 'COMPLETED';
 
   const handleConfirmCancel = async (reason: string) => {
     setCancelError(null);
@@ -185,6 +188,21 @@ export const OrderDetailView: React.FC = () => {
           {order.cancelReason && (
             <p className="mt-1 text-rose-800">Lý do: {order.cancelReason}</p>
           )}
+        </div>
+      )}
+
+      {isCompletedOrder && (
+        <div className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+          <div>
+            <p className="font-semibold">
+              Đơn hàng đã hoàn tất vòng đời giao dịch
+            </p>
+            <p className="mt-0.5 text-emerald-800">
+              Thời hạn đổi/trả cho đơn hàng này đã kết thúc và không còn khả
+              dụng.
+            </p>
+          </div>
         </div>
       )}
 
