@@ -1,10 +1,9 @@
 import React from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { Link, NavLink } from 'react-router-dom';
+import { CustomerLogoutButton } from '../../features/auth/components/customerLogoutButton';
 import {
   ArrowLeft,
   Heart,
-  LogOut,
   MapPin,
   Package,
   RotateCcw,
@@ -45,18 +44,7 @@ const ACCOUNT_NAV_ITEMS = [
  * Composes StorefrontLayout with a persistent left sidebar for account sections.
  */
 export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const customer = customerTokenStorage.getCustomerProfile();
-
-  const handleLogout = () => {
-    customerTokenStorage.clear();
-    queryClient.removeQueries({ queryKey: ['wishlist'] });
-    queryClient.removeQueries({ queryKey: ['orders'] });
-    queryClient.removeQueries({ queryKey: ['returns'] });
-    queryClient.invalidateQueries({ queryKey: ['cart'] });
-    navigate('/');
-  };
 
   return (
     <StorefrontLayout>
@@ -118,14 +106,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Quay lại cửa hàng</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-left text-rose-600 transition hover:text-rose-700"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Đăng xuất</span>
-                </button>
+                <CustomerLogoutButton className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-left text-rose-600 transition hover:text-rose-700" />
               </div>
             </div>
           </aside>
