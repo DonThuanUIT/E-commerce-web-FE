@@ -33,18 +33,18 @@ export function useAdminOrderDetail(orderId: string | undefined) {
   });
 }
 
-export function useStartPacking() {
+export function useAdminOrderTransition() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: adminOrderService.startPacking,
+    mutationFn: adminOrderService.transitionOrder,
     onSuccess: async (order) => {
       const detailKey = adminOrderKeys.detail(order.id);
       await queryClient.cancelQueries({ queryKey: detailKey });
       queryClient.setQueryData(detailKey, order);
       await queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() });
     },
-    onError: async (error, orderId) => {
+    onError: async (error, { orderId }) => {
       if (error instanceof ApiRequestError && error.status === 409) {
         await Promise.all([
           queryClient.invalidateQueries({

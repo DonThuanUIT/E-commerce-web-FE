@@ -15,7 +15,10 @@ import {
   User,
 } from 'lucide-react';
 import { useStaffPermission } from '../../staffAuth/hooks/useStaffPermission';
-import { useAdminOrderDetail, useStartPacking } from '../hooks/useAdminOrders';
+import {
+  useAdminOrderDetail,
+  useAdminOrderTransition,
+} from '../hooks/useAdminOrders';
 import {
   formatAdminDateTime,
   formatAdminVND,
@@ -39,8 +42,8 @@ export const AdminOrderDetailView: React.FC = () => {
     refetch,
     isRefetching,
   } = useAdminOrderDetail(orderId);
-  const canStartPacking = useStaffPermission('order:write');
-  const startPacking = useStartPacking();
+  const canUpdateOrder = useStaffPermission('order:write');
+  const transition = useAdminOrderTransition();
 
   const [copiedCode, setCopiedCode] = useState(false);
 
@@ -96,6 +99,15 @@ export const AdminOrderDetailView: React.FC = () => {
     );
   }
 
+  const orderAction =
+    order.status.code === 'PENDING'
+      ? 'confirm'
+      : order.status.code === 'CONFIRMED'
+        ? 'start-packing'
+        : null;
+  const isConfirmation = orderAction === 'confirm';
+  const ActionIcon = isConfirmation ? Check : Package;
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
       {/* Top Breadcrumb & Actions */}
@@ -113,15 +125,21 @@ export const AdminOrderDetailView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {canStartPacking && order.status.code === 'CONFIRMED' && (
+          {canUpdateOrder && orderAction && (
             <button
               type="button"
-              onClick={() => startPacking.mutate(order.id)}
-              disabled={startPacking.isPending}
+              onClick={() =>
+                transition.mutate({ orderId: order.id, action: orderAction })
+              }
+              disabled={transition.isPending}
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 font-label-sm text-on-primary disabled:opacity-50"
             >
-              <Package aria-hidden="true" className="h-3.5 w-3.5" />
-              {startPacking.isPending ? 'Đang cập nhật…' : 'Bắt đầu đóng gói'}
+              <ActionIcon aria-hidden="true" className="h-3.5 w-3.5" />
+              {transition.isPending
+                ? 'Đang cập nhật…'
+                : isConfirmation
+                  ? 'Xác nhận đơn'
+                  : 'Bắt đầu đóng gói'}
             </button>
           )}
           <button
@@ -138,14 +156,16 @@ export const AdminOrderDetailView: React.FC = () => {
         </div>
       </div>
 
-      {startPacking.isError && startPacking.variables === order.id && (
+      {transition.isError && transition.variables.orderId === order.id && (
         <p role="alert" className="text-error">
-          {startPacking.error.message}
+          {transition.error.message}
         </p>
       )}
-      {startPacking.isSuccess && startPacking.variables === order.id && (
+      {transition.isSuccess && transition.variables.orderId === order.id && (
         <p role="status" className="text-emerald-700">
-          Đơn hàng đã chuyển sang đóng gói.
+          {transition.variables.action === 'confirm'
+            ? 'Đơn hàng đã được xác nhận.'
+            : 'Đơn hàng đã chuyển sang đóng gói.'}
         </p>
       )}
 
