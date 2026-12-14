@@ -8,6 +8,7 @@ import {
   MapPin,
   Package,
   RotateCcw,
+  Ruler,
   User,
 } from 'lucide-react';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
@@ -18,6 +19,11 @@ interface AccountLayoutProps {
 }
 
 const ACCOUNT_NAV_ITEMS = [
+  {
+    label: 'Số đo cơ thể',
+    to: '/account/measurements',
+    icon: Ruler,
+  },
   {
     label: 'Sổ địa chỉ',
     to: '/account/addresses',
