@@ -1,3 +1,4 @@
+import { PaymentSync } from './PaymentSync';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -438,6 +439,7 @@ export const AdminOrderDetailView: React.FC = () => {
                 <PaymentStatusBadge paymentStatus={order.paymentStatus} />
               </div>
 
+              <PaymentSync key={order.id} order={order} />
               {order.payments.length === 0 ? (
                 <p className="text-secondary">
                   Chưa có giao dịch thanh toán chi tiết (mặc định{' '}
