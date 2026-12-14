@@ -15,9 +15,11 @@ import { StorefrontLayout } from './StorefrontLayout';
 
 interface AccountLayoutProps {
   children: React.ReactNode;
+  contentFirstOnMobile?: boolean;
 }
 
 const ACCOUNT_NAV_ITEMS = [
+  { label: 'Hồ sơ cá nhân', to: '/account/profile', icon: User },
   {
     label: 'Số đo cơ thể',
     to: '/account/measurements',
@@ -49,7 +51,10 @@ const ACCOUNT_NAV_ITEMS = [
  * Shared Customer Account Portal layout matching Stitch Screens 6, 7, 9.
  * Composes StorefrontLayout with a persistent left sidebar for account sections.
  */
-export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
+export const AccountLayout: React.FC<AccountLayoutProps> = ({
+  children,
+  contentFirstOnMobile,
+}) => {
   const customer = customerTokenStorage.getCustomerProfile();
 
   return (
@@ -118,7 +123,15 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
           </aside>
 
           {/* Main Account Panel */}
-          <main className="lg:col-span-9">{children}</main>
+          <main
+            className={
+              contentFirstOnMobile
+                ? 'order-first lg:order-none lg:col-span-9'
+                : 'lg:col-span-9'
+            }
+          >
+            {children}
+          </main>
         </div>
       </div>
     </StorefrontLayout>

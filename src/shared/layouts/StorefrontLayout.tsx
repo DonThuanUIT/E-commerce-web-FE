@@ -184,6 +184,14 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                       </p>
                     </div>
                     <Link
+                      to="/account/profile"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
+                    >
+                      <User className="h-3.5 w-3.5" />
+                      <span>Hồ sơ cá nhân</span>
+                    </Link>
+                    <Link
                       to="/account/addresses"
                       onClick={() => setIsAccountMenuOpen(false)}
                       className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"

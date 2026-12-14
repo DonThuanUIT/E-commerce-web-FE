@@ -1,3 +1,4 @@
+export { CustomerProfile } from './components/customerProfile';
 export { PasswordRecovery } from './components/passwordRecovery';
 export { default as Login } from './components/login';
 export { default as Register } from './components/register';
