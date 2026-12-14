@@ -7,6 +7,7 @@ import {
   Menu,
   Package,
   RotateCcw,
+  Ruler,
   Search,
   ShoppingBag,
   User,
@@ -189,6 +190,14 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                     >
                       <MapPin className="h-3.5 w-3.5" />
                       <span>Sổ địa chỉ</span>
+                    </Link>
+                    <Link
+                      to="/account/measurements"
+                      onClick={() => setIsAccountMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
+                    >
+                      <Ruler className="h-3.5 w-3.5" />
+                      <span>Số đo cơ thể</span>
                     </Link>
                     <Link
                       to="/account/orders"
