@@ -1,0 +1,259 @@
+import { useState, type FormEvent } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { Check, LockKeyhole, User } from 'lucide-react';
+import { AccountLayout } from '../../../shared/layouts/AccountLayout';
+import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import { profileService } from '../services/profileService';
+import { customerTokenStorage } from '../utils/customerTokenStorage';
+import { passwordProblem } from '../utils/validation';
+import { PasswordFields } from './passwordFields';
+
+const panel = 'rounded-md border border-zinc-200 bg-white p-5 sm:p-8';
+const input =
+  'mt-2 block w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-3 text-base font-normal focus:ring-1 focus:ring-black';
+const action =
+  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 sm:w-fit sm:ml-auto';
+
+export function CustomerProfile() {
+  const customer = customerTokenStorage.getCustomerProfile();
+  const client = useQueryClient();
+  const [changed, setChanged] = useState(false);
+  const profile = useQuery({
+    enabled: !changed,
+    queryKey: ['customer-profile', customer?.id],
+    queryFn: ({ signal }) => profileService.get(signal),
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+  const [pending, setPending] = useState<'contact' | 'password'>();
+  const [contactError, setContactError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const data = profile.data;
+  function sameAccount() {
+    if (data && customerTokenStorage.getCustomerProfile()?.id === data.id)
+      return true;
+    window.location.reload();
+    return false;
+  }
+  async function update(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!data || pending || !sameAccount()) return;
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const fullName = String(values.get('fullName')).trim();
+    const rawPhone = String(values.get('phone')).trim();
+    const phone = rawPhone ? rawPhone.replace(/[ ()-]/g, '') : null;
+    if (!fullName) {
+      setContactError('Vui lòng nhập họ tên.');
+      return;
+    }
+    if (phone !== null && !/^\+?[0-9]{7,15}$/.test(phone)) {
+      setContactError('Nhập từ 7 đến 15 chữ số, có thể thêm dấu + ở đầu.');
+      return;
+    }
+    setPending('contact');
+    setSaved(false);
+    setContactError('');
+    try {
+      if (fullName === data.fullName && phone === data.phone) {
+        setContactError('Thông tin chưa thay đổi.');
+        return;
+      }
+      const updated = await profileService.update({
+        ...(fullName !== data.fullName && { fullName }),
+        ...(phone !== data.phone && { phone }),
+      });
+      if (!sameAccount()) return;
+      const token = customerTokenStorage.getAccessToken();
+      if (customer && token)
+        customerTokenStorage.setSession(token, {
+          ...customer,
+          fullName: updated.fullName,
+        });
+      client.setQueryData(['customer-profile', data.id], updated);
+      setSaved(true);
+    } catch (e) {
+      setContactError(
+        e instanceof ApiRequestError && e.status === 401
+          ? 'Phiên đã hết hạn. Hãy đăng nhập lại.'
+          : 'Không lưu được hồ sơ. Vui lòng thử lại.',
+      );
+    } finally {
+      setPending(undefined);
+    }
+  }
+  async function change(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || !sameAccount()) return;
+    const values = new FormData(event.currentTarget);
+    const problem = passwordProblem(values);
+    if (problem) {
+      setPasswordError(problem);
+      return;
+    }
+    setPasswordError('');
+    setPending('password');
+    try {
+      await profileService.changePassword(
+        String(values.get('currentPassword')),
+        String(values.get('newPassword')),
+      );
+      if (!sameAccount()) return;
+      customerTokenStorage.clear();
+      setChanged(true);
+    } catch (e) {
+      const code = e instanceof ApiRequestError ? e.code : '';
+      setPasswordError(
+        code === 'CURRENT_PASSWORD_INVALID'
+          ? 'Mật khẩu hiện tại không đúng.'
+          : code === 'PASSWORD_UNCHANGED'
+            ? 'Hãy chọn mật khẩu khác mật khẩu hiện tại.'
+            : 'Chưa đổi được mật khẩu. Vui lòng thử lại.',
+      );
+    } finally {
+      setPending(undefined);
+    }
+  }
+  if (changed)
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-5 font-sans">
+        <section className={panel}>
+          <Check className="mb-4" />
+          <h1 className="text-2xl font-semibold">Đã đổi mật khẩu</h1>
+          <p role="status" className="my-5 text-sm">
+            Tất cả phiên cũ đã kết thúc. Hãy đăng nhập bằng mật khẩu mới.
+          </p>
+          <a className={action} href="/auth/login">
+            Đăng nhập
+          </a>
+        </section>
+      </main>
+    );
+
+  return (
+    <AccountLayout contentFirstOnMobile>
+      {profile.isPending ? (
+        <p role="status">Đang tải hồ sơ…</p>
+      ) : profile.isError ? (
+        <div className={panel} role="alert">
+          Không tải được hồ sơ.{' '}
+          {profile.error instanceof ApiRequestError &&
+          profile.error.status === 401 ? (
+            <Link to="/auth/login" className="underline">
+              Đăng nhập lại
+            </Link>
+          ) : (
+            <button
+              className="underline"
+              onClick={() => void profile.refetch()}
+            >
+              Thử lại
+            </button>
+          )}
+        </div>
+      ) : (
+        data && (
+          <div className="space-y-6">
+            <section className={panel}>
+              <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
+                <User size={22} />
+                Hồ sơ cá nhân
+              </h1>
+              <p className="mt-2 text-sm break-all text-zinc-600">
+                {data.email}
+              </p>
+              <form
+                onSubmit={update}
+                onChange={() => {
+                  setSaved(false);
+                  setContactError('');
+                }}
+                className="mt-6 space-y-5"
+              >
+                <fieldset
+                  key={JSON.stringify([data.fullName, data.phone])}
+                  disabled={!!pending}
+                  className="grid gap-5 text-sm font-medium sm:grid-cols-2"
+                >
+                  <label>
+                    Họ và tên
+                    <input
+                      className={input}
+                      name="fullName"
+                      autoComplete="name"
+                      defaultValue={data.fullName}
+                      required
+                      maxLength={255}
+                    />
+                  </label>
+                  <label>
+                    Số điện thoại{' '}
+                    <span className="text-xs font-normal text-zinc-500">
+                      (không bắt buộc)
+                    </span>
+                    <input
+                      className={input}
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      maxLength={50}
+                      defaultValue={data.phone ?? ''}
+                    />
+                  </label>
+                </fieldset>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  {contactError && (
+                    <p role="alert" className="text-sm text-rose-700">
+                      {contactError}
+                    </p>
+                  )}
+                  {saved && (
+                    <p role="status" className="text-sm text-emerald-800">
+                      Đã lưu hồ sơ.
+                    </p>
+                  )}
+                  <button type="submit" disabled={!!pending} className={action}>
+                    <Check size={16} />
+                    {pending === 'contact' ? 'Đang lưu…' : 'Lưu hồ sơ'}
+                  </button>
+                </div>
+              </form>
+            </section>
+            {data.hasPassword && (
+              <section className={panel}>
+                <h2 className="flex items-center gap-3 text-xl font-semibold">
+                  <LockKeyhole size={20} />
+                  Đổi mật khẩu
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-zinc-600">
+                  Sau khi đổi mật khẩu, bạn cần đăng nhập lại trên tất cả thiết
+                  bị.
+                </p>
+                <form
+                  onSubmit={change}
+                  onChange={() => setPasswordError('')}
+                  className="mt-5 space-y-5"
+                >
+                  <fieldset disabled={!!pending} className="space-y-4">
+                    <PasswordFields current />
+                  </fieldset>
+                  {passwordError && (
+                    <p role="alert" className="text-sm text-rose-700">
+                      {passwordError}
+                    </p>
+                  )}
+                  <button type="submit" disabled={!!pending} className={action}>
+                    {pending === 'password' ? 'Đang đổi…' : 'Đổi mật khẩu'}
+                  </button>
+                </form>
+              </section>
+            )}
+          </div>
+        )
+      )}
+    </AccountLayout>
+  );
+}
