@@ -54,7 +54,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'Overview',
       href: '/admin/overview',
       icon: LayoutDashboard,
-      ready: false,
+      permission: 'report:read',
+      ready: true, // Implemented in US-41
     },
     {
       name: 'Catalog & Products',
