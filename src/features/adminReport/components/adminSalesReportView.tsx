@@ -57,7 +57,15 @@ export const AdminSalesReportView: React.FC = () => {
   const default30Days = useMemo(() => getPresetDateRange('30D'), []);
   const urlFrom = searchParams.get('from') || default30Days.fromDate;
   const urlTo = searchParams.get('to') || default30Days.toDate;
-  const activePreset = normalizePreset(searchParams.get('preset'));
+  const rawPreset = searchParams.get('preset');
+  const hasExplicitDates = Boolean(
+    searchParams.get('from') || searchParams.get('to'),
+  );
+  const activePreset: SalesDatePreset = rawPreset
+    ? normalizePreset(rawPreset)
+    : hasExplicitDates
+      ? 'CUSTOM'
+      : '30D';
   const reportType = normalizeReportType(searchParams.get('type'));
 
   const dateError = useMemo(
