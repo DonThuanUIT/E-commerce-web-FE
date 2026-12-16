@@ -5,6 +5,7 @@ import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
 import { AdminCustomersPage } from '../pages/admin/customers/page';
 import { AdminOrdersPage } from '../pages/admin/orders/page';
 import { AdminOrderDetailPage } from '../pages/admin/orders/detail/page';
+import { AdminOverviewPage } from '../pages/admin/overview/page';
 import { StaffAdminPage } from '../pages/admin/staff/page';
 import { CouponAdminPage } from '../pages/admin/marketing/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
@@ -28,10 +29,14 @@ export const staffRoutes: RouteObject[] = [
     path: '/set-password',
     element: React.createElement(StaffSetPasswordPage),
   },
-  // Upcoming placeholder routes for full Aside navigation
+  // Executive Sales Report & Overview (US-41)
   {
     path: '/admin/overview',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminOverviewPage),
+  },
+  {
+    path: '/admin/reports',
+    element: React.createElement(AdminOverviewPage),
   },
   {
     path: '/admin/products',

@@ -30,5 +30,8 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   if (permissions.includes('coupon:write')) {
     return '/admin/marketing';
   }
+  if (permissions.includes('report:read')) {
+    return '/admin/overview';
+  }
   return '/admin/overview';
 }
