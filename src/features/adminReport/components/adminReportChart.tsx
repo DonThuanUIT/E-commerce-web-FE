@@ -257,6 +257,29 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
               />
             )}
 
+            {/* Point markers for short ranges (including single-day selection) */}
+            {dailyStats.length <= 14 &&
+              dailyStats.map((stat, idx) => (
+                <g key={`dot-${stat.statDate}`}>
+                  <circle
+                    cx={chartMeta.secondaryPoints[idx].x}
+                    cy={chartMeta.secondaryPoints[idx].y}
+                    r="3"
+                    fill="#059669"
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
+                  <circle
+                    cx={chartMeta.primaryPoints[idx].x}
+                    cy={chartMeta.primaryPoints[idx].y}
+                    r="3.5"
+                    fill="#111827"
+                    stroke="#ffffff"
+                    strokeWidth="1.5"
+                  />
+                </g>
+              ))}
+
             {/* Active vertical guide & points */}
             {activeIndex !== null && (
               <g>

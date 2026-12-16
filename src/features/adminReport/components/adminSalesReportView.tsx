@@ -118,13 +118,17 @@ export const AdminSalesReportView: React.FC = () => {
   const handleSyncStats = async () => {
     if (dateError) return;
     setSyncNotice(null);
-    const result = await refreshMutation.mutateAsync({
-      fromDate: urlFrom,
-      toDate: urlTo,
-    });
-    setSyncNotice(
-      `Đã đồng bộ lại dữ liệu daily_sales_stats (${result.daysProcessed} ngày phát sinh đơn hàng).`,
-    );
+    try {
+      const result = await refreshMutation.mutateAsync({
+        fromDate: urlFrom,
+        toDate: urlTo,
+      });
+      setSyncNotice(
+        `Đã đồng bộ lại dữ liệu daily_sales_stats (${result.daysProcessed} ngày phát sinh đơn hàng).`,
+      );
+    } catch {
+      // Error banner is rendered via refreshMutation.isError
+    }
   };
 
   const handleExportCsv = () => {
