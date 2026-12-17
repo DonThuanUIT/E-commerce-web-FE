@@ -8,6 +8,7 @@ import { AdminOrderDetailPage } from '../pages/admin/orders/detail/page';
 import { AdminOverviewPage } from '../pages/admin/overview/page';
 import { AdminReturnsPage } from '../pages/admin/returns/page';
 import { StaffAdminPage } from '../pages/admin/staff/page';
+import { AdminSupportPage } from '../pages/admin/support/page';
 import { CouponAdminPage } from '../pages/admin/marketing/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
 import { StaffAdminLoginPage } from '../pages/admin/login/page';
@@ -58,6 +59,10 @@ export const staffRoutes: RouteObject[] = [
   {
     path: '/admin/returns',
     element: React.createElement(AdminReturnsPage),
+  },
+  {
+    path: '/admin/support',
+    element: React.createElement(AdminSupportPage),
   },
   {
     path: '/admin/customers',

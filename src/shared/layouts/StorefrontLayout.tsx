@@ -352,6 +352,11 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                   </Link>
                 </li>
                 <li>
+                  <Link to="/support" className="transition hover:text-black">
+                    Liên hệ hỗ trợ
+                  </Link>
+                </li>
+                <li>
                   <Link to="/products" className="transition hover:text-black">
                     Khám phá bộ sưu tập
                   </Link>

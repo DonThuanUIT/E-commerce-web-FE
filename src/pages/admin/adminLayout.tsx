@@ -14,6 +14,7 @@ import {
   Settings,
   Store,
   LogOut,
+  MessageSquare,
 } from 'lucide-react';
 import { StaffProtectedRoute } from '../../features/staffAuth/components/staffProtectedRoute.tsx';
 import { useStaffAuthStore } from '../../features/staffAuth/stores/useStaffAuthStore.ts';
@@ -91,6 +92,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       icon: RotateCcw,
       permission: ['return:read', 'return:write'],
       ready: true, // Implemented in US-25
+    },
+    {
+      name: 'Customer Support',
+      href: '/admin/support',
+      icon: MessageSquare,
+      permission: ['support:read', 'support:write'],
+      ready: true, // Implemented in US-28
     },
     {
       name: 'Customers',

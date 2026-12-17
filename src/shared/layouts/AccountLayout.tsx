@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Heart,
   MapPin,
+  MessageSquare,
   Package,
   RotateCcw,
   Ruler,
@@ -39,6 +40,11 @@ const ACCOUNT_NAV_ITEMS = [
     label: 'Đổi trả & Hoàn tiền',
     to: '/account/returns',
     icon: RotateCcw,
+  },
+  {
+    label: 'Yêu cầu hỗ trợ',
+    to: '/account/support',
+    icon: MessageSquare,
   },
   {
     label: 'Danh sách yêu thích',
