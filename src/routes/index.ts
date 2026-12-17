@@ -11,6 +11,7 @@ import { productAdminRoutes } from './productAdminRoutes';
 import { productRoutes } from './productRoutes';
 import { returnRoutes } from './returnRoutes';
 import { staffRoutes } from './staffRoutes';
+import { supportRoutes } from './supportRoutes';
 import { wishlistRoutes } from './wishlistRoutes';
 
 /**
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
   ...checkoutRoutes,
   ...orderRoutes,
   ...returnRoutes,
+  ...supportRoutes,
   ...wishlistRoutes,
   ...staffRoutes,
   ...auditLogRoutes,

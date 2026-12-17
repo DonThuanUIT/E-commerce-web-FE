@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   MapPin,
+  MessageSquare,
   RefreshCw,
   RotateCcw,
   Truck,
@@ -146,6 +147,14 @@ export const OrderDetailView: React.FC = () => {
                 ? `Tra cứu #${tracking.shipment.trackingCode}`
                 : 'Tra cứu vận đơn'}
             </span>
+          </Link>
+
+          <Link
+            to={`/support?order=${encodeURIComponent(order.orderCode)}`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] hover:border-black"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span>Cần hỗ trợ</span>
           </Link>
 
           {canReturn && (
