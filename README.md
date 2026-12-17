@@ -23,18 +23,19 @@ proxied to the backend at `http://localhost:8080` (see `vite.config.ts`).
 
 ## Commands
 
-| Command                | Purpose                                                           |
-| ---------------------- | ----------------------------------------------------------------- |
-| `npm run dev`          | Start the development server                                      |
-| `npm run build`        | Check TypeScript and create a production build in `dist/`         |
-| `npm run preview`      | Preview the production build locally                              |
-| `npm run lint`         | Check ESLint rules; warnings also fail                            |
-| `npm run lint:fix`     | Fix automatically repairable ESLint issues                        |
-| `npm run format`       | Format supported project files with Prettier                      |
-| `npm run format:check` | Check formatting without changing files                           |
-| `npm run typecheck`    | Check both application and Vite configuration TypeScript projects |
-| `npm run check`        | Run formatting, lint and TypeScript checks                        |
-| `npm run test:api`     | Test HTTP response/error handling with Node's built-in runner     |
+| Command                    | Purpose                                                           |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm run dev`              | Start the development server                                      |
+| `npm run build`            | Check TypeScript and create a production build in `dist/`         |
+| `npm run preview`          | Preview the production build locally                              |
+| `npm run lint`             | Check ESLint rules; warnings also fail                            |
+| `npm run lint:fix`         | Fix automatically repairable ESLint issues                        |
+| `npm run format`           | Format supported project files with Prettier                      |
+| `npm run format:check`     | Check formatting without changing files                           |
+| `npm run typecheck`        | Check both application and Vite configuration TypeScript projects |
+| `npm run check`            | Run formatting, lint and TypeScript checks                        |
+| `npm run test:api`         | Test HTTP response/error handling with Node's built-in runner     |
+| `npm run test:integration` | Check the live product proxy and anonymous write protection       |
 
 Before opening a pull request, run:
 
@@ -148,10 +149,49 @@ their messages are used, and other errors receive safe fallback messages. The
 original error remains available as `cause`. Canceled requests stay Axios
 cancellation errors so callers can recognize them with `axios.isCancel`.
 
-The companion backend currently has no authentication or refresh-token contract.
-Token persistence, authorization headers, automatic refresh and logout redirects
-will be added when that contract exists. The client currently sends each request
-once and leaves UI error handling to its caller.
+`axiosInstance` sends the customer session. Admin features must use `staffAxios`
+from `src/features/staffAuth`, which attaches the staff token and refreshes it
+once after a `401`.
 
 Run `npm run test:api` for interceptor checks using mocked Axios adapters; these
 do not require a running backend or an additional test framework.
+
+## Product integration smoke checks
+
+Start the companion backend on port `8080`, set `VITE_BE_API_URL=/api` in the
+frontend `.env` (or leave it unset), and start Vite on the smoke suite's origin:
+
+```bash
+npm run dev -- --host 127.0.0.1 --strictPort
+```
+
+Restart Vite after changing `.env`. In another terminal, run:
+
+```bash
+npm run test:integration
+```
+
+These live checks call the actual category and product services through
+`http://127.0.0.1:5173/api`, using the staff Axios client and error interceptor.
+They verify `401 UNAUTHORIZED` feedback for anonymous category, create and publish
+requests. These anonymous probes never create a product.
+An unavailable backend or proxy fails the suite rather than skipping checks.
+The suite is separate from `npm test`, which uses mocks and needs no servers.
+For a different frontend port, use an origin without an API path:
+
+```bash
+CNWEB_INTEGRATION_ORIGIN=http://127.0.0.1:5174 npm run test:integration
+```
+
+Set staff accounts to also run the authenticated checks; they are skipped otherwise.
+The first account needs `product:write`, the second must not have it:
+
+```bash
+CNWEB_STAFF_EMAIL=... CNWEB_STAFF_PASSWORD=... \
+CNWEB_READONLY_STAFF_EMAIL=... CNWEB_READONLY_STAFF_PASSWORD=... \
+npm run test:integration
+```
+
+**Use a disposable database:** the authenticated check creates and publishes a
+`smoke-<uuid>` product. It covers DRAFT visibility, slug/SKU conflicts, publishing,
+publishing twice, the public detail, and `403` for staff without permission.

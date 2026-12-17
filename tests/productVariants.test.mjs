@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { axiosInstance } from '../src/config/axios.ts';
+import { staffAxios } from '../src/features/staffAuth/services/staffAxios.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 import { productAdminService } from '../src/features/product/services/productAdminService.ts';
 import { productAttributeOptions } from '../src/features/product/services/productAttributeSource.ts';
@@ -249,9 +249,9 @@ test('business errors stay at the section unless the server identifies a row', (
   }
 });
 
-const originalAdapter = axiosInstance.defaults.adapter;
+const originalAdapter = staffAxios.defaults.adapter;
 afterEach(() => {
-  axiosInstance.defaults.adapter = originalAdapter;
+  staffAxios.defaults.adapter = originalAdapter;
 });
 
 test('configured lookup generates a form payload reaching the real create service through an Axios mock adapter', async () => {
@@ -282,10 +282,10 @@ test('configured lookup generates a form payload reaching the real create servic
     {},
   );
   const command = buildCreateProductCommand(values);
-  axiosInstance.defaults.adapter = async (config) => {
+  staffAxios.defaults.adapter = async (config) => {
     assert.equal(config.url, '/v1/admin/products');
     const payload = JSON.parse(config.data);
-    assert.equal(payload.variants.length, 4);
+    assert.equal(payload.variants.length, 6);
     assert.equal(payload.basePrice, 1);
     assert.equal(payload.variants[1].price, 0);
     assert.equal(payload.variants[1].compareAtPrice, -1000);

@@ -65,6 +65,12 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
           <dt className="text-secondary">Saved images</dt>
           <dd className="mt-1">{product.images.length}</dd>
         </div>
+        <div>
+          <dt className="text-secondary">Size chart</dt>
+          <dd className="mt-1">
+            {product.sizeChartId ? 'Assigned' : 'Not assigned'}
+          </dd>
+        </div>
       </dl>
       {product.status === 1 && (
         <Link

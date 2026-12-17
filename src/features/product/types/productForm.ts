@@ -46,6 +46,8 @@ export interface ProductFormValues {
   basePrice: string;
   /** Selected category UUID; empty until explicitly chosen. */
   categoryId: string;
+  /** Optional size chart UUID; empty means no chart is assigned. */
+  sizeChartId: string;
   /** Independently priced SKUs; at least one row is required on submission. */
   variants: ProductVariantDraft[];
   /** Ordered gallery, possibly empty. */

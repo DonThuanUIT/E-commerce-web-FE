@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import axios from 'axios';
-import { axiosInstance } from '../src/config/axios.ts';
+import { staffAxios } from '../src/features/staffAuth/services/staffAxios.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 import { productAdminService } from '../src/features/product/services/productAdminService.ts';
 import { getProductFormFailure } from '../src/features/product/utils/productErrors.ts';
@@ -37,7 +37,7 @@ test('US-31 HTTP errors through either service write produce actionable English 
     [400, 'PRODUCT_INVALID_STATUS_TRANSITION', /current status/],
     [400, 'PRODUCT_NO_ACTIVE_VARIANT', /at least one active variant/],
   ]) {
-    axiosInstance.defaults.adapter = async (config) => {
+    staffAxios.defaults.adapter = async (config) => {
       throw new axios.AxiosError(
         'Request failed',
         'ERR_BAD_REQUEST',
@@ -160,16 +160,16 @@ test('unknown and unexpected errors use an operation-specific fallback without d
       );
 });
 
-const originalAdapter = axiosInstance.defaults.adapter;
+const originalAdapter = staffAxios.defaults.adapter;
 afterEach(() => {
-  axiosInstance.defaults.adapter = originalAdapter;
+  staffAxios.defaults.adapter = originalAdapter;
 });
 
 test('publish failures from the real service map envelopes and preserve indexed feedback', async () => {
   const fieldErrors = [
     { field: 'variants[1].sku', message: 'Invalid saved SKU' },
   ];
-  axiosInstance.defaults.adapter = async (config) => {
+  staffAxios.defaults.adapter = async (config) => {
     assert.equal(config.url, '/v1/admin/products/saved-product/publish');
     assert.equal(config.data, undefined);
     return {
@@ -209,7 +209,7 @@ test('transport codes used by the interceptor show English network/timeout copy'
     'ECONNABORTED',
     'ETIMEDOUT',
   ]) {
-    axiosInstance.defaults.adapter = async () => {
+    staffAxios.defaults.adapter = async () => {
       throw new axios.AxiosError('Private connection details', code);
     };
     await assert.rejects(

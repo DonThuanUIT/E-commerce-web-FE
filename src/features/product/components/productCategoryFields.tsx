@@ -10,12 +10,19 @@ interface ProductCategoryFieldsProps {
 /**
  * Fits category and size chart selection within the profile card's taxonomy row.
  * Inactive categories remain selectable; loading, error and empty states remain
- * distinct. The optional chart is disabled until a lookup API exists.
+ * distinct. The optional chart never blocks saving when its lookup fails.
  * @param {ProductCategoryFieldsProps} props - Taxonomy selection and validation.
  * @returns {React.JSX.Element} Category and chart controls with lookup feedback.
  */
 export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
-  const { values, errors, categoryQuery, categories } = form;
+  const {
+    values,
+    errors,
+    categoryQuery,
+    categories,
+    sizeChartQuery,
+    sizeCharts,
+  } = form;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="min-w-0 space-y-2">
@@ -78,20 +85,55 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
           </p>
         )}
       </div>
-      <ProductFormField
-        id="product-sizeChart"
-        label="Size chart (optional)"
-        hint="Size chart selection is waiting for the lookup API."
-      >
-        <select
-          id="product-sizeChart"
-          disabled
-          aria-describedby="product-sizeChart-hint"
-          className={productInputClassName}
+      <div className="min-w-0 space-y-2">
+        <ProductFormField
+          id="product-sizeChartId"
+          label="Size chart (optional)"
+          error={errors.sizeChartId}
         >
-          <option>Not available yet</option>
-        </select>
-      </ProductFormField>
+          <select
+            id="product-sizeChartId"
+            name="sizeChartId"
+            value={values.sizeChartId}
+            onChange={(event) =>
+              form.changeField('sizeChartId', event.target.value)
+            }
+            disabled={sizeChartQuery.isPending}
+            aria-invalid={Boolean(errors.sizeChartId)}
+            aria-describedby={
+              errors.sizeChartId ? 'product-sizeChartId-error' : undefined
+            }
+            className={productInputClassName}
+          >
+            <option value="">No size chart</option>
+            {sizeCharts.map((chart) => (
+              <option key={chart.id} value={chart.id}>
+                {chart.name}
+              </option>
+            ))}
+          </select>
+        </ProductFormField>
+        {sizeChartQuery.isPending && (
+          <p role="status" className="font-body text-xs text-secondary">
+            Loading size charts…
+          </p>
+        )}
+        {sizeChartQuery.isError && (
+          <div role="alert" className="space-y-2 font-body text-xs text-error">
+            <p>
+              Size charts could not be loaded. You can still save without one.
+            </p>
+            <button
+              type="button"
+              disabled={sizeChartQuery.isFetching}
+              onClick={() => void sizeChartQuery.refetch()}
+              className="cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
+            >
+              {sizeChartQuery.isFetching ? 'Retrying…' : 'Retry size charts'}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

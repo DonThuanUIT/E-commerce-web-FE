@@ -1,8 +1,8 @@
-import { axiosInstance } from '../../../config/axios.ts';
+import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type { CategoryTreeResponse } from '../types/category';
 
-/** Category lookup for the product creation form. */
+/** Staff-authenticated category lookup for the product creation form. */
 export const categoryService = {
   /**
    * Loads the full, unpaginated admin tree, retaining inactive nodes and ordering.
@@ -15,9 +15,10 @@ export const categoryService = {
   async getAdminCategoryTree(
     signal?: AbortSignal,
   ): Promise<CategoryTreeResponse[]> {
-    const response = await axiosInstance.get<
-      ApiResponse<CategoryTreeResponse[]>
-    >('/v1/admin/categories/tree', { signal });
+    const response = await staffAxios.get<ApiResponse<CategoryTreeResponse[]>>(
+      '/v1/admin/categories/tree',
+      { signal },
+    );
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }

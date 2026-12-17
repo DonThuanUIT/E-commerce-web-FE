@@ -60,6 +60,8 @@ export function getProductFormFailure(
     fieldErrors.slug = message;
   if (code === 'CATEGORY_NOT_FOUND' && !fieldErrors.categoryId)
     fieldErrors.categoryId = message;
+  if (code === 'SIZE_CHART_NOT_FOUND' && !fieldErrors.sizeChartId)
+    fieldErrors.sizeChartId = message;
   if (
     ['PRODUCT_SKU_CONFLICT', 'INVALID_ATTRIBUTE_VALUE'].includes(code) &&
     !error.fieldErrors.some(({ field }) =>

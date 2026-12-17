@@ -1,13 +1,26 @@
+import { InventoryPage } from '../pages/admin/inventory/page';
 import React from 'react';
 import type { RouteObject } from 'react-router-dom';
+import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
+import { AdminCustomersPage } from '../pages/admin/customers/page';
+import { AdminOrdersPage } from '../pages/admin/orders/page';
+import { AdminOrderDetailPage } from '../pages/admin/orders/detail/page';
+import { AdminOverviewPage } from '../pages/admin/overview/page';
 import { StaffAdminPage } from '../pages/admin/staff/page';
+import { CouponAdminPage } from '../pages/admin/marketing/page';
+import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
+import { StaffAdminLoginPage } from '../pages/admin/login/page';
 import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
 import { PlaceholderAdminPage } from '../pages/admin/placeholderPage';
 
 /**
- * Route definitions for Staff Management, Password Setup, and Admin Operations Placeholders.
+ * Route definitions for Staff Management, Authentication, Password Setup, and Admin Operations Placeholders.
  */
 export const staffRoutes: RouteObject[] = [
+  {
+    path: '/admin/login',
+    element: React.createElement(StaffAdminLoginPage),
+  },
   {
     path: '/admin/staff',
     element: React.createElement(StaffAdminPage),
@@ -16,18 +29,30 @@ export const staffRoutes: RouteObject[] = [
     path: '/set-password',
     element: React.createElement(StaffSetPasswordPage),
   },
-  // Upcoming placeholder routes for full Aside navigation
+  // Executive Sales Report & Overview (US-41)
   {
     path: '/admin/overview',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminOverviewPage),
+  },
+  {
+    path: '/admin/reports',
+    element: React.createElement(AdminOverviewPage),
+  },
+  {
+    path: '/admin/size-charts',
+    element: React.createElement(SizeChartAdminPage),
   },
   {
     path: '/admin/inventory',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(InventoryPage),
   },
   {
     path: '/admin/orders',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminOrdersPage),
+  },
+  {
+    path: '/admin/orders/:orderId',
+    element: React.createElement(AdminOrderDetailPage),
   },
   {
     path: '/admin/returns',
@@ -35,11 +60,15 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/customers',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminCustomersPage),
+  },
+  {
+    path: '/admin/customers/:customerId',
+    element: React.createElement(AdminCustomerDetailPage),
   },
   {
     path: '/admin/marketing',
-    element: React.createElement(PlaceholderAdminPage),
+    Component: CouponAdminPage,
   },
   {
     path: '/admin/settings',

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import axios from 'axios';
-import { axiosInstance } from '../src/config/axios.ts';
+import { staffAxios } from '../src/features/staffAuth/services/staffAxios.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 import { productAdminService } from '../src/features/product/services/productAdminService.ts';
 import { categoryService } from '../src/features/product/services/categoryService.ts';
 
-const originalAdapter = axiosInstance.defaults.adapter;
+const originalAdapter = staffAxios.defaults.adapter;
 afterEach(() => {
-  axiosInstance.defaults.adapter = originalAdapter;
+  staffAxios.defaults.adapter = originalAdapter;
 });
 
 const productId = '8f4780b8-717a-4423-8447-e2aca79e755e';
@@ -88,7 +88,7 @@ function failure(config, status, code, fieldErrors = []) {
 }
 
 test('createProduct sends the command unchanged and unwraps a 201 DRAFT', async () => {
-  axiosInstance.defaults.adapter = async (config) => {
+  staffAxios.defaults.adapter = async (config) => {
     assert.equal(config.method, 'post');
     assert.equal(config.url, '/v1/admin/products');
     assert.deepEqual(JSON.parse(config.data), command);
@@ -110,7 +110,7 @@ test('createProduct preserves empty images/attributes and an explicit size chart
     images: [],
     variants: [{ sku: 'PLAIN', price: 0, attributes: [] }],
   };
-  axiosInstance.defaults.adapter = async (config) => {
+  staffAxios.defaults.adapter = async (config) => {
     assert.deepEqual(JSON.parse(config.data), minimal);
     return response(config, { success: true, data: draft, error: null }, 201);
   };
@@ -119,7 +119,7 @@ test('createProduct preserves empty images/attributes and an explicit size chart
 
 test('publishProduct posts without a body and unwraps ACTIVE detail', async () => {
   const active = { ...draft, status: 1 };
-  axiosInstance.defaults.adapter = async (config) => {
+  staffAxios.defaults.adapter = async (config) => {
     assert.equal(config.method, 'post');
     assert.equal(config.url, `/v1/admin/products/${productId}/publish`);
     assert.equal(config.data, undefined);
@@ -143,7 +143,7 @@ test('getAdminCategoryTree retains nested inactive categories and accepts empty 
     { ...child, id: categoryId, parentId: null, children: [child] },
   ];
   for (const data of [tree, []]) {
-    axiosInstance.defaults.adapter = async (config) => {
+    staffAxios.defaults.adapter = async (config) => {
       assert.equal(config.method, 'get');
       assert.equal(config.url, '/v1/admin/categories/tree');
       return response(config, { success: true, data, error: null });
@@ -165,7 +165,7 @@ for (const [name, operation] of operations) {
       { field: 'images[0].imageUrl', message: 'must not be blank' },
     ];
     for (const httpStatus of [400, 200]) {
-      axiosInstance.defaults.adapter = async (config) => {
+      staffAxios.defaults.adapter = async (config) => {
         const payload = failure(config, 400, 'VALIDATION_ERROR', fieldErrors);
         const result = response(config, payload, httpStatus);
         if (httpStatus === 200) return result;
@@ -194,7 +194,7 @@ for (const [name, operation] of operations) {
       undefined,
       { success: true, data: null, error: null },
     ]) {
-      axiosInstance.defaults.adapter = async (config) => response(config, data);
+      staffAxios.defaults.adapter = async (config) => response(config, data);
       await assert.rejects(operation(), /Failed to/);
     }
   });
@@ -214,7 +214,7 @@ for (const [status, code, operation] of [
   [400, 'PRODUCT_NO_ACTIVE_VARIANT', operations[1][1]],
 ]) {
   test(`preserves ${status} ${code} as ApiRequestError`, async () => {
-    axiosInstance.defaults.adapter = async (config) => {
+    staffAxios.defaults.adapter = async (config) => {
       throw new axios.AxiosError(
         'Request failed',
         'ERR_BAD_REQUEST',
@@ -234,7 +234,7 @@ for (const [status, code, operation] of [
 }
 
 test('createProduct propagates normalized transport errors', async () => {
-  axiosInstance.defaults.adapter = async () => {
+  staffAxios.defaults.adapter = async () => {
     throw new axios.AxiosError('Private network details', 'ERR_NETWORK');
   };
   await assert.rejects(productAdminService.createProduct(command), (error) => {
@@ -248,7 +248,7 @@ test('createProduct propagates normalized transport errors', async () => {
 
 test('getAdminCategoryTree forwards AbortSignal and preserves cancellation', async () => {
   const controller = new AbortController();
-  axiosInstance.defaults.adapter = async (config) => {
+  staffAxios.defaults.adapter = async (config) => {
     assert.equal(config.signal, controller.signal);
     controller.abort();
     return response(config, { success: true, data: [], error: null });
@@ -257,4 +257,29 @@ test('getAdminCategoryTree forwards AbortSignal and preserves cancellation', asy
     categoryService.getAdminCategoryTree(controller.signal),
     (error) => axios.isCancel(error),
   );
+});
+
+test('admin requests carry the staff token instead of the customer token', async (t) => {
+  const tokens = {
+    staff_access_token: 'staff-token',
+    customer_access_token: 'customer-token',
+  };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (key) => tokens[key] ?? null },
+  });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  });
+  for (const [, operation] of operations) {
+    let authorization;
+    staffAxios.defaults.adapter = async (config) => {
+      authorization = config.headers.Authorization;
+      return response(config, { success: true, data: [], error: null });
+    };
+    await operation();
+    assert.equal(authorization, 'Bearer staff-token');
+  }
 });

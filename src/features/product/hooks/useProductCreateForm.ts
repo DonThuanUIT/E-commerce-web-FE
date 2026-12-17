@@ -16,6 +16,7 @@ import {
   suggestProductSlug,
   validateProductForm,
 } from '../utils/productForm';
+import { useSizeCharts } from '../../sizeChart';
 import { productAttributeOptions } from '../services/productAttributeSource';
 import {
   createProductVariantDraft,
@@ -28,6 +29,9 @@ import {
   useCreateProduct,
   usePublishProduct,
 } from './useProductAdmin';
+
+/** Single lookup page large enough to hold every chart in the shop. */
+const sizeChartLookupParams = { page: 0, size: 200 };
 
 /**
  * Owns the create draft, validation and create/publish lifecycle on this page.
@@ -47,6 +51,8 @@ export function useProductCreateForm() {
   const requestLock = useRef(false);
   const categoryQuery = useCategoryTree();
   const categories = flattenProductCategories(categoryQuery.data ?? []);
+  const sizeChartQuery = useSizeCharts(sizeChartLookupParams);
+  const sizeCharts = sizeChartQuery.data?.items ?? [];
   const mutation = useCreateProduct();
   const publishMutation = usePublishProduct();
   const savedProduct = publishMutation.data ?? mutation.data;
@@ -467,6 +473,8 @@ export function useProductCreateForm() {
     isBusy,
     categories,
     categoryQuery,
+    sizeCharts,
+    sizeChartQuery,
     isLocked,
     attributes,
     selectedAttributes,

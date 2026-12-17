@@ -10,3 +10,7 @@ export * from './hooks/useProductAdmin';
 export { ProductManagement } from './components/productManagement';
 export { ProductCreate } from './components/productCreate';
 export { productAdminPaths } from './productAdminPaths';
+export * from './components/ImageGallery';
+export * from './components/VariantSelector';
+export * from './components/ProductAccordion';
+export * from './components/SizeGuideModal';

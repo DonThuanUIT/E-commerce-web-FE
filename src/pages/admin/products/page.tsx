@@ -1,4 +1,5 @@
 import { ProductManagement } from '../../../features/product';
+import { StaffProtectedRoute } from '../../../features/staffAuth/components/staffProtectedRoute';
 import { AdminLayout } from '../adminLayout';
 
 /**
@@ -7,8 +8,10 @@ import { AdminLayout } from '../adminLayout';
  */
 export function ProductAdminPage() {
   return (
-    <AdminLayout>
-      <ProductManagement />
-    </AdminLayout>
+    <StaffProtectedRoute requiredPermission={['product:read', 'product:write']}>
+      <AdminLayout>
+        <ProductManagement />
+      </AdminLayout>
+    </StaffProtectedRoute>
   );
 }

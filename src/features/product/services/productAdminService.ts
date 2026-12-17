@@ -1,11 +1,11 @@
-import { axiosInstance } from '../../../config/axios.ts';
+import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type {
   CreateProductCommand,
   ProductAdminDetail,
 } from '../types/productAdmin';
 
-/** Admin writes using the shared client's API root and error interceptor. */
+/** Admin writes sent with the staff session, including its one-time token refresh. */
 export const productAdminService = {
   /**
    * Creates a DRAFT product with its gallery and active variants.
@@ -17,7 +17,7 @@ export const productAdminService = {
   async createProduct(
     command: CreateProductCommand,
   ): Promise<ProductAdminDetail> {
-    const response = await axiosInstance.post<ApiResponse<ProductAdminDetail>>(
+    const response = await staffAxios.post<ApiResponse<ProductAdminDetail>>(
       '/v1/admin/products',
       command,
     );
@@ -35,7 +35,7 @@ export const productAdminService = {
    * @throws {Error} Successful response with missing data or an invalid envelope.
    */
   async publishProduct(id: string): Promise<ProductAdminDetail> {
-    const response = await axiosInstance.post<ApiResponse<ProductAdminDetail>>(
+    const response = await staffAxios.post<ApiResponse<ProductAdminDetail>>(
       `/v1/admin/products/${encodeURIComponent(id)}/publish`,
     );
     if (response.data?.success && response.data.data) {

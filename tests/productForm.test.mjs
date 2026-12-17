@@ -249,6 +249,12 @@ test('serialization preserves all product strings and excludes lookup/local IDs'
   assert.deepEqual(values, snapshot);
 });
 
+test('serialization sends the selected size chart', () => {
+  const sizeChartId = 'd1000000-0000-0000-0000-000000000001';
+  const result = buildCreateProductCommand({ ...validDraft, sizeChartId });
+  assert.equal(result.sizeChartId, sizeChartId);
+});
+
 test('serialization retains empty arrays and zero but rejects unsafe money', () => {
   const result = buildCreateProductCommand({ ...validDraft, basePrice: '0' });
   assert.equal(result.basePrice, 0);

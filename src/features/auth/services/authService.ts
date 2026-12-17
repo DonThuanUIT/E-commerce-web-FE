@@ -1,11 +1,33 @@
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
-import type { RegisterUserRequest, RegisteredUser } from '../types/auth';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
+import type {
+  CustomerSessionResponse,
+  LoginUserRequest,
+  RegisterUserRequest,
+  RegisteredUser,
+} from '../types/auth';
 
 /**
  * Service to handle customer authentication & registration REST endpoints.
  */
 export const authService = {
+  async forgotPassword(email: string): Promise<void> {
+    await axiosInstance.post('/v1/auth/forgot-password', { email });
+  },
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    await axiosInstance.post(
+      '/v1/auth/reset-password',
+      { token, newPassword },
+      { withCredentials: true },
+    );
+  },
+  async logout(): Promise<void> {
+    await axiosInstance.post('/v1/auth/logout', null, {
+      withCredentials: true,
+    });
+  },
+
   /**
    * Registers a new customer account.
    *
@@ -29,6 +51,33 @@ export const authService = {
 
     throw new Error(
       response.data?.error?.message || 'Account registration failed',
+    );
+  },
+
+  /**
+   * Authenticates an active, email-verified customer account.
+   */
+  async login(
+    request: LoginUserRequest,
+    signal?: AbortSignal,
+    guestCartToken = guestCartTokenStorage.getToken(),
+  ): Promise<CustomerSessionResponse> {
+    const response = await axiosInstance.post<
+      ApiResponse<CustomerSessionResponse>
+    >('/v1/auth/login', request, {
+      signal,
+      withCredentials: true,
+      headers: guestCartToken
+        ? { 'X-Guest-Cart-Token': guestCartToken }
+        : undefined,
+    });
+
+    if (response.data && response.data.success && response.data.data) {
+      return response.data.data;
+    }
+
+    throw new Error(
+      response.data?.error?.message || 'Invalid email or password',
     );
   },
 };

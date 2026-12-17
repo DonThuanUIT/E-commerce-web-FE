@@ -27,6 +27,7 @@ export function createProductFormValues(): ProductFormValues {
     material: '',
     basePrice: '',
     categoryId: '',
+    sizeChartId: '',
     variants: [createProductVariantDraft()],
     images: [],
   };
@@ -124,7 +125,8 @@ export function validateProductForm(
 /**
  * Serializes a validated product with independently priced variant rows.
  * @param {ProductFormValues} values - Valid draft; original strings are preserved.
- * @returns {CreateProductCommand} Payload with sequential image ordering and no sizeChartId.
+ * @returns {CreateProductCommand} Payload with sequential image ordering; sizeChartId is
+ * included only when a chart was selected.
  * @throws {Error} Price cannot be represented as non-negative whole VND safely.
  */
 export function buildCreateProductCommand(
@@ -139,6 +141,7 @@ export function buildCreateProductCommand(
     description: values.description,
     material: values.material,
     basePrice,
+    ...(values.sizeChartId ? { sizeChartId: values.sizeChartId } : {}),
     images: values.images.map((image, displayOrder) => ({
       imageUrl: image.imageUrl,
       displayOrder,
