@@ -208,9 +208,9 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             <span>{product.avgRating.toFixed(1)}</span>
           </div>
           <span>•</span>
-          <span className="underline underline-offset-2">
-            {product.reviewCount} Client Reviews
-          </span>
+          <Link to="#reviews" className="underline underline-offset-2">
+            {product.reviewCount} đánh giá
+          </Link>
           <span>•</span>
           <span className="flex items-center gap-1 text-emerald-700">
             <Sparkles className="h-3 w-3" />

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useLocation, Link } from 'react-router-dom';
 import { useProductDetail } from '../../../features/product/hooks/useProductDetail';
 import { ImageGallery } from '../../../features/product/components/ImageGallery';
 import { VariantSelector } from '../../../features/product/components/VariantSelector';
@@ -13,6 +13,7 @@ import { Sparkles, ArrowLeft, RefreshCw } from 'lucide-react';
  * Designed in luxury fashion aesthetic inspired by Figma Atelier lookbook.
  */
 export const ProductDetailPage: React.FC = () => {
+  const location = useLocation();
   const { slug } = useParams<{ slug: string }>();
 
   // If no slug param is present in URL, default to our active seeded product
@@ -122,7 +123,11 @@ export const ProductDetailPage: React.FC = () => {
             <div className="space-y-8 lg:col-span-5">
               <div className="sticky top-6 space-y-6">
                 <VariantSelector product={product} />
-                <ProductAccordion product={product} />
+                <ProductAccordion
+                  key={location.key}
+                  product={product}
+                  showReviews={location.hash === '#reviews'}
+                />
               </div>
             </div>
           </div>

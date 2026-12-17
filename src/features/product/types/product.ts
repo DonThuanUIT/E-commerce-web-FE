@@ -52,6 +52,9 @@ export interface ProductVariantDetail {
  * Verified and visible customer review.
  */
 export interface ProductReviewDetail {
+  imageIds?: string[];
+  fitFeedback?: number | null;
+  verifiedPurchase?: boolean;
   id: string;
   rating: number;
   comment: string | null;
@@ -77,3 +80,5 @@ export interface ProductDetail {
   variants: ProductVariantDetail[];
   reviews: ProductReviewDetail[];
 }
+
+export const fitLabels = ['Hơi chật', 'Vừa vặn', 'Hơi rộng'];
