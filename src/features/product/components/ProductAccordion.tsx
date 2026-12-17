@@ -1,9 +1,12 @@
+import { fitLabels } from '../types/product';
+import { ReviewPhotos } from './reviewPhotos';
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, Star } from 'lucide-react';
 import type { ProductDetail } from '../types/product';
 
 interface ProductAccordionProps {
   product: ProductDetail;
+  showReviews?: boolean;
 }
 
 /**
@@ -11,8 +14,16 @@ interface ProductAccordionProps {
  */
 export const ProductAccordion: React.FC<ProductAccordionProps> = ({
   product,
+  showReviews,
 }) => {
-  const [openSection, setOpenSection] = useState<string | null>('design');
+  const [openSection, setOpenSection] = useState<string | null>(() =>
+    showReviews ? 'reviews' : 'design',
+  );
+
+  const reviews = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (showReviews) reviews.current?.scrollIntoView({ block: 'center' });
+  }, [showReviews]);
 
   const toggleSection = (section: string) => {
     setOpenSection(openSection === section ? null : section);
@@ -85,13 +96,21 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
       </div>
 
       {/* 3. Customer Reviews */}
-      <div>
+      <div ref={reviews} id="reviews" className="scroll-mt-28">
         <button
           type="button"
+          aria-expanded={openSection === 'reviews'}
           onClick={() => toggleSection('reviews')}
           className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
         >
-          <span>Client Reviews ({product.reviews.length})</span>
+          <span>
+            Đánh giá ({product.reviews.length}){' '}
+            {product.reviews.length > 0 && (
+              <span className="ml-2 rounded bg-neutral-100 px-2 py-1 text-xs">
+                {product.avgRating.toFixed(1)} / 5
+              </span>
+            )}
+          </span>
           {openSection === 'reviews' ? (
             <ChevronUp className="h-4 w-4 text-neutral-500" />
           ) : (
@@ -103,7 +122,8 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
           <div className="space-y-4 pb-5">
             {product.reviews.length === 0 ? (
               <p className="text-xs text-neutral-500">
-                No client reviews available for this piece yet.
+                Chưa có đánh giá. Bạn có thể viết đánh giá từ chi tiết đơn đã
+                giao.
               </p>
             ) : (
               product.reviews.map((rev) => (
@@ -123,13 +143,23 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
                       ))}
                     </div>
                     <span className="text-[11px] text-neutral-400">
-                      {new Date(rev.createdAt).toLocaleDateString('en-US')}
+                      {new Date(rev.createdAt).toLocaleDateString('vi-VN')}
                     </span>
                   </div>
-                  <p className="text-neutral-800">{rev.comment}</p>
-                  <p className="text-[10px] font-medium text-emerald-600">
-                    ✓ Verified Purchase
+                  {rev.fitFeedback && (
+                    <p className="font-medium text-neutral-600">
+                      Độ vừa vặn · {fitLabels[rev.fitFeedback - 1]}
+                    </p>
+                  )}
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere text-neutral-800">
+                    {rev.comment}
                   </p>
+                  <ReviewPhotos ids={rev.imageIds ?? []} />
+                  {rev.verifiedPurchase && (
+                    <p className="pt-1 text-xs font-medium text-emerald-700">
+                      ✓ Đã mua hàng
+                    </p>
+                  )}
                 </div>
               ))
             )}

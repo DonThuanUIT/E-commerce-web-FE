@@ -1,3 +1,4 @@
+import { PurchaseReview } from './purchaseReview';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -324,41 +325,52 @@ export const OrderDetailView: React.FC = () => {
         <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
           Sản phẩm đã đặt ({order.items.length})
         </h2>
+        {statusCode !== 'DELIVERED' && (
+          <p className="mb-3 text-xs text-neutral-600">
+            Chỉ có thể đánh giá sản phẩm khi đơn ở trạng thái Đã giao.
+          </p>
+        )}
         <div className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea]">
           {order.items.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between gap-4 p-4 text-xs"
-            >
-              <div className="flex items-center gap-3.5">
-                <img
-                  src={item.imageUrl || FALLBACK_IMAGE}
-                  alt={item.productName}
-                  onError={(e) => {
-                    if (e.currentTarget.src !== FALLBACK_IMAGE) {
-                      e.currentTarget.src = FALLBACK_IMAGE;
-                    }
-                  }}
-                  className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
-                />
-                <div>
-                  <p className="text-sm font-semibold text-black">
-                    {item.productName}
-                  </p>
-                  <p className="mt-0.5 text-[#71717a]">
-                    SKU: {item.sku}{' '}
-                    {item.attributesSummary
-                      ? `• ${item.attributesSummary}`
-                      : ''}
-                  </p>
-                  <p className="mt-0.5 text-[#333333]">
-                    {formatVND(item.unitPrice)} × {item.quantity}
-                  </p>
+            <div key={item.id} className="min-w-0 space-y-3 p-4 text-xs">
+              <div className="flex items-center justify-between gap-4 text-xs">
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={item.imageUrl || FALLBACK_IMAGE}
+                    alt={item.productName}
+                    onError={(e) => {
+                      if (e.currentTarget.src !== FALLBACK_IMAGE) {
+                        e.currentTarget.src = FALLBACK_IMAGE;
+                      }
+                    }}
+                    className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
+                  />
+                  <div>
+                    <p className="text-sm font-semibold text-black">
+                      {item.productName}
+                    </p>
+                    <p className="mt-0.5 text-[#71717a]">
+                      SKU: {item.sku}{' '}
+                      {item.attributesSummary
+                        ? `• ${item.attributesSummary}`
+                        : ''}
+                    </p>
+                    <p className="mt-0.5 text-[#333333]">
+                      {formatVND(item.unitPrice)} × {item.quantity}
+                    </p>
+                  </div>
                 </div>
+                <span className="text-sm font-bold text-black">
+                  {formatVND(item.lineTotal)}
+                </span>
               </div>
-              <span className="text-sm font-bold text-black">
-                {formatVND(item.lineTotal)}
-              </span>
+              {statusCode === 'DELIVERED' && (
+                <PurchaseReview
+                  orderId={order.id}
+                  itemId={item.id}
+                  name={item.productName}
+                />
+              )}
             </div>
           ))}
         </div>
