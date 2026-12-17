@@ -7,6 +7,7 @@ import { cartRoutes } from './cartRoutes';
 import { checkoutRoutes } from './checkoutRoutes';
 import { homeRoutes } from './homeRoutes';
 import { orderRoutes } from './orderRoutes';
+import { productAdminRoutes } from './productAdminRoutes';
 import { productRoutes } from './productRoutes';
 import { returnRoutes } from './returnRoutes';
 import { staffRoutes } from './staffRoutes';
@@ -21,6 +22,7 @@ export const router = createBrowserRouter([
   ...addressRoutes,
   ...measurementRoutes,
   ...productRoutes,
+  ...productAdminRoutes,
   ...cartRoutes,
   ...checkoutRoutes,
   ...orderRoutes,

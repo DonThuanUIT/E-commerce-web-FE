@@ -61,8 +61,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'Catalog & Products',
       href: '/admin/products',
       icon: Package,
-      permission: 'product:read',
-      ready: false,
+      permission: ['product:read', 'product:write'],
+      ready: true, // Create/publish implemented in US-31
     },
     {
       name: 'Size Charts',

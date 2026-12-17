@@ -1,6 +1,15 @@
 export * from './types/product';
 export * from './services/productService';
 export * from './hooks/useProductDetail';
+export * from './types/productAdmin';
+export * from './types/category';
+export * from './services/productAdminService';
+export * from './services/categoryService';
+export * from './hooks/productKeys';
+export * from './hooks/useProductAdmin';
+export { ProductManagement } from './components/productManagement';
+export { ProductCreate } from './components/productCreate';
+export { productAdminPaths } from './productAdminPaths';
 export * from './components/ImageGallery';
 export * from './components/VariantSelector';
 export * from './components/ProductAccordion';

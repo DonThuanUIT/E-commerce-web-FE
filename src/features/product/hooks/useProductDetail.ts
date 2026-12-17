@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { productService } from '../services/productService';
 import type { ProductDetail } from '../types/product';
+import { productKeys } from './productKeys';
 
 /**
  * Custom React Query hook for fetching and caching product details.
@@ -9,7 +10,7 @@ import type { ProductDetail } from '../types/product';
  */
 export function useProductDetail(slug: string | undefined) {
   return useQuery<ProductDetail, Error>({
-    queryKey: ['product', slug],
+    queryKey: productKeys.detail(slug),
     queryFn: () => {
       if (!slug) {
         throw new Error('Invalid product identifier (slug)');

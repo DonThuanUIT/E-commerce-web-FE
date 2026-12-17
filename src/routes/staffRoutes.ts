@@ -39,10 +39,6 @@ export const staffRoutes: RouteObject[] = [
     element: React.createElement(AdminOverviewPage),
   },
   {
-    path: '/admin/products',
-    element: React.createElement(PlaceholderAdminPage),
-  },
-  {
     path: '/admin/size-charts',
     element: React.createElement(SizeChartAdminPage),
   },
