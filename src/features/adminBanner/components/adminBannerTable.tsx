@@ -1,0 +1,277 @@
+import {
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Pencil,
+  Power,
+} from 'lucide-react';
+import type { AdminBanner } from '../../banner/types/bannerType';
+import {
+  formatBannerDateTime,
+  getBannerDisplayStatusMeta,
+  isExternalBannerUrl,
+  isSafeBannerImageUrl,
+  isSafeBannerLinkUrl,
+} from '../../banner/utils/bannerHelpers';
+
+interface AdminBannerTableProps {
+  banners: AdminBanner[];
+  isLoading: boolean;
+  isError: boolean;
+  canWrite: boolean;
+  page: number;
+  totalPages: number;
+  totalElements: number;
+  togglingBannerId?: string | null;
+  onRetry: () => void;
+  onEdit: (banner: AdminBanner) => void;
+  onToggleActive: (banner: AdminBanner) => void;
+  onPageChange: (nextPage: number) => void;
+}
+
+export function AdminBannerTable({
+  banners,
+  isLoading,
+  isError,
+  canWrite,
+  page,
+  totalPages,
+  totalElements,
+  togglingBannerId,
+  onRetry,
+  onEdit,
+  onToggleActive,
+  onPageChange,
+}: AdminBannerTableProps) {
+  if (isLoading && banners.length === 0) {
+    return (
+      <div className="rounded-xl border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-500">
+        Đang tải danh sách banner...
+      </div>
+    );
+  }
+
+  if (isError && banners.length === 0) {
+    return (
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
+        <p className="text-sm text-rose-700">
+          Không thể tải danh sách banner trang chủ.
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-3 rounded-md border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+        >
+          Thử lại
+        </button>
+      </div>
+    );
+  }
+
+  if (banners.length === 0) {
+    return (
+      <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center">
+        <p className="text-sm font-medium text-neutral-800">
+          Chưa có banner nào phù hợp với bộ lọc hiện tại.
+        </p>
+        <p className="mt-1 text-xs text-neutral-500">
+          Thử đổi bộ lọc trạng thái hoặc tạo banner mới để quảng bá chương trình
+          khuyến mãi.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-xs">
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
+          <thead className="bg-neutral-50 text-xs font-semibold uppercase tracking-wider text-neutral-500">
+            <tr>
+              <th className="px-3 py-3">Banner</th>
+              <th className="px-3 py-3">Liên kết &amp; CTA</th>
+              <th className="px-3 py-3">Thời gian hiển thị</th>
+              <th className="whitespace-nowrap px-3 py-3 text-center">
+                Thứ tự
+              </th>
+              <th className="whitespace-nowrap px-3 py-3">Trạng thái</th>
+              {canWrite && (
+                <th className="whitespace-nowrap px-3 py-3 text-right">
+                  Thao tác
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-200">
+            {banners.map((banner) => {
+              const statusMeta = getBannerDisplayStatusMeta(
+                banner.displayStatus,
+              );
+              const isToggling = togglingBannerId === banner.id;
+
+              return (
+                <tr
+                  key={banner.id}
+                  data-testid={`admin-banner-row-${banner.id}`}
+                  className="transition-colors hover:bg-neutral-50/70"
+                >
+                  <td className="px-3 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="h-12 w-20 shrink-0 overflow-hidden rounded border border-neutral-200 bg-neutral-100">
+                        {isSafeBannerImageUrl(banner.imageUrl, true) ? (
+                          <img
+                            src={banner.imageUrl}
+                            alt={banner.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[10px] text-neutral-400">
+                            No preview
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 max-w-[210px]">
+                        <p className="truncate font-semibold text-neutral-900">
+                          {banner.title}
+                        </p>
+                        {banner.subtitle && (
+                          <p className="mt-0.5 truncate text-xs text-neutral-500">
+                            {banner.subtitle}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </td>
+
+                  <td className="px-3 py-3">
+                    <div className="max-w-[140px]">
+                      {isSafeBannerLinkUrl(banner.linkUrl) ? (
+                        <a
+                          href={banner.linkUrl}
+                          target={
+                            isExternalBannerUrl(banner.linkUrl)
+                              ? '_blank'
+                              : '_self'
+                          }
+                          rel={
+                            isExternalBannerUrl(banner.linkUrl)
+                              ? 'noopener noreferrer'
+                              : undefined
+                          }
+                          className="inline-flex max-w-full items-center gap-1 truncate font-mono text-xs text-neutral-700 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
+                        >
+                          <span className="truncate">{banner.linkUrl}</span>
+                          {isExternalBannerUrl(banner.linkUrl) && (
+                            <ExternalLink className="h-3 w-3 shrink-0" />
+                          )}
+                        </a>
+                      ) : (
+                        <span className="font-mono text-xs text-neutral-500">
+                          {banner.linkUrl}
+                        </span>
+                      )}
+                      {banner.ctaLabel && (
+                        <p className="mt-1 truncate text-xs text-neutral-500">
+                          CTA: {banner.ctaLabel}
+                        </p>
+                      )}
+                    </div>
+                  </td>
+
+                  <td className="px-3 py-3 text-xs text-neutral-700">
+                    <div className="whitespace-nowrap">
+                      <span className="text-neutral-400">Từ: </span>
+                      <span className="font-mono">
+                        {formatBannerDateTime(banner.startsAt)}
+                      </span>
+                    </div>
+                    <div className="mt-1 whitespace-nowrap">
+                      <span className="text-neutral-400">Đến: </span>
+                      <span className="font-mono">
+                        {formatBannerDateTime(banner.endsAt)}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td className="whitespace-nowrap px-3 py-3 text-center font-mono text-xs font-semibold text-neutral-800">
+                    #{banner.displayOrder}
+                  </td>
+
+                  <td className="whitespace-nowrap px-3 py-3">
+                    <span
+                      className={`inline-flex whitespace-nowrap items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+                    >
+                      {statusMeta.label}
+                    </span>
+                  </td>
+
+                  {canWrite && (
+                    <td className="whitespace-nowrap px-3 py-3 text-right">
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onEdit(banner)}
+                          className="inline-flex whitespace-nowrap items-center gap-1 rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          <span>Sửa</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isToggling}
+                          onClick={() => onToggleActive(banner)}
+                          className={`inline-flex whitespace-nowrap items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                            banner.active
+                              ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                              : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          }`}
+                        >
+                          <Power className="h-3.5 w-3.5" />
+                          <span>
+                            {isToggling
+                              ? 'Đang xử lý...'
+                              : banner.active
+                                ? 'Tắt'
+                                : 'Bật lại'}
+                          </span>
+                        </button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
+          <span>
+            Trang {page + 1} / {totalPages} • Tổng {totalElements} banner
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={page <= 0}
+              onClick={() => onPageChange(page - 1)}
+              className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-2.5 py-1 text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              <span>Trước</span>
+            </button>
+            <button
+              type="button"
+              disabled={page + 1 >= totalPages}
+              onClick={() => onPageChange(page + 1)}
+              className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-2.5 py-1 text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
+            >
+              <span>Sau</span>
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -7,6 +7,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { StorefrontLayout } from '../../../shared/layouts/StorefrontLayout';
+import { HomePromoBannerCarousel } from '../../banner';
 import {
   ProductCard,
   useCatalogProducts,
@@ -37,6 +38,8 @@ const Home = () => {
 
   return (
     <StorefrontLayout>
+      <HomePromoBannerCarousel />
+
       {/* 1. Editorial Hero Lookbook */}
       <section className="border-b border-[#eaeaea] bg-white">
         <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-16">
