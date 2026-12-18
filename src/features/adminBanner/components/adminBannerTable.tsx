@@ -88,12 +88,18 @@ export function AdminBannerTable({
         <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
           <thead className="bg-neutral-50 text-xs font-semibold uppercase tracking-wider text-neutral-500">
             <tr>
-              <th className="px-4 py-3">Banner</th>
-              <th className="px-4 py-3">Liên kết &amp; CTA</th>
-              <th className="px-4 py-3">Thời gian hiển thị</th>
-              <th className="px-4 py-3 text-center">Thứ tự</th>
-              <th className="px-4 py-3">Trạng thái</th>
-              {canWrite && <th className="px-4 py-3 text-right">Thao tác</th>}
+              <th className="px-3 py-3">Banner</th>
+              <th className="px-3 py-3">Liên kết &amp; CTA</th>
+              <th className="px-3 py-3">Thời gian hiển thị</th>
+              <th className="whitespace-nowrap px-3 py-3 text-center">
+                Thứ tự
+              </th>
+              <th className="whitespace-nowrap px-3 py-3">Trạng thái</th>
+              {canWrite && (
+                <th className="whitespace-nowrap px-3 py-3 text-right">
+                  Thao tác
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-200">
@@ -109,9 +115,9 @@ export function AdminBannerTable({
                   data-testid={`admin-banner-row-${banner.id}`}
                   className="transition-colors hover:bg-neutral-50/70"
                 >
-                  <td className="px-4 py-3.5">
+                  <td className="px-3 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-14 w-24 shrink-0 overflow-hidden rounded border border-neutral-200 bg-neutral-100">
+                      <div className="h-12 w-20 shrink-0 overflow-hidden rounded border border-neutral-200 bg-neutral-100">
                         {isSafeBannerImageUrl(banner.imageUrl, true) ? (
                           <img
                             src={banner.imageUrl}
@@ -124,7 +130,7 @@ export function AdminBannerTable({
                           </div>
                         )}
                       </div>
-                      <div className="min-w-0 max-w-xs">
+                      <div className="min-w-0 max-w-[210px]">
                         <p className="truncate font-semibold text-neutral-900">
                           {banner.title}
                         </p>
@@ -137,8 +143,8 @@ export function AdminBannerTable({
                     </div>
                   </td>
 
-                  <td className="px-4 py-3.5">
-                    <div className="max-w-[200px]">
+                  <td className="px-3 py-3">
+                    <div className="max-w-[140px]">
                       {isSafeBannerLinkUrl(banner.linkUrl) ? (
                         <a
                           href={banner.linkUrl}
@@ -165,21 +171,21 @@ export function AdminBannerTable({
                         </span>
                       )}
                       {banner.ctaLabel && (
-                        <p className="mt-1 text-xs text-neutral-500">
+                        <p className="mt-1 truncate text-xs text-neutral-500">
                           CTA: {banner.ctaLabel}
                         </p>
                       )}
                     </div>
                   </td>
 
-                  <td className="px-4 py-3.5 text-xs text-neutral-700">
-                    <div>
+                  <td className="px-3 py-3 text-xs text-neutral-700">
+                    <div className="whitespace-nowrap">
                       <span className="text-neutral-400">Từ: </span>
                       <span className="font-mono">
                         {formatBannerDateTime(banner.startsAt)}
                       </span>
                     </div>
-                    <div className="mt-1">
+                    <div className="mt-1 whitespace-nowrap">
                       <span className="text-neutral-400">Đến: </span>
                       <span className="font-mono">
                         {formatBannerDateTime(banner.endsAt)}
@@ -187,25 +193,25 @@ export function AdminBannerTable({
                     </div>
                   </td>
 
-                  <td className="px-4 py-3.5 text-center font-mono text-xs font-semibold text-neutral-800">
+                  <td className="whitespace-nowrap px-3 py-3 text-center font-mono text-xs font-semibold text-neutral-800">
                     #{banner.displayOrder}
                   </td>
 
-                  <td className="px-4 py-3.5">
+                  <td className="whitespace-nowrap px-3 py-3">
                     <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
+                      className={`inline-flex whitespace-nowrap items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusMeta.badgeClass}`}
                     >
                       {statusMeta.label}
                     </span>
                   </td>
 
                   {canWrite && (
-                    <td className="px-4 py-3.5 text-right">
+                    <td className="whitespace-nowrap px-3 py-3 text-right">
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => onEdit(banner)}
-                          className="inline-flex items-center gap-1 rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
+                          className="inline-flex whitespace-nowrap items-center gap-1 rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           <span>Sửa</span>
@@ -214,7 +220,7 @@ export function AdminBannerTable({
                           type="button"
                           disabled={isToggling}
                           onClick={() => onToggleActive(banner)}
-                          className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
+                          className={`inline-flex whitespace-nowrap items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
                             banner.active
                               ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
                               : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'

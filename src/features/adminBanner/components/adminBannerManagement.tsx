@@ -24,9 +24,14 @@ interface AdminBannerManagementProps {
 function getApiErrorMessage(err: unknown): string {
   if (err && typeof err === 'object') {
     const axiosLike = err as {
-      response?: { data?: { message?: string } };
+      response?: {
+        data?: { message?: string; error?: { message?: string } };
+      };
       message?: string;
     };
+    if (axiosLike.response?.data?.error?.message) {
+      return axiosLike.response.data.error.message;
+    }
     if (axiosLike.response?.data?.message) {
       return axiosLike.response.data.message;
     }
