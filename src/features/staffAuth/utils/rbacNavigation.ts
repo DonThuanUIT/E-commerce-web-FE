@@ -30,6 +30,12 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   if (permissions.includes('coupon:write')) {
     return '/admin/marketing';
   }
+  if (
+    permissions.includes('banner:read') ||
+    permissions.includes('banner:write')
+  ) {
+    return '/admin/banners';
+  }
   if (permissions.includes('report:read')) {
     return '/admin/overview';
   }

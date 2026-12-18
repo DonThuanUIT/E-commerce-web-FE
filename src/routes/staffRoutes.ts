@@ -10,6 +10,7 @@ import { AdminReturnsPage } from '../pages/admin/returns/page';
 import { StaffAdminPage } from '../pages/admin/staff/page';
 import { AdminSupportPage } from '../pages/admin/support/page';
 import { CouponAdminPage } from '../pages/admin/marketing/page';
+import { AdminBannersPage } from '../pages/admin/banners/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
 import { StaffAdminLoginPage } from '../pages/admin/login/page';
 import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
@@ -75,6 +76,10 @@ export const staffRoutes: RouteObject[] = [
   {
     path: '/admin/marketing',
     Component: CouponAdminPage,
+  },
+  {
+    path: '/admin/banners',
+    Component: AdminBannersPage,
   },
   {
     path: '/admin/settings',
