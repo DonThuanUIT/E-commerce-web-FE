@@ -1,0 +1,112 @@
+import type { ApiResponse } from '../../../shared/types/apiType';
+import { staffAxios } from '../../staffAuth/services/staffAxios';
+import type {
+  AdminBanner,
+  AdminBannerPageResponse,
+  AdminBannerQueryParams,
+  AdminBannerStats,
+  BannerUpsertPayload,
+} from '../../banner/types/bannerType';
+import { buildAdminBannerQueryParams } from '../../banner/utils/bannerHelpers';
+
+/**
+ * Administrative Homepage Banner Management API Service (`/api/v1/admin/banners`, US-48).
+ */
+export const adminBannerService = {
+  async getBanners(
+    params: AdminBannerQueryParams = {},
+    signal?: AbortSignal,
+  ): Promise<AdminBannerPageResponse> {
+    const response = await staffAxios.get<ApiResponse<AdminBannerPageResponse>>(
+      '/v1/admin/banners',
+      {
+        params: buildAdminBannerQueryParams(params),
+        signal,
+      },
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(
+      response.data?.error?.message || 'Không thể tải danh sách banner',
+    );
+  },
+
+  async getStats(signal?: AbortSignal): Promise<AdminBannerStats> {
+    const response = await staffAxios.get<ApiResponse<AdminBannerStats>>(
+      '/v1/admin/banners/stats',
+      { signal },
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(
+      response.data?.error?.message || 'Không thể tải thống kê banner',
+    );
+  },
+
+  async getBanner(
+    bannerId: string,
+    signal?: AbortSignal,
+  ): Promise<AdminBanner> {
+    const response = await staffAxios.get<ApiResponse<AdminBanner>>(
+      `/v1/admin/banners/${encodeURIComponent(bannerId)}`,
+      { signal },
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(
+      response.data?.error?.message || 'Không thể tải chi tiết banner',
+    );
+  },
+
+  async createBanner(payload: BannerUpsertPayload): Promise<AdminBanner> {
+    const response = await staffAxios.post<ApiResponse<AdminBanner>>(
+      '/v1/admin/banners',
+      payload,
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(response.data?.error?.message || 'Không thể tạo banner');
+  },
+
+  async updateBanner(
+    bannerId: string,
+    payload: BannerUpsertPayload,
+  ): Promise<AdminBanner> {
+    const response = await staffAxios.put<ApiResponse<AdminBanner>>(
+      `/v1/admin/banners/${encodeURIComponent(bannerId)}`,
+      payload,
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(
+      response.data?.error?.message || 'Không thể cập nhật banner',
+    );
+  },
+
+  async disableBanner(bannerId: string): Promise<AdminBanner> {
+    const response = await staffAxios.patch<ApiResponse<AdminBanner>>(
+      `/v1/admin/banners/${encodeURIComponent(bannerId)}/disable`,
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(response.data?.error?.message || 'Không thể tắt banner');
+  },
+
+  async enableBanner(bannerId: string): Promise<AdminBanner> {
+    const response = await staffAxios.patch<ApiResponse<AdminBanner>>(
+      `/v1/admin/banners/${encodeURIComponent(bannerId)}/enable`,
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(
+      response.data?.error?.message || 'Không thể bật lại banner',
+    );
+  },
+};
