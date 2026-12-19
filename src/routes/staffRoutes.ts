@@ -14,10 +14,10 @@ import { AdminBannersPage } from '../pages/admin/banners/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
 import { StaffAdminLoginPage } from '../pages/admin/login/page';
 import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
-import { PlaceholderAdminPage } from '../pages/admin/placeholderPage';
+import { AdminSettingsPage } from '../pages/admin/settings/page';
 
 /**
- * Route definitions for Staff Management, Authentication, Password Setup, and Admin Operations Placeholders.
+ * Route definitions for Staff Management, Authentication, Password Setup, and Admin Operations.
  */
 export const staffRoutes: RouteObject[] = [
   {
@@ -83,6 +83,6 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/settings',
-    element: React.createElement(PlaceholderAdminPage),
+    element: React.createElement(AdminSettingsPage),
   },
 ];

@@ -19,6 +19,11 @@ import { useAddresses } from '../../address/hooks/useAddresses';
 import type { CustomerAddress } from '../../address/types/addressType';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import { useCart } from '../../cart';
+import {
+  amountUntilFreeShipping,
+  calculateShippingFee,
+  useStoreSettings,
+} from '../../systemSettings';
 import { useCouponPreview, usePlaceOrder } from '../hooks/useOrders';
 import type { CouponPricing } from '../types/orderType';
 import {
@@ -65,6 +70,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   } = useCart();
   const placeOrderMutation = usePlaceOrder();
   const couponPreview = useCouponPreview();
+  const storeSettings = useStoreSettings().data;
   const cartSnapshot = JSON.stringify([
     cart.id,
     isAuthenticated,
@@ -100,6 +106,17 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
     (appliedCoupon.cartSnapshot !== cartSnapshot || couponNeedsRefresh),
   );
   const couponPricing = couponStale ? undefined : appliedCoupon?.pricing;
+  // A coupon preview carries the server's own fee; otherwise estimate it from the public policy.
+  const shippingFee =
+    couponPricing?.shippingFee ??
+    (storeSettings ? calculateShippingFee(subtotal, storeSettings) : null);
+  const grandTotal = couponPricing?.grandTotal ?? subtotal + (shippingFee ?? 0);
+  const freeShippingGap = storeSettings
+    ? amountUntilFreeShipping(
+        couponPricing?.subtotal ?? subtotal,
+        storeSettings,
+      )
+    : null;
 
   const applyCoupon = async () => {
     setCouponError(null);
@@ -652,12 +669,22 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             </div>
             <div className="flex justify-between text-[#71717a]">
               <span>Phí giao hàng tiêu chuẩn</span>
-              <span className="font-medium text-emerald-700">
-                {couponPricing?.shippingFee
-                  ? formatVND(couponPricing.shippingFee)
-                  : 'Miễn phí'}
+              <span
+                className={`font-medium ${shippingFee ? 'text-[#333333]' : 'text-emerald-700'}`}
+              >
+                {shippingFee === null
+                  ? '—'
+                  : shippingFee > 0
+                    ? formatVND(shippingFee)
+                    : 'Miễn phí'}
               </span>
             </div>
+            {freeShippingGap !== null && (
+              <p className="text-[11px] text-[#71717a]">
+                Mua thêm {formatVND(freeShippingGap)} để được miễn phí giao
+                hàng.
+              </p>
+            )}
             {couponPricing && (
               <div className="flex justify-between text-emerald-700">
                 <span>Giảm giá</span>
@@ -671,7 +698,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               Tổng thanh toán
             </span>
             <span className="text-xl font-bold text-black">
-              {formatVND(couponPricing?.grandTotal ?? subtotal)}
+              {formatVND(grandTotal)}
             </span>
           </div>
 
