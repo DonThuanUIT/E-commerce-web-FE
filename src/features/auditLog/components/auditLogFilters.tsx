@@ -20,6 +20,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
     { label: 'ORDER', value: 'ORDER' },
     { label: 'INVENTORY', value: 'INVENTORY' },
     { label: 'AUTH', value: 'AUTH' },
+    { label: 'SETTINGS', value: 'SYSTEM_SETTINGS' },
   ];
 
   const actions = [

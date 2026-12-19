@@ -189,22 +189,28 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                         <span className="text-on-surface font-bold uppercase font-label-sm">
                           {log.entityType}
                         </span>
-                        <span className="text-secondary">:</span>
-                        <span className="text-secondary truncate max-w-[120px] sm:max-w-[180px]">
-                          {log.entityId}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => handleCopyId(log.entityId, e)}
-                          title="Copy Entity ID"
-                          className="text-secondary hover:text-on-surface cursor-pointer"
-                        >
-                          {copiedId === log.entityId ? (
-                            <Check className="h-3 w-3 text-emerald-600" />
-                          ) : (
-                            <Copy className="h-3 w-3" />
-                          )}
-                        </button>
+                        {log.entityId && (
+                          <>
+                            <span className="text-secondary">:</span>
+                            <span className="text-secondary truncate max-w-[120px] sm:max-w-[180px]">
+                              {log.entityId}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) =>
+                                handleCopyId(log.entityId ?? '', e)
+                              }
+                              title="Copy Entity ID"
+                              className="text-secondary hover:text-on-surface cursor-pointer"
+                            >
+                              {copiedId === log.entityId ? (
+                                <Check className="h-3 w-3 text-emerald-600" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
 

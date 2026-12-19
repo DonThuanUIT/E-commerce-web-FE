@@ -9,7 +9,8 @@ export interface AuditLog {
   actorId: string;
   action: string;
   entityType: string;
-  entityId: string;
+  /** Affected record; null for system-wide entries such as SYSTEM_SETTINGS. */
+  entityId: string | null;
   beforeState: Record<string, unknown> | null;
   afterState: Record<string, unknown> | null;
   ip: string;

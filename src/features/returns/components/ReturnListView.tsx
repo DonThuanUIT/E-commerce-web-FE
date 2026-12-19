@@ -14,6 +14,7 @@ import {
   RETURN_REFUND_STATUS_LABELS,
   type ReturnRequestSummary,
 } from '../types/returnType';
+import { useStoreSettings } from '../../systemSettings';
 import { HTTP_URL_REGEX, isReturnEvidenceUrl } from '../utils/returnValidation';
 
 const FALLBACK_IMAGE =
@@ -36,6 +37,7 @@ const TYPE_TABS = [
 export const ReturnListView: React.FC = () => {
   const location = useLocation();
   const routeState = (location.state as ReturnLocationState | null) ?? null;
+  const returnWindowDays = useStoreSettings().data?.returnWindowDays ?? 14;
 
   const {
     data: requests = [],
@@ -163,7 +165,7 @@ export const ReturnListView: React.FC = () => {
           </p>
           <p className="mt-1 text-xs text-[#71717a]">
             Nếu sản phẩm chưa vừa ý hoặc có lỗi, bạn có thể gửi yêu cầu trong
-            vòng 14 ngày kể từ khi nhận hàng.
+            vòng {returnWindowDays} ngày kể từ khi nhận hàng.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link

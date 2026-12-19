@@ -28,6 +28,7 @@ const publicAuthPaths = new Set([
   '/v1/auth/forgot-password',
   '/v1/auth/reset-password',
   '/v1/banners/active',
+  '/v1/store-settings',
 ]);
 
 axiosInstance.interceptors.request.use((config) => {

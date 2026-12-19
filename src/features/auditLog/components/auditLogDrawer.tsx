@@ -93,7 +93,8 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
             <div className="flex items-center justify-between border-b border-[#edeef0] pb-2 font-label-sm">
               <span className="text-secondary uppercase">Target Entity</span>
               <span className="text-on-surface font-bold">
-                {log.entityType} #{log.entityId.slice(0, 8)}
+                {log.entityType}
+                {log.entityId ? ` #${log.entityId.slice(0, 8)}` : ''}
               </span>
             </div>
 

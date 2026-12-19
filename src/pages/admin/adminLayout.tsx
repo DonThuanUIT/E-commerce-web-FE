@@ -140,8 +140,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: 'System Settings',
       href: '/admin/settings',
       icon: Settings,
-      permission: 'settings:read',
-      ready: false,
+      permission: ['settings:read', 'settings:write'],
+      ready: true, // Implemented in US-40
     },
   ];
 

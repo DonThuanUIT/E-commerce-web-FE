@@ -14,6 +14,11 @@ import {
   Truck,
 } from 'lucide-react';
 import { formatVND } from '../../../shared/utils/formatters';
+import {
+  amountUntilFreeShipping,
+  calculateShippingFee,
+  useStoreSettings,
+} from '../../systemSettings';
 import { useCart } from '../hooks/useCart';
 import type { CartItem } from '../types/cartType';
 
@@ -38,6 +43,13 @@ export const ShoppingCartView: React.FC = () => {
     isUpdating,
     isRemoving,
   } = useCart();
+  const storeSettings = useStoreSettings().data;
+  const shippingFee = storeSettings
+    ? calculateShippingFee(subtotal, storeSettings)
+    : null;
+  const freeShippingGap = storeSettings
+    ? amountUntilFreeShipping(subtotal, storeSettings)
+    : null;
 
   const [pendingItemId, setPendingItemId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -359,8 +371,22 @@ export const ShoppingCartView: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-[#71717a]">
                   <span>Phí vận chuyển ước tính</span>
-                  <span className="font-medium text-emerald-700">Miễn phí</span>
+                  <span
+                    className={`font-medium ${shippingFee ? 'text-[#333333]' : 'text-emerald-700'}`}
+                  >
+                    {shippingFee === null
+                      ? '—'
+                      : shippingFee > 0
+                        ? formatVND(shippingFee)
+                        : 'Miễn phí'}
+                  </span>
                 </div>
+                {freeShippingGap !== null && (
+                  <p className="text-[11px] text-[#71717a]">
+                    Mua thêm {formatVND(freeShippingGap)} để được miễn phí giao
+                    hàng.
+                  </p>
+                )}
               </div>
 
               <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
@@ -368,7 +394,7 @@ export const ShoppingCartView: React.FC = () => {
                   Tổng tạm tính
                 </span>
                 <span className="text-xl font-bold text-black">
-                  {formatVND(subtotal)}
+                  {formatVND(subtotal + (shippingFee ?? 0))}
                 </span>
               </div>
 
@@ -389,7 +415,10 @@ export const ShoppingCartView: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Truck className="h-4 w-4 shrink-0 text-black" />
-                  <span>Hỗ trợ đổi trả linh hoạt trong vòng 14 ngày</span>
+                  <span>
+                    Hỗ trợ đổi trả linh hoạt trong vòng{' '}
+                    {storeSettings?.returnWindowDays ?? 14} ngày
+                  </span>
                 </div>
               </div>
             </div>
