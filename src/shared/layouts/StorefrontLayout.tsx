@@ -16,6 +16,7 @@ import {
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { useCart } from '../../features/cart/hooks/useCart';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
+import { AssistantWidget } from '../../features/assistant';
 
 interface StorefrontLayoutProps {
   children: React.ReactNode;
@@ -415,6 +416,8 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
           </div>
         </div>
       </footer>
+
+      <AssistantWidget />
     </div>
   );
 };
