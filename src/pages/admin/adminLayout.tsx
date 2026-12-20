@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Package,
+  FolderTree,
   Ruler,
   Boxes,
   Truck,
@@ -65,6 +66,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       icon: Package,
       permission: ['product:read', 'product:write'],
       ready: true, // Create/publish implemented in US-31
+    },
+    {
+      name: 'Categories',
+      href: '/admin/categories',
+      icon: FolderTree,
+      permission: [
+        'category:read',
+        'category:write',
+        'product:read',
+        'product:write',
+      ],
+      ready: true, // Implemented in US-30
     },
     {
       name: 'Size Charts',

@@ -12,6 +12,7 @@ import { AdminSupportPage } from '../pages/admin/support/page';
 import { CouponAdminPage } from '../pages/admin/marketing/page';
 import { AdminBannersPage } from '../pages/admin/banners/page';
 import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
+import { AdminCategoriesPage } from '../pages/admin/categories/page';
 import { StaffAdminLoginPage } from '../pages/admin/login/page';
 import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
 import { AdminSettingsPage } from '../pages/admin/settings/page';
@@ -40,6 +41,11 @@ export const staffRoutes: RouteObject[] = [
   {
     path: '/admin/reports',
     element: React.createElement(AdminOverviewPage),
+  },
+  // Category tree management (US-30)
+  {
+    path: '/admin/categories',
+    Component: AdminCategoriesPage,
   },
   {
     path: '/admin/size-charts',
