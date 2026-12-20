@@ -1,35 +1,106 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
+  BellRing,
   Boxes,
   CheckCircle2,
   LockKeyhole,
   RefreshCw,
   Search,
+  TriangleAlert,
 } from 'lucide-react';
 import { useStaffAuthStore } from '../../staffAuth/stores/useStaffAuthStore';
+import { staffAxios } from '../../staffAuth/services/staffAxios';
 import { listInventory, type Variant } from '../services/inventoryService';
+import {
+  createReorderLevelService,
+  type InventoryLevel,
+  type LowStockItem,
+} from '../services/reorderLevelService';
+import { getStockStatus } from '../utils/reorderLevel';
+import { LowStockPanel } from './lowStockPanel';
 import { MovementDialog } from './movementDialog';
+import {
+  ReorderLevelDialog,
+  type ReorderLevelTarget,
+} from './reorderLevelDialog';
+
+const reorderLevelService = createReorderLevelService(staffAxios);
+const INVENTORY_KEY = 'admin-inventory';
+const GRID = 'lg:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_200px] lg:px-5';
+
+type Tab = 'all' | 'low';
+
+/** Low-stock rows carry no available count; derive it for the movement dialog. */
+function toVariant(item: LowStockItem): Variant {
+  return {
+    variantId: item.variantId,
+    sku: item.sku,
+    productName: item.productName,
+    options: item.options,
+    onHand: item.onHand,
+    reserved: item.reserved,
+    available: item.onHand - item.reserved,
+    reorderLevel: item.reorderLevel,
+    belowReorderLevel: true,
+  };
+}
 
 export function InventoryView() {
   const staff = useStaffAuthStore((s) => s.staff);
   const canWrite = staff?.permissions.includes('inventory:write');
+  const queryClient = useQueryClient();
+  const [tab, setTab] = useState<Tab>('all');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
+  const [lowPage, setLowPage] = useState(0);
   const [item, setItem] = useState<Variant>();
+  const [levelItem, setLevelItem] = useState<ReorderLevelTarget>();
   const [message, setMessage] = useState('');
   const query = useQuery({
-    queryKey: ['admin-inventory', staff?.id, q, page],
+    queryKey: [INVENTORY_KEY, staff?.id, q, page],
     queryFn: ({ signal }) => listInventory(q, page, signal),
     retry: false,
     gcTime: 0,
   });
+  const lowStock = useQuery({
+    queryKey: [INVENTORY_KEY, 'low-stock', staff?.id, lowPage],
+    queryFn: ({ signal }) => reorderLevelService.listLowStock(lowPage, signal),
+    retry: false,
+  });
   const data = query.data;
+  const lowCount = lowStock.data?.totalElements ?? 0;
+  const isFetching = query.isFetching || lowStock.isFetching;
+
+  /** Stock and thresholds both feed the two lists, so refresh both. */
+  function refreshAll() {
+    void queryClient.invalidateQueries({ queryKey: [INVENTORY_KEY] });
+  }
   function close() {
     setItem(undefined);
-    void query.refetch();
+    refreshAll();
   }
+  function closeLevel() {
+    setLevelItem(undefined);
+  }
+  function finishLevel(target: ReorderLevelTarget, result: InventoryLevel) {
+    setLevelItem(undefined);
+    setMessage(
+      `${target.sku} · Đã đặt ngưỡng tồn kho tối thiểu là ${result.reorderLevel}. ` +
+        (result.belowReorderLevel
+          ? `Tồn thực tế ${result.onHand} đang dưới ngưỡng, biến thể đã vào danh sách sắp hết hàng.`
+          : result.reorderLevel === 0
+            ? 'Đã tắt cảnh báo sắp hết hàng cho biến thể này.'
+            : `Tồn thực tế ${result.onHand} vẫn đủ so với ngưỡng.`),
+    );
+    refreshAll();
+  }
+  function switchTab(next: Tab) {
+    setTab(next);
+    setMessage('');
+  }
+
   return (
     <section className="mx-auto max-w-[1440px] space-y-5 p-4 font-storefront text-sm text-slate-900 sm:p-6 lg:p-8">
       <div className="flex items-center justify-between gap-3">
@@ -46,15 +117,12 @@ export function InventoryView() {
           aria-label="Tải lại tồn kho"
           onClick={() => {
             setMessage('');
-            void query.refetch();
+            refreshAll();
           }}
-          disabled={query.isFetching}
+          disabled={isFetching}
           className="flex items-center gap-2 rounded-md border border-slate-200 bg-white p-3"
         >
-          <RefreshCw
-            size={16}
-            className={query.isFetching ? 'animate-spin' : ''}
-          />
+          <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} />
           <span className="hidden sm:inline">Tải lại</span>
         </button>
       </div>
@@ -66,7 +134,26 @@ export function InventoryView() {
           {message}
         </p>
       )}
-      {data && !query.isError && (
+      {tab === 'all' && lowCount > 0 && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900"
+        >
+          <span className="flex items-center gap-2">
+            <TriangleAlert size={16} className="shrink-0" />
+            Có {lowCount} biến thể có tồn thực tế dưới ngưỡng tối thiểu, cần
+            nhập thêm hàng.
+          </span>
+          <button
+            type="button"
+            onClick={() => switchTab('low')}
+            className="rounded-md bg-amber-900 px-3 py-2 text-xs font-medium text-white hover:bg-amber-800"
+          >
+            Xem danh sách
+          </button>
+        </div>
+      )}
+      {tab === 'all' && data && !query.isError && (
         <div>
           <p className="mb-2 text-xs text-slate-600">
             Tổng trên trang này · {data.items.length} biến thể
@@ -97,142 +184,246 @@ export function InventoryView() {
         </div>
       )}
       <div className="rounded-lg border border-slate-200 bg-white">
-        <form
-          className="flex flex-wrap gap-2 border-b border-slate-200 p-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setMessage('');
-            setQ(String(new FormData(e.currentTarget).get('q')).trim());
-            setPage(0);
-          }}
+        <div
+          role="tablist"
+          aria-label="Chế độ xem tồn kho"
+          className="flex gap-1 border-b border-slate-200 px-4 pt-3"
         >
-          <input
-            aria-label="Tìm theo SKU hoặc tên sản phẩm"
-            type="search"
-            name="q"
-            maxLength={100}
-            placeholder="SKU hoặc tên sản phẩm"
-            className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5"
-          />
-          <button
-            type="submit"
-            className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-white"
-          >
-            <Search size={15} />
-            Tìm
-          </button>
-          {q && (
+          {(
+            [
+              ['all', 'Tất cả biến thể'],
+              ['low', 'Sắp hết hàng'],
+            ] as const
+          ).map(([value, label]) => (
             <button
-              type="reset"
-              className="px-2 underline"
-              onClick={() => {
-                setQ('');
-                setPage(0);
-                setMessage('');
-              }}
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              onClick={() => switchTab(value)}
+              className={
+                '-mb-px flex items-center gap-2 border-b-2 px-3 pb-3 font-medium ' +
+                (tab === value
+                  ? 'border-black text-slate-900'
+                  : 'border-transparent text-slate-500 hover:text-slate-900')
+              }
             >
-              Xóa lọc
+              {label}
+              {value === 'low' && lowCount > 0 && (
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-xs text-amber-800">
+                  {lowCount}
+                </span>
+              )}
             </button>
-          )}
-        </form>
-        {query.isPending ? (
-          <p role="status" className="p-6">
-            Đang tải tồn kho…
-          </p>
-        ) : query.isError || !data ? (
-          <p role="alert" className="p-6">
-            Không tải được tồn kho.{' '}
-            <button className="underline" onClick={() => void query.refetch()}>
-              Thử lại
-            </button>
-          </p>
+          ))}
+        </div>
+        {tab === 'low' ? (
+          <LowStockPanel
+            data={lowStock.data}
+            isPending={lowStock.isPending}
+            isError={lowStock.isError}
+            isFetching={isFetching}
+            canWrite={Boolean(canWrite)}
+            page={lowPage}
+            onPageChange={setLowPage}
+            onRetry={() => void lowStock.refetch()}
+            onRestock={(row) => {
+              setMessage('');
+              setItem(toVariant(row));
+            }}
+            onEditLevel={(row) => {
+              setMessage('');
+              setLevelItem(row);
+            }}
+          />
         ) : (
           <>
-            <div className="hidden grid-cols-[minmax(0,1fr)_100px_86px_96px_110px] items-center bg-slate-50 px-5 py-3 text-center text-xs text-slate-600 lg:grid">
-              <span className="text-left">Sản phẩm / SKU</span>
-              <span>Thực tế</span>
-              <span>Giữ chỗ</span>
-              <span>Khả dụng</span>
-              <span>{canWrite ? 'Thao tác' : 'Chỉ xem'}</span>
-            </div>
-            {!data.items.length && (
-              <p className="p-8 text-center text-slate-600">
-                Không tìm thấy biến thể.
-              </p>
-            )}
-            {data.items.map((row) => (
-              <article
-                key={row.variantId}
-                className="grid grid-cols-3 items-center gap-y-4 border-b border-slate-100 p-4 text-center lg:grid-cols-[minmax(0,1fr)_100px_86px_96px_110px] lg:px-5"
+            <form
+              className="flex flex-wrap gap-2 border-b border-slate-200 p-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setMessage('');
+                setQ(String(new FormData(e.currentTarget).get('q')).trim());
+                setPage(0);
+              }}
+            >
+              <input
+                aria-label="Tìm theo SKU hoặc tên sản phẩm"
+                type="search"
+                name="q"
+                maxLength={100}
+                defaultValue={q}
+                placeholder="SKU hoặc tên sản phẩm"
+                className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5"
+              />
+              <button
+                type="submit"
+                className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-white"
               >
-                <div className="col-span-3 text-left break-words lg:col-span-1 lg:pr-2">
-                  <h2 className="font-semibold">{row.productName}</h2>
-                  <p className="mt-1 font-mono text-xs text-slate-600">
-                    {row.sku} {row.options && ' · ' + row.options}
-                  </p>
+                <Search size={15} />
+                Tìm
+              </button>
+              {q && (
+                <button
+                  type="reset"
+                  className="px-2 underline"
+                  onClick={() => {
+                    setQ('');
+                    setPage(0);
+                    setMessage('');
+                  }}
+                >
+                  Xóa lọc
+                </button>
+              )}
+            </form>
+            {query.isPending ? (
+              <p role="status" className="p-6">
+                Đang tải tồn kho…
+              </p>
+            ) : query.isError || !data ? (
+              <p role="alert" className="p-6">
+                Không tải được tồn kho.{' '}
+                <button
+                  className="underline"
+                  onClick={() => void query.refetch()}
+                >
+                  Thử lại
+                </button>
+              </p>
+            ) : (
+              <>
+                <div
+                  className={
+                    'hidden items-center bg-slate-50 py-3 text-center text-xs text-slate-600 lg:grid ' +
+                    GRID
+                  }
+                >
+                  <span className="text-left">Sản phẩm / SKU</span>
+                  <span>Thực tế</span>
+                  <span>Giữ chỗ</span>
+                  <span>Khả dụng</span>
+                  <span>Ngưỡng</span>
+                  <span>{canWrite ? 'Thao tác' : 'Chỉ xem'}</span>
                 </div>
-                {(
-                  [
-                    ['Thực tế', row.onHand],
-                    ['Giữ chỗ', row.reserved],
-                    ['Khả dụng', row.available],
-                  ] as const
-                ).map(([label, count]) => (
-                  <div key={label}>
-                    <span className="mb-1 block text-xs text-slate-500 lg:hidden">
-                      {label}
-                    </span>
-                    <span
+                {!data.items.length && (
+                  <p className="p-8 text-center text-slate-600">
+                    Không tìm thấy biến thể.
+                  </p>
+                )}
+                {data.items.map((row) => {
+                  const status = getStockStatus(row.onHand, row.reorderLevel);
+                  return (
+                    <article
+                      key={row.variantId}
                       className={
-                        'font-mono ' +
-                        (label === 'Khả dụng'
-                          ? count
-                            ? 'font-semibold text-emerald-700'
-                            : 'font-semibold text-rose-700'
-                          : '')
+                        'grid grid-cols-4 items-center gap-y-4 border-b border-slate-100 p-4 text-center ' +
+                        GRID
                       }
                     >
-                      {count}
-                    </span>
+                      <div className="col-span-4 text-left break-words lg:col-span-1 lg:pr-2">
+                        <h2 className="font-semibold">{row.productName}</h2>
+                        <p className="mt-1 font-mono text-xs text-slate-600">
+                          {row.sku} {row.options && ' · ' + row.options}
+                        </p>
+                      </div>
+                      {(
+                        [
+                          ['Thực tế', row.onHand],
+                          ['Giữ chỗ', row.reserved],
+                          ['Khả dụng', row.available],
+                        ] as const
+                      ).map(([label, count]) => (
+                        <div key={label}>
+                          <span className="mb-1 block text-xs text-slate-500 lg:hidden">
+                            {label}
+                          </span>
+                          <span
+                            className={
+                              'font-mono ' +
+                              (label === 'Khả dụng'
+                                ? count
+                                  ? 'font-semibold text-emerald-700'
+                                  : 'font-semibold text-rose-700'
+                                : '')
+                            }
+                          >
+                            {count}
+                          </span>
+                        </div>
+                      ))}
+                      <div>
+                        <span className="mb-1 block text-xs text-slate-500 lg:hidden">
+                          Ngưỡng
+                        </span>
+                        <span className="font-mono">{row.reorderLevel}</span>
+                        {status !== 'OK' && row.belowReorderLevel && (
+                          <span
+                            className={
+                              'mt-1 block text-[11px] font-medium ' +
+                              (status === 'OUT'
+                                ? 'text-rose-700'
+                                : 'text-amber-700')
+                            }
+                          >
+                            {status === 'OUT' ? 'Hết hàng' : 'Dưới ngưỡng'}
+                          </span>
+                        )}
+                      </div>
+                      {canWrite && (
+                        <div className="col-span-4 grid grid-cols-2 gap-2 lg:col-span-1">
+                          <button
+                            disabled={isFetching}
+                            onClick={() => {
+                              setMessage('');
+                              setItem(row);
+                            }}
+                            className="flex items-center justify-center gap-1 rounded-md bg-slate-100 py-2.5 text-xs font-medium hover:bg-black hover:text-white disabled:opacity-40"
+                          >
+                            <ArrowLeftRight size={14} />
+                            Điều chỉnh
+                          </button>
+                          <button
+                            disabled={isFetching}
+                            onClick={() => {
+                              setMessage('');
+                              setLevelItem(row);
+                            }}
+                            aria-label={`Chỉnh ngưỡng tồn kho của ${row.sku}`}
+                            className="flex items-center justify-center gap-1 rounded-md bg-slate-100 py-2.5 text-xs font-medium hover:bg-black hover:text-white disabled:opacity-40"
+                          >
+                            <BellRing size={14} />
+                            Ngưỡng
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+                <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs text-slate-600">
+                  <span>
+                    {data.totalElements} biến thể · Trang {page + 1}/
+                    {Math.max(1, data.totalPages)}
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      disabled={data.first}
+                      className="rounded border px-3 py-2 disabled:opacity-40"
+                      onClick={() => setPage(page - 1)}
+                    >
+                      Trước
+                    </button>
+                    <button
+                      disabled={data.last}
+                      className="rounded border px-3 py-2 disabled:opacity-40"
+                      onClick={() => setPage(page + 1)}
+                    >
+                      Sau
+                    </button>
                   </div>
-                ))}
-                {canWrite && (
-                  <button
-                    disabled={query.isFetching}
-                    onClick={() => {
-                      setMessage('');
-                      setItem(row);
-                    }}
-                    className="col-span-3 flex items-center justify-center gap-1 rounded-md bg-slate-100 py-2.5 text-xs font-medium hover:bg-black hover:text-white lg:col-span-1"
-                  >
-                    <ArrowLeftRight size={14} />
-                    Điều chỉnh
-                  </button>
-                )}
-              </article>
-            ))}
-            <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs text-slate-600">
-              <span>
-                {data.totalElements} biến thể · Trang {page + 1}/
-                {Math.max(1, data.totalPages)}
-              </span>
-              <div className="flex gap-2">
-                <button
-                  disabled={data.first}
-                  className="rounded border px-3 py-2 disabled:opacity-40"
-                  onClick={() => setPage(page - 1)}
-                >
-                  Trước
-                </button>
-                <button
-                  disabled={data.last}
-                  className="rounded border px-3 py-2 disabled:opacity-40"
-                  onClick={() => setPage(page + 1)}
-                >
-                  Sau
-                </button>
-              </div>
-            </div>
+                </div>
+              </>
+            )}
           </>
         )}
       </div>
@@ -244,6 +435,13 @@ export function InventoryView() {
             setMessage(msg);
             close();
           }}
+        />
+      )}
+      {levelItem && canWrite && (
+        <ReorderLevelDialog
+          item={levelItem}
+          close={closeLevel}
+          finish={(result) => finishLevel(levelItem, result)}
         />
       )}
     </section>
