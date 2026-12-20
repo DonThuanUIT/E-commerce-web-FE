@@ -36,6 +36,12 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   ) {
     return '/admin/banners';
   }
+  if (
+    permissions.includes('category:read') ||
+    permissions.includes('category:write')
+  ) {
+    return '/admin/categories';
+  }
   if (permissions.includes('report:read')) {
     return '/admin/overview';
   }
