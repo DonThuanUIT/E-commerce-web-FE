@@ -11,6 +11,10 @@ export interface Variant extends Stock {
   sku: string;
   productName: string;
   options: string | null;
+  /** Restock threshold set by staff (US-34). */
+  reorderLevel: number;
+  /** Whether on-hand stock is below the reorder level. */
+  belowReorderLevel: boolean;
 }
 export interface Movement {
   direction: 'IN' | 'OUT';
