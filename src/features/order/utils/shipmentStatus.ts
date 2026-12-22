@@ -5,6 +5,7 @@ export type CanonicalShipmentStatus =
   | 'PICKED_UP'
   | 'IN_TRANSIT'
   | 'DELIVERING'
+  | 'DELIVERY_FAILED'
   | 'DELIVERED'
   | 'CANCELLED'
   | 'RETURNED';
@@ -31,6 +32,7 @@ const NUMERIC_TO_CODE: Record<number, CanonicalShipmentStatus> = {
   5: 'CANCELLED',
   6: 'RETURNED',
   7: 'IN_TRANSIT',
+  8: 'DELIVERY_FAILED',
 };
 
 const KNOWN_CODES = new Set<string>([
@@ -38,6 +40,7 @@ const KNOWN_CODES = new Set<string>([
   'PICKED_UP',
   'IN_TRANSIT',
   'DELIVERING',
+  'DELIVERY_FAILED',
   'DELIVERED',
   'CANCELLED',
   'RETURNED',
@@ -48,6 +51,7 @@ const CODE_TO_LABEL: Record<string, string> = {
   PICKED_UP: 'Đơn vị vận chuyển đã lấy hàng',
   IN_TRANSIT: 'Đang trung chuyển',
   DELIVERING: 'Đang giao hàng',
+  DELIVERY_FAILED: 'Giao hàng thất bại',
   DELIVERED: 'Giao hàng thành công',
   CANCELLED: 'Vận đơn đã hủy',
   RETURNED: 'Đang hoàn hàng',
@@ -58,6 +62,7 @@ const CODE_TO_STEP_INDEX: Record<string, number> = {
   PICKED_UP: 1,
   IN_TRANSIT: 2,
   DELIVERING: 3,
+  DELIVERY_FAILED: 3,
   DELIVERED: 4,
 };
 
@@ -92,6 +97,14 @@ export function getShipmentStepIndex(
 ): number {
   const code = normalizeShipmentStatusCode(status, statusName);
   return CODE_TO_STEP_INDEX[code] ?? -1;
+}
+
+export function isTerminalShipmentStatus(
+  status?: number | null,
+  statusName?: string | null,
+): boolean {
+  const code = normalizeShipmentStatusCode(status, statusName);
+  return code === 'DELIVERED' || code === 'CANCELLED' || code === 'RETURNED';
 }
 
 export function isTerminalNegativeShipmentStatus(

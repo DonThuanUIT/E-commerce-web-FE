@@ -32,7 +32,10 @@ const publicAuthPaths = new Set([
 ]);
 
 axiosInstance.interceptors.request.use((config) => {
-  if (publicAuthPaths.has(config.url ?? '')) return config;
+  const url = config.url ?? '';
+  if (publicAuthPaths.has(url) || url.startsWith('/v1/shipments/track/')) {
+    return config;
+  }
   if (
     typeof window !== 'undefined' &&
     typeof window.localStorage !== 'undefined'
