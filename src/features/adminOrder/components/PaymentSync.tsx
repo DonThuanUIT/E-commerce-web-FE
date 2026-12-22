@@ -8,6 +8,7 @@ import { useStaffAuthStore } from '../../staffAuth/stores/useStaffAuthStore';
 import { adminOrderKeys } from '../hooks/useAdminOrders';
 import type { AdminOrderDetail } from '../types/adminOrderType';
 import type { ApiResponse } from '../../../shared/types/apiType';
+import { matchesOrder, type SepayStatus } from '../../order/utils/sepayStatus';
 
 export function PaymentSync({ order }: { order: AdminOrderDetail }) {
   const staff = useStaffAuthStore((s) => s.staff);
@@ -20,16 +21,23 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
   const sync = useMutation({
     retry: false,
     mutationFn: async () => {
-      const { data } = await staffAxios.post<
-        ApiResponse<{ paymentStatus: string }>
-      >('/v1/admin/orders/' + order.id + '/payments/sync');
-      if (!data.success || !data.data) throw new Error();
-      return data.data.paymentStatus;
+      const { data } = await staffAxios.post<ApiResponse<SepayStatus>>(
+        '/v1/admin/orders/' + order.id + '/payments/sync',
+      );
+      const result = data.data;
+      if (
+        !data.success ||
+        !matchesOrder(result, order) ||
+        (result.paymentStatus !== 'PAID' && result.paymentStatus !== 'UNPAID')
+      )
+        throw new Error('Không thể đối chiếu giao dịch với đơn hàng.');
+      return { status: result.paymentStatus, checkedAt: new Date() };
     },
     onSettled: () => cache.invalidateQueries({ queryKey: adminOrderKeys.all }),
   });
   if (!staff?.permissions.includes('order:write')) return null;
-  if (order.paymentStatus.code === 'PAID' && sync.data === 'PAID')
+  const confirmed = sync.data?.status === 'PAID';
+  if (order.paymentStatus.code === 'PAID' && confirmed)
     return (
       <p
         role="status"
@@ -57,7 +65,6 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
     sync.error instanceof ApiRequestError &&
     sync.error.code === 'PAID_AFTER_ORDER_CLOSED';
 
-  const confirmed = sync.data === 'PAID';
   const Icon = sync.isPending
     ? RefreshCw
     : sync.isError
@@ -90,6 +97,14 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         <strong className="text-base tabular-nums">
           {formatAdminVND(payment.amount)}
         </strong>
+      </div>
+      <div className="flex flex-wrap justify-between gap-1 text-xs text-secondary">
+        <span className="font-mono">{order.orderCode}</span>
+        {sync.data && (
+          <time dateTime={sync.data.checkedAt.toISOString()}>
+            Đã kiểm tra lúc {sync.data.checkedAt.toLocaleTimeString('vi-VN')}
+          </time>
+        )}
       </div>
       <div
         role="status"

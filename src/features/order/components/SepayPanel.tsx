@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { useLayoutEffect, useState } from 'react';
 import {
   Clock,
   CheckCircle2,
@@ -61,6 +62,11 @@ export function SepayPanel({
     mutationFn: () => prepare(placed),
     retry: false,
   });
+  const [opened, setOpened] = useState(false);
+  // Checkout submits from the bottom of a long form. Show the invoice first.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   const { title, icon: Icon, color } = phases[phase];
   const pending = phase === 'pending';
   const button =
@@ -80,7 +86,7 @@ export function SepayPanel({
           aria-live="polite"
           className="text-2xl font-semibold tracking-tight sm:text-3xl"
         >
-          {title}
+          {pending && opened ? 'Chờ xác nhận từ SePay' : title}
         </h1>
         <p className="text-sm text-neutral-600">
           Mã đơn{' '}
@@ -116,7 +122,7 @@ export function SepayPanel({
             cung cấp mã đơn.
           </p>
         )}
-        {pending && (
+        {pending && !opened && (
           <p className="text-sm leading-6 text-neutral-600">
             Thanh toán QR trên <strong>SePay Sandbox</strong>. Chỉ dùng mô
             phỏng, không chuyển tiền thật.
@@ -127,6 +133,24 @@ export function SepayPanel({
             Không tạo được yêu cầu QR. Hãy kiểm tra lại trạng thái đơn.
           </p>
         )}
+        {pending && opened && (
+          <div role="status" className="space-y-2 text-sm leading-6">
+            <p>
+              Trang sẽ tự cập nhật khi nhận được xác nhận.
+              <strong className="block">
+                Nếu đã chuyển khoản, đừng thanh toán lại.
+              </strong>
+            </p>
+            <button
+              type="button"
+              disabled={checking}
+              className="min-h-11 underline underline-offset-4 disabled:opacity-60"
+              onClick={() => setOpened(false)}
+            >
+              Chưa chuyển khoản? Xem lại mã QR
+            </button>
+          </div>
+        )}
         {pending &&
           !checkout.isError &&
           (checkout.data ? (
@@ -135,6 +159,8 @@ export function SepayPanel({
               target="_blank"
               rel="noopener noreferrer"
               method="post"
+              hidden={opened}
+              onSubmit={() => setOpened(true)}
             >
               {Object.entries(checkout.data.fields).map(([name, value]) => (
                 <input key={name} type="hidden" name={name} value={value} />
@@ -153,7 +179,7 @@ export function SepayPanel({
               {checkout.isPending ? 'Đang tạo…' : 'Tạo yêu cầu QR'}
             </button>
           ))}
-        {pending && checkout.data && (
+        {pending && !opened && checkout.data && (
           <p className="text-sm text-neutral-600">
             SePay mở trong thẻ mới. Sau khi thanh toán, quay lại đây để kiểm tra
             kết quả.

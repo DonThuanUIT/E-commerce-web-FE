@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import axios from 'axios';
+import {
+  matchesOrder,
+  shouldPollPayment,
+} from '../src/features/order/utils/sepayStatus.ts';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import {
   canRequestOrderReturn,
@@ -16,6 +20,36 @@ import {
   sortTrackingEventsDesc,
 } from '../src/features/order/utils/shipmentStatus.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
+
+test('SePay results must match both the invoice and the amount', () => {
+  const order = { orderCode: 'ORD-A', pricing: { grandTotal: 249000 } };
+  const result = {
+    orderCode: 'ORD-A',
+    amount: 249000,
+    paymentStatus: 'PAID',
+    orderStatus: 'CONFIRMED',
+  };
+  assert.equal(matchesOrder(result, order), true);
+  assert.equal(matchesOrder({ ...result, orderCode: 'ORD-B' }, order), false);
+  assert.equal(matchesOrder({ ...result, amount: 1 }, order), false);
+  assert.equal(matchesOrder(null, order), false);
+});
+
+test('only poll pending unpaid orders during the short IPN grace period', () => {
+  const status = { orderStatus: 'PENDING', paymentStatus: 'UNPAID' };
+  const expiry = new Date(0).toISOString();
+  assert.equal(shouldPollPayment(status, expiry, -1), true);
+  assert.equal(shouldPollPayment(status, expiry, 59000), true);
+  assert.equal(shouldPollPayment(status, expiry, 60000), false);
+  assert.equal(
+    shouldPollPayment({ ...status, paymentStatus: 'PAID' }, expiry, 1),
+    false,
+  );
+  assert.equal(
+    shouldPollPayment({ ...status, orderStatus: 'CANCELLED' }, expiry, 1),
+    false,
+  );
+});
 
 function createClient(adapter) {
   const client = axios.create({ adapter, baseURL: '/api' });
