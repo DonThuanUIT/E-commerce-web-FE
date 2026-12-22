@@ -533,9 +533,9 @@ export const AdminOrderDetailView: React.FC = () => {
                       )}
 
                       {payment.providerTxnId && (
-                        <div className="flex justify-between gap-2">
+                        <div className="flex flex-col gap-1">
                           <span className="text-secondary">Mã giao dịch</span>
-                          <span className="font-mono text-[11px] break-all text-on-surface">
+                          <span className="font-mono text-xs break-all select-all text-on-surface">
                             {payment.providerTxnId}
                           </span>
                         </div>

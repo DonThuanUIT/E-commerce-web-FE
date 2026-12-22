@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { formatAdminVND } from '../utils/adminOrderFormatters';
+import { RefreshCw, CircleAlert, CheckCircle2, Clock } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
 import { useStaffAuthStore } from '../../staffAuth/stores/useStaffAuthStore';
@@ -28,9 +29,13 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
     onSettled: () => cache.invalidateQueries({ queryKey: adminOrderKeys.all }),
   });
   if (!staff?.permissions.includes('order:write')) return null;
-  if (order.paymentStatus.code === 'PAID' && sync.isSuccess)
+  if (order.paymentStatus.code === 'PAID' && sync.data === 'PAID')
     return (
-      <p role="status" className="text-emerald-700">
+      <p
+        role="status"
+        className="flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
+      >
+        <CheckCircle2 size={18} />
         Đã xác nhận thanh toán từ SePay.
       </p>
     );
@@ -51,39 +56,101 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
   const latePayment =
     sync.error instanceof ApiRequestError &&
     sync.error.code === 'PAID_AFTER_ORDER_CLOSED';
+
+  const confirmed = sync.data === 'PAID';
+  const Icon = sync.isPending
+    ? RefreshCw
+    : sync.isError
+      ? CircleAlert
+      : confirmed
+        ? CheckCircle2
+        : Clock;
+  const message = latePayment
+    ? 'SePay đã nhận tiền nhưng đơn không thể xác nhận.'
+    : sync.isPending
+      ? 'Đang đối soát với SePay…'
+      : sync.isError
+        ? 'Chưa xác minh được giao dịch.'
+        : confirmed
+          ? 'SePay đã xác nhận thanh toán.'
+          : sync.isSuccess
+            ? 'SePay chưa xác nhận đã nhận tiền.'
+            : closed
+              ? 'Đơn đã hủy hoặc hết hạn.'
+              : 'Chờ xác nhận từ SePay.';
   return (
-    <div className="space-y-2">
-      <button
-        type="button"
-        disabled={sync.isPending}
-        onClick={() => sync.mutate()}
-        className="flex min-h-11 items-center justify-center gap-2 rounded bg-on-surface px-4 text-sm font-medium text-surface disabled:opacity-60"
-      >
-        <RefreshCw size={16} className={sync.isPending ? 'animate-spin' : ''} />
-        {sync.isPending
-          ? 'Đang đối soát…'
-          : closed
-            ? 'Kiểm tra giao dịch'
-            : 'Đồng bộ thanh toán'}
-      </button>
-      <p
+    <section
+      aria-label="Đối soát SePay"
+      className="space-y-3 rounded-lg border border-neutral-200 p-3 text-sm"
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-xs font-semibold text-secondary">
+          SePay Sandbox
+        </span>
+        <strong className="text-base tabular-nums">
+          {formatAdminVND(payment.amount)}
+        </strong>
+      </div>
+      <div
         role="status"
-        className={sync.isError ? 'text-red-700' : 'text-secondary'}
+        className={
+          'flex items-start gap-2 rounded-md p-3 leading-5 ' +
+          (sync.isError
+            ? 'bg-rose-50 text-rose-900'
+            : confirmed
+              ? 'bg-emerald-50 text-emerald-900'
+              : sync.isPending
+                ? 'bg-blue-50 text-blue-900'
+                : 'bg-amber-50 text-amber-950')
+        }
       >
-        {latePayment
-          ? 'SePay đã nhận tiền nhưng đơn không thể xác nhận. Kiểm tra giao dịch để xử lý hoàn tiền. Không yêu cầu khách thanh toán lần nữa.'
-          : sync.isError && closed
-            ? 'Chưa xác minh được giao dịch. Hãy kiểm tra trực tiếp trên SePay trước khi xử lý.'
-            : sync.isError
-              ? 'Không thể đối soát. Kiểm tra cấu hình và hạn giữ chỗ trước khi thử lại.'
-              : sync.isSuccess
-                ? sync.data === 'PAID'
-                  ? 'Đã xác nhận. Tải lại để xem trạng thái mới.'
-                  : 'SePay chưa xác nhận đã nhận tiền.'
-                : closed
-                  ? 'Đơn đã hủy hoặc hết hạn. Kiểm tra xem SePay có nhận tiền sau khi đóng đơn.'
-                  : 'Chỉ cập nhật khi SePay Sandbox xác nhận đúng giao dịch.'}
-      </p>
-    </div>
+        <Icon
+          size={18}
+          className={
+            'mt-0.5 shrink-0 ' + (sync.isPending ? 'animate-spin' : '')
+          }
+          aria-hidden
+        />
+        <div>
+          <strong>{message}</strong>
+          {!sync.isPending && (
+            <p className="mt-1">
+              {latePayment ? (
+                <>
+                  Không yêu cầu khách thanh toán lại.{' '}
+                  <strong>Kiểm tra giao dịch để xử lý hoàn tiền.</strong>
+                </>
+              ) : sync.isError ? (
+                'Kiểm tra trực tiếp trên SePay trước khi xử lý. Không yêu cầu khách thanh toán lại.'
+              ) : confirmed ? (
+                'Tải lại để xem trạng thái đơn mới nhất.'
+              ) : closed ? (
+                'Kiểm tra xem có tiền về sau khi đơn đóng.'
+              ) : (
+                'Chỉ cập nhật đơn khi SePay xác nhận đúng giao dịch.'
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+      {!confirmed && (
+        <button
+          type="button"
+          disabled={sync.isPending}
+          onClick={() => sync.mutate()}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-on-surface px-3 text-sm font-medium text-surface disabled:opacity-60"
+        >
+          <RefreshCw
+            size={16}
+            className={sync.isPending ? 'animate-spin' : ''}
+          />
+          {sync.isPending
+            ? 'Đang đối soát…'
+            : closed || latePayment
+              ? 'Kiểm tra giao dịch'
+              : 'Đồng bộ thanh toán'}
+        </button>
+      )}
+    </section>
   );
 }

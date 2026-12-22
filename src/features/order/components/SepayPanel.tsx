@@ -1,54 +1,134 @@
 import { useMutation } from '@tanstack/react-query';
-import { QrCode, ExternalLink, RefreshCw } from 'lucide-react';
+import {
+  Clock,
+  CheckCircle2,
+  CircleAlert,
+  ExternalLink,
+  RefreshCw,
+  Hourglass,
+  CircleX,
+} from 'lucide-react';
 import { formatVND } from '../../../shared/utils/formatters';
 import { prepare } from '../services/sepay';
 import type { PlacedOrder } from '../types/orderType';
 
+const phases = {
+  pending: {
+    title: 'Chờ thanh toán',
+    icon: Clock,
+    color: 'bg-amber-50 text-amber-800',
+  },
+  loading: {
+    title: 'Đang kiểm tra thanh toán',
+    icon: RefreshCw,
+    color: 'bg-blue-50 text-blue-800',
+  },
+  unknown: {
+    title: 'Chưa xác minh được thanh toán',
+    icon: CircleAlert,
+    color: 'bg-rose-50 text-rose-800',
+  },
+  paid: {
+    title: 'Đã thanh toán',
+    icon: CheckCircle2,
+    color: 'bg-emerald-50 text-emerald-800',
+  },
+  expired: {
+    title: 'Đã hết hạn thanh toán',
+    icon: Hourglass,
+    color: 'bg-neutral-100 text-neutral-700',
+  },
+  cancelled: {
+    title: 'Đơn hàng đã hủy',
+    icon: CircleX,
+    color: 'bg-neutral-100 text-neutral-700',
+  },
+};
 export function SepayPanel({
   placed,
   refresh,
   checking,
-  unavailable,
+  phase,
+  countdown,
 }: {
   placed: PlacedOrder;
   refresh: () => void;
   checking: boolean;
-  unavailable: boolean;
+  phase: keyof typeof phases;
+  countdown: string;
 }) {
   const checkout = useMutation({
     mutationFn: () => prepare(placed),
     retry: false,
   });
+  const { title, icon: Icon, color } = phases[phase];
+  const pending = phase === 'pending';
   const button =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-black px-4 text-sm font-semibold text-white disabled:opacity-50 sm:w-auto';
+    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-black px-4 text-sm font-semibold text-white disabled:opacity-50';
   return (
     <section
-      className="mt-6 rounded-lg border border-zinc-200 bg-white p-5 sm:p-6"
-      aria-label="SePay Sandbox"
+      className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-center shadow-sm"
+      aria-label="Thanh toán đơn hàng"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-semibold">
-          <QrCode size={19} />
-          Thanh toán QR
-        </h2>
-        <span className="rounded bg-zinc-100 px-2 py-1 font-mono text-xs">
-          SePay Sandbox
-        </span>
-      </div>
-      <p className="mt-3 text-2xl font-semibold">
-        {formatVND(placed.order.pricing.grandTotal)}
-      </p>
-      <p className="my-3 text-sm leading-6 text-zinc-600">
-        Mã đơn {placed.order.orderCode} · Chỉ dùng mô phỏng trên SePay. Không
-        chuyển tiền thật.
-      </p>
-      {unavailable || checkout.isError ? (
-        <p role="alert" className="mb-3 text-sm text-rose-700">
-          Không thể xác nhận yêu cầu. Hãy kiểm tra lại trạng thái đơn.
+      <div className="flex flex-col items-center gap-3 bg-stone-50 px-4 py-6">
+        <div
+          className={'grid size-12 place-items-center rounded-full ' + color}
+        >
+          <Icon size={26} aria-hidden />
+        </div>
+        <h1
+          aria-live="polite"
+          className="text-2xl font-semibold tracking-tight sm:text-3xl"
+        >
+          {title}
+        </h1>
+        <p className="text-sm text-neutral-600">
+          Mã đơn{' '}
+          <strong className="font-mono text-black">
+            {placed.order.orderCode}
+          </strong>
         </p>
-      ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        {!unavailable &&
+      </div>
+      <div className="mx-auto max-w-md space-y-4 p-5 sm:p-7">
+        <p className="text-3xl font-semibold tracking-tight">
+          {formatVND(placed.order.pricing.grandTotal)}
+        </p>
+        {pending && (
+          <div className="flex flex-wrap justify-center gap-x-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
+            Thời gian còn lại{' '}
+            <strong className="tabular-nums">{countdown}</strong>
+          </div>
+        )}
+        {phase === 'paid' && (
+          <p className="text-sm text-emerald-800">
+            SePay đã xác nhận giao dịch. Bạn không cần thanh toán thêm.
+          </p>
+        )}
+        {phase === 'unknown' && (
+          <p className="text-sm text-rose-800">
+            Kiểm tra lại trạng thái trước khi tiếp tục. Nếu đã chuyển khoản,
+            đừng thanh toán lần nữa.
+          </p>
+        )}
+        {(phase === 'expired' || phase === 'cancelled') && (
+          <p className="text-sm leading-6">
+            Không sử dụng mã QR cũ. Nếu đã chuyển khoản, hãy liên hệ hỗ trợ và
+            cung cấp mã đơn.
+          </p>
+        )}
+        {pending && (
+          <p className="text-sm leading-6 text-neutral-600">
+            Thanh toán QR trên <strong>SePay Sandbox</strong>. Chỉ dùng mô
+            phỏng, không chuyển tiền thật.
+          </p>
+        )}
+        {pending && checkout.isError && (
+          <p role="alert" className="text-sm text-rose-700">
+            Không tạo được yêu cầu QR. Hãy kiểm tra lại trạng thái đơn.
+          </p>
+        )}
+        {pending &&
+          !checkout.isError &&
           (checkout.data ? (
             <form
               action="https://pay-sandbox.sepay.vn/v1/checkout/init"
@@ -59,32 +139,40 @@ export function SepayPanel({
               {Object.entries(checkout.data.fields).map(([name, value]) => (
                 <input key={name} type="hidden" name={name} value={value} />
               ))}
-              <button className={button} type="submit">
+              <button className={button} type="submit" disabled={checking}>
                 Mở QR trên SePay <ExternalLink size={16} />
               </button>
             </form>
           ) : (
             <button
               type="button"
-              disabled={checkout.isPending}
+              disabled={checkout.isPending || checking}
               className={button}
               onClick={() => checkout.mutate()}
             >
               {checkout.isPending ? 'Đang tạo…' : 'Tạo yêu cầu QR'}
             </button>
           ))}
-        <button
-          type="button"
-          disabled={checking}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-medium"
-          onClick={() => {
-            checkout.reset();
-            refresh();
-          }}
-        >
-          <RefreshCw size={14} />
-          Kiểm tra trạng thái
-        </button>
+        {pending && checkout.data && (
+          <p className="text-sm text-neutral-600">
+            SePay mở trong thẻ mới. Sau khi thanh toán, quay lại đây để kiểm tra
+            kết quả.
+          </p>
+        )}
+        {phase !== 'paid' && phase !== 'loading' && (
+          <button
+            type="button"
+            disabled={checking || checkout.isPending}
+            className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
+            onClick={() => {
+              if (checkout.isError) checkout.reset();
+              refresh();
+            }}
+          >
+            <RefreshCw size={16} className={checking ? 'animate-spin' : ''} />
+            {checking ? 'Đang kiểm tra…' : 'Kiểm tra trạng thái'}
+          </button>
+        )}
       </div>
     </section>
   );
