@@ -254,7 +254,8 @@ export function InventoryView() {
                 maxLength={100}
                 defaultValue={q}
                 placeholder="SKU hoặc tên sản phẩm"
-                className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2.5"
+                enterKeyHint="search"
+                className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 md:px-3 py-2.5 max-md:min-h-11 max-md:text-base max-md:placeholder:text-sm"
               />
               <button
                 type="submit"

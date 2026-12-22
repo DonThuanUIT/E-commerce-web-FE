@@ -2,6 +2,8 @@ import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
+  Menu,
+  X,
   Package,
   FolderTree,
   Ruler,
@@ -25,6 +27,55 @@ interface AdminLayoutProps {
   children?: React.ReactNode;
 }
 
+function AdminNavigation({
+  children,
+  drawer,
+}: {
+  children: React.ReactNode;
+  drawer: React.RefObject<HTMLDialogElement | null>;
+}) {
+  const [desktop, setDesktop] = React.useState(
+    () => window.matchMedia('(min-width: 48rem)').matches,
+  );
+  const { key } = useLocation();
+  React.useEffect(() => {
+    const media = window.matchMedia('(min-width: 48rem)');
+    const resize = () => {
+      drawer.current?.close();
+      setDesktop(media.matches);
+    };
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, [drawer]);
+  React.useEffect(() => {
+    drawer.current?.close();
+  }, [drawer, key]);
+
+  const sidebar = (
+    <aside className="flex min-h-full w-full shrink-0 flex-col justify-between border-r border-[#1f2937] bg-[#111827] md:z-20 md:min-h-screen md:w-[260px]">
+      {children}
+    </aside>
+  );
+  if (desktop) return sidebar;
+  return (
+    <dialog
+      ref={drawer}
+      id="admin-menu"
+      aria-label="Điều hướng quản trị"
+      className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(88vw,320px)] overflow-y-auto overscroll-contain bg-[#111827] p-0 backdrop:bg-black/50 motion-safe:transition-transform motion-safe:duration-200 starting:-translate-x-full"
+      onClick={(event) => {
+        if (
+          event.target === event.currentTarget ||
+          (event.target as Element).closest('a')
+        )
+          event.currentTarget.close();
+      }}
+    >
+      {sidebar}
+    </dialog>
+  );
+}
+
 /**
  * Administrative Layout matching Figma Node #42:3822
  * - Fixed 260px Aside sidebar
@@ -38,6 +89,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const staff = useStaffAuthStore((state) => state.staff);
   const logout = useStaffAuthStore((state) => state.logout);
   const permissions = staff?.permissions || [];
+  const drawer = React.useRef<HTMLDialogElement>(null);
 
   const getInitials = (name?: string) => {
     if (!name) return 'SA';
@@ -169,7 +221,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     <StaffProtectedRoute>
       <div className="min-h-screen bg-surface-container-low font-body-md text-on-surface antialiased flex flex-col md:flex-row">
         {/* Aside Sidebar: Fixed 260px wide matching Stitch Screen 9 & 10 */}
-        <aside className="w-full md:w-[260px] md:min-h-screen shrink-0 bg-[#111827] border-r border-[#1f2937] flex flex-col justify-between z-20">
+        <AdminNavigation drawer={drawer}>
           <div>
             {/* Top Brand Header */}
             <div className="h-16 flex items-center justify-between px-space-md border-b border-[#1f2937]">
@@ -183,7 +235,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               </div>
 
               {/* Version Badge */}
-              <span className="font-label-sm px-2 py-0.5 rounded-lg bg-[#1f2937] text-[#e5e7eb] border border-[#374151]">
+              <button
+                type="button"
+                className="grid size-11 place-items-center rounded-lg text-white md:hidden"
+                aria-label="Đóng menu quản trị"
+                onClick={() => drawer.current?.close()}
+              >
+                <X size={20} />
+              </button>
+              <span className="hidden md:inline font-label-sm px-2 py-0.5 rounded-lg bg-[#1f2937] text-[#e5e7eb] border border-[#374151]">
                 v2.4
               </span>
             </div>
@@ -205,7 +265,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                     <NavLink
                       key={item.href}
                       to={item.href}
-                      className={`flex items-center justify-between px-space-sm py-2 rounded-lg transition-all font-body-sm group ${
+                      className={`flex max-md:min-h-11 items-center justify-between px-space-sm py-2 rounded-lg transition-all font-body-sm group ${
                         isActive
                           ? 'bg-[#1f2937] text-white font-medium'
                           : 'text-[#9ca3af] hover:bg-[#1f2937] hover:text-white'
@@ -282,20 +342,30 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               </button>
             </div>
           </div>
-        </aside>
+        </AdminNavigation>
 
         {/* Main Content Area */}
         <div className="flex-1 min-w-0 flex flex-col bg-surface-container-low">
           {/* Sticky Top Header Bar matching Stitch Screen 9 & 10 */}
           <header className="sticky top-0 z-40 h-16 bg-[#ffffff] border-b border-[#e5e7eb] px-4 sm:px-8 flex items-center justify-between">
-            <div className="flex items-center gap-3 w-72 md:w-96">
+            <button
+              type="button"
+              aria-label="Mở menu quản trị"
+              aria-haspopup="dialog"
+              aria-controls="admin-menu"
+              className="-ml-2 mr-2 grid size-11 shrink-0 place-items-center rounded-lg border border-outline-variant md:hidden"
+              onClick={() => drawer.current?.showModal()}
+            >
+              <Menu size={20} />
+            </button>
+            <div className="flex min-w-0 items-center gap-3 w-72 md:w-96">
               <div className="relative w-full flex items-center">
                 <input
-                  className="w-full h-[38px] pl-3 pr-14 bg-surface-container-lowest border border-[#e5e7eb] rounded-lg font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition-colors"
+                  className="w-full h-[38px] pl-3 pr-3 md:pr-14 bg-surface-container-lowest border border-[#e5e7eb] rounded-lg font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition-colors"
                   placeholder="Search operators, audit logs, permissions..."
                   type="text"
                 />
-                <div className="absolute right-2.5 flex items-center gap-0.5 px-1.5 py-0.5 bg-surface-container border border-outline-variant rounded text-[10px] font-label-sm text-on-surface-variant">
+                <div className="absolute right-2.5 hidden md:flex items-center gap-0.5 px-1.5 py-0.5 bg-surface-container border border-outline-variant rounded text-[10px] font-label-sm text-on-surface-variant">
                   <span>⌘</span>
                   <span>K</span>
                 </div>
@@ -303,15 +373,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             </div>
 
             <div className="flex items-center gap-space-md">
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant text-secondary text-[11px] font-label-sm">
+              <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant text-secondary text-[11px] font-label-sm">
                 <span className="h-2 w-2 rounded-full bg-emerald-500" />
                 <span>STRICT_PKI ENFORCED</span>
               </div>
 
-              <div className="h-6 w-px bg-outline-variant" />
+              <div className="hidden md:block h-6 w-px bg-outline-variant" />
 
               <div className="flex items-center gap-space-sm pl-1">
-                <div className="flex flex-col text-right">
+                <div className="hidden md:flex flex-col text-right">
                   <span className="font-label-md text-on-surface leading-tight font-medium">
                     {staff?.fullName || 'Alexander Vance'}
                   </span>

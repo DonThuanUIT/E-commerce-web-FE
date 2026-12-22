@@ -10,6 +10,43 @@ import type { AdminOrderDetail } from '../types/adminOrderType';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { matchesOrder, type SepayStatus } from '../../order/utils/sepayStatus';
 
+function pendingTransfer(order: AdminOrderDetail) {
+  if (
+    order.paymentStatus.code !== 'UNPAID' ||
+    !['PENDING', 'CANCELLED'].includes(order.status.code)
+  )
+    return;
+  return order.payments.find(
+    (p) =>
+      p.provider === 'SEPAY_SANDBOX' &&
+      p.methodCode === 'BANK_TRANSFER' &&
+      p.statusCode === 'PENDING',
+  );
+}
+
+export function PaymentSyncShortcut({ order }: { order: AdminOrderDetail }) {
+  const staff = useStaffAuthStore((s) => s.staff);
+  if (
+    !staff?.permissions.includes('order:write') ||
+    !pendingTransfer(order)?.expiresAt
+  )
+    return null;
+  return (
+    <button
+      type="button"
+      className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-outline-variant text-sm font-medium md:hidden"
+      onClick={() => {
+        const panel = document.getElementById('sepay-sync');
+        panel?.focus({ preventScroll: true });
+        panel?.scrollIntoView({ block: 'center' });
+      }}
+    >
+      <RefreshCw size={16} aria-hidden />
+      Đi đến đối soát SePay
+    </button>
+  );
+}
+
 export function PaymentSync({ order }: { order: AdminOrderDetail }) {
   const staff = useStaffAuthStore((s) => s.staff);
   const [now, setNow] = useState(Date.now);
@@ -47,18 +84,8 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         Đã xác nhận thanh toán từ SePay.
       </p>
     );
-  const payment = order.payments.find(
-    (p) =>
-      p.provider === 'SEPAY_SANDBOX' &&
-      p.methodCode === 'BANK_TRANSFER' &&
-      p.statusCode === 'PENDING',
-  );
-  if (
-    !payment?.expiresAt ||
-    order.paymentStatus.code !== 'UNPAID' ||
-    !['PENDING', 'CANCELLED'].includes(order.status.code)
-  )
-    return null;
+  const payment = pendingTransfer(order);
+  if (!payment?.expiresAt) return null;
   const closed =
     order.status.code === 'CANCELLED' || Date.parse(payment.expiresAt) <= now;
   const latePayment =
@@ -87,6 +114,8 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
               : 'Chờ xác nhận từ SePay.';
   return (
     <section
+      id="sepay-sync"
+      tabIndex={-1}
       aria-label="Đối soát SePay"
       className="space-y-3 rounded-lg border border-neutral-200 p-3 text-sm"
     >
