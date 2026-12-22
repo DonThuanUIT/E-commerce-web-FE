@@ -88,11 +88,8 @@ export function MeasurementForm() {
               Hướng dẫn cách đo{' '}
               <ChevronDown size={18} className={expanded ? 'rotate-180' : ''} />
             </button>
-            <div
-              id="measure-guide"
-              className={expanded ? 'block' : 'hidden md:block'}
-            >
-              <MeasurementGuide active={active} />
+            <MeasurementGuide active={active} expanded={expanded} />
+            {expanded && (
               <div
                 className="mt-2 flex flex-wrap justify-center gap-1 md:hidden"
                 role="group"
@@ -110,7 +107,7 @@ export function MeasurementForm() {
                   </button>
                 ))}
               </div>
-            </div>
+            )}
           </div>
           <div className="min-w-0 self-center">
             <fieldset
@@ -129,7 +126,10 @@ export function MeasurementForm() {
                       type="number"
                       inputMode="numeric"
                       name={key}
-                      onFocus={() => setActive(key)}
+                      onFocus={() => {
+                        setActive(key);
+                        setExpanded(false);
+                      }}
                       aria-describedby={
                         active === key ? 'measure-tip' : undefined
                       }

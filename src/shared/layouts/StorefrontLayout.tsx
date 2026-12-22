@@ -75,9 +75,9 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
     <div className="storefront-theme flex min-h-screen flex-col">
       {/* Top Header Bar */}
       <header className="sticky top-0 z-40 border-b border-[#eaeaea] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-1 px-2 min-[360px]:px-3 sm:gap-4 sm:px-6 lg:px-10">
           {/* Left: Mobile toggle + Brand Logo + Primary Nav */}
-          <div className="flex items-center gap-6 lg:gap-8">
+          <div className="flex items-center gap-1.5 min-[390px]:gap-3 sm:gap-6 lg:gap-8">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
@@ -93,7 +93,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
 
             <Link
               to="/"
-              className="text-lg font-bold tracking-[0.22em] text-black uppercase"
+              className="text-base font-bold tracking-[0.14em] text-black uppercase min-[390px]:text-lg min-[390px]:tracking-[0.22em]"
             >
               ATELIER
             </Link>
@@ -118,7 +118,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
           </div>
 
           {/* Right: Search + Wishlist + Cart + Account */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-0.5 min-[390px]:gap-1.5 sm:gap-4">
             <form
               onSubmit={handleSearchSubmit}
               className="relative hidden md:block"
@@ -238,9 +238,9 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
             ) : (
               <Link
                 to="/auth/login"
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-black px-3.5 text-xs font-medium tracking-wide text-white transition hover:bg-[#1f1f1f]"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-black px-2 text-xs font-medium tracking-wide whitespace-nowrap text-white transition hover:bg-[#1f1f1f] sm:px-3.5"
               >
-                <User className="h-3.5 w-3.5" />
+                <User className="hidden h-3.5 w-3.5 min-[390px]:block" />
                 <span>Đăng nhập</span>
               </Link>
             )}
