@@ -78,15 +78,14 @@ test('validateRegisterForm flags missing required fields', () => {
     email: '',
     password: '',
     confirmPassword: '',
-    acceptTerms: true,
   };
 
   const errors = validateRegisterForm(emptyValues);
 
-  assert.equal(errors.fullName, 'Full name is required');
-  assert.equal(errors.email, 'Email is required');
-  assert.equal(errors.password, 'Password is required');
-  assert.equal(errors.confirmPassword, 'Please confirm your password');
+  assert.equal(errors.fullName, 'Vui lòng nhập họ tên.');
+  assert.equal(errors.email, 'Vui lòng nhập email.');
+  assert.equal(errors.password, 'Vui lòng nhập mật khẩu.');
+  assert.equal(errors.confirmPassword, 'Vui lòng nhập lại mật khẩu.');
 });
 
 test('validateRegisterForm flags password mismatch', () => {
@@ -95,7 +94,6 @@ test('validateRegisterForm flags password mismatch', () => {
     email: 'customer@example.com',
     password: 'Password123',
     confirmPassword: 'Password456',
-    acceptTerms: true,
   };
 
   const errors = validateRegisterForm(mismatchedValues);
@@ -103,7 +101,7 @@ test('validateRegisterForm flags password mismatch', () => {
   assert.equal(errors.fullName, undefined);
   assert.equal(errors.email, undefined);
   assert.equal(errors.password, undefined);
-  assert.equal(errors.confirmPassword, 'Passwords do not match');
+  assert.equal(errors.confirmPassword, 'Mật khẩu xác nhận chưa khớp.');
 });
 
 test('validateRegisterForm accepts valid inputs', () => {
@@ -112,7 +110,6 @@ test('validateRegisterForm accepts valid inputs', () => {
     email: 'elena.rostova@maison.vn',
     password: 'Password123',
     confirmPassword: 'Password123',
-    acceptTerms: true,
   };
 
   const errors = validateRegisterForm(validValues);

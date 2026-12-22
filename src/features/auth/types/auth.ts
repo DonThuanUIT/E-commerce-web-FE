@@ -29,7 +29,6 @@ export interface RegisterFormValues {
   email: string;
   password: string;
   confirmPassword: string;
-  acceptTerms: boolean;
 }
 
 /**
@@ -40,7 +39,6 @@ export interface RegisterFormErrors {
   email?: string;
   password?: string;
   confirmPassword?: string;
-  acceptTerms?: string;
   general?: string;
 }
 

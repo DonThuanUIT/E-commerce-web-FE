@@ -24,33 +24,32 @@ export function validateRegisterForm(
 
   // 1. Full name validation
   if (!values.fullName || !values.fullName.trim()) {
-    errors.fullName = 'Full name is required';
+    errors.fullName = 'Vui lòng nhập họ tên.';
   } else if (values.fullName.trim().length < 2) {
-    errors.fullName = 'Full name must be at least 2 characters long';
+    errors.fullName = 'Họ tên cần ít nhất 2 ký tự.';
   }
 
   // 2. Email validation
   if (!values.email || !values.email.trim()) {
-    errors.email = 'Email is required';
+    errors.email = 'Vui lòng nhập email.';
   } else if (!EMAIL_REGEX.test(values.email.trim())) {
-    errors.email = 'Invalid email format (e.g., example@domain.com)';
+    errors.email = 'Nhập email hợp lệ, ví dụ ten@example.com.';
   }
 
   // 3. Password validation
   if (!values.password) {
-    errors.password = 'Password is required';
+    errors.password = 'Vui lòng nhập mật khẩu.';
   } else if (values.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters long';
+    errors.password = 'Mật khẩu cần ít nhất 8 ký tự.';
   } else if (!PASSWORD_REGEX.test(values.password)) {
-    errors.password =
-      'Password must contain at least 1 uppercase, 1 lowercase, and 1 numeric digit';
+    errors.password = 'Mật khẩu cần có chữ hoa, chữ thường và số.';
   }
 
   // 4. Confirm password validation
   if (!values.confirmPassword) {
-    errors.confirmPassword = 'Please confirm your password';
+    errors.confirmPassword = 'Vui lòng nhập lại mật khẩu.';
   } else if (values.confirmPassword !== values.password) {
-    errors.confirmPassword = 'Passwords do not match';
+    errors.confirmPassword = 'Mật khẩu xác nhận chưa khớp.';
   }
 
   return errors;

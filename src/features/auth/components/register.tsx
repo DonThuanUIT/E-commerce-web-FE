@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { PasswordChecklist } from './passwordChecklist';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -8,7 +9,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Headphones,
 } from 'lucide-react';
 import { useRegister } from '../hooks/useRegister';
 import { EditorialHero } from './editorialHero';
@@ -33,13 +33,20 @@ const Register: React.FC = () => {
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
 
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (generalError && !isSubmitting)
+      form.current
+        ?.querySelector<HTMLInputElement>('[aria-invalid="true"]')
+        ?.focus();
+  }, [generalError, errors, isSubmitting]);
   return (
     <div className="flex min-h-screen w-full flex-col bg-white lg:flex-row">
       {/* Left Column: Dynamic Editorial Fashion Carousel */}
       <EditorialHero />
 
       {/* Right Column: Authentication & Registration Form */}
-      <div className="flex w-full flex-1 flex-col justify-between overflow-y-auto px-6 py-8 sm:px-12 sm:py-10 md:px-16 lg:w-1/2 lg:px-16 xl:px-24">
+      <div className="flex w-full flex-1 flex-col justify-between overflow-y-auto px-6 py-5 sm:px-12 sm:py-7 md:px-16 lg:w-1/2 lg:px-16 xl:px-24">
         {/* Top Header Navigation */}
         <div className="flex items-center justify-between">
           <Link
@@ -47,25 +54,25 @@ const Register: React.FC = () => {
             className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 transition hover:text-black uppercase"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
-            <span>Return to Atelier</span>
+            <span>Về trang chủ</span>
           </Link>
-          <span className="text-[11px] font-medium tracking-widest text-neutral-400 uppercase">
-            Client Portal
+          <span className="text-xs font-medium tracking-widest text-neutral-600 uppercase">
+            Atelier
           </span>
         </div>
 
         {/* Form Container */}
-        <div className="mx-auto my-auto w-full max-w-md py-8">
+        <div className="mx-auto my-auto w-full max-w-md py-6">
           {/* Segmented Tab Switcher */}
-          <div className="mb-8 grid grid-cols-2 rounded-xl bg-neutral-100 p-1 text-xs">
+          <div className="mb-5 grid grid-cols-2 rounded-xl bg-neutral-100 p-1 text-xs">
             <Link
               to="/auth/login"
               className="rounded-lg py-2.5 text-center font-medium text-neutral-500 transition hover:text-neutral-900"
             >
-              Sign In
+              Đăng nhập
             </Link>
             <span className="rounded-lg bg-white py-2.5 text-center font-semibold text-neutral-900 shadow-sm transition">
-              Create Account
+              Đăng ký
             </span>
           </div>
 
@@ -81,24 +88,24 @@ const Register: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-base font-semibold text-emerald-900">
-                    Account Registered Successfully!
+                    Đã tạo tài khoản
                   </h3>
                   <p className="text-xs text-emerald-700">
-                    Verify your email before signing in.
+                    Xác thực email trước khi đăng nhập.
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2 rounded-lg bg-white/80 p-4 text-xs leading-relaxed text-neutral-700 border border-emerald-100">
                 <p>
-                  Check your inbox for a verification link at
+                  Kiểm tra hộp thư tại
                   <strong className="block break-all font-semibold text-neutral-900 mt-1">
                     {registeredUser.email}
                   </strong>
                 </p>
                 <p className="text-neutral-500">
-                  Open the link to confirm your email address. If you can’t find
-                  the message, check your spam folder.
+                  Mở liên kết trong email để kích hoạt tài khoản. Nếu chưa thấy
+                  email, hãy kiểm tra thư rác.
                 </p>
               </div>
 
@@ -107,7 +114,7 @@ const Register: React.FC = () => {
                   to="/auth/login"
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 px-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-neutral-800"
                 >
-                  <span>Proceed to Sign In</span>
+                  <span>Đến trang đăng nhập</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <button
@@ -119,7 +126,7 @@ const Register: React.FC = () => {
                   }}
                   className="w-full py-2 text-center text-xs text-neutral-500 underline underline-offset-4 transition hover:text-neutral-900 cursor-pointer"
                 >
-                  Register another account
+                  Đăng ký tài khoản khác
                 </button>
               </div>
             </div>
@@ -128,11 +135,10 @@ const Register: React.FC = () => {
             <div>
               <div className="mb-6">
                 <h1 className="text-3xl font-normal tracking-tight text-neutral-900 sm:text-4xl">
-                  Create Account
+                  Tạo tài khoản
                 </h1>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-                  Join Atelier to access bespoke orders, curated wishlist, and
-                  personal atelier concierge.
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                  Lưu sản phẩm yêu thích và theo dõi đơn hàng của bạn.
                 </p>
               </div>
 
@@ -147,19 +153,21 @@ const Register: React.FC = () => {
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <form
+                ref={form}
+                onSubmit={handleSubmit}
+                className="space-y-4"
+                noValidate
+              >
                 {/* Full Name */}
                 <div>
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <label
                       htmlFor="fullName"
-                      className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Full Name
+                      Họ và tên
                     </label>
-                    <span className="text-[11px] text-neutral-400">
-                      Required
-                    </span>
                   </div>
                   <input
                     id="fullName"
@@ -171,10 +179,10 @@ const Register: React.FC = () => {
                     type="text"
                     value={values.fullName}
                     onChange={handleChange}
-                    placeholder="Elena Rostova"
+                    placeholder="Nguyễn Minh Anh"
                     autoComplete="name"
                     disabled={isSubmitting}
-                    className={`w-full rounded-lg border px-3.5 py-3 text-sm text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                    className={`w-full rounded-lg border px-3.5 py-3 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
                       errors.fullName
                         ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                         : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
@@ -195,13 +203,10 @@ const Register: React.FC = () => {
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <label
                       htmlFor="email"
-                      className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Email Address
+                      Địa chỉ email
                     </label>
-                    <span className="text-[11px] text-neutral-400">
-                      Required
-                    </span>
                   </div>
                   <input
                     id="email"
@@ -211,10 +216,10 @@ const Register: React.FC = () => {
                     type="email"
                     value={values.email}
                     onChange={handleChange}
-                    placeholder="elena.rostova@maison.vn"
+                    placeholder="ten@example.com"
                     autoComplete="email"
                     disabled={isSubmitting}
-                    className={`w-full rounded-lg border px-3.5 py-3 text-sm text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                    className={`w-full rounded-lg border px-3.5 py-3 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
                       errors.email
                         ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                         : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
@@ -232,20 +237,19 @@ const Register: React.FC = () => {
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <label
                       htmlFor="password"
-                      className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Password
+                      Mật khẩu
                     </label>
-                    <span className="text-[11px] text-neutral-400">
-                      Min 8 chars, 1 uppercase, 1 digit
-                    </span>
                   </div>
                   <div className="relative">
                     <input
                       id="password"
                       aria-invalid={Boolean(errors.password)}
                       aria-describedby={
-                        errors.password ? 'password-error' : undefined
+                        errors.password
+                          ? 'password-help password-error'
+                          : 'password-help'
                       }
                       name="password"
                       type={showPassword ? 'text' : 'password'}
@@ -254,7 +258,7 @@ const Register: React.FC = () => {
                       placeholder="••••••••••••"
                       autoComplete="new-password"
                       disabled={isSubmitting}
-                      className={`w-full rounded-lg border px-3.5 py-3 pr-10 text-sm text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                      className={`w-full rounded-lg border px-3.5 py-3 pr-10 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
                         errors.password
                           ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                           : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
@@ -262,12 +266,12 @@ const Register: React.FC = () => {
                     />
                     <button
                       type="button"
-                      tabIndex={-1}
+
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={
-                        showPassword ? 'Hide password' : 'Show password'
+                        showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 transition hover:text-neutral-700 cursor-pointer"
+                      className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-neutral-600 transition hover:text-neutral-700 cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -276,6 +280,7 @@ const Register: React.FC = () => {
                       )}
                     </button>
                   </div>
+                  <PasswordChecklist password={values.password} />
                   {errors.password && (
                     <p
                       id="password-error"
@@ -291,13 +296,10 @@ const Register: React.FC = () => {
                   <div className="mb-1.5 flex items-center justify-between text-xs">
                     <label
                       htmlFor="confirmPassword"
-                      className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Confirm Password
+                      Xác nhận mật khẩu
                     </label>
-                    <span className="text-[11px] text-neutral-400">
-                      Required
-                    </span>
                   </div>
                   <div className="relative">
                     <input
@@ -315,7 +317,7 @@ const Register: React.FC = () => {
                       placeholder="••••••••••••"
                       autoComplete="new-password"
                       disabled={isSubmitting}
-                      className={`w-full rounded-lg border px-3.5 py-3 pr-10 text-sm text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                      className={`w-full rounded-lg border px-3.5 py-3 pr-10 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
                         errors.confirmPassword
                           ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
                           : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
@@ -323,14 +325,14 @@ const Register: React.FC = () => {
                     />
                     <button
                       type="button"
-                      tabIndex={-1}
+
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
                       aria-label={
                         showConfirmPassword
-                          ? 'Hide confirm password'
-                          : 'Show confirm password'
+                          ? 'Ẩn mật khẩu xác nhận'
+                          : 'Hiện mật khẩu xác nhận'
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 transition hover:text-neutral-700 cursor-pointer"
+                      className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-neutral-600 transition hover:text-neutral-700 cursor-pointer"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -349,24 +351,6 @@ const Register: React.FC = () => {
                   )}
                 </div>
 
-                {/* Terms agreement */}
-                <div className="pt-1">
-                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      name="acceptTerms"
-                      checked={values.acceptTerms}
-                      onChange={handleChange}
-                      disabled={isSubmitting}
-                      className="mt-0.5 h-4 w-4 rounded border-neutral-300 accent-black text-black focus:ring-black"
-                    />
-                    <span className="text-xs text-neutral-600 leading-tight">
-                      I agree to receive lookbook updates and bespoke service
-                      notifications from Atelier.
-                    </span>
-                  </label>
-                </div>
-
                 {/* Submit Button */}
                 <button
                   type="submit"
@@ -376,11 +360,11 @@ const Register: React.FC = () => {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>CREATING ACCOUNT...</span>
+                      <span>Đang tạo tài khoản…</span>
                     </>
                   ) : (
                     <>
-                      <span>CREATE ACCOUNT</span>
+                      <span>Tạo tài khoản</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </>
                   )}
@@ -390,30 +374,17 @@ const Register: React.FC = () => {
           )}
         </div>
 
-        {/* Footer info & Concierge */}
-        <div className="pt-6 text-center">
-          <p className="text-[11px] leading-relaxed text-neutral-400">
-            By continuing, you agree to ATELIER's{' '}
-            <a
-              href="#terms"
-              className="underline underline-offset-2 transition hover:text-neutral-700"
-            >
-              Terms of Service
-            </a>{' '}
-            and{' '}
-            <a
-              href="#privacy"
-              className="underline underline-offset-2 transition hover:text-neutral-700"
-            >
-              Privacy Policy
-            </a>
-            .
-          </p>
-          <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-semibold tracking-widest text-neutral-400 uppercase">
-            <Headphones className="h-3.5 w-3.5" />
-            <span>Concierge Assistance Available 24/7</span>
-          </div>
-        </div>
+        <p className="text-center text-xs leading-5 text-neutral-600">
+          Khi tiếp tục, bạn đồng ý với{' '}
+          <a href="#terms" className="underline underline-offset-4">
+            Điều khoản dịch vụ
+          </a>{' '}
+          và{' '}
+          <a href="#privacy" className="underline underline-offset-4">
+            Chính sách quyền riêng tư
+          </a>{' '}
+          của Atelier.
+        </p>
       </div>
     </div>
   );
