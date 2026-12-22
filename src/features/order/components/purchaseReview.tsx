@@ -15,19 +15,19 @@ function Preview({ file, remove }: { file: File; remove: () => void }) {
     return () => URL.revokeObjectURL(src);
   }, [file]);
   return (
-    <div className="relative">
+    <div className="relative aspect-square w-[min(5rem,calc((100%_-_1rem)/3))]">
       <img
         ref={image}
         alt={file.name}
-        className="size-20 rounded-md object-cover"
+        className="size-full rounded-md object-cover"
       />
       <button
         type="button"
         aria-label={'Xóa ảnh ' + file.name}
-        className="absolute top-1 right-1 rounded-full bg-black/75 p-1 text-white"
+        className="absolute top-0 right-0 grid size-11 place-items-center rounded-full text-white focus-visible:ring-2"
         onClick={remove}
       >
-        <X size={16} />
+        <X size={25} className="rounded-full bg-black/80 p-1" />
       </button>
     </div>
   );
@@ -116,7 +116,7 @@ export function PurchaseReview({
     return (
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 font-semibold hover:border-black"
+        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 font-semibold hover:border-black"
         onClick={() => setOpen(true)}
       >
         <Star size={15} />
@@ -126,7 +126,7 @@ export function PurchaseReview({
   return (
     <form
       aria-label={'Đánh giá ' + name}
-      className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-sm sm:p-6"
+      className="min-w-0 rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!rating || !fit || !comment.trim()) {
@@ -138,11 +138,11 @@ export function PurchaseReview({
       }}
     >
       <fieldset disabled={send.isPending} className="min-w-0 space-y-4">
-        <legend className="mb-3 font-semibold">
+        <legend className="mb-2 text-base font-semibold">
           Bạn thấy sản phẩm thế nào?
         </legend>
         <div className="flex flex-wrap items-center gap-x-3">
-          <div className="flex">
+          <div className="flex max-w-full">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -150,23 +150,27 @@ export function PurchaseReview({
                 aria-pressed={rating === n}
                 aria-label={n + ' sao'}
                 onClick={() => setRating(n)}
-                className="p-1.5"
+                className="grid size-11 min-w-0 place-items-center rounded-lg transition-colors hover:bg-amber-100 focus-visible:ring-2"
               >
                 <Star
-                  size={25}
+                  size={28}
                   className={
-                    n <= rating
+                    'motion-safe:transition-colors ' +
+                    (n <= rating
                       ? 'fill-amber-400 text-amber-500'
-                      : 'text-neutral-400'
+                      : 'text-neutral-400')
                   }
                 />
               </button>
             ))}
           </div>
-          <span className="text-xs text-neutral-600">
+          <span
+            aria-live="polite"
+            className="text-sm font-medium text-stone-700"
+          >
             {
               [
-                '',
+                'Chọn từ 1 đến 5 sao',
                 'Rất không hài lòng',
                 'Không hài lòng',
                 'Bình thường',
@@ -185,7 +189,7 @@ export function PurchaseReview({
                 type="button"
                 aria-pressed={fit === i + 1}
                 onClick={() => setFit(i + 1)}
-                className="rounded-full border border-neutral-300 px-3 py-2 text-xs aria-pressed:bg-black aria-pressed:text-white"
+                className="min-h-11 rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs font-medium transition-colors aria-pressed:bg-black aria-pressed:text-white"
               >
                 {label}
               </button>
@@ -200,13 +204,13 @@ export function PurchaseReview({
             rows={3}
             maxLength={1500}
             placeholder="Chia sẻ về chất liệu, phom dáng hoặc cảm giác khi mặc…"
-            className="mt-2 block w-full rounded-md border border-neutral-300 bg-white p-3 font-normal"
+            className="mt-2 block w-full rounded-md border border-neutral-300 bg-white p-3 text-base font-normal"
           />
           <span className="block text-right text-xs text-neutral-500">
             {comment.length}/1500
           </span>
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {files.map((file, i) => (
             <Preview
               key={i + '-' + file.name}
@@ -218,7 +222,7 @@ export function PurchaseReview({
             />
           ))}
           {files.length < 3 && (
-            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-neutral-400 bg-white px-3 py-3 text-xs focus-within:outline">
+            <label className="flex min-h-14 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-neutral-400 bg-white px-3 py-3 text-xs focus-within:outline">
               <Camera size={18} />
               Thêm ảnh ({files.length}/3)
               <input
@@ -251,7 +255,8 @@ export function PurchaseReview({
           )}
         </div>
         <p className="text-xs text-neutral-600">
-          Ảnh tùy chọn · JPG hoặc PNG · Tối đa 1 MB, 12 MP và 6000 px mỗi chiều.
+          Tối đa 3 ảnh JPG hoặc PNG (không bắt buộc). Mỗi ảnh tối đa 1 MB, 12 MP
+          và 6000 px mỗi chiều.
         </p>
         {error && (
           <p role="alert" className="text-sm text-red-700">
@@ -262,7 +267,7 @@ export function PurchaseReview({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="px-3 py-2"
+            className="min-h-11 px-3 py-2"
           >
             Thu gọn
           </button>
