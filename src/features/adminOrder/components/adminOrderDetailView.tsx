@@ -1,4 +1,4 @@
-import { PaymentSync } from './PaymentSync';
+import { PaymentSync, PaymentSyncShortcut } from './PaymentSync';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -222,6 +222,7 @@ export const AdminOrderDetailView: React.FC = () => {
           </div>
         </div>
 
+        <PaymentSyncShortcut order={order} />
         {order.cancelledAt && (
           <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900">
             <p className="font-semibold">
