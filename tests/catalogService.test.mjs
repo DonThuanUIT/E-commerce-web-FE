@@ -5,6 +5,24 @@ import { setupResponseInterceptor } from '../src/config/interceptors/responseInt
 import { buildCatalogQueryString } from '../src/features/catalog/utils/catalogQuery.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 import { normalizeSearchText } from '../src/shared/utils/formatters.ts';
+import { orderCategories } from '../src/features/catalog/utils/categoryOrder.ts';
+
+test('sorts siblings at each level, preserving API ties and cached arrays', () => {
+  const node = (id, sortOrder, children = []) => ({ id, sortOrder, children });
+  const children = Object.freeze([node('z', 2), node('a', 2), node('b', 0)]);
+  const tree = Object.freeze([node('last', 10), node('first', 2, children)]);
+  const sorted = orderCategories(tree);
+  assert.deepEqual(
+    sorted.map((n) => n.id),
+    ['first', 'last'],
+  );
+  assert.deepEqual(
+    sorted[0].children.map((n) => n.id),
+    ['b', 'z', 'a'],
+  );
+  assert.deepEqual(tree[1].children, children);
+  assert.deepEqual(orderCategories([]), []);
+});
 
 function createClient(adapter) {
   const client = axios.create({ adapter, baseURL: '/api' });
