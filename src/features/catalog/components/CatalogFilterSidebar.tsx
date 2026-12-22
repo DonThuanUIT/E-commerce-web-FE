@@ -66,7 +66,7 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
             value={minInput}
             onChange={(e) => setMinInput(e.target.value)}
             placeholder="0"
-            className="h-9 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
+            className="h-11 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
           />
         </div>
         <div>
@@ -80,13 +80,13 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
             value={maxInput}
             onChange={(e) => setMaxInput(e.target.value)}
             placeholder="5.000.000"
-            className="h-9 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
+            className="h-11 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
           />
         </div>
       </div>
       <button
         type="submit"
-        className="h-9 w-full cursor-pointer rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
+        className="h-11 w-full cursor-pointer rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
       >
         Áp dụng mức giá
       </button>
@@ -116,7 +116,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
       <div className="mb-5 flex items-center justify-between border-b border-[#eaeaea] pb-3.5">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-black uppercase">
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>Bộ lọc chọn lọc</span>
+          <span>Bộ lọc</span>
         </div>
         <button
           type="button"

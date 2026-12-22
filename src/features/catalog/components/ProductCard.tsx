@@ -46,37 +46,34 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <article className="group flex flex-col justify-between border border-[#eaeaea] bg-white p-3 transition hover:border-black">
+    <article className="group flex flex-col justify-between bg-white">
       <div>
-        <Link
-          to={`/products/${product.slug}`}
-          className="relative block aspect-3/4 overflow-hidden bg-[#f3f3f3]"
-        >
-          <img
-            src={imgSrc}
-            alt={product.name}
-            loading="lazy"
-            onError={() => {
-              if (imgSrc !== FALLBACK_CARD_IMAGE) {
-                setImgSrc(FALLBACK_CARD_IMAGE);
-              }
-            }}
-            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-          />
+        <div className="relative">
+          <Link
+            to={`/products/${product.slug}`}
+            className="relative block aspect-3/4 overflow-hidden bg-[#f3f3f3]"
+          >
+            <img
+              src={imgSrc}
+              alt={product.name}
+              loading="lazy"
+              onError={() => {
+                if (imgSrc !== FALLBACK_CARD_IMAGE) {
+                  setImgSrc(FALLBACK_CARD_IMAGE);
+                }
+              }}
+              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            />
 
-          {/* Top Left Editorial Tag */}
-          <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
-            {product.soldCount > 0 ? (
-              <span className="rounded bg-black px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
-                Đã bán {product.soldCount}
-              </span>
-            ) : (
-              <span className="rounded bg-white/95 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-black uppercase">
-                Atelier Piece
-              </span>
-            )}
-          </div>
-
+            {/* Top Left Editorial Tag */}
+            <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
+              {product.soldCount > 0 && (
+                <span className="rounded bg-black px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
+                  Đã bán {product.soldCount}
+                </span>
+              )}
+            </div>
+          </Link>
           {/* Wishlist Toggle Button */}
           <button
             type="button"
@@ -92,7 +89,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 ? 'Xóa khỏi yêu thích'
                 : 'Thêm vào danh sách yêu thích'
             }
-            className={`absolute top-2.5 right-2.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition ${
+            className={`absolute top-2.5 right-2.5 flex size-10 cursor-pointer items-center justify-center rounded-full border transition ${
               isWishlisted
                 ? 'border-rose-500 bg-rose-50 text-rose-600'
                 : 'border-[#eaeaea] bg-white/95 text-[#333333] hover:border-black hover:text-black'
@@ -102,7 +99,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
               className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-current' : ''}`}
             />
           </button>
-        </Link>
+        </div>
 
         <div className="mt-3 space-y-1.5">
           <Link
@@ -113,7 +110,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </Link>
 
           <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-sm font-semibold text-black">
+            <span className="text-base font-semibold text-black">
               {formatVND(displayPrice)}
             </span>
             {hasLowerVariantPrice && (
@@ -125,17 +122,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
 
-      <div className="mt-3 flex items-center justify-between border-t border-[#f3f3f3] pt-2.5 text-[11px] text-[#71717a]">
-        <div className="flex items-center gap-1">
-          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-          <span className="font-medium text-[#333333]">
-            {product.avgRating !== null ? product.avgRating.toFixed(1) : '5.0'}
-          </span>
-          <span>({product.reviewCount})</span>
-        </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between border-t border-[#f3f3f3] pt-2.5 text-[11px] text-[#71717a]">
+        {product.reviewCount > 0 && product.avgRating !== null && (
+          <div className="flex items-center gap-1">
+            <Star className="size-3 fill-amber-400 text-amber-400" />
+            {product.avgRating.toFixed(1)} ({product.reviewCount})
+          </div>
+        )}
         <Link
           to={`/products/${product.slug}`}
-          className="text-[11px] font-semibold tracking-wider text-black uppercase hover:underline"
+          className="ml-auto text-xs font-medium text-black hover:underline"
         >
           Xem chi tiết →
         </Link>

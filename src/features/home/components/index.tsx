@@ -40,76 +40,12 @@ const Home = () => {
     <StorefrontLayout>
       <HomePromoBannerCarousel />
 
-      {/* 1. Editorial Hero Lookbook */}
-      <section className="border-b border-[#eaeaea] bg-white">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-10 lg:py-16">
-          <div className="space-y-6 lg:col-span-6">
-            <span className="inline-block rounded-md border border-[#eaeaea] bg-[#fafafa] px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-              ATELIER MAISON • THU / ĐÔNG 2026
-            </span>
-
-            <h1 className="text-4xl font-normal tracking-[-0.03em] text-black sm:text-5xl lg:text-[56px] lg:leading-[64px]">
-              Nghệ Thuật May Đo Tối Giản Đương Đại
-            </h1>
-
-            <p className="max-w-xl text-sm leading-relaxed text-[#4c4546] sm:text-base">
-              Khám phá bộ sưu tập trang phục thiết kế với chất liệu tự nhiên
-              tuyển chọn, phom dáng kiến trúc sắc sảo và trạng thái tồn kho cập
-              nhật theo thời gian thực.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                to="/products"
-                className="inline-flex h-12 items-center gap-2 rounded-md bg-black px-6 text-xs font-medium tracking-[0.04em] text-white uppercase transition hover:bg-[#1f1f1f]"
-              >
-                <span>Khám phá bộ sưu tập</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                to="/products/ao-polo-the-thao-nam-phoi-vien"
-                className="inline-flex h-12 items-center gap-2 rounded-md border border-[#eaeaea] bg-white px-6 text-xs font-medium tracking-[0.04em] text-[#333333] uppercase transition hover:border-black hover:text-black"
-              >
-                <span>Xem thiết kế nổi bật</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="relative aspect-[4/5] max-h-[560px] w-full overflow-hidden border border-[#eaeaea] bg-[#f3f3f3]">
-              <img
-                src="/images/atelier-hero.png"
-                alt="Atelier Maison Editorial Collection"
-                className="h-full w-full object-cover object-top"
-              />
-              <div className="absolute right-4 bottom-4 rounded bg-white/95 px-3.5 py-2 text-[11px] font-medium tracking-wider text-black uppercase backdrop-blur-xs">
-                Atelier Archive • Saigon &amp; Milan
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Categories Navigation Strip */}
+      <h1 className="sr-only">Thời trang Atelier</h1>
       {(categories.length > 0 || categoryError) && (
-        <section className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-6 lg:px-10">
-          <div className="mb-6 flex items-end justify-between">
-            <div>
-              <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                DANH MỤC CHỌN LỌC
-              </p>
-              <h2 className="mt-1 text-2xl font-medium tracking-tight text-black">
-                Mua sắm theo dòng sản phẩm
-              </h2>
-            </div>
-            <Link
-              to="/products"
-              className="text-xs font-semibold tracking-wider text-black uppercase underline underline-offset-4"
-            >
-              Tất cả danh mục →
-            </Link>
-          </div>
-
+        <section
+          aria-label="Danh mục"
+          className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-10"
+        >
           {categoryError && (
             <p role="alert" className="mb-4 text-sm">
               Chưa tải được danh mục.{' '}
@@ -122,15 +58,15 @@ const Home = () => {
               </button>
             </p>
           )}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-4">
             {categories.slice(0, 8).map((cat) => (
               <div
                 key={cat.id}
-                className="rounded-md border border-[#eaeaea] bg-white p-5"
+                className="rounded-md border border-[#eaeaea] bg-stone-50 max-sm:last:odd:col-span-2 px-3 py-2 sm:p-4"
               >
                 <Link
                   to={`/categories/${encodeURIComponent(cat.slug)}`}
-                  className="group flex items-center justify-between gap-2 hover:underline"
+                  className="group flex min-h-9 items-center justify-between gap-2 hover:underline"
                 >
                   <span className="text-xs font-semibold tracking-wider text-black uppercase">
                     {cat.name}
@@ -141,7 +77,7 @@ const Home = () => {
                   />
                 </Link>
                 {cat.children.length > 0 && (
-                  <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                  <ul className="flex flex-wrap gap-x-3 gap-y-1">
                     {cat.children.map((child) => (
                       <li key={child.id}>
                         <Link
@@ -161,21 +97,21 @@ const Home = () => {
       )}
 
       {/* 3. Featured Active Products Grid */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6 lg:px-10">
+      <section className="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-10">
         <div className="mb-6 flex items-end justify-between border-b border-[#eaeaea] pb-4">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-              NEW ARRIVALS &amp; ESSENTIALS
+              Atelier / Bộ sưu tập
             </p>
             <h2 className="mt-1 text-2xl font-medium tracking-tight text-black">
-              Sản Phẩm Mới Nhất
+              Sản phẩm mới
             </h2>
           </div>
           <Link
             to="/products"
             className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-black uppercase hover:underline"
           >
-            <span>Xem toàn bộ cửa hàng</span>
+            <span>Xem tất cả</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -220,7 +156,28 @@ const Home = () => {
         )}
       </section>
 
-      {/* 4. Maison Value Propositions */}
+      <section className="relative isolate mx-auto mt-12 flex min-h-80 max-w-[1440px] flex-col items-start justify-end gap-5 overflow-hidden bg-stone-900 px-6 py-10 text-white sm:justify-center lg:min-h-96 lg:px-16">
+        <img
+          src="/images/atelier-polo.webp"
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 -z-20 size-full object-cover object-[72%_center] sm:object-center"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 to-transparent sm:bg-gradient-to-r sm:from-black/45 sm:to-transparent" />
+        <span className="text-xs tracking-[0.22em] uppercase">
+          Atelier Maison
+        </span>
+        <h2 className="max-w-xs text-3xl leading-tight tracking-tight sm:max-w-sm sm:text-4xl">
+          Nét tối giản cho từng ngày
+        </h2>
+        <Link
+          to="/products"
+          className="inline-flex min-h-11 items-center gap-3 border-b text-sm"
+        >
+          Khám phá bộ sưu tập <ArrowRight size={16} />
+        </Link>
+      </section>
+
       <section className="mx-auto max-w-[1440px] px-4 pt-16 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-md border border-[#eaeaea] bg-white p-6">

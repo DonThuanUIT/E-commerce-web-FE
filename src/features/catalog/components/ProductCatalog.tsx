@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ChevronLeft,
@@ -7,6 +7,7 @@ import {
   Columns2,
   RefreshCw,
   SearchX,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import {
@@ -174,27 +175,52 @@ export const ProductCatalog: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const hasActiveFilters =
-    Boolean(searchKeyword) ||
-    minPrice !== null ||
-    maxPrice !== null ||
-    inStockOnly ||
-    selectedAttributeIds.length > 0;
+  const filterCount =
+    Number(Boolean(searchKeyword)) +
+    Number(minPrice !== null || maxPrice !== null) +
+    Number(inStockOnly) +
+    selectedAttributeIds.length;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [categorySlug]);
+
+  const sheet = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const close = () => sheet.current?.close();
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
+  const filters = (
+    <CatalogFilterSidebar
+      categories={categories}
+      activeCategorySlug={categorySlug}
+      filterOptions={filterOptions}
+      selectedAttributeIds={selectedAttributeIds}
+      minPrice={minPrice}
+      maxPrice={maxPrice}
+      inStockOnly={inStockOnly}
+      onToggleAttribute={handleToggleAttribute}
+      onApplyPriceRange={handleApplyPriceRange}
+      onToggleInStock={handleToggleInStock}
+      onResetFilters={handleResetFilters}
+    />
+  );
 
   const pageTitle = categoryDetail
     ? categoryDetail.name
     : searchKeyword
       ? `Kết quả tìm kiếm: "${searchKeyword}"`
-      : 'Bộ Sưu Tập Thời Trang Atelier';
+      : 'Bộ sưu tập Atelier';
 
   const totalCount = searchKeyword
     ? displayedProducts.length
     : (productPage?.totalElements ?? 0);
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
+    <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10">
       {/* Breadcrumb & Count */}
-      <div className="mb-6 flex flex-col gap-2 border-b border-[#eaeaea] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-4 flex flex-col gap-4 border-b border-[#eaeaea] pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <nav className="mb-2 flex items-center gap-2 text-xs text-[#71717a]">
             <Link to="/" className="hover:text-black">
@@ -215,23 +241,63 @@ export const ProductCatalog: React.FC = () => {
           </nav>
 
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            ATELIER CURATED CATALOG
+            ATELIER
           </p>
           <h1 className="mt-1 text-2xl font-medium tracking-tight text-black sm:text-3xl">
             {pageTitle}
           </h1>
-          <p className="mt-1.5 text-xs text-[#71717a]">
-            Hiển thị {totalCount} thiết kế khả dụng theo tiêu chuẩn may đo thủ
-            công.
-          </p>
+          <p className="mt-1.5 text-xs text-[#71717a]">{totalCount} sản phẩm</p>
         </div>
 
         {/* Sort & Grid Density Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => sheet.current?.showModal()}
+            className="flex h-11 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm lg:hidden"
+          >
+            <SlidersHorizontal size={16} /> Bộ lọc
+            {filterCount > 0 && ' (' + filterCount + ')'}
+          </button>
+          <dialog
+            ref={sheet}
+            aria-label="Bộ lọc sản phẩm"
+            className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[88dvh] w-full max-w-xl overscroll-contain [&_aside]:border-0 [&_aside]:pt-0 rounded-t-2xl backdrop:bg-black/50 open:starting:translate-y-full motion-safe:transition-transform"
+            onClick={(e) => {
+              if (
+                e.target === e.currentTarget ||
+                (e.target instanceof Element && e.target.closest('a'))
+              )
+                sheet.current?.close();
+            }}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-5 py-1">
+              <strong>Chọn tiêu chí</strong>
+              <button
+                aria-label="Đóng bộ lọc"
+                type="button"
+                className="grid size-11 place-items-center"
+                onClick={() => sheet.current?.close()}
+              >
+                <X size={20} />
+              </button>
+            </div>
+            {filters}
+            <div className="sticky bottom-0 bg-white p-3">
+              <button
+                type="button"
+                className="h-11 w-full rounded-md bg-black text-sm text-white"
+                onClick={() => sheet.current?.close()}
+              >
+                Xem kết quả
+              </button>
+            </div>
+          </dialog>
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
             <label
               htmlFor="catalog-sort"
-              className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+              className="max-lg:sr-only text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
             >
               Sắp xếp:
             </label>
@@ -239,7 +305,7 @@ export const ProductCatalog: React.FC = () => {
               id="catalog-sort"
               value={sort}
               onChange={(e) => handleSortChange(e.target.value)}
-              className="h-9 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] focus:border-black focus:outline-none"
+              className="h-11 min-w-0 w-full rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] focus:border-black focus:outline-none"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -279,7 +345,7 @@ export const ProductCatalog: React.FC = () => {
       </div>
 
       {/* Active Filter Chips */}
-      {hasActiveFilters && (
+      {filterCount > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
             Đang lọc:
@@ -340,21 +406,7 @@ export const ProductCatalog: React.FC = () => {
 
       {/* Main Split Grid: Sidebar + Products */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-3">
-          <CatalogFilterSidebar
-            categories={categories}
-            activeCategorySlug={categorySlug}
-            filterOptions={filterOptions}
-            selectedAttributeIds={selectedAttributeIds}
-            minPrice={minPrice}
-            maxPrice={maxPrice}
-            inStockOnly={inStockOnly}
-            onToggleAttribute={handleToggleAttribute}
-            onApplyPriceRange={handleApplyPriceRange}
-            onToggleInStock={handleToggleInStock}
-            onResetFilters={handleResetFilters}
-          />
-        </div>
+        <div className="hidden lg:col-span-3 lg:block">{filters}</div>
 
         <div className="lg:col-span-9">
           {isLoading ? (
