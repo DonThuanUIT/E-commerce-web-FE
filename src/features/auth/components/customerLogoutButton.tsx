@@ -10,6 +10,11 @@ export function CustomerLogoutButton({ className }: { className: string }) {
     retry: false,
     onSuccess: () => {
       customerTokenStorage.clear();
+      try {
+        sessionStorage.setItem('customer-logout-notice', '1');
+      } catch {
+        // Storage may be unavailable. Still leave the private page.
+      }
       // Leave the account page and discard in-memory customer queries.
       window.location.replace('/');
     },
@@ -21,9 +26,9 @@ export function CustomerLogoutButton({ className }: { className: string }) {
         type="button"
         onClick={() => logout.mutate()}
         disabled={logout.isPending}
-        className={className}
+        className={className + ' min-h-11 font-medium disabled:opacity-60'}
       >
-        <LogOut className="h-3.5 w-3.5" />
+        <LogOut className="size-4" />
         <span>{logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}</span>
       </button>
       {logout.isError && (

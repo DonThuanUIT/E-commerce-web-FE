@@ -1,17 +1,11 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { PasswordChecklist } from './passwordChecklist';
-function PasswordInput({
-  name,
-  label,
-  guidance = false,
-}: {
-  name: string;
-  label: string;
-  guidance?: boolean;
-}) {
+
+function PasswordInput({ name, label }: { name: string; label: string }) {
   const [visible, setVisible] = useState(false);
   const [password, setPassword] = useState('');
+  const guidance = name === 'newPassword';
   const current = name === 'currentPassword';
   return (
     <div>
@@ -40,18 +34,7 @@ function PasswordInput({
           {visible ? <EyeOff size={17} /> : <Eye size={17} />}
         </button>
       </div>
-      {guidance ? (
-        <PasswordChecklist password={password} />
-      ) : (
-        name === 'newPassword' && (
-          <p
-            id="password-help"
-            className="mt-1.5 text-xs leading-5 text-neutral-600"
-          >
-            Ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số.
-          </p>
-        )
-      )}
+      {guidance && <PasswordChecklist password={password} />}
     </div>
   );
 }
@@ -61,11 +44,7 @@ export function PasswordFields({ current = false }: { current?: boolean }) {
       {current && (
         <PasswordInput name="currentPassword" label="Mật khẩu hiện tại" />
       )}
-      <PasswordInput
-        name="newPassword"
-        guidance={!current}
-        label="Mật khẩu mới"
-      />
+      <PasswordInput name="newPassword" label="Mật khẩu mới" />
       <PasswordInput name="confirmPassword" label="Xác nhận mật khẩu mới" />
     </>
   );
