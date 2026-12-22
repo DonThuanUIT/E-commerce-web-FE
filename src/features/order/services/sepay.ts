@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type { PlacedOrder } from '../types/orderType';
+import type { SepayStatus } from '../utils/sepayStatus';
 
 const path = '/v1/payments/sepay';
 export function useSandboxEnabled() {
@@ -36,14 +37,8 @@ export async function prepare(placed: PlacedOrder) {
     throw new Error('Không tạo được yêu cầu thanh toán.');
   return data.data;
 }
-interface Status {
-  orderCode: string;
-  amount: number;
-  orderStatus: string;
-  paymentStatus: string;
-}
 export async function getPayment(placed: PlacedOrder) {
-  const { data } = await axiosInstance.get<ApiResponse<Status>>(
+  const { data } = await axiosInstance.get<ApiResponse<SepayStatus>>(
     path + '/' + placed.order.id + '/status',
     { headers: headers(placed) },
   );

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getPayment, useSandboxConfig } from '../services/sepay';
 import { SepayPanel } from './SepayPanel';
+import { matchesOrder, shouldPollPayment } from '../utils/sepayStatus';
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -63,9 +64,14 @@ export const OrderSuccessView: React.FC = () => {
     gcTime: 0,
     refetchOnWindowFocus: 'always',
     refetchInterval: (query) =>
-      query.state.data?.orderStatus === 'PENDING' &&
       !query.state.error &&
-      Date.now() < Date.parse(placedOrder?.reservationExpiresAt ?? '')
+      placedOrder &&
+      matchesOrder(query.state.data, placedOrder.order) &&
+      shouldPollPayment(
+        query.state.data,
+        placedOrder.reservationExpiresAt,
+        Date.now(),
+      )
         ? 8000
         : false,
   });
@@ -104,9 +110,7 @@ export const OrderSuccessView: React.FC = () => {
   const expiresAtMs = new Date(reservationExpiresAt).getTime();
   const remainingMs = Math.max(0, expiresAtMs - nowMs);
   const payment = status.data;
-  const matched =
-    payment?.orderCode === order.orderCode &&
-    payment.amount === order.pricing.grandTotal;
+  const matched = matchesOrder(payment, order);
   const paid = matched && payment.paymentStatus === 'PAID';
   const cancelled = matched && payment.orderStatus === 'CANCELLED';
 
