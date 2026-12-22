@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { catalogService } from '../services/catalogService';
+import { orderCategories } from '../utils/categoryOrder';
 import type { CatalogQueryParams } from '../types/catalogType';
 
 export function useCategoryTree() {
   return useQuery({
     queryKey: ['categories', 'tree'],
     queryFn: ({ signal }) => catalogService.getCategoryTree(signal),
+    select: orderCategories,
     staleTime: 1000 * 60 * 5,
     retry: 1,
   });
