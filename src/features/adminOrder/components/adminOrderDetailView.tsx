@@ -25,6 +25,7 @@ import {
   formatAdminVND,
 } from '../utils/adminOrderFormatters';
 import { OrderStatusBadge, PaymentStatusBadge } from './adminOrderBadges';
+import { AdminOrderShipmentSection } from './adminOrderShipmentSection';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
@@ -326,7 +327,10 @@ export const AdminOrderDetailView: React.FC = () => {
             </div>
           </section>
 
-          {/* 2. Order Status History Timeline */}
+          {/* 2. Shipment Dispatch & Manual Tracking Updates (US-36 / US-37) */}
+          <AdminOrderShipmentSection order={order} />
+
+          {/* 3. Order Status History Timeline */}
           <section className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest shadow-sm">
             <div className="flex items-center justify-between border-b border-[#e5e7eb] bg-surface-container-low px-5 py-3.5">
               <div className="flex items-center gap-2">
