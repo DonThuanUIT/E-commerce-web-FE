@@ -375,15 +375,8 @@ const Register: React.FC = () => {
         </div>
 
         <p className="text-center text-xs leading-5 text-neutral-600">
-          Khi tiếp tục, bạn đồng ý với{' '}
-          <a href="#terms" className="underline underline-offset-4">
-            Điều khoản dịch vụ
-          </a>{' '}
-          và{' '}
-          <a href="#privacy" className="underline underline-offset-4">
-            Chính sách quyền riêng tư
-          </a>{' '}
-          của Atelier.
+          Khi tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách quyền
+          riêng tư của Atelier.
         </p>
       </div>
     </div>

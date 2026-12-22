@@ -16,12 +16,19 @@ const bands = [
   ['hip', 155, 33, 'Hông'],
 ] as const;
 
-export function MeasurementGuide({ active }: { active: keyof Measurements }) {
+export function MeasurementGuide({
+  active,
+  expanded,
+}: {
+  active: keyof Measurements;
+  expanded: boolean;
+}) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl bg-stone-100 px-4 py-5 sm:px-6">
+    <div className="flex flex-col items-center justify-center rounded-xl bg-stone-100 px-4 py-3 sm:px-6 md:py-5">
       <svg
+        id="measure-guide"
         viewBox="0 0 244 330"
-        className="h-52 w-full sm:h-72"
+        className={`h-44 w-full md:block md:h-72 ${expanded ? 'block' : 'hidden'}`}
         aria-hidden="true"
       >
         <g
@@ -82,7 +89,7 @@ export function MeasurementGuide({ active }: { active: keyof Measurements }) {
         )}
       </svg>
       <p
-        className="mt-3 max-w-sm text-center text-sm leading-6 text-stone-700"
+        className="max-w-sm text-center text-sm leading-5 text-stone-700 md:mt-3 md:leading-6"
         id="measure-tip"
         aria-live="polite"
       >
