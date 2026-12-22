@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -33,6 +34,8 @@ function getStatusToneClasses(statusCode: string): string {
   switch (statusCode) {
     case 'DELIVERED':
       return 'border-emerald-200 bg-emerald-50 text-emerald-800';
+    case 'DELIVERY_FAILED':
+      return 'border-orange-200 bg-orange-50 text-orange-800';
     case 'IN_TRANSIT':
     case 'DELIVERING':
     case 'PICKED_UP':
@@ -113,6 +116,8 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
               <XCircle className="h-3.5 w-3.5" />
             ) : shipmentStatusCode === 'RETURNED' ? (
               <RotateCcw className="h-3.5 w-3.5" />
+            ) : shipmentStatusCode === 'DELIVERY_FAILED' ? (
+              <AlertTriangle className="h-3.5 w-3.5" />
             ) : (
               <PackageCheck className="h-3.5 w-3.5" />
             )}
@@ -199,7 +204,24 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
           </p>
         </div>
       ) : (
-        <div aria-label="Tiến độ giao hàng">
+        <div className="space-y-3" aria-label="Tiến độ giao hàng">
+          {shipmentStatusCode === 'DELIVERY_FAILED' && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-md border border-orange-200 bg-orange-50 px-4 py-3 text-xs text-orange-900"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+              <div>
+                <p className="font-semibold">
+                  Giao hàng thất bại — Chờ phát lại
+                </p>
+                <p className="mt-0.5 text-orange-800">
+                  Đơn vị vận chuyển chưa giao thành công trong lần phát vừa rồi.
+                  Vui lòng theo dõi cập nhật phát lại hoặc liên hệ hỗ trợ.
+                </p>
+              </div>
+            </div>
+          )}
           <ol className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {SHIPMENT_TIMELINE_MILESTONES.map((step, index) => {
               const isReached =
