@@ -328,7 +328,7 @@ export const AdminOrderDetailView: React.FC = () => {
           </section>
 
           {/* 2. Shipment Dispatch & Manual Tracking Updates (US-36 / US-37) */}
-          <AdminOrderShipmentSection order={order} />
+          <AdminOrderShipmentSection key={order.id} order={order} />
 
           {/* 3. Order Status History Timeline */}
           <section className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest shadow-sm">

@@ -38,6 +38,7 @@ export function useAdminOrderShipment(
     queryFn: ({ signal }) =>
       adminShipmentService.getShipmentByOrderId(orderId!, signal),
     enabled: Boolean(orderId) && enabled,
+    retry: false,
     staleTime: 1000 * 30,
   });
 }
@@ -51,6 +52,7 @@ export function useAdminShipmentTimeline(
     queryFn: ({ signal }) =>
       adminShipmentService.getTrackingTimeline(trackingCode!, signal),
     enabled: Boolean(trackingCode?.trim()) && enabled,
+    retry: false,
     staleTime: 1000 * 15,
   });
 }
