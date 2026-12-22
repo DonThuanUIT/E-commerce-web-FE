@@ -13,7 +13,6 @@ const initialValues: RegisterFormValues = {
   email: '',
   password: '',
   confirmPassword: '',
-  acceptTerms: true,
 };
 
 /**
@@ -32,10 +31,7 @@ export function useRegister() {
   /**
    * Updates a single field value and clears its associated validation error.
    */
-  const setFieldValue = (
-    field: keyof RegisterFormValues,
-    value: string | boolean,
-  ) => {
+  const setFieldValue = (field: keyof RegisterFormValues, value: string) => {
     setValues((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -49,9 +45,8 @@ export function useRegister() {
    * Input change event handler.
    */
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
-    const fieldValue = type === 'checkbox' ? checked : value;
-    setFieldValue(name as keyof RegisterFormValues, fieldValue);
+    const { name, value } = e.target;
+    setFieldValue(name as keyof RegisterFormValues, value);
   };
 
   /**
@@ -76,7 +71,7 @@ export function useRegister() {
     const validationErrors = validateRegisterForm(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setGeneralError('Please review and correct the invalid form entries.');
+      setGeneralError('Vui lòng kiểm tra các thông tin được đánh dấu.');
       return;
     }
 
@@ -111,20 +106,17 @@ export function useRegister() {
         // Map duplicate email status or code
         if (err.status === 409 || err.code === 'EMAIL_ALREADY_REGISTERED') {
           serverErrors.email =
-            'This email is already registered in the system. Please sign in or use another address.';
+            'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.';
         }
 
         setErrors(serverErrors);
         setGeneralError(
-          err.message ||
-            'Account registration was unsuccessful. Please try again.',
+          Object.keys(serverErrors).length
+            ? 'Vui lòng kiểm tra các thông tin được đánh dấu.'
+            : 'Chưa thể tạo tài khoản. Vui lòng thử lại.',
         );
-      } else if (err instanceof Error) {
-        setGeneralError(err.message);
       } else {
-        setGeneralError(
-          'An unexpected error occurred. Please try again later.',
-        );
+        setGeneralError('Không thể kết nối. Vui lòng thử lại sau.');
       }
     } finally {
       setIsSubmitting(false);

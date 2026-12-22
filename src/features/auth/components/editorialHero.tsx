@@ -61,16 +61,26 @@ export const EditorialHero: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
 
+  const [desktop, setDesktop] = useState(
+    () => window.matchMedia('(min-width: 64rem)').matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 64rem)');
+    const update = () => setDesktop(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   // Auto-advance slides every 5.5 seconds unless user hovers
   useEffect(() => {
-    if (isPaused) return;
+    if (!desktop || isPaused) return;
 
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % EDITORIAL_SLIDES.length);
     }, 5500);
 
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [desktop, isPaused]);
+  if (!desktop) return null;
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev + 1) % EDITORIAL_SLIDES.length);
@@ -151,7 +161,7 @@ export const EditorialHero: React.FC = () => {
                   key={slide.id}
                   type="button"
                   onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-label={`Đến ảnh ${idx + 1}`}
                   className={`h-1 cursor-pointer rounded-full transition-all duration-300 ${
                     idx === currentIndex
                       ? 'w-8 bg-white'
@@ -166,7 +176,7 @@ export const EditorialHero: React.FC = () => {
               <button
                 type="button"
                 onClick={handlePrev}
-                aria-label="Previous look"
+                aria-label="Ảnh trước"
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/30 text-white/80 backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-black"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -174,7 +184,7 @@ export const EditorialHero: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                aria-label="Next look"
+                aria-label="Ảnh tiếp theo"
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/30 text-white/80 backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-black"
               >
                 <ChevronRight className="h-4 w-4" />

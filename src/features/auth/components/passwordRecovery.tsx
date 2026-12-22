@@ -5,6 +5,7 @@ import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { passwordProblem } from '../utils/validation';
+import { EditorialHero } from './editorialHero';
 import { PasswordFields } from './passwordFields';
 
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
@@ -54,18 +55,9 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   const action =
     'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60';
   return (
-    <main className="font-sans flex min-h-screen flex-col bg-white lg:flex-row">
-      <div className="relative hidden w-1/2 bg-neutral-100 lg:block">
-        <img
-          src="/images/atelier-hero.png"
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
-        <span className="absolute bottom-10 left-10 bg-white px-5 py-3 text-sm font-semibold tracking-[0.3em]">
-          ATELIER
-        </span>
-      </div>
-      <div className="flex w-full flex-1 flex-col px-6 py-8 sm:px-12 lg:w-1/2">
+    <main className="flex min-h-screen flex-col bg-white lg:flex-row">
+      <EditorialHero />
+      <div className="flex w-full flex-1 flex-col px-6 py-5 sm:px-12 sm:py-7 lg:w-1/2">
         <Link
           to="/auth/login"
           className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
@@ -74,23 +66,23 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
           Quay lại đăng nhập
         </Link>
         <section className="m-auto w-full max-w-md py-10">
-          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100">
+          <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-stone-100">
             {done ? <Check /> : reset ? <KeyRound /> : <Mail />}
           </div>
           <h1 className="text-3xl tracking-tight sm:text-4xl">
             {done
               ? reset
                 ? 'Đã đặt lại mật khẩu'
-                : 'Kiểm tra email của bạn'
+                : 'Kiểm tra hộp thư'
               : invalid
-                ? 'Liên kết không hợp lệ'
+                ? 'Cần liên kết mới'
                 : reset
                   ? 'Đặt lại mật khẩu'
                   : 'Quên mật khẩu?'}
           </h1>
           {invalid ? (
             <>
-              <p role="alert" className="my-6 text-sm leading-6">
+              <p role="alert" className="my-6 text-base leading-7">
                 Liên kết bị thiếu, đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu
                 liên kết mới.
               </p>
@@ -103,7 +95,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
               <p role="status" className="my-6 text-sm leading-6">
                 {reset
                   ? 'Các phiên cũ đã kết thúc. Hãy đăng nhập bằng mật khẩu mới.'
-                  : 'Nếu tài khoản đủ điều kiện, bạn sẽ nhận được liên kết đặt lại mật khẩu. Hãy kiểm tra cả thư rác.'}
+                  : 'Nếu tài khoản đủ điều kiện, bạn sẽ nhận được liên kết đặt lại mật khẩu. Mở liên kết trong email để tạo mật khẩu mới. Nếu chưa thấy email, hãy kiểm tra thư rác.'}
               </p>
               {reset ? (
                 <a className={action} href="/auth/login">
