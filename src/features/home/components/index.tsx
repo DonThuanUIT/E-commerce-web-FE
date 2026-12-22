@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -17,6 +18,30 @@ import {
 /**
  * Monochrome Atelier Lookbook Home Page implementing US-06 (public catalog showcase).
  */
+function LogoutNotice() {
+  const [visible, setVisible] = useState(() => {
+    try {
+      return sessionStorage.getItem('customer-logout-notice') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (!visible) return;
+    sessionStorage.removeItem('customer-logout-notice');
+    const timer = window.setTimeout(() => setVisible(false), 4500);
+    return () => window.clearTimeout(timer);
+  }, [visible]);
+  return visible ? (
+    <p
+      role="status"
+      className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-neutral-900 px-5 py-3 text-center text-sm whitespace-nowrap text-white shadow-lg"
+    >
+      Đã đăng xuất thành công.
+    </p>
+  ) : null;
+}
+
 const Home = () => {
   const {
     data: categories = [],
@@ -38,6 +63,7 @@ const Home = () => {
 
   return (
     <StorefrontLayout>
+      <LogoutNotice />
       <HomePromoBannerCarousel />
 
       <h1 className="sr-only">Thời trang Atelier</h1>

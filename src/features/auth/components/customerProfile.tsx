@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Check, LockKeyhole, User } from 'lucide-react';
+import { Check, LockKeyhole, Info } from 'lucide-react';
 import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { profileService } from '../services/profileService';
@@ -9,11 +9,23 @@ import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { passwordProblem } from '../utils/validation';
 import { PasswordFields } from './passwordFields';
 
-const panel = 'rounded-md border border-zinc-200 bg-white p-5 sm:p-8';
+const panel = 'rounded-xl border border-zinc-200 bg-white p-5 sm:p-8';
 const input =
   'mt-2 block w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-3 text-base font-normal focus:ring-1 focus:ring-black';
 const action =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60 sm:w-fit sm:ml-auto';
+  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 sm:w-fit sm:ml-auto';
+
+function readContact(form: HTMLFormElement) {
+  const values = new FormData(form);
+  const fullName = String(values.get('fullName') ?? '').trim();
+  const rawPhone = String(values.get('phone') ?? '').trim();
+  const phone = rawPhone ? rawPhone.replace(/[ ()-]/g, '') : null;
+  let error = '';
+  if (!fullName) error = 'Vui lòng nhập họ tên.';
+  else if (phone !== null && !/^\+?[0-9]{7,15}$/.test(phone))
+    error = 'Nhập từ 7 đến 15 chữ số, có thể thêm dấu + ở đầu.';
+  return { fullName, phone, error };
+}
 
 export function CustomerProfile() {
   const customer = customerTokenStorage.getCustomerProfile();
@@ -31,6 +43,8 @@ export function CustomerProfile() {
   const [contactError, setContactError] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [canSaveContact, setCanSaveContact] = useState(false);
+  const [passwordReady, setPasswordReady] = useState(false);
   const data = profile.data;
   function sameAccount() {
     if (data && customerTokenStorage.getCustomerProfile()?.id === data.id)
@@ -41,17 +55,9 @@ export function CustomerProfile() {
   async function update(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!data || pending || !sameAccount()) return;
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const fullName = String(values.get('fullName')).trim();
-    const rawPhone = String(values.get('phone')).trim();
-    const phone = rawPhone ? rawPhone.replace(/[ ()-]/g, '') : null;
-    if (!fullName) {
-      setContactError('Vui lòng nhập họ tên.');
-      return;
-    }
-    if (phone !== null && !/^\+?[0-9]{7,15}$/.test(phone)) {
-      setContactError('Nhập từ 7 đến 15 chữ số, có thể thêm dấu + ở đầu.');
+    const { fullName, phone, error } = readContact(event.currentTarget);
+    if (error) {
+      setContactError(error);
       return;
     }
     setPending('contact');
@@ -74,6 +80,7 @@ export function CustomerProfile() {
           fullName: updated.fullName,
         });
       client.setQueryData(['customer-profile', data.id], updated);
+      setCanSaveContact(false);
       setSaved(true);
     } catch (e) {
       setContactError(
@@ -158,18 +165,39 @@ export function CustomerProfile() {
         data && (
           <div className="space-y-6">
             <section className={panel}>
-              <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight">
-                <User size={22} />
-                Hồ sơ cá nhân
-              </h1>
-              <p className="mt-2 text-sm break-all text-zinc-600">
-                {data.email}
-              </p>
+              <div className="flex items-center gap-4 border-b border-zinc-200 pb-5">
+                <span
+                  aria-hidden
+                  className="grid size-14 shrink-0 place-items-center rounded-full bg-stone-900 text-xl font-semibold text-white"
+                >
+                  {Array.from(data.fullName.trim())[0]?.toLocaleUpperCase('vi')}
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                    Hồ sơ cá nhân
+                  </h1>
+                  <p className="mt-1 [overflow-wrap:anywhere] text-sm font-medium">
+                    {data.fullName}
+                  </p>
+                  <p className="[overflow-wrap:anywhere] text-sm text-zinc-600">
+                    {data.email.slice(0, data.email.lastIndexOf('@'))}
+                    <wbr />
+                    {data.email.slice(data.email.lastIndexOf('@'))}
+                  </p>
+                </div>
+              </div>
               <form
                 onSubmit={update}
-                onChange={() => {
+                onChange={(event) => {
+                  const { fullName, phone, error } = readContact(
+                    event.currentTarget,
+                  );
                   setSaved(false);
-                  setContactError('');
+                  setContactError(error);
+                  setCanSaveContact(
+                    !error &&
+                      (fullName !== data.fullName || phone !== data.phone),
+                  );
                 }}
                 className="mt-6 space-y-5"
               >
@@ -215,7 +243,11 @@ export function CustomerProfile() {
                       Đã lưu hồ sơ.
                     </p>
                   )}
-                  <button type="submit" disabled={!!pending} className={action}>
+                  <button
+                    type="submit"
+                    disabled={!!pending || !canSaveContact}
+                    className={action}
+                  >
                     <Check size={16} />
                     {pending === 'contact' ? 'Đang lưu…' : 'Lưu hồ sơ'}
                   </button>
@@ -228,13 +260,19 @@ export function CustomerProfile() {
                   <LockKeyhole size={20} />
                   Đổi mật khẩu
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-zinc-600">
-                  Sau khi đổi mật khẩu, bạn cần đăng nhập lại trên tất cả thiết
-                  bị.
-                </p>
+
                 <form
                   onSubmit={change}
-                  onChange={() => setPasswordError('')}
+                  onChange={(event) => {
+                    const values = new FormData(event.currentTarget);
+                    const issue = passwordProblem(values);
+                    setPasswordReady(
+                      Boolean(values.get('currentPassword')) && !issue,
+                    );
+                    setPasswordError(
+                      values.get('confirmPassword') ? (issue ?? '') : '',
+                    );
+                  }}
                   className="mt-5 space-y-5"
                 >
                   <fieldset disabled={!!pending} className="space-y-4">
@@ -245,7 +283,16 @@ export function CustomerProfile() {
                       {passwordError}
                     </p>
                   )}
-                  <button type="submit" disabled={!!pending} className={action}>
+                  <div className="flex items-start gap-2 rounded-lg bg-stone-100 p-3 text-sm leading-5 text-stone-700">
+                    <Info size={17} className="mt-0.5 shrink-0" />
+                    Sau khi đổi mật khẩu, bạn cần đăng nhập lại trên tất cả
+                    thiết bị.
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!!pending || !passwordReady}
+                    className={action}
+                  >
                     {pending === 'password' ? 'Đang đổi…' : 'Đổi mật khẩu'}
                   </button>
                 </form>
