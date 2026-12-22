@@ -1,7 +1,7 @@
 import { fitLabels } from '../types/product';
 import { ReviewPhotos } from './reviewPhotos';
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Star } from 'lucide-react';
+import { ChevronDown, ChevronUp, Star, BadgeCheck } from 'lucide-react';
 import type { ProductDetail } from '../types/product';
 
 interface ProductAccordionProps {
@@ -129,10 +129,14 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
               product.reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="space-y-1.5 rounded-md bg-neutral-50 p-3 text-xs"
+                  className="space-y-2 rounded-xl border border-stone-200 bg-stone-50 p-4 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-amber-500">
+                    <div
+                      role="img"
+                      aria-label={rev.rating + ' trên 5 sao'}
+                      className="flex items-center gap-1 text-amber-500"
+                    >
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
                           key={i}
@@ -142,7 +146,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] text-neutral-400">
+                    <span className="text-xs text-neutral-600">
                       {new Date(rev.createdAt).toLocaleDateString('vi-VN')}
                     </span>
                   </div>
@@ -156,8 +160,9 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
                   </p>
                   <ReviewPhotos ids={rev.imageIds ?? []} />
                   {rev.verifiedPurchase && (
-                    <p className="pt-1 text-xs font-medium text-emerald-700">
-                      ✓ Đã mua hàng
+                    <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-900">
+                      <BadgeCheck size={15} aria-hidden />
+                      Đã mua hàng
                     </p>
                   )}
                 </div>
