@@ -13,7 +13,7 @@ export interface EditorialSlide {
 const EDITORIAL_SLIDES: EditorialSlide[] = [
   {
     id: 'slide-1',
-    image: '/images/auth-editorial.png',
+    image: '/images/auth-tailoring.webp',
     capsuleTag: 'Autumn / Winter Capsule',
     editionNumber: 'N° 04 / 24',
     statement:
@@ -98,8 +98,11 @@ export const EditorialHero: React.FC = () => {
           alt={slide.capsuleTag}
           onError={(e) => {
             // Fallback to local image if network fails
-            (e.currentTarget as HTMLImageElement).src =
-              '/images/auth-editorial.png';
+            if (
+              e.currentTarget.getAttribute('src') !== EDITORIAL_SLIDES[0].image
+            ) {
+              e.currentTarget.src = EDITORIAL_SLIDES[0].image;
+            }
           }}
           className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-1000 ease-in-out ${
             idx === currentIndex ? 'opacity-100' : 'opacity-0'
