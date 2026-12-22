@@ -5,18 +5,21 @@ import type { PlacedOrder } from '../types/orderType';
 
 const path = '/v1/payments/sepay';
 export function useSandboxEnabled() {
-  return (
-    useQuery({
-      queryKey: ['sepay-enabled'],
-      retry: false,
-      queryFn: async () => {
-        const res = await axiosInstance.get<ApiResponse<boolean>>(
-          path + '/enabled',
-        );
-        return res.data.success && res.data.data;
-      },
-    }).data === true
-  );
+  return useSandboxConfig().data === true;
+}
+export function useSandboxConfig() {
+  return useQuery({
+    queryKey: ['sepay-enabled'],
+    retry: false,
+    queryFn: async () => {
+      const res = await axiosInstance.get<ApiResponse<boolean>>(
+        path + '/enabled',
+      );
+      if (!res.data.success || typeof res.data.data !== 'boolean')
+        throw new Error('Không xác định được cấu hình thanh toán.');
+      return res.data.data;
+    },
+  });
 }
 function headers(placed: PlacedOrder) {
   return placed.guestPaymentProof
