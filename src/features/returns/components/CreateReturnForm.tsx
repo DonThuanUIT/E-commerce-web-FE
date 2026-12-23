@@ -1,3 +1,4 @@
+import { variantLabel, attributeLabel } from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
@@ -212,7 +213,10 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                     selectedVariantId.toLowerCase() ===
                     variant.id.toLowerCase();
                   const attrText = variant.attributes
-                    .map((a) => `${a.attributeName}: ${a.value}`)
+                    .map(
+                      (a) =>
+                        `${attributeLabel(a.attributeName)}: ${attributeLabel(a.value)}`,
+                    )
                     .join(' / ');
                   const diff = variant.price - orderItem.unitPrice;
 
@@ -637,7 +641,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                         <p className="mt-0.5 text-xs text-[#71717a]">
                           SKU: {item.sku}
                           {item.attributesSummary
-                            ? ` • ${item.attributesSummary}`
+                            ? ` • ${variantLabel(item.attributesSummary)}`
                             : ''}
                         </p>
                         <p className="mt-1 text-xs font-medium text-black">
@@ -775,7 +779,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                           selectedVariantId={draft.exchangeVariantId}
                           onSelectVariant={(variant, productName) => {
                             const attrs = variant.attributes
-                              .map((a) => a.value)
+                              .map((a) => attributeLabel(a.value))
                               .join(' / ');
                             updateItemDraft(item.id, {
                               exchangeVariantId: variant.id,

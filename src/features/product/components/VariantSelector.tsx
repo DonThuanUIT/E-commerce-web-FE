@@ -1,3 +1,4 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -199,7 +200,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           'Added {0} × "{1}" ({2} - Size {3}) to cart.',
           clampedQuantity,
           product.name,
-          selectedColor,
+          attributeLabel(selectedColor),
           selectedSize,
         ),
       });
@@ -274,7 +275,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             <span className="font-semibold tracking-wider text-neutral-900 uppercase">
               {msg('COLORWAY:')}{' '}
               <span className="font-normal text-neutral-600">
-                {selectedColor}
+                {attributeLabel(selectedColor)}
               </span>
             </span>
             <span className="text-neutral-400">
@@ -302,7 +303,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                       backgroundColor: opt.colorHex || '#1A1A1A',
                     }}
                   />
-                  <span>{opt.value}</span>
+                  <span>{attributeLabel(opt.value)}</span>
                 </button>
               );
             })}
@@ -374,7 +375,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                       ? msg(
                           'Size {0} in {1} is currently out of stock',
                           size,
-                          selectedColor,
+                          attributeLabel(selectedColor),
                         )
                       : msg('Size {0} — {1} pieces in stock', size, stock)
                   }

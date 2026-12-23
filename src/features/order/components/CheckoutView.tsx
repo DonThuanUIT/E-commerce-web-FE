@@ -1,3 +1,4 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useSandboxEnabled } from '../services/sepay';
 import React, { useState } from 'react';
@@ -550,7 +551,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
             {items.map((item) => {
               const optionsLabel = item.variant.attributes
-                .map((a) => a.value)
+                .map((a) => attributeLabel(a.value))
                 .join(' / ');
 
               return (

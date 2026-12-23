@@ -1,3 +1,4 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState, useEffect } from 'react';
 import { Search, X, ShieldAlert } from 'lucide-react';
@@ -130,7 +131,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
                   : 'bg-surface-container text-secondary hover:text-on-surface'
               }`}
             >
-              {r.code}
+              {roleLabel(r.code, r.name)}
             </button>
           );
         })}

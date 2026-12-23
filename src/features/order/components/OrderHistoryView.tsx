@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
@@ -319,7 +320,8 @@ export const OrderHistoryView: React.FC = () => {
                           {order.firstItem.productName}
                         </p>
                         <p className="mt-0.5 text-[11px] text-[#71717a]">
-                          {order.firstItem.attributesSummary ||
+                          {(order.firstItem.attributesSummary &&
+                            variantLabel(order.firstItem.attributesSummary)) ||
                             order.firstItem.sku}{' '}
                           {msg('• Qty:')} {order.firstItem.quantity}
                         </p>

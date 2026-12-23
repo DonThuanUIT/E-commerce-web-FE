@@ -1,3 +1,4 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect } from 'react';
 import {
@@ -55,7 +56,7 @@ export const StaffProtectedRoute: React.FC<StaffProtectedRouteProps> = ({
             </h2>
             <p className="font-body-sm text-secondary mb-6">
               {msg('Your role (')}
-              {staff?.roleCode || msg('Current Role')}
+              {roleLabel(staff?.roleCode, staff?.role?.name)}
               {msg(
                 ') does not have the required permissions to access this console section.',
               )}

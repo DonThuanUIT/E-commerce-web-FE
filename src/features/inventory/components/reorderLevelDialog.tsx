@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BellRing, X } from 'lucide-react';
@@ -94,7 +95,7 @@ export function ReorderLevelDialog({ item, close, finish }: Props) {
       <p className="mt-3 break-words font-medium">{item.productName}</p>
       <p className="mt-1 break-all font-mono text-xs text-slate-600">
         {item.sku}
-        {item.options && ' · ' + item.options}
+        {item.options && ' · ' + variantLabel(item.options)}
       </p>
       <form className="mt-5 space-y-4" onSubmit={submit}>
         <fieldset className="space-y-4" disabled={pending}>

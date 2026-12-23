@@ -1,3 +1,4 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -104,7 +105,10 @@ export const ProductCatalog: React.FC = () => {
     const map = new Map<string, string>();
     for (const attr of filterOptions?.attributes ?? []) {
       for (const val of attr.values) {
-        map.set(val.id, `${attr.name}: ${val.value}`);
+        map.set(
+          val.id,
+          `${attributeLabel(attr.name)}: ${attributeLabel(val.value)}`,
+        );
       }
     }
     return map;

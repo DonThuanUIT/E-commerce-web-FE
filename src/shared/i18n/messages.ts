@@ -1,4 +1,20 @@
 export const vietnamese = {
+  'Account active': 'Đang hoạt động',
+  'Cash on delivery (COD)': 'Thanh toán khi nhận hàng (COD)',
+  Validity: 'Thời hạn',
+  Uses: 'Lượt dùng',
+  Login: 'Đăng nhập',
+  Logout: 'Đăng xuất',
+  Create: 'Tạo mới',
+  Update: 'Cập nhật',
+  Lock: 'Khóa',
+  'Change role': 'Đổi vai trò',
+  Authentication: 'Xác thực',
+  Fulfillment: 'Xử lý giao hàng',
+  'SKU and storage': 'Mã hàng và kho',
+  'Payment failed': 'Thanh toán thất bại',
+  'Payment successful': 'Thanh toán thành công',
+
   'Allow browser storage to save your language.':
     'Cho phép trình duyệt lưu dữ liệu để đổi ngôn ngữ.',
   'Something went wrong': 'Trang gặp sự cố',
@@ -614,7 +630,7 @@ export const vietnamese = {
   'Cannot create shipment at status': 'Chưa thể tạo vận đơn ở trạng thái',
   'Confirm the order and move it to':
     'Vui lòng xác nhận đơn và chuyển sang trạng thái',
-  Packing: 'PACKING (Đang đóng gói)',
+  Packing: 'Đang đóng gói',
   'to create a shipment.': 'để tạo vận đơn bàn giao đơn vị vận chuyển.',
   'Shipment #{0} ({1}) created. Order is now shipping.':
     'Đã tạo vận đơn #{0} ({1}) và chuyển đơn hàng sang trạng thái đang vận chuyển.',
@@ -642,7 +658,7 @@ export const vietnamese = {
   '). Further changes are disabled.':
     '). Hệ thống khóa việc chuyển sang trạng thái khác.',
   'Shipment and order marked delivered.':
-    'Đã ghi nhận DELIVERED — đơn hàng đã tự động đồng bộ sang DELIVERED.',
+    'Vận đơn và đơn hàng đã chuyển sang trạng thái đã giao.',
   'Added event {0} at {1}.': 'Đã thêm mốc hành trình {0} tại {1}.',
   'post office': 'bưu cục',
   'Read only. You need': 'Chế độ chỉ đọc: cần quyền',
@@ -735,7 +751,7 @@ export const vietnamese = {
   'Record a failed delivery. Retry or return the parcel.':
     'Ghi nhận sự cố giao không thành công; có thể phát lại sau.',
   'Mark the order delivered and close tracking.':
-    'Đồng bộ đơn hàng sang DELIVERED và khoá chuyển trạng thái vận đơn.',
+    'Chuyển đơn hàng sang trạng thái đã giao và khoá chuyển trạng thái vận đơn.',
   Returned: 'Chuyển hoàn',
   'Final status — returned to sender.':
     'Trạng thái kết thúc — hoàn kiện hàng về kho.',
@@ -763,14 +779,14 @@ export const vietnamese = {
   'Tracking code already used for this carrier.':
     'Mã vận đơn này đã tồn tại cho đơn vị vận chuyển đã chọn.',
   'Start packing before creating a shipment.':
-    'Đơn hàng phải ở trạng thái PACKING (Đang đóng gói) mới có thể tạo vận đơn.',
+    'Đơn hàng phải ở trạng thái đang đóng gói mới có thể tạo vận đơn.',
   'Shipment already exists. Reload.':
     'Đơn hàng này đã có vận đơn. Vui lòng làm mới trang để xem chi tiết.',
   'Invalid shipment status.': 'Trạng thái hành trình vận đơn không hợp lệ.',
   'Shipment already closed.':
-    'Vận đơn đã ở trạng thái kết thúc (DELIVERED/RETURNED/CANCELLED), không thể chuyển tiếp.',
+    'Vận đơn đã ở trạng thái kết thúc (đã giao, đã hoàn hoặc đã hủy), không thể chuyển tiếp.',
   'You need shipment write permission.':
-    'Bạn không có quyền shipment:write để thực hiện thao tác này.',
+    'Bạn không có quyền tạo hoặc cập nhật vận đơn.',
   'Daily summary': 'Tổng hợp theo ngày',
   'days selected ·': 'ngày trong khoảng chọn ·',
   'No orders during this period': 'Chưa phát sinh đơn hàng trong giai đoạn này',

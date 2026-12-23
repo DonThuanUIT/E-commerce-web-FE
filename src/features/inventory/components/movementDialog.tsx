@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { X, Plus, Minus, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
@@ -115,7 +116,7 @@ export function MovementDialog({ item, close, finish }: Props) {
       </p>
       <p className="mt-1 text-sm [overflow-wrap:anywhere]">
         <span className="font-mono text-slate-600 select-all">{item.sku}</span>
-        {item.options && ' · ' + item.options}
+        {item.options && ' · ' + variantLabel(item.options)}
       </p>
       <dl className="my-4 grid grid-cols-3 divide-x divide-slate-200 rounded-lg bg-slate-50 py-3 text-center">
         {(

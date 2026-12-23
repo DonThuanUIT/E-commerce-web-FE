@@ -1,3 +1,4 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { X, ShieldAlert, Loader2, AlertCircle } from 'lucide-react';
@@ -93,7 +94,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} ({r.code})
+                  {roleLabel(r.code, r.name)}
                 </option>
               ))}
             </select>

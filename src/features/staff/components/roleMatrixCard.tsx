@@ -5,7 +5,7 @@ import { ShieldCheck, CheckCircle2, Lock } from 'lucide-react';
 export const RoleMatrixCard: React.FC = () => {
   const matrixData = [
     {
-      role: 'EXECUTIVE / ADMIN',
+      role: msg('Administrator'),
       code: 'ADMIN',
       badgeColor: 'bg-primary text-on-primary',
       description: msg(
@@ -21,14 +21,14 @@ export const RoleMatrixCard: React.FC = () => {
       ],
     },
     {
-      role: 'OPS & ATELIER SPECIALIST',
+      role: msg('Inventory'),
       code: 'INVENTORY',
       badgeColor: 'bg-secondary text-on-secondary',
       description: msg(
         'Manage product catalog, inventory variants, and order fulfillment',
       ),
       percentage: '42%',
-      scope: 'SKU / Storage',
+      scope: msg('SKU and storage'),
       capabilities: [
         { name: msg('Catalog & Product Management'), allowed: true },
         { name: msg('Stock Levels & Size Charts'), allowed: true },
@@ -37,7 +37,7 @@ export const RoleMatrixCard: React.FC = () => {
       ],
     },
     {
-      role: 'WAREHOUSE & FULFILLMENT',
+      role: msg('Fulfillment'),
       code: 'FULFILLMENT',
       badgeColor: 'bg-inverse-surface text-inverse-on-surface',
       description: msg('Oversee packing, field auditing, and carrier handoffs'),
@@ -51,7 +51,7 @@ export const RoleMatrixCard: React.FC = () => {
       ],
     },
     {
-      role: 'CLIENTELE CARE',
+      role: msg('Customer support'),
       code: 'SUPPORT',
       badgeColor: 'bg-surface-container-highest text-on-surface',
       description: msg(
@@ -124,7 +124,7 @@ export const RoleMatrixCard: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-space-sm my-space-sm">
             {matrixData.map((item) => (
               <div
-                key={item.code}
+                key={item.role}
                 className="p-space-sm bg-surface-container-low rounded-lg flex flex-col border border-[#e5e7eb]"
               >
                 <div className="flex items-center justify-between">

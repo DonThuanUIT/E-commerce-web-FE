@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -341,7 +342,7 @@ export function InventoryView() {
                           <span className="rounded bg-slate-100 px-2 py-1 font-mono font-semibold text-slate-800 select-all">
                             {row.sku}
                           </span>
-                          {row.options}
+                          {row.options && variantLabel(row.options)}
                         </p>
                       </div>
                       {(

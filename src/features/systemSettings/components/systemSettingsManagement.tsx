@@ -317,7 +317,10 @@ function SystemSettingsForm({
                     className="text-sm font-medium text-neutral-900"
                   >
                     {msg('QR payment (')}
-                    {gateway.provider})
+                    {gateway.provider === 'SEPAY_SANDBOX'
+                      ? msg('SePay Sandbox')
+                      : gateway.provider}
+                    )
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-500">
                     {msg(

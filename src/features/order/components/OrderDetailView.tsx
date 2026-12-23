@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { PurchaseReview } from './purchaseReview';
@@ -353,7 +354,7 @@ export const OrderDetailView: React.FC = () => {
                     <p className="mt-0.5 text-[#71717a]">
                       SKU: {item.sku}{' '}
                       {item.attributesSummary
-                        ? `• ${item.attributesSummary}`
+                        ? `• ${variantLabel(item.attributesSummary)}`
                         : ''}
                     </p>
                     <p className="mt-0.5 text-[#333333]">

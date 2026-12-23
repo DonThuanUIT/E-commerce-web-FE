@@ -1,3 +1,4 @@
+import { auditLabel } from '../../../shared/i18n/labels.ts';
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import {
@@ -98,7 +99,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
                 {msg('Target Entity')}
               </span>
               <span className="text-on-surface font-bold">
-                {log.entityType}
+                {auditLabel(log.entityType)}
                 {log.entityId ? ` #${log.entityId.slice(0, 8)}` : ''}
               </span>
             </div>
@@ -108,7 +109,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
                 {msg('Enacted Mutation')}
               </span>
               <span className="px-2 py-0.5 rounded-lg font-bold bg-surface-container text-on-surface border border-outline-variant">
-                {log.action}
+                {auditLabel(log.action)}
               </span>
             </div>
           </div>

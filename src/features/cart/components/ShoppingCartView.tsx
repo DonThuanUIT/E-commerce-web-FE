@@ -1,3 +1,4 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -218,7 +219,10 @@ export const ShoppingCartView: React.FC = () => {
                   item.variant.purchasable &&
                   item.quantity > item.variant.availableStock;
                 const optionsLabel = item.variant.attributes
-                  .map((a) => `${a.attributeName}: ${a.value}`)
+                  .map(
+                    (a) =>
+                      `${attributeLabel(a.attributeName)}: ${attributeLabel(a.value)}`,
+                  )
                   .join(' / ');
 
                 return (

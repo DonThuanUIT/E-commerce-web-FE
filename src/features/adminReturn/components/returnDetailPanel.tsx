@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -210,7 +211,12 @@ const ReturnedItem: React.FC<ReturnedItemProps> = ({
         {item.productName} × {item.quantity}
       </p>
       <p className="font-label-sm break-words text-secondary">
-        {[item.sku, item.attributesSummary].filter(Boolean).join(' · ')}
+        {[
+          item.sku,
+          item.attributesSummary && variantLabel(item.attributesSummary),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       <p className="text-on-surface">{formatVND(item.unitPrice)}</p>
       <p className="text-secondary">

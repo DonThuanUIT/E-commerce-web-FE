@@ -1,3 +1,4 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -202,13 +203,13 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
             {filterOptions.attributes.map((attr) => {
               const isColorAttr =
                 attr.values.some((v) => Boolean(v.colorHex)) ||
-                attr.name.toLowerCase().includes(msg('colors')) ||
+                attr.name.toLowerCase().includes('màu') ||
                 attr.name.toLowerCase().includes('color');
 
               return (
                 <section key={attr.id} className="space-y-2.5">
                   <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                    {attr.name}
+                    {attributeLabel(attr.name)}
                   </h3>
 
                   <div className="flex flex-wrap gap-2">
@@ -220,7 +221,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                             key={val.id}
                             type="button"
                             onClick={() => onToggleAttribute(val.id)}
-                            title={val.value}
+                            title={attributeLabel(val.value)}
                             className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition ${
                               active
                                 ? 'border-black bg-black text-white'
@@ -231,7 +232,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                               className="h-3 w-3 rounded-full border border-black/15"
                               style={{ backgroundColor: val.colorHex }}
                             />
-                            <span>{val.value}</span>
+                            <span>{attributeLabel(val.value)}</span>
                           </button>
                         );
                       }
@@ -247,7 +248,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                               : 'border-[#eaeaea] bg-white text-[#333333] hover:border-black'
                           }`}
                         >
-                          {val.value}
+                          {attributeLabel(val.value)}
                         </button>
                       );
                     })}

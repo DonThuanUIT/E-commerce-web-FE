@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -459,7 +460,7 @@ export const ReturnListView: React.FC = () => {
                             <p className="mt-0.5 text-xs text-[#71717a]">
                               SKU: {item.sku}
                               {item.attributesSummary
-                                ? ` • ${item.attributesSummary}`
+                                ? ` • ${variantLabel(item.attributesSummary)}`
                                 : ''}
                             </p>
                             <p className="mt-1 text-xs text-[#52525b]">

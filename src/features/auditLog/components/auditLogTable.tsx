@@ -1,3 +1,4 @@
+import { auditLabel } from '../../../shared/i18n/labels.ts';
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import {
@@ -186,7 +187,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                           log.action,
                         )}`}
                       >
-                        {log.action}
+                        {auditLabel(log.action)}
                       </span>
                     </td>
 
@@ -194,7 +195,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                     <td className="py-space-md px-space-md">
                       <div className="flex items-center gap-1.5 font-mono text-[11px]">
                         <span className="text-on-surface font-bold uppercase font-label-sm">
-                          {log.entityType}
+                          {auditLabel(log.entityType)}
                         </span>
                         {log.entityId && (
                           <>

@@ -1,3 +1,7 @@
+import {
+  variantLabel,
+  paymentMethodLabel,
+} from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { PaymentSync, PaymentSyncShortcut } from './PaymentSync';
@@ -312,7 +316,7 @@ export const AdminOrderDetailView: React.FC = () => {
                       <p className="mt-0.5 font-mono text-[11px] text-secondary">
                         SKU: {item.sku}
                         {item.attributesSummary
-                          ? ` • ${item.attributesSummary}`
+                          ? ` • ${variantLabel(item.attributesSummary)}`
                           : ''}
                       </p>
                       <p className="mt-1 font-body-sm text-secondary">
@@ -551,7 +555,10 @@ export const AdminOrderDetailView: React.FC = () => {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-semibold text-on-surface">
-                          {payment.methodName}
+                          {paymentMethodLabel(
+                            payment.methodCode,
+                            payment.methodName,
+                          )}
                         </span>
                         <PaymentStatusBadge
                           paymentStatus={{

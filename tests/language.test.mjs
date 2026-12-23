@@ -1,4 +1,11 @@
-import { statusLabel, roleLabel } from '../src/shared/i18n/labels.ts';
+import {
+  attributeLabel,
+  auditLabel,
+  paymentMethodLabel,
+  variantLabel,
+  statusLabel,
+  roleLabel,
+} from '../src/shared/i18n/labels.ts';
 import ts from 'typescript';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -87,7 +94,17 @@ function inspect(file, source) {
         target &&
         (ts.isJsxAttribute(target) || ts.isPropertyAssignment(target)) &&
         labels.has(target.name.getText(sf));
+      // Also cover inline arrays of column names rendered as table headers.
+      const columnList =
+        ts.isArrayLiteralExpression(p) &&
+        ts.isPropertyAccessExpression(p.parent) &&
+        p.parent.name.text === 'map' &&
+        ts.isCallExpression(p.parent.parent) &&
+        p.parent.parent.arguments.some(
+          (arg) => ts.isArrowFunction(arg) && /<th[ >]/.test(arg.getText(sf)),
+        );
       const visible =
+        columnList ||
         ts.isJsxText(n) ||
         label ||
         (jsx && (ts.isJsxElement(target) || ts.isJsxFragment(target))) ||
@@ -128,6 +145,7 @@ test('UI strings use the bilingual catalog', () => {
 test('reject literal labels, JSX and missing translation keys', () => {
   for (const fixture of [
     '<p>Save</p>',
+    "<tr>{['Code','Validity'].map(label=><th>{label}</th>)}</tr>",
     '<p>Đơn hàng</p>',
     '<input placeholder="Tìm"/>',
     '<p aria-label={"Send"}/>',
@@ -175,4 +193,25 @@ test('English preference controls labels and interpolation', async (t) => {
   const english = await import('../src/shared/i18n/language.ts?english');
   assert.equal(english.language, 'en');
   assert.equal(english.msg('Order {0}', 'A100'), 'Order A100');
+});
+
+test('localize display labels but preserve arbitrary data and identifiers', () => {
+  assert.equal(msg('Account active'), 'Đang hoạt động');
+  assert.equal(msg('ACTIVE'), 'Đang bán');
+  assert.equal(statusLabel({ code: 'PACKING' }), 'Đang đóng gói');
+  assert.equal(attributeLabel('White'), 'Trắng');
+  assert.equal(
+    variantLabel('Color: Black | Size: M'),
+    'Màu sắc: Đen | Kích cỡ: M',
+  );
+  assert.equal(
+    variantLabel('Custom: Black Edition / EU-42'),
+    'Custom: Black Edition / EU-42',
+  );
+  assert.equal(auditLabel('LOGIN'), 'Đăng nhập');
+  assert.equal(auditLabel('CUSTOM_EVENT'), 'CUSTOM_EVENT');
+  assert.equal(
+    paymentMethodLabel('COD', 'Cash on delivery'),
+    'Thanh toán khi nhận hàng (COD)',
+  );
 });

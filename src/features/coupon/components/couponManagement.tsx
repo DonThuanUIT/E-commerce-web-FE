@@ -10,12 +10,18 @@ const money = new Intl.NumberFormat(uiLocale, {
   style: 'currency',
   currency: 'VND',
 });
-const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+const date = new Intl.DateTimeFormat(uiLocale, { dateStyle: 'medium' });
 const uuid = new RegExp(`^${uuidPattern}$`);
 const scopeLabels = {
   ALL: msg('All products'),
   CATEGORY: msg('Selected categories'),
   PRODUCT: msg('Selected products'),
+};
+const statusLabels = {
+  Active: msg('Active'),
+  Scheduled: msg('Scheduled'),
+  Expired: msg('Expired'),
+  Disabled: msg('Disabled'),
 };
 const statusStyles = {
   Active: 'bg-emerald-50 text-emerald-800',
@@ -216,13 +222,13 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             <thead className="border-b border-neutral-200 bg-surface-container-low text-secondary">
               <tr>
                 {[
-                  'Code',
-                  'Discount',
-                  'Scope',
-                  'Validity',
-                  'Uses',
-                  'Status',
-                  'Actions',
+                  msg('Coupon'),
+                  msg('Discount'),
+                  msg('Scope'),
+                  msg('Validity'),
+                  msg('Uses'),
+                  msg('Status'),
+                  msg('Actions'),
                 ].map((label) => (
                   <th scope="col" className="px-4 py-3" key={label}>
                     {label}
@@ -267,7 +273,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                       <span
                         className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}
                       >
-                        {status}
+                        {statusLabels[status]}
                       </span>
                     </td>
                     <td className="space-x-3 whitespace-nowrap px-4 py-3">

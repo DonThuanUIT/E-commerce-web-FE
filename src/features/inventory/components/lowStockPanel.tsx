@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { ArrowDownToLine, BellRing, CheckCircle2 } from 'lucide-react';
 import type { PageResponse } from '../../../shared/types/apiType';
@@ -88,7 +89,7 @@ export function LowStockPanel({
           <div className="col-span-4 text-left break-words lg:col-span-1 lg:pr-2">
             <h2 className="font-semibold">{row.productName}</h2>
             <p className="mt-1 font-mono text-xs text-slate-600">
-              {row.sku} {row.options && ' · ' + row.options}
+              {row.sku} {row.options && ' · ' + variantLabel(row.options)}
             </p>
           </div>
           {(

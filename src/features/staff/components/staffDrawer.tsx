@@ -1,3 +1,4 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import {
@@ -212,7 +213,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name} ({r.code})
+                    {roleLabel(r.code, r.name)}
                   </option>
                 ))}
               </select>
@@ -224,7 +225,10 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             <div className="flex items-center gap-space-xs pb-1 border-b border-[#edeef0]">
               <span className="font-label-sm text-secondary uppercase tracking-wider">
                 {msg('02. Capabilities Assigned by Role (')}
-                {selectedRole?.code || msg('DEFAULT')})
+                {selectedRole
+                  ? roleLabel(selectedRole.code, selectedRole.name)
+                  : msg('DEFAULT')}
+                )
               </span>
             </div>
 

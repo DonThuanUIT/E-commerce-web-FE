@@ -169,7 +169,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                     {isActive ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-label-sm font-semibold uppercase">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        <span>{msg('ACTIVE')}</span>
+                        <span>{msg('Account active')}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-label-sm font-semibold uppercase">

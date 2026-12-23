@@ -1,3 +1,4 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useQuery } from '@tanstack/react-query';
@@ -250,8 +251,10 @@ export const OrderSuccessView: React.FC = () => {
                 <div>
                   <p className="font-semibold text-black">{item.productName}</p>
                   <p className="text-[11px] text-[#71717a]">
-                    {item.attributesSummary || item.sku} {msg('• Qty:')}{' '}
-                    {item.quantity}
+                    {(item.attributesSummary &&
+                      variantLabel(item.attributesSummary)) ||
+                      item.sku}{' '}
+                    {msg('• Qty:')} {item.quantity}
                   </p>
                 </div>
               </div>

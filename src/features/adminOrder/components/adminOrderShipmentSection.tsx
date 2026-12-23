@@ -1,3 +1,4 @@
+import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -149,7 +150,8 @@ export function AdminOrderShipmentSection({
         ) : orderStatusCode === 'PENDING' || orderStatusCode === 'CONFIRMED' ? (
           <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
             <p className="font-medium text-on-surface">
-              {msg('Cannot create shipment at status')} {orderStatusCode}
+              {msg('Cannot create shipment at status')}{' '}
+              {statusLabel(order.status)}
             </p>
             <p className="mt-1">
               {msg('Confirm the order and move it to')}{' '}

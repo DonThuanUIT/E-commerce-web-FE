@@ -131,7 +131,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
                     : 'text-error font-semibold'
                 }
               >
-                {isActive ? msg('ACTIVE') : msg('LOCKED')}
+                {isActive ? msg('Account active') : msg('LOCKED')}
               </span>
             </div>
           </div>

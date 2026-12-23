@@ -1,3 +1,4 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { X, UserPlus, AlertCircle, Loader2 } from 'lucide-react';
@@ -136,7 +137,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
             >
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} ({r.code})
+                  {roleLabel(r.code, r.name)}
                 </option>
               ))}
             </select>
