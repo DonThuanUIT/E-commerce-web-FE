@@ -131,7 +131,7 @@ export function CustomerProfile() {
           <Check className="mb-4" />
           <h1 className="text-2xl font-semibold">Đã đổi mật khẩu</h1>
           <p role="status" className="my-5 text-sm">
-            Tất cả phiên cũ đã kết thúc. Hãy đăng nhập bằng mật khẩu mới.
+            Hãy đăng nhập lại bằng mật khẩu mới trên các thiết bị của bạn.
           </p>
           <a className={action} href="/auth/login">
             Đăng nhập

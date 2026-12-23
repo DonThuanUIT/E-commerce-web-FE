@@ -367,8 +367,11 @@ export const ProductCatalog: React.FC = () => {
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
             >
               <span>
-                Giá: {minPrice !== null ? formatVND(minPrice) : '0 ₫'} –{' '}
-                {maxPrice !== null ? formatVND(maxPrice) : 'Tối đa'}
+                {minPrice === null
+                  ? `Đến ${formatVND(maxPrice ?? 0)}`
+                  : maxPrice === null
+                    ? `Từ ${formatVND(minPrice)}`
+                    : `${formatVND(minPrice)} – ${formatVND(maxPrice)}`}
               </span>
               <X className="h-3 w-3" />
             </button>
@@ -449,8 +452,7 @@ export const ProductCatalog: React.FC = () => {
                 Không tìm thấy sản phẩm phù hợp
               </h2>
               <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#71717a]">
-                Vui lòng thử điều chỉnh mức giá, bỏ bớt bộ lọc thuộc tính hoặc
-                tìm kiếm với từ khóa khác.
+                Thử bỏ bớt bộ lọc hoặc tìm bằng từ khóa khác.
               </p>
               <button
                 type="button"

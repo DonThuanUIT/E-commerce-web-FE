@@ -126,7 +126,10 @@ test('password recovery enforces matching, mixed case, digits and the UTF-8 byte
   };
   const boundary = 'Ab12' + 'é'.repeat(34);
   assert.equal(check(boundary), undefined);
-  assert.ok(check(boundary + 'a'));
+  assert.equal(
+    check(boundary + 'a'),
+    'Mật khẩu quá dài. Hãy rút ngắn rồi thử lại.',
+  );
   assert.ok(check('Ab1'));
   assert.ok(check('lowercase9'));
   assert.ok(check('Uppercase'));

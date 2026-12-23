@@ -90,22 +90,19 @@ const Register: React.FC = () => {
                   <h3 className="text-base font-semibold text-emerald-900">
                     Đã tạo tài khoản
                   </h3>
-                  <p className="text-xs text-emerald-700">
-                    Xác thực email trước khi đăng nhập.
-                  </p>
                 </div>
               </div>
 
               <div className="space-y-2 rounded-lg bg-white/80 p-4 text-xs leading-relaxed text-neutral-700 border border-emerald-100">
                 <p>
-                  Kiểm tra hộp thư tại
+                  Mở email gửi đến
                   <strong className="block break-all font-semibold text-neutral-900 mt-1">
                     {registeredUser.email}
                   </strong>
                 </p>
                 <p className="text-neutral-500">
-                  Mở liên kết trong email để kích hoạt tài khoản. Nếu chưa thấy
-                  email, hãy kiểm tra thư rác.
+                  Chọn liên kết xác nhận để đăng nhập. Nếu chưa thấy email, hãy
+                  kiểm tra thư rác.
                 </p>
               </div>
 

@@ -86,7 +86,7 @@ export function PurchaseReview({
       setError(
         e instanceof ApiRequestError && e.status
           ? e.message
-          : 'Chưa xác nhận được kết quả. Kiểm tra kết nối và thử lại.',
+          : 'Chưa rõ đánh giá đã được gửi chưa. Kiểm tra lại đơn hàng trước khi gửi lại.',
       );
     },
   });
@@ -233,19 +233,29 @@ export function PurchaseReview({
                 onChange={(e) => {
                   const next = [...files, ...Array.from(e.target.files ?? [])];
                   e.target.value = '';
-                  if (
-                    next.length > 3 ||
-                    next.some(
-                      (x) =>
-                        !['image/jpeg', 'image/png'].includes(x.type) ||
-                        !x.size ||
-                        x.size > 1048576,
-                    )
-                  ) {
+                  if (next.length > 3) {
                     setError(
-                      'Chỉ chọn tối đa 3 ảnh JPG hoặc PNG, mỗi ảnh tối đa 1 MB.',
+                      'Bạn chỉ có thể thêm tối đa 3 ảnh. Hãy chọn ít ảnh hơn.',
                     );
                     return;
+                  }
+                  for (const [index, file] of next.entries()) {
+                    const label = 'Ảnh thứ ' + (index + 1);
+                    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+                      setError(
+                        label +
+                          ' không đúng định dạng. Hãy chọn ảnh JPG hoặc PNG.',
+                      );
+                      return;
+                    }
+                    if (!file.size) {
+                      setError(label + ' là tệp trống. Hãy chọn ảnh khác.');
+                      return;
+                    }
+                    if (file.size > 1048576) {
+                      setError(label + ' lớn hơn 1 MB. Hãy chọn ảnh nhỏ hơn.');
+                      return;
+                    }
                   }
                   setFiles(next);
                   setError('');
@@ -255,9 +265,15 @@ export function PurchaseReview({
           )}
         </div>
         <p className="text-xs text-neutral-600">
-          Tối đa 3 ảnh JPG hoặc PNG (không bắt buộc). Mỗi ảnh tối đa 1 MB, 12 MP
-          và 6000 px mỗi chiều.
+          Bạn có thể thêm tối đa 3 ảnh JPG hoặc PNG, mỗi ảnh không quá 1 MB.
         </p>
+        <details className="text-xs text-neutral-600">
+          <summary className="cursor-pointer py-2">
+            Giới hạn độ phân giải ảnh
+          </summary>
+          Mỗi ảnh tối đa 12 megapixel (12 MP). Chiều rộng và chiều cao không quá
+          6000 px.
+        </details>
         {error && (
           <p role="alert" className="text-sm text-red-700">
             {error}

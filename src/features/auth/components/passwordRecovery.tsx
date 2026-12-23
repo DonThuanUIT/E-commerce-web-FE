@@ -94,8 +94,8 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
             <>
               <p role="status" className="my-6 text-sm leading-6">
                 {reset
-                  ? 'Các phiên cũ đã kết thúc. Hãy đăng nhập bằng mật khẩu mới.'
-                  : 'Nếu tài khoản đủ điều kiện, bạn sẽ nhận được liên kết đặt lại mật khẩu. Mở liên kết trong email để tạo mật khẩu mới. Nếu chưa thấy email, hãy kiểm tra thư rác.'}
+                  ? 'Hãy đăng nhập lại bằng mật khẩu mới trên các thiết bị của bạn.'
+                  : 'Nếu có thể đặt lại mật khẩu bằng email này, bạn sẽ nhận được một liên kết. Hãy kiểm tra cả thư rác.'}
               </p>
               {reset ? (
                 <a className={action} href="/auth/login">
