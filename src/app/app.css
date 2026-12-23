@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -50,7 +50,7 @@
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
 
-  --font-headline: 'Syne', sans-serif;
+  --font-headline: 'Inter', sans-serif;
   --font-body: 'JetBrains Mono', monospace;
   --font-label: 'JetBrains Mono', monospace;
   --font-mono: 'JetBrains Mono', monospace;
@@ -73,7 +73,7 @@
 }
 
 @utility font-headline-xl {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 40px;
   line-height: 48px;
   letter-spacing: -0.02em;
@@ -81,7 +81,7 @@
 }
 
 @utility font-headline-lg {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 30px;
   line-height: 38px;
   letter-spacing: -0.01em;
@@ -89,21 +89,21 @@
 }
 
 @utility font-headline-md {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 22px;
   line-height: 30px;
   font-weight: 600;
 }
 
 @utility font-headline-sm {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 18px;
   line-height: 24px;
   font-weight: 600;
 }
 
 @utility font-headline-xl-mobile {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Inter', sans-serif;
   font-size: 28px;
   line-height: 36px;
   letter-spacing: -0.01em;
