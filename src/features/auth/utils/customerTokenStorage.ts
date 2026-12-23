@@ -1,5 +1,8 @@
-const ACCESS_TOKEN_KEY = 'customer_access_token';
-const CUSTOMER_PROFILE_KEY = 'customer_profile';
+import {
+  CUSTOMER_ACCESS_TOKEN_KEY,
+  CUSTOMER_PROFILE_KEY,
+  CUSTOMER_SESSION_EXPIRED_EVENT,
+} from '../../../config/interceptors/customerSessionInterceptor.ts';
 
 export interface StoredCustomerProfile {
   id: string;
@@ -18,12 +21,12 @@ function hasStorage(): boolean {
 export const customerTokenStorage = {
   getAccessToken(): string | null {
     if (!hasStorage()) return null;
-    return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+    return window.localStorage.getItem(CUSTOMER_ACCESS_TOKEN_KEY);
   },
 
   setSession(accessToken: string, customer?: StoredCustomerProfile): void {
     if (!hasStorage()) return;
-    window.localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+    window.localStorage.setItem(CUSTOMER_ACCESS_TOKEN_KEY, accessToken);
     if (customer) {
       window.localStorage.setItem(
         CUSTOMER_PROFILE_KEY,
@@ -45,7 +48,20 @@ export const customerTokenStorage = {
 
   clear(): void {
     if (!hasStorage()) return;
-    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+    window.localStorage.removeItem(CUSTOMER_ACCESS_TOKEN_KEY);
     window.localStorage.removeItem(CUSTOMER_PROFILE_KEY);
+  },
+
+  /**
+   * Listens for a request discovering that the session can no longer be renewed.
+   * Explicit logouts and password changes do not notify; they navigate themselves.
+   *
+   * @param {() => void} listener - Called after the stored session is removed.
+   * @returns {() => void} Stops listening.
+   */
+  subscribeToExpiry(listener: () => void): () => void {
+    window.addEventListener(CUSTOMER_SESSION_EXPIRED_EVENT, listener);
+    return () =>
+      window.removeEventListener(CUSTOMER_SESSION_EXPIRED_EVENT, listener);
   },
 };

@@ -1,4 +1,9 @@
 import axios from 'axios';
+import {
+  CUSTOMER_ACCESS_TOKEN_KEY,
+  CUSTOMER_REFRESH_PATH,
+  setupCustomerSessionInterceptor,
+} from './interceptors/customerSessionInterceptor.ts';
 import { setupResponseInterceptor } from './interceptors/responseInterceptor.ts';
 
 /**
@@ -8,9 +13,11 @@ import { setupResponseInterceptor } from './interceptors/responseInterceptor.ts'
  * Requests time out after 10 seconds and ask for JSON with Vietnamese messages.
  * Axios determines the request content type from the supplied body.
  *
- * {@link setupResponseInterceptor} preserves successful Axios responses and
- * normalizes failures while leaving cancellation errors intact. Callers read the
- * CNWeb envelope through `response.data` and handle errors in their own workflow.
+ * {@link setupCustomerSessionInterceptor} renews an expired customer session and
+ * repeats the rejected request. {@link setupResponseInterceptor} preserves
+ * successful Axios responses and normalizes failures while leaving cancellation
+ * errors intact. Callers read the CNWeb envelope through `response.data` and handle
+ * errors in their own workflow.
  */
 export const axiosInstance = axios.create({
   baseURL: import.meta.env?.VITE_BE_API_URL?.trim() || '/api',
@@ -27,20 +34,31 @@ const publicAuthPaths = new Set([
   '/v1/auth/register',
   '/v1/auth/forgot-password',
   '/v1/auth/reset-password',
+  CUSTOMER_REFRESH_PATH,
   '/v1/banners/active',
   '/v1/store-settings',
 ]);
 
+// Size calculation from entered measurements ignores the account, so an expired
+// session must not block it.
+const sizeCalculationPath =
+  /^\/v1\/customer-measurements\/recommendations\/[^/]+\/calculate$/;
+
 axiosInstance.interceptors.request.use((config) => {
   const url = config.url ?? '';
-  if (publicAuthPaths.has(url) || url.startsWith('/v1/shipments/track/')) {
+  if (
+    publicAuthPaths.has(url) ||
+    url.startsWith('/v1/shipments/track/') ||
+    url.startsWith('/v1/size-charts/') ||
+    sizeCalculationPath.test(url)
+  ) {
     return config;
   }
   if (
     typeof window !== 'undefined' &&
     typeof window.localStorage !== 'undefined'
   ) {
-    const token = window.localStorage.getItem('customer_access_token');
+    const token = window.localStorage.getItem(CUSTOMER_ACCESS_TOKEN_KEY);
     if (token) {
       config.headers = config.headers ?? {};
       config.headers.Authorization = `Bearer ${token}`;
@@ -49,4 +67,5 @@ axiosInstance.interceptors.request.use((config) => {
   return config;
 });
 
+setupCustomerSessionInterceptor(axiosInstance);
 setupResponseInterceptor(axiosInstance);

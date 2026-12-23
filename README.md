@@ -149,9 +149,14 @@ their messages are used, and other errors receive safe fallback messages. The
 original error remains available as `cause`. Canceled requests stay Axios
 cancellation errors so callers can recognize them with `axios.isCancel`.
 
-`axiosInstance` sends the customer session. Admin features must use `staffAxios`
-from `src/features/staffAuth`, which attaches the staff token and refreshes it
-once after a `401`.
+`axiosInstance` sends the customer session. When the backend rejects its access
+token with `401`, the client refreshes the session once through the HttpOnly cookie
+and repeats the request. If the session cannot be renewed, it is removed: `GET`
+requests are repeated as a guest, writes keep their `401`, and protected pages
+redirect to login.
+
+Admin features must use `staffAxios` from `src/features/staffAuth`, which attaches
+the staff token and refreshes it once after a `401`.
 
 Run `npm run test:api` for interceptor checks using mocked Axios adapters; these
 do not require a running backend or an additional test framework.

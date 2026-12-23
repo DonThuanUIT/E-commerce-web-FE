@@ -1,3 +1,5 @@
+import type { ProductAdminQueryParams } from '../types/productAdmin';
+
 /** Public product cache identity, preserving the existing US-09 detail key. */
 export const productKeys = {
   all: ['product'] as const,
@@ -14,9 +16,16 @@ export const productAdminKeys = {
   all: ['product-admin'] as const,
   /**
    * Identifies the list family invalidated when products change.
-   * @returns {readonly ['product-admin', 'list']} List prefix for future readers.
+   * @returns {readonly ['product-admin', 'list']} Prefix of every staff catalog page.
    */
   lists: () => [...productAdminKeys.all, 'list'] as const,
+  /**
+   * Identifies one page of the staff catalog.
+   * @param {ProductAdminQueryParams} params - Search and pagination sent to the API.
+   * @returns {readonly ['product-admin', 'list', ProductAdminQueryParams]} Page key.
+   */
+  list: (params: ProductAdminQueryParams) =>
+    [...productAdminKeys.lists(), params] as const,
   /**
    * Identifies a saved create/publish response independently of public details.
    * @param {string} id - Persisted product UUID.

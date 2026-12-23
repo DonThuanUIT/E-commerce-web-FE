@@ -4,7 +4,10 @@ import axios from 'axios';
 import { staffAxios } from '../src/features/staffAuth/services/staffAxios.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 import { productAdminService } from '../src/features/product/services/productAdminService.ts';
-import { getProductFormFailure } from '../src/features/product/utils/productErrors.ts';
+import {
+  getProductFormFailure,
+  getSizeChartUpdateMessage,
+} from '../src/features/product/utils/productErrors.ts';
 
 const command = {
   categoryId: '11111111-1111-1111-1111-111111111111',
@@ -226,4 +229,26 @@ test('transport codes used by the interceptor show English network/timeout copy'
       },
     );
   }
+});
+
+test('size chart update failures get their own copy and hide diagnostics', () => {
+  for (const [code, status, feedback] of [
+    ['SIZE_CHART_NOT_FOUND', 404, /size chart no longer exists/],
+    ['PRODUCT_NOT_FOUND', 404, /product no longer exists/],
+    ['UNAUTHORIZED', 401, /Sign in with a staff account/],
+    ['TOKEN_EXPIRED', 401, /Sign in with a staff account/],
+    ['FORBIDDEN', 403, /does not have permission/],
+    ['ERR_NETWORK', 0, /Unable to connect/],
+  ])
+    assert.match(getSizeChartUpdateMessage(failure(code, status)), feedback);
+  for (const error of [
+    new Error('Private diagnostic'),
+    null,
+    failure('INTERNAL_ERROR', 500),
+    failure('toString', 500),
+  ])
+    assert.equal(
+      getSizeChartUpdateMessage(error),
+      'Unable to update the size chart. Please try again.',
+    );
 });
