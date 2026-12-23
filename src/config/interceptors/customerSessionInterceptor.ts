@@ -34,7 +34,9 @@ interface RefreshEnvelope {
  * @param {() => Promise<void>} task - Refresh work to run while holding the lock.
  * @returns {Promise<void>} Settles with the task's own result.
  */
-async function withRefreshLock(task: () => Promise<void>): Promise<void> {
+export async function withRefreshLock(
+  task: () => Promise<void>,
+): Promise<void> {
   // Browsers only expose Web Locks on HTTPS and localhost.
   if (typeof navigator === 'undefined' || !navigator.locks) return task();
   await navigator.locks.request('customer-session-refresh', task);

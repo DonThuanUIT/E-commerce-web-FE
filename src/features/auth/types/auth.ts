@@ -53,3 +53,10 @@ export interface CustomerSessionResponse {
   expiresIn: number;
   customer: RegisteredUser;
 }
+
+/** Social login provider the backend can send customers to. */
+export interface OAuthProvider {
+  provider: 'google' | 'facebook';
+  /** Backend address that starts the sign-in; open it as a full page navigation. */
+  authorizationUrl: string;
+}

@@ -5,14 +5,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Headphones } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
-import {
-  cartQueryOptions,
-  GUEST_CART_QUERY_KEY,
-} from '../../cart/hooks/useCart';
 import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import { authService } from '../services/authService';
+import { adoptCustomerCart } from '../utils/adoptCustomerCart';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
+import { safeRedirectPath } from '../utils/redirectPath';
 import { EditorialHero } from './editorialHero';
+import { OAuthOptions } from './oauthOptions';
 
 /**
  * Customer sign in screen matching the Atelier luxury editorial lookbook.
@@ -50,28 +49,10 @@ const Login: React.FC = () => {
         guestToken,
       );
       customerTokenStorage.setSession(session.accessToken, session.customer);
-      if (guestToken && guestCartTokenStorage.getToken() === guestToken) {
-        guestCartTokenStorage.clear();
-      }
-      queryClient.removeQueries({
-        queryKey: GUEST_CART_QUERY_KEY,
-        exact: true,
+      await adoptCustomerCart(queryClient, session.customer.id, guestToken);
+      navigate(safeRedirectPath(searchParams.get('redirect')), {
+        replace: true,
       });
-      const customerCart = cartQueryOptions(session.customer.id);
-      await queryClient.invalidateQueries({
-        queryKey: customerCart.queryKey,
-        refetchType: 'none',
-      });
-      void queryClient.prefetchQuery(customerCart);
-      const rawRedirect = searchParams.get('redirect');
-      const target =
-        rawRedirect &&
-        rawRedirect.startsWith('/') &&
-        !rawRedirect.startsWith('//') &&
-        !rawRedirect.includes('\\')
-          ? rawRedirect
-          : '/';
-      navigate(target, { replace: true });
     } catch (err) {
       if (err instanceof ApiRequestError && err.code === 'EMAIL_NOT_VERIFIED') {
         setNeedsVerification(true);
@@ -244,6 +225,7 @@ const Login: React.FC = () => {
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </form>
+          <OAuthOptions />
         </div>
 
         {/* Footer info & Concierge */}
