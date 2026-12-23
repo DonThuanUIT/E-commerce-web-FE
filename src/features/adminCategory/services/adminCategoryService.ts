@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { AxiosInstance } from 'axios';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type {
@@ -64,7 +65,7 @@ export function createAdminCategoryService(client: AxiosInstance) {
         `${BASE_PATH}/tree`,
         { signal },
       );
-      return unwrap(response.data, 'Không thể tải cây danh mục');
+      return unwrap(response.data, msg('Could not load categories'));
     },
 
     /**
@@ -80,7 +81,7 @@ export function createAdminCategoryService(client: AxiosInstance) {
         BASE_PATH,
         payload,
       );
-      return unwrap(response.data, 'Không thể tạo danh mục');
+      return unwrap(response.data, msg('Could not create category'));
     },
 
     /**
@@ -98,7 +99,7 @@ export function createAdminCategoryService(client: AxiosInstance) {
         `${BASE_PATH}/${encodeURIComponent(id)}`,
         payload,
       );
-      return unwrap(response.data, 'Không thể cập nhật danh mục');
+      return unwrap(response.data, msg('Could not update category'));
     },
 
     /**
@@ -114,7 +115,7 @@ export function createAdminCategoryService(client: AxiosInstance) {
         null,
         { params: { isActive } },
       );
-      return unwrap(response.data, 'Không thể đổi trạng thái danh mục');
+      return unwrap(response.data, msg('Could not change category status'));
     },
 
     /**
@@ -127,7 +128,7 @@ export function createAdminCategoryService(client: AxiosInstance) {
         `${BASE_PATH}/reorder`,
         { items },
       );
-      ensureSuccess(response.data, 'Không thể sắp xếp lại danh mục');
+      ensureSuccess(response.data, msg('Could not reorder categories'));
     },
 
     /**
@@ -139,7 +140,7 @@ export function createAdminCategoryService(client: AxiosInstance) {
       const response = await client.delete<ApiResponse<null>>(
         `${BASE_PATH}/${encodeURIComponent(id)}`,
       );
-      ensureSuccess(response.data, 'Không thể xoá danh mục');
+      ensureSuccess(response.data, msg('Could not delete category'));
     },
   };
 }

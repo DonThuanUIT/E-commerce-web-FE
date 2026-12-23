@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -88,12 +89,18 @@ export function InventoryView() {
   function finishLevel(target: ReorderLevelTarget, result: InventoryLevel) {
     setLevelItem(undefined);
     setMessage(
-      `${target.sku} · Đã đặt ngưỡng tồn kho tối thiểu là ${result.reorderLevel}. ` +
+      msg('{0} · Minimum stock set to {1}. ', target.sku, result.reorderLevel) +
         (result.belowReorderLevel
-          ? `Tồn thực tế ${result.onHand} đang dưới ngưỡng, biến thể đã vào danh sách sắp hết hàng.`
+          ? msg(
+              'Current stock of {0} is below the threshold. Added to low stock.',
+              result.onHand,
+            )
           : result.reorderLevel === 0
-            ? 'Đã tắt cảnh báo sắp hết hàng cho biến thể này.'
-            : `Tồn thực tế ${result.onHand} vẫn đủ so với ngưỡng.`),
+            ? msg('Low stock alert disabled.')
+            : msg(
+                'Current stock of {0} is above or at the threshold.',
+                result.onHand,
+              )),
     );
     refreshAll();
   }
@@ -107,15 +114,15 @@ export function InventoryView() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="mb-1 font-mono text-[11px] tracking-widest text-slate-500 uppercase">
-            Vận hành / Kho hàng
+            {msg('Operations / Inventory')}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">
-            Quản lý tồn kho
+            {msg('Inventory management')}
           </h1>
         </div>
         <button
           type="button"
-          aria-label="Tải lại tồn kho"
+          aria-label={msg('Refresh inventory')}
           onClick={() => {
             setMessage('');
             refreshAll();
@@ -124,7 +131,7 @@ export function InventoryView() {
           className="flex items-center gap-2 rounded-md border border-slate-200 bg-white p-3"
         >
           <RefreshCw size={16} className={isFetching ? 'animate-spin' : ''} />
-          <span className="hidden sm:inline">Tải lại</span>
+          <span className="hidden sm:inline">{msg('Reload')}</span>
         </button>
       </div>
       {message && (
@@ -142,29 +149,29 @@ export function InventoryView() {
         >
           <span className="flex items-center gap-2">
             <TriangleAlert size={16} className="shrink-0" />
-            Có {lowCount} biến thể dưới mức tồn tối thiểu. Hãy kiểm tra để nhập
-            thêm hàng.
+            {msg('There are')} {lowCount}{' '}
+            {msg('variants below minimum stock. Check for replenishment.')}
           </span>
           <button
             type="button"
             onClick={() => switchTab('low')}
             className="rounded-md bg-amber-900 px-3 py-2 text-xs font-medium text-white hover:bg-amber-800"
           >
-            Xem danh sách
+            {msg('View list')}
           </button>
         </div>
       )}
       {tab === 'all' && data && !query.isError && (
         <div>
           <p className="mb-2 text-xs text-slate-600">
-            Tổng trên trang này · {data.items.length} biến thể
+            {msg('Page totals ·')} {data.items.length} {msg('variants')}
           </p>
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             {(
               [
-                ['onHand', 'Tồn kho', Boxes, 'bg-slate-900'],
-                ['reserved', 'Đã giữ', LockKeyhole, 'bg-amber-500'],
-                ['available', 'Có thể xuất', CheckCircle2, 'bg-emerald-600'],
+                ['onHand', msg('On hand'), Boxes, 'bg-slate-900'],
+                ['reserved', msg('Reserved'), LockKeyhole, 'bg-amber-500'],
+                ['available', msg('Available'), CheckCircle2, 'bg-emerald-600'],
               ] as const
             ).map(([key, label, Icon, color]) => (
               <div
@@ -183,20 +190,20 @@ export function InventoryView() {
             ))}
           </div>
           <p className="mt-2 text-xs leading-5 text-slate-600">
-            Có thể xuất = Tồn kho − Số lượng đã giữ cho các đơn hàng.
+            {msg('Available = On hand − Reserved for orders.')}
           </p>
         </div>
       )}
       <div className="rounded-lg border border-slate-200 bg-white">
         <div
           role="tablist"
-          aria-label="Chế độ xem tồn kho"
+          aria-label={msg('Inventory view')}
           className="flex gap-1 border-b border-slate-200 px-4 pt-3"
         >
           {(
             [
-              ['all', 'Tất cả biến thể'],
-              ['low', 'Sắp hết hàng'],
+              ['all', msg('All variants')],
+              ['low', msg('Low stock')],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -252,12 +259,12 @@ export function InventoryView() {
               }}
             >
               <input
-                aria-label="Tìm theo SKU hoặc tên sản phẩm"
+                aria-label={msg('Search by SKU or product name')}
                 type="search"
                 name="q"
                 maxLength={100}
                 defaultValue={q}
-                placeholder="Tên hoặc mã SKU"
+                placeholder={msg('Name or SKU')}
                 enterKeyHint="search"
                 className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 md:px-3 py-2.5 max-md:min-h-11 max-md:text-base max-md:placeholder:text-sm"
               />
@@ -266,7 +273,7 @@ export function InventoryView() {
                 className="flex items-center gap-2 rounded-md bg-black px-4 py-2 text-white"
               >
                 <Search size={15} />
-                Tìm
+                {msg('Search')}
               </button>
               {q && (
                 <button
@@ -278,22 +285,22 @@ export function InventoryView() {
                     setMessage('');
                   }}
                 >
-                  Xóa lọc
+                  {msg('Clear filters')}
                 </button>
               )}
             </form>
             {query.isPending ? (
               <p role="status" className="p-6">
-                Đang tải tồn kho…
+                {msg('Loading inventory…')}
               </p>
             ) : query.isError || !data ? (
               <p role="alert" className="p-6">
-                Không tải được tồn kho.{' '}
+                {msg('Could not load inventory.')}{' '}
                 <button
                   className="underline"
                   onClick={() => void query.refetch()}
                 >
-                  Thử lại
+                  {msg('Retry')}
                 </button>
               </p>
             ) : (
@@ -304,18 +311,18 @@ export function InventoryView() {
                     GRID
                   }
                 >
-                  <span className="text-left">Sản phẩm / SKU</span>
-                  <span>Tồn kho</span>
-                  <span>Đã giữ</span>
-                  <span>Có thể xuất</span>
-                  <span>Tồn tối thiểu</span>
+                  <span className="text-left">{msg('Product / SKU')}</span>
+                  <span>{msg('On hand')}</span>
+                  <span>{msg('Reserved')}</span>
+                  <span>{msg('Available')}</span>
+                  <span>{msg('Minimum stock')}</span>
                   <span className="text-center">
-                    {canWrite ? 'Thao tác' : 'Chỉ xem'}
+                    {canWrite ? msg('Actions') : msg('Read only')}
                   </span>
                 </div>
                 {!data.items.length && (
                   <p className="p-8 text-center text-slate-600">
-                    Không tìm thấy biến thể.
+                    {msg('No variants found.')}
                   </p>
                 )}
                 {data.items.map((row) => {
@@ -339,9 +346,9 @@ export function InventoryView() {
                       </div>
                       {(
                         [
-                          ['onHand', 'Tồn kho'],
-                          ['reserved', 'Đã giữ'],
-                          ['available', 'Có thể xuất'],
+                          ['onHand', msg('On hand')],
+                          ['reserved', msg('Reserved')],
+                          ['available', msg('Available')],
                         ] as const
                       ).map(([key, label]) => (
                         <div key={key}>
@@ -364,7 +371,7 @@ export function InventoryView() {
                       ))}
                       <div>
                         <span className="mb-1 block text-xs text-slate-500 lg:hidden">
-                          Tồn tối thiểu
+                          {msg('Minimum stock')}
                         </span>
                         <span className="font-mono">{row.reorderLevel}</span>
                         {status !== 'OK' && row.belowReorderLevel && (
@@ -376,7 +383,9 @@ export function InventoryView() {
                                 : 'text-amber-700')
                             }
                           >
-                            {status === 'OUT' ? 'Hết hàng' : 'Dưới ngưỡng'}
+                            {status === 'OUT'
+                              ? msg('Out of stock')
+                              : msg('Below minimum')}
                           </span>
                         )}
                       </div>
@@ -391,7 +400,7 @@ export function InventoryView() {
                             className="flex min-h-11 items-center justify-center gap-1 rounded-md bg-slate-900 px-1 text-xs font-medium text-white hover:bg-black disabled:opacity-40"
                           >
                             <ArrowLeftRight size={14} />
-                            Nhập / Xuất kho
+                            {msg('Stock in / out')}
                           </button>
                           <button
                             disabled={isFetching}
@@ -399,11 +408,11 @@ export function InventoryView() {
                               setMessage('');
                               setLevelItem(row);
                             }}
-                            aria-label={`Mức tối thiểu của ${row.sku}`}
+                            aria-label={msg('Minimum for {0}', row.sku)}
                             className="flex items-center justify-center gap-1 rounded-md bg-slate-100 py-2.5 text-xs font-medium hover:bg-black hover:text-white disabled:opacity-40"
                           >
                             <BellRing size={14} />
-                            Mức tối thiểu
+                            {msg('Minimum')}
                           </button>
                         </div>
                       )}
@@ -412,7 +421,7 @@ export function InventoryView() {
                 })}
                 <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs text-slate-600">
                   <span>
-                    {data.totalElements} biến thể · Trang {page + 1}/
+                    {data.totalElements} {msg('variants · Page')} {page + 1}/
                     {Math.max(1, data.totalPages)}
                   </span>
                   <div className="flex gap-2">
@@ -421,14 +430,14 @@ export function InventoryView() {
                       className="rounded border px-3 py-2 disabled:opacity-40"
                       onClick={() => setPage(page - 1)}
                     >
-                      Trước
+                      {msg('Previous')}
                     </button>
                     <button
                       disabled={data.last}
                       className="rounded border px-3 py-2 disabled:opacity-40"
                       onClick={() => setPage(page + 1)}
                     >
-                      Sau
+                      {msg('Next')}
                     </button>
                   </div>
                 </div>

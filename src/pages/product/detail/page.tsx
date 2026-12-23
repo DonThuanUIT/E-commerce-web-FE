@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { useProductDetail } from '../../../features/product/hooks/useProductDetail';
@@ -59,11 +60,13 @@ export const ProductDetailPage: React.FC = () => {
       <StorefrontLayout>
         <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
-            Product Not Found
+            {msg('Product Not Found')}
           </h2>
           <p className="mt-2 text-sm text-neutral-500">
             {error?.message ||
-              'The piece you are looking for does not exist or has been retired from the collection.'}
+              msg(
+                'The piece you are looking for does not exist or has been retired from the collection.',
+              )}
           </p>
           <div className="mt-6 flex items-center gap-3">
             <button
@@ -72,14 +75,14 @@ export const ProductDetailPage: React.FC = () => {
               className="flex items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-neutral-900"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>{msg('Retry')}</span>
             </button>
             <Link
               to="/products"
               className="flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Quay lại danh sách</span>
+              <span>{msg('Back to list')}</span>
             </Link>
           </div>
         </div>
@@ -94,7 +97,7 @@ export const ProductDetailPage: React.FC = () => {
           {/* Breadcrumbs */}
           <nav className="mb-6 flex items-center space-x-2 text-xs text-neutral-500">
             <Link to="/" className="transition-colors hover:text-neutral-900">
-              Home
+              {msg('Home')}
             </Link>
             <span>/</span>
             <Link
@@ -137,45 +140,45 @@ export const ProductDetailPage: React.FC = () => {
             <div className="flex items-center justify-between pb-6">
               <div>
                 <span className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                  Curated Lookbook Recommendations
+                  {msg('Curated Lookbook Recommendations')}
                 </span>
                 <h3 className="text-xl font-bold tracking-tight text-neutral-900">
-                  Complete The Look
+                  {msg('Complete The Look')}
                 </h3>
               </div>
               <button
                 type="button"
                 className="rounded-md border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-800 hover:border-neutral-900"
               >
-                Explore Full Capsule
+                {msg('Explore Full Capsule')}
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[
                 {
-                  title: 'Pleated Tailored Trousers',
+                  title: msg('Pleated Tailored Trousers'),
                   category: 'TROUSERS',
                   price: '450.000 ₫',
                   image:
                     'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=500&q=80',
                 },
                 {
-                  title: 'Classic Oxford Leather Shoes',
+                  title: msg('Classic Oxford Leather Shoes'),
                   category: 'FOOTWEAR',
                   price: '890.000 ₫',
                   image:
                     'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=500&q=80',
                 },
                 {
-                  title: 'Minimalist Leather Briefcase',
+                  title: msg('Minimalist Leather Briefcase'),
                   category: 'ACCESSORIES',
                   price: '650.000 ₫',
                   image:
                     'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=500&q=80',
                 },
                 {
-                  title: 'Bespoke Wool Blazer',
+                  title: msg('Bespoke Wool Blazer'),
                   category: 'OUTERWEAR',
                   price: '1.200.000 ₫',
                   image:
@@ -213,14 +216,15 @@ export const ProductDetailPage: React.FC = () => {
                 </div>
                 <div className="space-y-1">
                   <span className="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
-                    ATELIER AI STYLING CONCIERGE
+                    {msg('ATELIER AI STYLING CONCIERGE')}
                   </span>
                   <h4 className="text-lg font-bold text-neutral-900">
-                    Require sizing advisory or styling direction?
+                    {msg('Require sizing advisory or styling direction?')}
                   </h4>
                   <p className="max-w-xl text-xs text-neutral-600">
-                    Our Atelier AI Concierge analyzes silhouette measurements to
-                    recommend the ideal bespoke fit for your occasion.
+                    {msg(
+                      'Our Atelier AI Concierge analyzes silhouette measurements to recommend the ideal bespoke fit for your occasion.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -228,7 +232,7 @@ export const ProductDetailPage: React.FC = () => {
                 type="button"
                 className="rounded-md bg-neutral-900 px-5 py-3 text-xs font-semibold text-white transition-all hover:bg-neutral-800"
               >
-                Consult AI Concierge
+                {msg('Consult AI Concierge')}
               </button>
             </div>
           </section>

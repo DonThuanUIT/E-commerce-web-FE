@@ -1,18 +1,19 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ProductAdminDetail } from '../types/productAdmin';
 
 /** API status labels; color is supplementary to the visible status text. */
 const productStatuses = {
-  1: { label: 'ACTIVE', className: 'bg-emerald-50 text-emerald-800' },
+  1: { label: msg('ACTIVE'), className: 'bg-emerald-50 text-emerald-800' },
   2: {
-    label: 'DRAFT',
+    label: msg('DRAFT'),
     className: 'bg-surface-container-high text-secondary',
   },
   3: {
-    label: 'ARCHIVED',
+    label: msg('ARCHIVED'),
     className: 'bg-surface-container-high text-secondary',
   },
   4: {
-    label: 'OUT OF STOCK',
+    label: msg('OUT OF STOCK'),
     className: 'bg-error-container text-on-error-container',
   },
 } as const;

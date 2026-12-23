@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../../shared/i18n/languagePicker';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Check, KeyRound, Mail } from 'lucide-react';
@@ -44,10 +46,10 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
       if (e instanceof ApiRequestError && e.code === 'INVALID_RESET_TOKEN')
         setInvalid(true);
       else if (e instanceof ApiRequestError && e.code === 'PASSWORD_UNCHANGED')
-        setError('Hãy chọn mật khẩu khác mật khẩu cũ.');
+        setError(msg('Choose a different password.'));
       else if (e instanceof ApiRequestError && e.status === 429)
-        setError('Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau.');
-      else setError('Chưa thể xử lý yêu cầu. Vui lòng thử lại.');
+        setError(msg('Too many requests. Try again later.'));
+      else setError(msg('Unable to process request. Try again.'));
     } finally {
       setPending(false);
     }
@@ -58,13 +60,16 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
     <main className="flex min-h-screen flex-col bg-white lg:flex-row">
       <EditorialHero />
       <div className="flex w-full flex-1 flex-col px-6 py-5 sm:px-12 sm:py-7 lg:w-1/2">
-        <Link
-          to="/auth/login"
-          className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
-        >
-          <ArrowLeft size={16} />
-          Quay lại đăng nhập
-        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            to="/auth/login"
+            className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
+          >
+            <ArrowLeft size={16} />
+            {msg('Back to sign in')}
+          </Link>
+          <LanguagePicker />
+        </div>
         <section className="m-auto w-full max-w-md py-10">
           <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-stone-100">
             {done ? <Check /> : reset ? <KeyRound /> : <Mail />}
@@ -72,38 +77,39 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
           <h1 className="text-3xl tracking-tight sm:text-4xl">
             {done
               ? reset
-                ? 'Đã đặt lại mật khẩu'
-                : 'Kiểm tra hộp thư'
+                ? msg('Password reset')
+                : msg('Check your inbox')
               : invalid
-                ? 'Cần liên kết mới'
+                ? msg('New link needed')
                 : reset
-                  ? 'Đặt lại mật khẩu'
-                  : 'Quên mật khẩu?'}
+                  ? msg('Reset password')
+                  : msg('Forgot password?')}
           </h1>
           {invalid ? (
             <>
               <p role="alert" className="my-6 text-base leading-7">
-                Liên kết bị thiếu, đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu
-                liên kết mới.
+                {msg('Link missing, expired or already used.')}
               </p>
               <Link className={action} to="/auth/forgot-password">
-                Yêu cầu liên kết mới
+                {msg('Request new link')}
               </Link>
             </>
           ) : done ? (
             <>
               <p role="status" className="my-6 text-sm leading-6">
                 {reset
-                  ? 'Hãy đăng nhập lại bằng mật khẩu mới trên các thiết bị của bạn.'
-                  : 'Nếu có thể đặt lại mật khẩu bằng email này, bạn sẽ nhận được một liên kết. Hãy kiểm tra cả thư rác.'}
+                  ? msg('Sign in again with your new password on your devices.')
+                  : msg(
+                      'If this email can be used to reset your password, you will receive a link. Check spam too.',
+                    )}
               </p>
               {reset ? (
                 <a className={action} href="/auth/login">
-                  Đăng nhập
+                  {msg('Sign in')}
                 </a>
               ) : (
                 <button className={action} onClick={() => setDone(false)}>
-                  Nhập lại email
+                  {msg('Re-enter email')}
                 </button>
               )}
             </>
@@ -111,8 +117,10 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
             <>
               <p className="mt-3 mb-7 text-sm leading-6 text-neutral-600">
                 {reset
-                  ? 'Chọn mật khẩu mới khác với mật khẩu cũ. Sau khi lưu, bạn cần đăng nhập lại trên mọi thiết bị.'
-                  : 'Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu dùng một lần.'}
+                  ? msg(
+                      'Choose a new password different from the previous one.',
+                    )
+                  : msg('Enter your registered email to receive a reset link.')}
               </p>
               <form
                 className="space-y-5"
@@ -124,7 +132,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                     <PasswordFields />
                   ) : (
                     <label className="block text-sm font-medium">
-                      Địa chỉ email
+                      {msg('Email address')}
                       <input
                         type="email"
                         name="email"
@@ -143,10 +151,10 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                   )}
                   <button className={action} type="submit">
                     {pending
-                      ? 'Đang xử lý…'
+                      ? msg('Processing…')
                       : reset
-                        ? 'Lưu mật khẩu mới'
-                        : 'Gửi liên kết'}
+                        ? msg('Save new password')
+                        : msg('Send link')}
                   </button>
                 </fieldset>
               </form>

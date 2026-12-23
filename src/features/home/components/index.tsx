@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -37,7 +38,7 @@ function LogoutNotice() {
       role="status"
       className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-neutral-900 px-5 py-3 text-center text-sm whitespace-nowrap text-white shadow-lg"
     >
-      Đã đăng xuất thành công.
+      {msg('Signed out successfully.')}
     </p>
   ) : null;
 }
@@ -66,21 +67,21 @@ const Home = () => {
       <LogoutNotice />
       <HomePromoBannerCarousel />
 
-      <h1 className="sr-only">Thời trang Atelier</h1>
+      <h1 className="sr-only">{msg('Atelier fashion')}</h1>
       {(categories.length > 0 || categoryError) && (
         <section
-          aria-label="Danh mục"
+          aria-label={msg('Category')}
           className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-10"
         >
           {categoryError && (
             <p role="alert" className="mb-4 text-sm">
-              Chưa tải được danh mục.{' '}
+              {msg('Could not load categories.')}{' '}
               <button
                 type="button"
                 onClick={() => reloadCategories()}
                 className="underline underline-offset-4"
               >
-                Thử lại
+                {msg('Retry')}
               </button>
             </p>
           )}
@@ -127,17 +128,17 @@ const Home = () => {
         <div className="mb-6 flex items-end justify-between border-b border-[#eaeaea] pb-4">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-              Atelier / Bộ sưu tập
+              {msg('Atelier / Collection')}
             </p>
             <h2 className="mt-1 text-2xl font-medium tracking-tight text-black">
-              Sản phẩm mới
+              {msg('New arrivals')}
             </h2>
           </div>
           <Link
             to="/products"
             className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-black uppercase hover:underline"
           >
-            <span>Xem tất cả</span>
+            <span>{msg('View all')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
@@ -158,7 +159,7 @@ const Home = () => {
         ) : isError ? (
           <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
             <p className="text-sm text-rose-800">
-              Không thể kết nối máy chủ để tải danh sách sản phẩm.
+              {msg('Could not connect to the server.')}
             </p>
             <button
               type="button"
@@ -166,12 +167,12 @@ const Home = () => {
               className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Thử lại</span>
+              <span>{msg('Retry')}</span>
             </button>
           </div>
         ) : featuredProducts.length === 0 ? (
           <div className="rounded-md border border-dashed border-[#cfc4c5] bg-white p-10 text-center text-xs text-[#71717a]">
-            Chưa có sản phẩm đang bán trong hệ thống.
+            {msg('No products available here yet.')}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
@@ -191,16 +192,16 @@ const Home = () => {
         />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 to-transparent sm:bg-gradient-to-r sm:from-black/45 sm:to-transparent" />
         <span className="text-xs tracking-[0.22em] uppercase">
-          Atelier Maison
+          {msg('Atelier Maison')}
         </span>
         <h2 className="max-w-xs text-3xl leading-tight tracking-tight sm:max-w-sm sm:text-4xl">
-          Nét tối giản cho từng ngày
+          {msg('Everyday minimalism')}
         </h2>
         <Link
           to="/products"
           className="inline-flex min-h-11 items-center gap-3 border-b text-sm"
         >
-          Khám phá bộ sưu tập <ArrowRight size={16} />
+          {msg('Explore the collection')} <ArrowRight size={16} />
         </Link>
       </section>
 
@@ -209,31 +210,28 @@ const Home = () => {
           <div className="rounded-md border border-[#eaeaea] bg-white p-6">
             <Sparkles className="h-5 w-5 text-black" />
             <h3 className="mt-3 text-sm font-semibold text-black">
-              Chất Liệu Tuyển Chọn
+              {msg('Selected fabrics')}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#71717a]">
-              Vải dệt cao cấp thoáng khí, giữ phom dáng chuẩn xác sau nhiều lần
-              sử dụng.
+              {msg('Breathable fabrics that hold their shape.')}
             </p>
           </div>
           <div className="rounded-md border border-[#eaeaea] bg-white p-6">
             <Truck className="h-5 w-5 text-black" />
             <h3 className="mt-3 text-sm font-semibold text-black">
-              Giao Hàng Nhanh Toàn Quốc
+              {msg('Fast nationwide shipping')}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#71717a]">
-              Đóng gói tiêu chuẩn bảo quản nếp áo, cập nhật hành trình vận đơn
-              minh bạch.
+              {msg('Carefully packed to protect every garment.')}
             </p>
           </div>
           <div className="rounded-md border border-[#eaeaea] bg-white p-6">
             <ShieldCheck className="h-5 w-5 text-black" />
             <h3 className="mt-3 text-sm font-semibold text-black">
-              Hỗ Trợ Đổi Trả 14 Ngày
+              {msg('14-day returns')}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-[#71717a]">
-              Gửi yêu cầu đổi size hoặc hoàn tiền trực tuyến nhanh chóng kèm
-              theo dõi minh bạch.
+              {msg('Request an exchange or refund.')}
             </p>
           </div>
         </div>

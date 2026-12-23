@@ -1,19 +1,26 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { Scale } from 'lucide-react';
 import type { Measurements } from '../services/measurementService';
 
 const tips = {
-  heightCm: 'Bỏ giày, đứng thẳng sát tường. Đo từ sàn đến đỉnh đầu.',
-  weightKg: 'Đặt cân trên nền phẳng. Bỏ giày và đứng yên ở giữa cân.',
-  chest:
-    'Vòng thước qua phần đầy nhất của ngực, giữ thước ngang lưng và thở bình thường.',
-  waist:
-    'Đo quanh phần eo tự nhiên, giữa xương sườn dưới và hông. Thả lỏng bụng.',
-  hip: 'Khép hai chân. Vòng thước qua phần rộng nhất của hông và mông.',
+  heightCm: msg(
+    'Stand straight against a wall without shoes and measure to the top of your head.',
+  ),
+  weightKg: msg(
+    'Place the scale on a flat floor. Remove shoes before weighing.',
+  ),
+  chest: msg(
+    'Measure around the fullest part of your chest, keeping the tape level.',
+  ),
+  waist: msg('Measure your natural waist without tightening the tape.'),
+  hip: msg(
+    'Stand with feet together and measure the fullest part of your hips.',
+  ),
 };
 const bands = [
-  ['chest', 88, 31, 'Ngực'],
-  ['waist', 122, 22, 'Eo'],
-  ['hip', 155, 33, 'Hông'],
+  ['chest', 88, 31, msg('Chest')],
+  ['waist', 122, 22, msg('Waistline')],
+  ['hip', 155, 33, msg('Hips')],
 ] as const;
 
 export function MeasurementGuide({

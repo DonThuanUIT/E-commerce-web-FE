@@ -1,3 +1,4 @@
+import { msg } from '../../../../shared/i18n/language.ts';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
@@ -19,7 +20,7 @@ export const StaffSetPasswordPage: React.FC = () => {
             ATELIER
           </span>
           <span className="font-label-sm text-secondary uppercase block">
-            CORE // SEC-OPS
+            {msg('CORE // SEC-OPS')}
           </span>
         </div>
       </div>
@@ -32,19 +33,19 @@ export const StaffSetPasswordPage: React.FC = () => {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="font-label-sm tracking-widest text-error uppercase mb-1">
-            SECURITY EXCEPTION // TOKEN_MISSING
+            {msg('SECURITY EXCEPTION // TOKEN_MISSING')}
           </div>
           <h2 className="font-headline-sm text-on-surface uppercase">
-            Missing or Invalid Activation Token
+            {msg('Missing or Invalid Activation Token')}
           </h2>
           <p className="font-body-sm text-secondary mt-2.5 leading-relaxed">
-            The security activation token parameter was not found in the URL.
-            Please verify the full activation link in your invitation email or
-            contact your System Administrator to request a new invitation.
+            {msg(
+              'The security activation token parameter was not found in the URL. Please verify the full activation link in your invitation email or contact your System Administrator to request a new invitation.',
+            )}
           </p>
           <div className="mt-6 pt-4 border-t border-[#edeef0] flex items-center justify-center gap-2 font-label-sm text-secondary">
             <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
-            <span>Atelier Cryptographic Verification</span>
+            <span>{msg('Atelier Cryptographic Verification')}</span>
           </div>
         </div>
       )}

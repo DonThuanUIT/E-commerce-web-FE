@@ -1,10 +1,11 @@
+import { msg } from '../../../shared/i18n/language.ts';
 /** Input name, label, unit and inclusive backend limits of each body measurement. */
 export const measurementFields = [
-  ['heightCm', 'Chiều cao', 'cm', 100, 250],
-  ['weightKg', 'Cân nặng', 'kg', 30, 200],
-  ['chest', 'Vòng ngực', 'cm', 50, 150],
-  ['waist', 'Vòng eo', 'cm', 40, 150],
-  ['hip', 'Vòng hông', 'cm', 50, 150],
+  ['heightCm', msg('Height'), 'cm', 100, 250],
+  ['weightKg', msg('Weight'), 'kg', 30, 200],
+  ['chest', msg('Chest'), 'cm', 50, 150],
+  ['waist', msg('Waist'), 'cm', 40, 150],
+  ['hip', msg('Hips'), 'cm', 50, 150],
 ] as const;
 
 /** Name of one body measurement, matching the backend payload. */

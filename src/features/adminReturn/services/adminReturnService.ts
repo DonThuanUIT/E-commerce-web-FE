@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type {
@@ -32,7 +33,7 @@ export const adminReturnService = {
         signal,
       },
     );
-    return unwrap(response, 'Không thể tải danh sách yêu cầu đổi trả.');
+    return unwrap(response, msg('Could not load returns.'));
   },
 
   async getReturn(
@@ -43,7 +44,7 @@ export const adminReturnService = {
       `${BASE_URL}/${encodeURIComponent(returnId)}`,
       { signal },
     );
-    return unwrap(response, 'Không thể tải chi tiết yêu cầu đổi trả.');
+    return unwrap(response, msg('Could not load return details.'));
   },
 
   async process({
@@ -55,6 +56,6 @@ export const adminReturnService = {
       `${BASE_URL}/${encodeURIComponent(returnId)}/${action}`,
       body,
     );
-    return unwrap(response, 'Không thể cập nhật yêu cầu đổi trả.');
+    return unwrap(response, msg('Could not update return.'));
   },
 };

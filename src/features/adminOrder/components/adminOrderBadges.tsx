@@ -1,3 +1,4 @@
+import { statusLabel } from '../../../shared/i18n/labels.ts';
 import React from 'react';
 import {
   getOrderStatusBadgeClass,
@@ -12,7 +13,7 @@ interface StatusBadgeProps {
 
 export const OrderStatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   const code = status?.code || 'UNKNOWN';
-  const label = status?.name || code;
+  const label = statusLabel(status);
 
   return (
     <span
@@ -32,7 +33,7 @@ export const PaymentStatusBadge: React.FC<PaymentBadgeProps> = ({
   paymentStatus,
 }) => {
   const code = paymentStatus?.code || 'UNKNOWN';
-  const label = paymentStatus?.name || code;
+  const label = statusLabel(paymentStatus);
 
   return (
     <span

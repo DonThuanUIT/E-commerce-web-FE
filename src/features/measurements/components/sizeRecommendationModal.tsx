@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowRight, Check, CheckCircle2, Ruler, X } from 'lucide-react';
@@ -120,19 +121,19 @@ export function SizeRecommendationModal({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-center gap-1.5 text-xs font-medium text-neutral-600">
-              <Ruler aria-hidden size={14} /> Gợi ý chọn size
+              <Ruler aria-hidden size={14} /> {msg('Size guide')}
             </p>
             <h2
               id="size-recommendation-title"
               className="mt-1 text-xl font-semibold tracking-tight"
             >
-              Tìm size vừa với bạn
+              {msg('Find your fit')}
             </h2>
             <p className="mt-1 break-words text-neutral-600">{productName}</p>
           </div>
           <button
             type="button"
-            aria-label="Đóng"
+            aria-label={msg('Close')}
             onClick={onClose}
             className="-mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-600 hover:bg-neutral-100"
           >
@@ -142,7 +143,7 @@ export function SizeRecommendationModal({
 
         {measurements.isLoading ? (
           <p role="status" className="py-10 text-center text-neutral-600">
-            Đang tải số đo của bạn…
+            {msg('Loading your measurements…')}
           </p>
         ) : (
           <form
@@ -155,14 +156,14 @@ export function SizeRecommendationModal({
           >
             {measurements.isError && (
               <p role="alert" className="mb-4 text-amber-800">
-                Không tải được số đo đã lưu. Bạn vẫn có thể nhập số đo bên dưới.
+                {msg('Could not load saved measurements. Enter them manually.')}
               </p>
             )}
             <fieldset
               disabled={custom.isPending}
               className="grid min-w-0 grid-cols-2 gap-3"
             >
-              <legend className="sr-only">Số đo cơ thể</legend>
+              <legend className="sr-only">{msg('Body measurements')}</legend>
               {measurementFields.map(([key, label, unit, min, max]) => (
                 <label
                   key={key}
@@ -172,7 +173,7 @@ export function SizeRecommendationModal({
                   {key === 'hip' && (
                     <span className="font-normal text-neutral-600">
                       {' '}
-                      (không bắt buộc)
+                      {msg('(optional)')}
                     </span>
                   )}
                   <span className="mt-1.5 flex items-center rounded-md bg-neutral-100 pr-3 focus-within:ring-2 focus-within:ring-neutral-900">
@@ -198,7 +199,7 @@ export function SizeRecommendationModal({
               disabled={calculating}
               className="mt-5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-black px-6 font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
             >
-              {calculating ? 'Đang tính…' : 'Xem size phù hợp'}
+              {calculating ? msg('Calculating…') : msg('Find my size')}
               {!calculating && <ArrowRight aria-hidden size={16} />}
             </button>
           </form>
@@ -223,9 +224,9 @@ export function SizeRecommendationModal({
         <p className="mt-5 text-xs text-neutral-600">
           {signedIn ? (
             <>
-              Số đo nhập ở đây không được lưu.{' '}
+              {msg('These measurements will not be saved.')}{' '}
               <Link to="/account/measurements" className="underline">
-                Cập nhật số đo trong tài khoản
+                {msg('Update account measurements')}
               </Link>
             </>
           ) : (
@@ -234,9 +235,9 @@ export function SizeRecommendationModal({
                 to={`/auth/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
                 className="underline"
               >
-                Đăng nhập
+                {msg('Sign in')}
               </Link>{' '}
-              để dùng số đo đã lưu trong tài khoản.
+              {msg('to use your saved measurements.')}
             </>
           )}
         </p>
@@ -272,7 +273,7 @@ function RecommendationCard({
     <section className="mt-5 rounded-lg bg-emerald-50 p-4 text-emerald-950">
       <h3 className="flex items-center gap-2 text-base font-semibold">
         <CheckCircle2 aria-hidden size={18} className="text-emerald-700" />
-        Size gợi ý: {result.recommendedSize}
+        {msg('Recommended size:')} {result.recommendedSize}
       </h3>
       <p className="mt-2">
         {result.fitSummary}. {result.advice}
@@ -289,7 +290,7 @@ function RecommendationCard({
       )}
       {productSize === undefined ? (
         <p className="mt-3 font-medium">
-          Sản phẩm này hiện không bán size {result.recommendedSize}.
+          {msg('This size is currently unavailable.')} {result.recommendedSize}.
         </p>
       ) : isSizeInStock(productSize) ? (
         <button
@@ -297,11 +298,11 @@ function RecommendationCard({
           onClick={() => onApply(productSize)}
           className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-black px-5 font-semibold text-white hover:bg-neutral-800"
         >
-          Chọn size {productSize} <Check aria-hidden size={16} />
+          {msg('Select size')} {productSize} <Check aria-hidden size={16} />
         </button>
       ) : (
         <p className="mt-3 font-medium">
-          Size {productSize} của màu đang chọn đã hết hàng.
+          {msg('Size')} {productSize} {msg('is sold out in this color.')}
         </p>
       )}
     </section>

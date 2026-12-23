@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { X, UserPlus, AlertCircle, Loader2 } from 'lucide-react';
 import type { CreateStaffCommand, StaffRole } from '../types/staffType';
@@ -29,16 +30,16 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
     setError(null);
 
     if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address');
+      setError(msg('Please enter a valid email address'));
       return;
     }
     if (!fullName.trim()) {
-      setError('Full name is required');
+      setError(msg('Full name is required'));
       return;
     }
     const selectedRole = roleId || roles[0]?.id;
     if (!selectedRole) {
-      setError('Please select a staff role');
+      setError(msg('Please select a staff role'));
       return;
     }
 
@@ -55,7 +56,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
       setError(
         err instanceof Error
           ? err.message
-          : 'An error occurred while creating operator',
+          : msg('An error occurred while creating operator'),
       );
     }
   };
@@ -70,10 +71,12 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-gray-900 uppercase">
-                Add New Staff Member
+                {msg('Add New Staff Member')}
               </h2>
               <p className="text-xs text-gray-500">
-                System will dispatch an invitation email with activation link
+                {msg(
+                  'System will dispatch an invitation email with activation link',
+                )}
               </p>
             </div>
           </div>
@@ -96,21 +99,21 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
-              Full Name <span className="text-rose-500">*</span>
+              {msg('Full Name')} <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Marc Jacobs"
+              placeholder={msg('e.g. Marc Jacobs')}
               className="w-full rounded-lg bg-gray-50 border border-gray-200 px-3 py-2 text-xs text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:border-black"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
-              Corporate Email <span className="text-rose-500">*</span>
+              {msg('Corporate Email')} <span className="text-rose-500">*</span>
             </label>
             <input
               type="email"
@@ -124,7 +127,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1">
-              System Role <span className="text-rose-500">*</span>
+              {msg('System Role')} <span className="text-rose-500">*</span>
             </label>
             <select
               value={roleId || roles[0]?.id || ''}
@@ -146,7 +149,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
               disabled={isLoading}
               className="px-4 py-2 text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors cursor-pointer"
             >
-              Cancel
+              {msg('Cancel')}
             </button>
             <button
               type="submit"
@@ -154,7 +157,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg bg-black px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase hover:bg-neutral-800 transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
             >
               {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              Create & Send Invite
+              {msg('Create & Send Invite')}
             </button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type {
@@ -28,7 +29,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to load staff list',
+      response.data?.error?.message || msg('Failed to load staff list'),
     );
   },
 
@@ -42,7 +43,9 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Staff member not found');
+    throw new Error(
+      response.data?.error?.message || msg('Staff member not found'),
+    );
   },
 
   /**
@@ -54,7 +57,9 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Failed to load roles');
+    throw new Error(
+      response.data?.error?.message || msg('Failed to load roles'),
+    );
   },
 
   /**
@@ -68,7 +73,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to load staff statistics',
+      response.data?.error?.message || msg('Failed to load staff statistics'),
     );
   },
 
@@ -84,7 +89,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to create new staff member',
+      response.data?.error?.message || msg('Failed to create new staff member'),
     );
   },
 
@@ -99,7 +104,7 @@ export const staffService = {
       return;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to resend activation email',
+      response.data?.error?.message || msg('Failed to resend activation email'),
     );
   },
 
@@ -114,7 +119,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to lock staff account',
+      response.data?.error?.message || msg('Failed to lock staff account'),
     );
   },
 
@@ -129,7 +134,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to unlock staff account',
+      response.data?.error?.message || msg('Failed to unlock staff account'),
     );
   },
 
@@ -148,7 +153,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to change staff role',
+      response.data?.error?.message || msg('Failed to change staff role'),
     );
   },
 
@@ -163,6 +168,8 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Password setup failed');
+    throw new Error(
+      response.data?.error?.message || msg('Password setup failed'),
+    );
   },
 };

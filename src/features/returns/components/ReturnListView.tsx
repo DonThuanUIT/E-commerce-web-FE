@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle2, Eye, Plus, RefreshCw, RotateCcw, X } from 'lucide-react';
@@ -26,9 +27,9 @@ interface ReturnLocationState {
 }
 
 const TYPE_TABS = [
-  { code: 'ALL', label: 'Tất cả' },
-  { code: 'REFUND', label: 'Hoàn tiền' },
-  { code: 'EXCHANGE', label: 'Đổi hàng' },
+  { code: 'ALL', label: msg('All') },
+  { code: 'REFUND', label: msg('Refund') },
+  { code: 'EXCHANGE', label: msg('Exchange') },
 ];
 
 /**
@@ -68,14 +69,13 @@ export const ReturnListView: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eaeaea] pb-5">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            HỖ TRỢ SAU BÁN HÀNG • US-24
+            {msg('AFTER-SALES SUPPORT')}
           </p>
           <h1 className="mt-1 text-2xl font-medium tracking-tight text-black">
-            Đổi Trả &amp; Hoàn Tiền
+            {msg('Returns & refunds')}
           </h1>
           <p className="mt-1 text-xs text-[#71717a]">
-            Theo dõi trạng thái xử lý đổi size, đổi mẫu hoặc hoàn tiền cho các
-            đơn hàng đã giao.
+            {msg('Track exchanges, returns and refunds.')}
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export const ReturnListView: React.FC = () => {
           className="inline-flex h-10 items-center gap-2 rounded-md bg-black px-5 text-xs font-medium tracking-[0.06em] text-white uppercase transition hover:bg-[#222222]"
         >
           <Plus className="h-3.5 w-3.5" />
-          Tạo yêu cầu đổi trả
+          {msg('New return request')}
         </Link>
       </div>
 
@@ -95,8 +95,7 @@ export const ReturnListView: React.FC = () => {
           <div>
             <p className="font-semibold">{routeState.createdMessage}</p>
             <p className="mt-1 text-[11px] text-emerald-800">
-              Bộ phận chăm sóc khách hàng sẽ phản hồi qua trạng thái yêu cầu bên
-              dưới.
+              {msg('Check the status below for updates.')}
             </p>
           </div>
         </div>
@@ -141,7 +140,7 @@ export const ReturnListView: React.FC = () => {
           <p className="text-sm font-medium text-rose-700">
             {error instanceof Error
               ? error.message
-              : 'Không thể tải danh sách yêu cầu đổi trả.'}
+              : msg('Could not load returns.')}
           </p>
           <button
             type="button"
@@ -149,7 +148,7 @@ export const ReturnListView: React.FC = () => {
             className="mt-4 inline-flex items-center gap-2 rounded-md border border-black bg-white px-4 py-2 text-xs font-medium text-black hover:bg-[#fafafa]"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Thử lại
+            {msg('Retry')}
           </button>
         </div>
       )}
@@ -160,25 +159,27 @@ export const ReturnListView: React.FC = () => {
           <RotateCcw className="mx-auto h-9 w-9 text-[#a1a1aa]" />
           <p className="mt-4 text-sm font-medium text-black">
             {requests.length === 0
-              ? 'Bạn chưa có yêu cầu đổi trả nào'
-              : 'Không có yêu cầu nào khớp bộ lọc đã chọn'}
+              ? msg('No returns yet')
+              : msg('No matching requests.')}
           </p>
           <p className="mt-1 text-xs text-[#71717a]">
-            Nếu sản phẩm chưa vừa ý hoặc có lỗi, bạn có thể gửi yêu cầu trong
-            vòng {returnWindowDays} ngày kể từ khi nhận hàng.
+            {msg(
+              'If dissatisfied or the item is defective, submit a request within',
+            )}{' '}
+            {returnWindowDays} {msg('days of delivery.')}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               to="/account/returns/new"
               className="inline-flex h-10 items-center rounded-md bg-black px-5 text-xs font-medium tracking-[0.06em] text-white uppercase hover:bg-[#222222]"
             >
-              Gửi yêu cầu đổi trả
+              {msg('Submit return')}
             </Link>
             <Link
               to="/account/orders"
               className="inline-flex h-10 items-center rounded-md border border-[#eaeaea] bg-white px-5 text-xs font-medium text-black hover:border-black"
             >
-              Xem đơn hàng
+              {msg('View orders')}
             </Link>
           </div>
         </div>
@@ -199,7 +200,7 @@ export const ReturnListView: React.FC = () => {
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2 py-0.5 text-[11px] font-semibold text-black uppercase">
-                      {isExchange ? 'Đổi hàng' : 'Hoàn tiền'}
+                      {isExchange ? msg('Exchange') : msg('Refund')}
                     </span>
                     <span
                       className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${statusMeta.badgeClass}`}
@@ -212,7 +213,7 @@ export const ReturnListView: React.FC = () => {
                   </div>
 
                   <p className="text-sm font-medium text-black">
-                    Đơn hàng:{' '}
+                    {msg('Order:')}{' '}
                     <Link
                       to={`/account/orders/${item.orderId}`}
                       className="underline underline-offset-4 hover:text-[#52525b]"
@@ -222,12 +223,12 @@ export const ReturnListView: React.FC = () => {
                   </p>
 
                   <p className="text-xs text-[#52525b]">
-                    Lý do:{' '}
+                    {msg('Reason:')}{' '}
                     <span className="font-medium text-black">
                       {RETURN_REASON_LABELS[item.reasonCategory] ||
                         item.reasonCategory}
                     </span>{' '}
-                    • {item.totalItems} sản phẩm
+                    • {item.totalItems} {msg('products')}
                   </p>
                 </div>
 
@@ -236,7 +237,7 @@ export const ReturnListView: React.FC = () => {
                     {item.refundAmount > 0 ? (
                       <>
                         <p className="text-[11px] text-[#71717a]">
-                          Hoàn dự kiến
+                          {msg('Estimated refund')}
                         </p>
                         <p className="text-sm font-semibold text-emerald-700">
                           {formatVND(item.refundAmount)}
@@ -245,7 +246,7 @@ export const ReturnListView: React.FC = () => {
                     ) : item.surchargeAmount > 0 ? (
                       <>
                         <p className="text-[11px] text-[#71717a]">
-                          Phụ thu COD đổi hàng
+                          {msg('Exchange surcharge on delivery')}
                         </p>
                         <p className="text-sm font-semibold text-black">
                           {formatVND(item.surchargeAmount)}
@@ -253,9 +254,11 @@ export const ReturnListView: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <p className="text-[11px] text-[#71717a]">Giá trị</p>
+                        <p className="text-[11px] text-[#71717a]">
+                          {msg('Value')}
+                        </p>
                         <p className="text-xs font-medium text-black">
-                          {isExchange ? 'Đổi ngang giá' : formatVND(0)}
+                          {isExchange ? msg('Even exchange') : formatVND(0)}
                         </p>
                       </>
                     )}
@@ -267,7 +270,7 @@ export const ReturnListView: React.FC = () => {
                     className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3.5 text-xs font-medium text-black transition hover:border-black"
                   >
                     <Eye className="h-3.5 w-3.5" />
-                    Xem chi tiết
+                    {msg('View details')}
                   </button>
                 </div>
               </div>
@@ -287,16 +290,18 @@ export const ReturnListView: React.FC = () => {
             <div className="flex items-start justify-between gap-4 border-b border-[#eaeaea] pb-4">
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                  CHI TIẾT YÊU CẦU ĐỔI TRẢ
+                  {msg('RETURN DETAILS')}
                 </p>
                 <h2 className="mt-1 text-lg font-medium text-black">
-                  {detail ? `Đơn ${detail.orderCode}` : 'Đang tải...'}
+                  {detail
+                    ? msg('Order {0}', detail.orderCode)
+                    : msg('Loading...')}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedReturnId(null)}
-                aria-label="Đóng chi tiết"
+                aria-label={msg('Close details')}
                 className="rounded p-1 text-[#71717a] hover:bg-[#fafafa] hover:text-black"
               >
                 <X className="h-5 w-5" />
@@ -314,7 +319,7 @@ export const ReturnListView: React.FC = () => {
               <div className="mt-4 rounded border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
                 {detailErrorObj instanceof Error
                   ? detailErrorObj.message
-                  : 'Không thể tải chi tiết yêu cầu.'}
+                  : msg('Could not load request.')}
               </div>
             )}
 
@@ -324,7 +329,7 @@ export const ReturnListView: React.FC = () => {
                 <div className="grid gap-4 rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 sm:grid-cols-2">
                   <div className="space-y-1.5 text-xs">
                     <p className="text-[#71717a]">
-                      Trạng thái:{' '}
+                      {msg('Status:')}{' '}
                       <span
                         className={`ml-1 inline-block rounded-full border px-2 py-0.5 text-[11px] font-medium ${
                           getReturnStatusMeta(detail.status).badgeClass
@@ -334,22 +339,22 @@ export const ReturnListView: React.FC = () => {
                       </span>
                     </p>
                     <p className="text-[#71717a]">
-                      Hình thức:{' '}
+                      {msg('Method:')}{' '}
                       <span className="font-medium text-black">
                         {detail.type.toUpperCase() === 'EXCHANGE'
-                          ? 'Đổi sản phẩm khác'
-                          : 'Trả hàng & hoàn tiền'}
+                          ? msg('Exchange item')
+                          : msg('Return & refund')}
                       </span>
                     </p>
                     <p className="text-[#71717a]">
-                      Lý do:{' '}
+                      {msg('Reason:')}{' '}
                       <span className="font-medium text-black">
                         {RETURN_REASON_LABELS[detail.reasonCategory] ||
                           detail.reasonCategory}
                       </span>
                     </p>
                     <p className="text-[#71717a]">
-                      Ngày gửi:{' '}
+                      {msg('Submitted:')}{' '}
                       <span className="text-black">
                         {formatDateTime(detail.createdAt)}
                       </span>
@@ -358,14 +363,14 @@ export const ReturnListView: React.FC = () => {
 
                   <div className="space-y-1.5 text-xs">
                     <p className="text-[#71717a]">
-                      Số tiền hoàn:{' '}
+                      {msg('Refund:')}{' '}
                       <span className="font-semibold text-emerald-700">
                         {formatVND(detail.refundAmount)}
                       </span>
                     </p>
                     {detail.surchargeAmount > 0 && (
                       <p className="text-[#71717a]">
-                        Phụ thu đổi hàng:{' '}
+                        {msg('Exchange surcharge:')}{' '}
                         <span className="font-semibold text-black">
                           {formatVND(detail.surchargeAmount)}
                         </span>
@@ -373,7 +378,7 @@ export const ReturnListView: React.FC = () => {
                     )}
                     {detail.refundMethod && (
                       <p className="text-[#71717a]">
-                        Phương thức:{' '}
+                        {msg('Method:')}{' '}
                         <span className="font-medium text-black">
                           {RETURN_REFUND_METHOD_LABELS[detail.refundMethod] ||
                             detail.refundMethod}
@@ -382,7 +387,7 @@ export const ReturnListView: React.FC = () => {
                     )}
                     {detail.refundStatus && (
                       <p className="text-[#71717a]">
-                        Trạng thái thanh toán:{' '}
+                        {msg('Payment status:')}{' '}
                         <span className="font-medium text-black">
                           {RETURN_REFUND_STATUS_LABELS[detail.refundStatus] ||
                             detail.refundStatus}
@@ -396,13 +401,13 @@ export const ReturnListView: React.FC = () => {
                 {detail.bankName && (
                   <div className="rounded-md border border-[#eaeaea] p-4 text-xs">
                     <p className="font-semibold tracking-[0.06em] text-[#71717a] uppercase">
-                      Thông tin tài khoản nhận hoàn tiền
+                      {msg('Refund account details')}
                     </p>
                     <p className="mt-2 font-medium text-black">
                       {detail.bankName} — {detail.bankAccountNumber}
                     </p>
                     <p className="mt-0.5 text-[#52525b]">
-                      Chủ tài khoản: {detail.bankAccountHolder}
+                      {msg('Account holder:')} {detail.bankAccountHolder}
                     </p>
                   </div>
                 )}
@@ -413,7 +418,7 @@ export const ReturnListView: React.FC = () => {
                     {detail.customerNote && (
                       <div className="rounded-md border border-[#eaeaea] p-3.5 text-xs">
                         <p className="font-semibold text-black">
-                          Ghi chú của bạn
+                          {msg('Your notes')}
                         </p>
                         <p className="mt-1 whitespace-pre-line text-[#52525b]">
                           {detail.customerNote}
@@ -423,7 +428,7 @@ export const ReturnListView: React.FC = () => {
                     {detail.staffNote && (
                       <div className="rounded-md border border-blue-200 bg-blue-50/70 p-3.5 text-xs">
                         <p className="font-semibold text-blue-900">
-                          Phản hồi từ cửa hàng
+                          {msg('Store response')}
                         </p>
                         <p className="mt-1 whitespace-pre-line text-blue-800">
                           {detail.staffNote}
@@ -436,7 +441,7 @@ export const ReturnListView: React.FC = () => {
                 {/* Return Items */}
                 <div>
                   <h3 className="mb-3 text-xs font-semibold tracking-[0.06em] text-[#71717a] uppercase">
-                    Sản phẩm trong yêu cầu
+                    {msg('Requested items')}
                   </h3>
                   <div className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea]">
                     {detail.items.map((item) => (
@@ -458,12 +463,12 @@ export const ReturnListView: React.FC = () => {
                                 : ''}
                             </p>
                             <p className="mt-1 text-xs text-[#52525b]">
-                              Tình trạng:{' '}
+                              {msg('Condition:')}{' '}
                               <span className="font-medium text-black">
                                 {RETURN_CONDITION_LABELS[item.itemCondition] ||
                                   item.itemCondition}
                               </span>{' '}
-                              • SL: {item.quantity} ×{' '}
+                              {msg('• Qty:')} {item.quantity} ×{' '}
                               {formatVND(item.unitPrice)}
                             </p>
                           </div>
@@ -474,7 +479,7 @@ export const ReturnListView: React.FC = () => {
 
                         {item.exchangeVariantId && (
                           <div className="rounded border border-blue-200 bg-blue-50/60 px-3 py-2 text-xs text-blue-950">
-                            Đổi sang biến thể:{' '}
+                            {msg('Replacement:')}{' '}
                             <span className="font-semibold">
                               {item.exchangeVariantSku ||
                                 item.exchangeVariantId}
@@ -483,7 +488,10 @@ export const ReturnListView: React.FC = () => {
                               ? ` (${item.exchangeVariantAttributesSummary})`
                               : ''}
                             {typeof item.exchangeUnitPrice === 'number'
-                              ? ` — Giá mới: ${formatVND(item.exchangeUnitPrice)}`
+                              ? msg(
+                                  ' — New price: {0}',
+                                  formatVND(item.exchangeUnitPrice),
+                                )
                               : ''}
                           </div>
                         )}
@@ -496,7 +504,8 @@ export const ReturnListView: React.FC = () => {
                 {detail.imageUrls.length > 0 && (
                   <div>
                     <h3 className="mb-3 text-xs font-semibold tracking-[0.06em] text-[#71717a] uppercase">
-                      Ảnh bằng chứng đã gửi ({detail.imageUrls.length})
+                      {msg('Submitted photos (')}
+                      {detail.imageUrls.length})
                     </h3>
                     <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
                       {detail.imageUrls
@@ -514,7 +523,7 @@ export const ReturnListView: React.FC = () => {
                           >
                             <img
                               src={url}
-                              alt={`Ảnh bằng chứng ${idx + 1}`}
+                              alt={msg('Evidence photo {0}', idx + 1)}
                               className="aspect-square w-full object-cover transition group-hover:scale-105"
                             />
                           </a>

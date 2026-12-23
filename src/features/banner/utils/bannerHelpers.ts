@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import type {
   AdminBannerQueryParams,
   BannerDisplayStatus,
@@ -95,48 +96,45 @@ export function validateBannerForm(values: BannerFormValues): BannerFormErrors {
 
   const title = values.title.trim();
   if (!title) {
-    errors.title = 'Tiêu đề banner không được để trống.';
+    errors.title = msg('Enter a banner title.');
   } else if (title.length > 150) {
-    errors.title = 'Tiêu đề banner tối đa 150 ký tự.';
+    errors.title = msg('Title cannot exceed 150 characters.');
   }
 
   if (values.subtitle.trim().length > 300) {
-    errors.subtitle = 'Mô tả phụ tối đa 300 ký tự.';
+    errors.subtitle = msg('Subtitle cannot exceed 300 characters.');
   }
 
   if (values.ctaLabel.trim().length > 60) {
-    errors.ctaLabel = 'Nhãn nút CTA tối đa 60 ký tự.';
+    errors.ctaLabel = msg('Button label cannot exceed 60 characters.');
   }
 
   if (!isSafeBannerImageUrl(values.imageUrl, true)) {
-    errors.imageUrl =
-      'Đường dẫn ảnh phải bắt đầu bằng /, http:// hoặc https:// (không chứa khoảng trắng).';
+    errors.imageUrl = msg('Use a valid relative or HTTP image URL.');
   }
 
   if (
     values.mobileImageUrl.trim() &&
     !isSafeBannerImageUrl(values.mobileImageUrl, false)
   ) {
-    errors.mobileImageUrl =
-      'Ảnh mobile phải là đường dẫn /..., http:// hoặc https://.';
+    errors.mobileImageUrl = msg('Use a valid mobile image URL.');
   }
 
   if (!isSafeBannerLinkUrl(values.linkUrl)) {
-    errors.linkUrl =
-      'Liên kết điều hướng phải là đường dẫn nội bộ (/...) hoặc URL http(s) hợp lệ.';
+    errors.linkUrl = msg('Use a valid destination URL.');
   }
 
   const order = Number(values.displayOrder);
   if (!Number.isInteger(order) || order < 0) {
-    errors.displayOrder = 'Thứ tự hiển thị phải là số nguyên từ 0 trở lên.';
+    errors.displayOrder = msg('Enter a nonnegative integer.');
   }
 
   const startMs = Date.parse(values.startsAtLocal);
   const endMs = Date.parse(values.endsAtLocal);
   if (Number.isNaN(startMs) || Number.isNaN(endMs)) {
-    errors.schedule = 'Vui lòng chọn đầy đủ thời gian bắt đầu và kết thúc.';
+    errors.schedule = msg('Set start and end times.');
   } else if (endMs <= startMs) {
-    errors.schedule = 'Thời gian kết thúc phải sau thời gian bắt đầu.';
+    errors.schedule = msg('End time must follow start time.');
   }
 
   return errors;
@@ -166,7 +164,7 @@ export function formatBannerDateTime(iso?: string | null): string {
   if (!iso) return '--';
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
-  return dt.toLocaleString('vi-VN', {
+  return dt.toLocaleString(uiLocale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -182,22 +180,22 @@ export function getBannerDisplayStatusMeta(status: BannerDisplayStatus): {
   switch (status) {
     case 'ACTIVE':
       return {
-        label: 'Đang hiển thị',
+        label: msg('Visible'),
         badgeClass: 'border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]',
       };
     case 'SCHEDULED':
       return {
-        label: 'Đã lên lịch',
+        label: msg('Scheduled'),
         badgeClass: 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]',
       };
     case 'EXPIRED':
       return {
-        label: 'Hết hạn',
+        label: msg('Expired'),
         badgeClass: 'border-[#fde68a] bg-[#fffbeb] text-[#b45309]',
       };
     case 'DISABLED':
       return {
-        label: 'Đã tắt',
+        label: msg('Disabled'),
         badgeClass: 'border-[#fecdd3] bg-[#fff1f2] text-[#be123c]',
       };
   }

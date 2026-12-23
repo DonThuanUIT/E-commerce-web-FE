@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Maximize2, X, Sparkles } from 'lucide-react';
 import type { ProductImageDetail } from '../types/product';
@@ -45,7 +46,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       <div className="flex aspect-3/4 w-full flex-col items-center justify-center rounded-2xl border border-neutral-200 bg-neutral-50 text-neutral-400">
         <Sparkles className="h-8 w-8 text-neutral-300" />
         <span className="mt-2 text-xs font-medium tracking-wider uppercase">
-          No images available for this piece
+          {msg('No images available for this piece')}
         </span>
       </div>
     );
@@ -76,7 +77,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       {/* 1. Header Information & Fullscreen Trigger */}
       <div className="flex items-center justify-between text-xs tracking-wider text-neutral-500 uppercase">
         <span className="font-semibold text-neutral-800">
-          Atelier Artisanal Archive • Milan Edition
+          {msg('Atelier Artisanal Archive • Milan Edition')}
         </span>
         <button
           type="button"
@@ -84,7 +85,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           className="flex cursor-pointer items-center gap-1.5 font-medium transition-colors hover:text-neutral-900"
         >
           <Maximize2 className="h-3.5 w-3.5" />
-          <span>Phóng to toàn cảnh</span>
+          <span>{msg('Zoom image')}</span>
         </button>
       </div>
 
@@ -92,7 +93,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       <div className="group relative aspect-3/4 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 shadow-sm">
         <img
           src={activeImage}
-          alt={`${productName} - Góc chụp chi tiết`}
+          alt={msg('{0} - Detail', productName)}
           onError={(e) => handleImageError(e, activeIndex)}
           className="h-full w-full object-cover object-center transition-all duration-700 ease-out group-hover:scale-105"
         />
@@ -100,12 +101,12 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
         {/* Editorial Caption Tag */}
         <div className="absolute top-4 left-4 rounded-full bg-white/90 px-3.5 py-1 text-xs font-semibold tracking-wide text-neutral-800 shadow-xs backdrop-blur-md">
           {activeIndex === 0
-            ? 'Fig. 01 — Góc chụp toàn thân (Full Silhouette)'
+            ? msg('01 — Full view')
             : activeIndex === 1
-              ? 'Fig. 02 — Cận cảnh chi tiết dệt (Weave & Texture)'
+              ? msg('02 — Fabric detail')
               : activeIndex === 2
-                ? 'Fig. 03 — Góc nghiêng & Độ rủ (Motion & Drape)'
-                : `Fig. 0${activeIndex + 1} — Chi tiết thiết kế`}
+                ? msg('03 — Side view & drape')
+                : msg('0{0} — Design detail', activeIndex + 1)}
         </div>
 
         {/* Quick Zoom Hint on Hover */}
@@ -115,14 +116,15 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
           className="absolute right-4 bottom-4 flex cursor-pointer items-center gap-1.5 rounded-full bg-neutral-900/80 px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-md backdrop-blur-xs transition-opacity duration-300 group-hover:opacity-100 hover:bg-neutral-900"
         >
           <Maximize2 className="h-3.5 w-3.5" />
-          <span>Xem chi tiết</span>
+          <span>{msg('View details')}</span>
         </button>
       </div>
 
       {/* 3. Thumbnails Strip (Hàng ảnh thu nhỏ bên dưới) */}
       <div className="space-y-1.5">
         <div className="text-[11px] font-medium tracking-wider text-neutral-400 uppercase">
-          Chọn góc nhìn ({sortedImages.length} hình ảnh):
+          {msg('Select view (')}
+          {sortedImages.length} {msg('images):')}
         </div>
         <div className="flex gap-3 overflow-x-auto pb-1.5">
           {sortedImages.map((img, idx) => {
@@ -141,13 +143,13 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               >
                 <img
                   src={img.imageUrl}
-                  alt={`${productName} - Thu nhỏ ${idx + 1}`}
+                  alt={msg('{0} - Thumbnail {1}', productName, idx + 1)}
                   onError={(e) => handleImageError(e, idx)}
                   className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-110"
                 />
                 {isSelected && (
                   <span className="absolute inset-x-0 bottom-0 bg-neutral-900/75 py-0.5 text-center text-[9px] font-medium text-white">
-                    Đang xem
+                    {msg('Viewing')}
                   </span>
                 )}
               </button>
@@ -160,15 +162,14 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50/80 p-4">
         <div className="space-y-1">
           <h4 className="text-sm font-semibold tracking-wide text-neutral-900">
-            Bespoke Handcrafted Weave & Finishing
+            {msg('Bespoke Handcrafted Weave & Finishing')}
           </h4>
           <p className="text-xs text-neutral-600">
-            Mỗi sợi vải được dệt với độ đàn hồi 4 chiều thoáng khí, giữ phom
-            dáng chuẩn mực theo thời gian.
+            {msg('Carefully woven for stretch and comfort.')}
           </p>
         </div>
         <span className="text-xs font-semibold text-neutral-900 underline underline-offset-4">
-          Tiêu chuẩn dệt may
+          {msg('Textile standards')}
         </span>
       </div>
 
@@ -188,7 +189,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               className="absolute top-4 right-4 z-10 flex cursor-pointer items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-white/30"
             >
               <X className="h-4 w-4" />
-              <span>Đóng (ESC)</span>
+              <span>{msg('Close (Esc)')}</span>
             </button>
 
             <img
@@ -200,7 +201,9 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             <div className="mt-3 flex items-center gap-2 text-xs text-neutral-400">
               <span>{productName}</span>
               <span>•</span>
-              <span>Góc nhìn số {activeIndex + 1}</span>
+              <span>
+                {msg('View number')} {activeIndex + 1}
+              </span>
             </div>
           </div>
         </div>

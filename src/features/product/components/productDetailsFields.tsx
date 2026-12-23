@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
 import { ProductFormField, productInputClassName } from './productFormField';
 import { ProductCategoryFields } from './productCategoryFields';
@@ -23,18 +24,18 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-1 font-label text-xs uppercase tracking-[0.06em] text-secondary">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span>Docket ref.</span>
+          <span>{msg('Docket ref.')}</span>
           <span className="max-w-full break-all rounded-sm bg-surface-container px-2 py-1 text-on-surface">
-            {form.savedProduct?.id || 'New product'}
+            {form.savedProduct?.id || msg('New product')}
           </span>
         </div>
         <h2 id="product-details-heading" className="font-normal">
-          Primary configuration
+          {msg('Primary configuration')}
         </h2>
       </div>
       <ProductFormField
         id="product-name"
-        label="Product identification title"
+        label={msg('Product identification title')}
         required
         error={errors.name}
       >
@@ -55,7 +56,7 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <ProductFormField
           id="product-slug"
-          label="Product slug"
+          label={msg('Product slug')}
           required
           error={errors.slug}
         >
@@ -76,12 +77,12 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
             onClick={form.restoreSuggestedSlug}
             className="cursor-pointer font-body text-xs underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary"
           >
-            Use suggested slug
+            {msg('Use suggested slug')}
           </button>
         </ProductFormField>
         <ProductFormField
           id="product-material"
-          label="Material"
+          label={msg('Material')}
           error={errors.material}
         >
           <input

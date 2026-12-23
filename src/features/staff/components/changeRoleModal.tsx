@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { X, ShieldAlert, Loader2, AlertCircle } from 'lucide-react';
 import type { StaffMember, StaffRole } from '../types/staffType';
@@ -30,7 +31,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
     e.preventDefault();
     setError(null);
     if (!selectedRoleId) {
-      setError('Please select a new role');
+      setError(msg('Please select a new role'));
       return;
     }
     if (selectedRoleId === staff.roleId) {
@@ -41,7 +42,9 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
       await onSubmit(staff.id, selectedRoleId);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update role');
+      setError(
+        err instanceof Error ? err.message : msg('Failed to update role'),
+      );
     }
   };
 
@@ -55,7 +58,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
             </div>
             <div>
               <h2 className="font-headline-sm text-on-surface uppercase">
-                Update Security Role
+                {msg('Update Security Role')}
               </h2>
               <p className="font-body-sm text-secondary font-mono">
                 {staff.fullName} ({staff.email})
@@ -81,7 +84,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label className="block font-label-sm text-on-surface mb-1.5 uppercase">
-              Select New Role
+              {msg('Select New Role')}
             </label>
             <select
               value={selectedRoleId || staff.roleId}
@@ -95,8 +98,9 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               ))}
             </select>
             <p className="mt-1.5 font-body-sm text-secondary text-[11px]">
-              System privileges and access grants will be updated immediately
-              upon confirmation.
+              {msg(
+                'System privileges and access grants will be updated immediately upon confirmation.',
+              )}
             </p>
           </div>
 
@@ -107,7 +111,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               disabled={isLoading}
               className="px-4 py-2 font-label-md text-secondary hover:text-on-surface transition-colors cursor-pointer uppercase"
             >
-              Cancel
+              {msg('Cancel')}
             </button>
             <button
               type="submit"
@@ -115,7 +119,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>Save Changes</span>
+              <span>{msg('Save Changes')}</span>
             </button>
           </div>
         </form>

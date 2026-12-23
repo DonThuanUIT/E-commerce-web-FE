@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Columns2, Search, Table2 } from 'lucide-react';
@@ -62,29 +63,29 @@ export const ReturnManagement: React.FC = () => {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e7eb] pb-4">
         <div>
           <h1 className="font-headline-lg tracking-tight text-on-surface">
-            Đổi trả &amp; hoàn tiền
+            {msg('Returns & refunds')}
           </h1>
           <p className="mt-1 max-w-2xl font-body-sm text-secondary">
-            Duyệt yêu cầu, kiểm tra hàng thu hồi, nhập lại kho và hoàn tiền cho
-            khách.
+            {msg('Review requests, inspect returns, restock and refund.')}
           </p>
         </div>
         <div
           role="group"
-          aria-label="Kiểu hiển thị"
+          aria-label={msg('View')}
           className="flex rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-0.5"
         >
           <ViewButton
             active={!isLedger}
             onClick={() => updateParams({ view: '', status: '', page: '' })}
           >
-            <Columns2 aria-hidden="true" className="h-3.5 w-3.5" /> Bảng
+            <Columns2 aria-hidden="true" className="h-3.5 w-3.5" />{' '}
+            {msg('Board')}
           </ViewButton>
           <ViewButton
             active={isLedger}
             onClick={() => updateParams({ view: 'ledger' })}
           >
-            <Table2 aria-hidden="true" className="h-3.5 w-3.5" /> Danh sách
+            <Table2 aria-hidden="true" className="h-3.5 w-3.5" /> {msg('List')}
           </ViewButton>
         </div>
       </header>
@@ -100,22 +101,22 @@ export const ReturnManagement: React.FC = () => {
             value={searchInput}
             maxLength={100}
             onChange={(event) => setSearchInput(event.target.value)}
-            aria-label="Tìm yêu cầu đổi trả"
-            placeholder="Mã yêu cầu, mã đơn, tên hoặc số điện thoại"
+            aria-label={msg('Search returns')}
+            placeholder={msg('Request ID, order, name or phone')}
             className="w-full bg-transparent font-body-sm text-on-surface focus:outline-none"
           />
         </label>
         <select
-          aria-label="Loại yêu cầu"
+          aria-label={msg('Request type')}
           value={type}
           onChange={(event) =>
             updateParams({ type: event.target.value, page: '' })
           }
           className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-surface-container-lowest px-3 py-2 font-body-sm text-on-surface"
         >
-          <option value="">Mọi loại yêu cầu</option>
-          <option value="REFUND">Hoàn tiền</option>
-          <option value="EXCHANGE">Đổi hàng</option>
+          <option value="">{msg('All types')}</option>
+          <option value="REFUND">{msg('Refund')}</option>
+          <option value="EXCHANGE">{msg('Exchange')}</option>
         </select>
       </div>
 

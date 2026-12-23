@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { axiosInstance } from '../../../config/axios';
@@ -23,7 +24,7 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
         <button
           key={src}
           type="button"
-          aria-label={'Phóng to ảnh ' + (i + 1)}
+          aria-label={msg('Enlarge photo ') + (i + 1)}
           onClick={() => {
             setSelected(i);
             dialog.current?.showModal();
@@ -34,12 +35,12 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
             loading="lazy"
             className="size-20 object-cover"
             src={src}
-            alt={'Ảnh từ người mua ' + (i + 1)}
+            alt={msg('Customer photo ') + (i + 1)}
           />
         </button>
       ))}
       <dialog
-        aria-label="Ảnh đánh giá"
+        aria-label={msg('Review photo')}
         ref={dialog}
         onClose={() => setSelected(null)}
         onKeyDown={(e) => {
@@ -51,11 +52,11 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
         {selected !== null && photos[selected] && (
           <>
             <div className="flex items-center justify-between gap-3 p-2 pl-4">
-              <p className="text-sm font-medium">Ảnh từ người mua</p>
+              <p className="text-sm font-medium">{msg('Customer photos')}</p>
               <button
                 className={control}
                 type="button"
-                aria-label="Đóng ảnh"
+                aria-label={msg('Close photo')}
                 onClick={() => dialog.current?.close()}
               >
                 <X size={21} />
@@ -63,14 +64,14 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
             </div>
             <img
               src={photos[selected]}
-              alt={'Ảnh thực tế từ người mua ' + (selected + 1)}
+              alt={msg('Customer photo ') + (selected + 1)}
               className="mx-auto max-h-[calc(94dvh-8rem)] w-full object-contain"
             />
             {photos.length > 1 && (
               <div className="flex items-center justify-center gap-6 p-2">
                 <button
                   type="button"
-                  aria-label="Ảnh trước"
+                  aria-label={msg('Previous image')}
                   className={control}
                   onClick={() => move(-1)}
                 >
@@ -81,7 +82,7 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
                 </span>
                 <button
                   type="button"
-                  aria-label="Ảnh tiếp theo"
+                  aria-label={msg('Next image')}
                   className={control}
                   onClick={() => move(1)}
                 >

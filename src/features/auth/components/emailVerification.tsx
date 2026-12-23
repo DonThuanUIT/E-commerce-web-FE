@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../../shared/i18n/languagePicker';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -13,12 +15,12 @@ const ACTION =
 function linkProblem(error: unknown): string | null {
   switch (error instanceof ApiRequestError ? error.code : '') {
     case 'EXPIRED_VERIFICATION_TOKEN':
-      return 'Liên kết đã quá 24 giờ nên hết hạn. Hãy nhận liên kết mới.';
+      return msg('This link expired after 24 hours.');
     case 'TOKEN_ALREADY_USED':
-      return 'Liên kết này đã được dùng hoặc đã có liên kết mới hơn. Hãy thử đăng nhập; nếu chưa được, nhận liên kết mới.';
+      return msg('Link already used or replaced.');
     case 'INVALID_VERIFICATION_TOKEN':
     case 'VALIDATION_ERROR':
-      return 'Liên kết không đúng hoặc bị thiếu ký tự. Hãy mở lại từ email hoặc nhận liên kết mới.';
+      return msg('Invalid or incomplete link.');
     default:
       return null;
   }
@@ -47,47 +49,47 @@ export function EmailVerification() {
   const problem = verification.isError ? linkProblem(verification.error) : null;
 
   let icon = <Mail />;
-  let title = 'Nhận liên kết xác minh';
+  let title = msg('Get verification link');
   let body = (
-    <ResendForm hint="Nhập email đã đăng ký. Liên kết mới sẽ thay thế các liên kết cũ." />
+    <ResendForm hint={msg('Enter your registered email for a new link.')} />
   );
   if (token && verification.isFetching) {
     icon = <Loader2 className="motion-safe:animate-spin" />;
-    title = 'Đang xác minh email';
+    title = msg('Verifying email');
     body = (
       <p role="status" className="mt-4 text-base leading-7 text-neutral-600">
-        Vui lòng chờ trong giây lát.
+        {msg('Please wait.')}
       </p>
     );
   } else if (verified) {
     icon = <Check />;
-    title = 'Email đã được xác minh';
+    title = msg('Email verified');
     body = (
       <>
         <p role="status" className="my-6 text-base leading-7 text-neutral-600">
-          Tài khoản đã sẵn sàng. Bạn có thể đăng nhập để mua hàng.
+          {msg('Your account is ready. Sign in to continue.')}
         </p>
         <Link className={ACTION} to="/auth/login">
-          Đăng nhập
+          {msg('Sign in')}
         </Link>
       </>
     );
   } else if (problem) {
-    title = 'Cần liên kết mới';
+    title = msg('New link needed');
     body = <ResendForm problem={problem} />;
   } else if (verification.isError) {
-    title = 'Chưa xác minh được';
+    title = msg('Verification failed');
     body = (
       <>
         <p role="alert" className="my-6 text-base leading-7">
-          Hiện chưa kết nối được tới máy chủ. Vui lòng thử lại.
+          {msg('Cannot reach the server. Try again.')}
         </p>
         <button
           type="button"
           className={ACTION}
           onClick={() => verification.refetch()}
         >
-          Thử lại
+          {msg('Retry')}
         </button>
       </>
     );
@@ -97,13 +99,16 @@ export function EmailVerification() {
     <main className="flex min-h-screen flex-col bg-white lg:flex-row">
       <EditorialHero />
       <div className="flex w-full flex-1 flex-col px-6 py-5 sm:px-12 sm:py-7 lg:w-1/2">
-        <Link
-          to="/auth/login"
-          className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
-        >
-          <ArrowLeft size={16} aria-hidden />
-          Quay lại đăng nhập
-        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            to="/auth/login"
+            className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
+          >
+            <ArrowLeft size={16} aria-hidden />
+            {msg('Back to sign in')}
+          </Link>
+          <LanguagePicker />
+        </div>
         <section className="m-auto w-full max-w-md py-10">
           <div
             aria-hidden
@@ -131,13 +136,14 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
     return (
       <>
         <p role="status" className="my-6 text-base leading-7 text-neutral-600">
-          Nếu{' '}
+          {msg('If')}{' '}
           <strong className="break-all text-black">{resend.variables}</strong>{' '}
-          thuộc tài khoản chưa xác minh, bạn sẽ nhận được liên kết mới. Hãy kiểm
-          tra cả thư rác.
+          {msg(
+            'belongs to an unverified account, you will receive a new link.',
+          )}
         </p>
         <button type="button" className={ACTION} onClick={() => resend.reset()}>
-          Nhập lại email
+          {msg('Re-enter email')}
         </button>
       </>
     );
@@ -161,7 +167,7 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
         }}
       >
         <label className="block text-sm font-medium">
-          Địa chỉ email
+          {msg('Email address')}
           <input
             type="email"
             name="email"
@@ -178,12 +184,12 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
           <p role="alert" className="text-sm text-rose-700">
             {resend.error instanceof ApiRequestError &&
             resend.error.status === 429
-              ? 'Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau 15 phút.'
-              : 'Chưa gửi được yêu cầu. Vui lòng thử lại.'}
+              ? msg('Too many requests. Try again later.')
+              : msg('Could not send request. Try again.')}
           </p>
         )}
         <button className={ACTION} type="submit" disabled={resend.isPending}>
-          {resend.isPending ? 'Đang gửi…' : 'Gửi liên kết mới'}
+          {resend.isPending ? msg('Sending…') : msg('Send new link')}
         </button>
       </form>
     </>

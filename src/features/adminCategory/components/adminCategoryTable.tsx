@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import {
   ArrowDown,
@@ -81,7 +82,7 @@ export function AdminCategoryTable({
   if (isLoading) {
     return (
       <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center text-sm text-neutral-500">
-        Đang tải cây danh mục...
+        {msg('Loading categories...')}
       </div>
     );
   }
@@ -89,13 +90,13 @@ export function AdminCategoryTable({
   if (isError) {
     return (
       <div className="rounded-xl border border-rose-200 bg-rose-50 p-8 text-center text-sm text-rose-700">
-        <p>Không thể tải danh mục. Vui lòng thử lại.</p>
+        <p>{msg('Could not load categories. Try again.')}</p>
         <button
           type="button"
           onClick={onRetry}
           className="mt-3 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
         >
-          Tải lại
+          {msg('Reload')}
         </button>
       </div>
     );
@@ -105,24 +106,24 @@ export function AdminCategoryTable({
     return (
       <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
         {isFiltered
-          ? 'Không có danh mục nào khớp với bộ lọc.'
-          : 'Chưa có danh mục nào. Hãy tạo danh mục đầu tiên.'}
+          ? msg('No categories match these filters.')
+          : msg('No categories yet. Create one to start.')}
       </div>
     );
   }
 
-  const moveHint = isFiltered ? 'Xoá bộ lọc để sắp xếp thứ tự' : undefined;
+  const moveHint = isFiltered ? msg('Clear filters to reorder') : undefined;
 
   return (
     <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
       <table className="w-full min-w-[780px] text-left text-sm">
         <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-medium tracking-wide text-neutral-500 uppercase">
           <tr>
-            <th className="px-4 py-3">Danh mục</th>
-            <th className="px-4 py-3">Slug</th>
-            <th className="px-4 py-3">Thứ tự</th>
-            <th className="px-4 py-3">Trạng thái</th>
-            <th className="px-4 py-3 text-right">Thao tác</th>
+            <th className="px-4 py-3">{msg('Category')}</th>
+            <th className="px-4 py-3">{msg('Slug')}</th>
+            <th className="px-4 py-3">{msg('Position')}</th>
+            <th className="px-4 py-3">{msg('Status')}</th>
+            <th className="px-4 py-3 text-right">{msg('Actions')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-100">
@@ -150,8 +151,8 @@ export function AdminCategoryTable({
                           onClick={() => onToggleCollapse(node.id)}
                           aria-label={
                             isCollapsed
-                              ? `Mở danh mục con của ${node.name}`
-                              : `Thu gọn danh mục con của ${node.name}`
+                              ? msg('Expand children of {0}', node.name)
+                              : msg('Collapse children of {0}', node.name)
                           }
                           aria-expanded={!isCollapsed}
                           className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-neutral-500 hover:bg-neutral-200"
@@ -181,13 +182,13 @@ export function AdminCategoryTable({
                         </p>
                         <p className="text-xs text-neutral-500">
                           {hasChildren
-                            ? `${node.children.length} danh mục con`
+                            ? msg('{0} subcategories', node.children.length)
                             : depth === 0
-                              ? 'Danh mục gốc'
-                              : 'Danh mục con'}
+                              ? msg('Root category')
+                              : msg('Subcategory')}
                           {hiddenByAncestor && node.isActive && (
                             <span className="ml-1.5 text-amber-700">
-                              · Đang bị ẩn theo danh mục cha
+                              {msg('· Hidden by parent')}
                             </span>
                           )}
                         </p>
@@ -211,8 +212,8 @@ export function AdminCategoryTable({
                             disabled={
                               isBusy || isFiltered || siblingIndex === 0
                             }
-                            title={moveHint ?? 'Đưa lên trên'}
-                            aria-label={`Đưa ${node.name} lên trên`}
+                            title={moveHint ?? msg('Move up')}
+                            aria-label={msg('Move {0} up', node.name)}
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
                           </button>
@@ -225,8 +226,8 @@ export function AdminCategoryTable({
                               isFiltered ||
                               siblingIndex === siblingCount - 1
                             }
-                            title={moveHint ?? 'Đưa xuống dưới'}
-                            aria-label={`Đưa ${node.name} xuống dưới`}
+                            title={moveHint ?? msg('Move down')}
+                            aria-label={msg('Move {0} down', node.name)}
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
                           </button>
@@ -242,8 +243,8 @@ export function AdminCategoryTable({
                         aria-checked={node.isActive}
                         aria-label={
                           node.isActive
-                            ? `Ẩn danh mục ${node.name}`
-                            : `Hiện danh mục ${node.name}`
+                            ? msg('Hide category {0}', node.name)
+                            : msg('Show category {0}', node.name)
                         }
                         onClick={() => onToggleActive(node)}
                         disabled={isBusy}
@@ -269,7 +270,7 @@ export function AdminCategoryTable({
                               : 'text-neutral-500'
                           }`}
                         >
-                          {node.isActive ? 'Hiển thị' : 'Đã ẩn'}
+                          {node.isActive ? msg('Show') : msg('Hidden')}
                         </span>
                       </button>
                     ) : (
@@ -280,7 +281,7 @@ export function AdminCategoryTable({
                             : 'bg-neutral-100 text-neutral-600'
                         }`}
                       >
-                        {node.isActive ? 'Hiển thị' : 'Đã ẩn'}
+                        {node.isActive ? msg('Show') : msg('Hidden')}
                       </span>
                     )}
                   </td>
@@ -292,8 +293,8 @@ export function AdminCategoryTable({
                           className={ICON_BUTTON}
                           onClick={() => onAddChild(node)}
                           disabled={isBusy}
-                          title="Thêm danh mục con"
-                          aria-label={`Thêm danh mục con cho ${node.name}`}
+                          title={msg('Add subcategory')}
+                          aria-label={msg('Add subcategory to {0}', node.name)}
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -302,8 +303,8 @@ export function AdminCategoryTable({
                           className={ICON_BUTTON}
                           onClick={() => onEdit(node)}
                           disabled={isBusy}
-                          title="Chỉnh sửa"
-                          aria-label={`Chỉnh sửa ${node.name}`}
+                          title={msg('Edit')}
+                          aria-label={msg('Edit {0}', node.name)}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -314,17 +315,17 @@ export function AdminCategoryTable({
                           disabled={isBusy || hasChildren}
                           title={
                             hasChildren
-                              ? 'Chuyển hoặc xoá danh mục con trước khi xoá'
-                              : 'Xoá danh mục'
+                              ? msg('Move or delete subcategories first')
+                              : msg('Delete category')
                           }
-                          aria-label={`Xoá ${node.name}`}
+                          aria-label={msg('Delete {0}', node.name)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     ) : (
                       <span className="block text-right text-xs text-neutral-400">
-                        Chỉ xem
+                        {msg('Read only')}
                       </span>
                     )}
                   </td>

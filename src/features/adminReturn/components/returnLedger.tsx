@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { formatDateTime } from '../../../shared/utils/formatters';
 import {
@@ -14,7 +15,7 @@ import { ReturnAmount } from './returnAmount';
 const PAGE_SIZE = 20;
 
 const STATUS_OPTIONS: ReadonlyArray<[code: string, label: string]> = [
-  ['', 'Tất cả'],
+  ['', msg('All')],
   ...Object.entries(RETURN_STATUS_META).map(
     ([code, meta]): [string, string] => [code, meta.label],
   ),
@@ -73,7 +74,7 @@ export const ReturnLedger: React.FC<ReturnLedgerProps> = ({
       {isLoading && (
         <div
           role="status"
-          aria-label="Đang tải danh sách đổi trả"
+          aria-label={msg('Loading returns')}
           className="m-3 h-48 animate-pulse rounded-lg bg-surface-container"
         />
       )}
@@ -85,13 +86,13 @@ export const ReturnLedger: React.FC<ReturnLedgerProps> = ({
             onClick={() => refetch()}
             className="cursor-pointer underline"
           >
-            Thử lại
+            {msg('Retry')}
           </button>
         </div>
       )}
       {data?.items.length === 0 && (
         <p className="p-8 text-center font-body-sm text-secondary">
-          Không có yêu cầu đổi trả nào khớp bộ lọc.
+          {msg('No matching returns.')}
         </p>
       )}
       {data && data.items.length > 0 && (
@@ -99,11 +100,11 @@ export const ReturnLedger: React.FC<ReturnLedgerProps> = ({
           <table className="w-full min-w-[640px] text-left font-body-sm">
             <thead className="bg-surface-container-low font-label-sm text-secondary uppercase">
               <tr>
-                <th className="px-3 py-2">Mã yêu cầu</th>
-                <th className="px-3 py-2">Đơn hàng / Khách</th>
-                <th className="px-3 py-2">Ngày gửi</th>
-                <th className="px-3 py-2">Trạng thái</th>
-                <th className="px-3 py-2 text-right">Số tiền</th>
+                <th className="px-3 py-2">{msg('Request ID')}</th>
+                <th className="px-3 py-2">{msg('Order / Customer')}</th>
+                <th className="px-3 py-2">{msg('Submitted')}</th>
+                <th className="px-3 py-2">{msg('Status')}</th>
+                <th className="px-3 py-2 text-right">{msg('Amount')}</th>
               </tr>
             </thead>
             <tbody>
@@ -159,7 +160,7 @@ export const ReturnLedger: React.FC<ReturnLedgerProps> = ({
 
       {data && data.totalPages > 1 && (
         <nav
-          aria-label="Phân trang"
+          aria-label={msg('Pagination')}
           className="flex items-center justify-between border-t border-[#e5e7eb] p-3 font-label-sm"
         >
           <button
@@ -168,10 +169,10 @@ export const ReturnLedger: React.FC<ReturnLedgerProps> = ({
             onClick={() => onPageChange(page - 1)}
             className="cursor-pointer rounded border border-[#e5e7eb] px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Trang trước
+            {msg('Previous page')}
           </button>
           <span className="text-secondary">
-            Trang {data.page + 1} / {data.totalPages}
+            {msg('Page')} {data.page + 1} / {data.totalPages}
           </span>
           <button
             type="button"
@@ -179,7 +180,7 @@ export const ReturnLedger: React.FC<ReturnLedgerProps> = ({
             onClick={() => onPageChange(page + 1)}
             className="cursor-pointer rounded border border-[#e5e7eb] px-3 py-1.5 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Trang sau
+            {msg('Next page')}
           </button>
         </nav>
       )}

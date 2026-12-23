@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { PageResponse } from '../../../shared/types/apiType';
 
 export interface OrderStatusInfo {
@@ -125,25 +126,25 @@ export const ORDER_STATUS_OPTIONS: ReadonlyArray<{
   code: string;
   label: string;
 }> = [
-  { code: 'ALL', label: 'Tất cả' },
-  { code: 'PENDING', label: 'Chờ xử lý' },
-  { code: 'CONFIRMED', label: 'Đã xác nhận' },
-  { code: 'PACKING', label: 'Đang đóng gói' },
-  { code: 'SHIPPING', label: 'Đang giao' },
-  { code: 'DELIVERED', label: 'Đã giao' },
-  { code: 'COMPLETED', label: 'Hoàn tất' },
-  { code: 'CANCELLED', label: 'Đã huỷ' },
-  { code: 'RETURNED', label: 'Trả hàng / Hoàn tiền' },
+  { code: 'ALL', label: msg('All') },
+  { code: 'PENDING', label: msg('Pending') },
+  { code: 'CONFIRMED', label: msg('Confirmed') },
+  { code: 'PACKING', label: msg('Packing') },
+  { code: 'SHIPPING', label: msg('Out for delivery') },
+  { code: 'DELIVERED', label: msg('Delivered') },
+  { code: 'COMPLETED', label: msg('Completed') },
+  { code: 'CANCELLED', label: msg('Cancelled') },
+  { code: 'RETURNED', label: msg('Return / Refund') },
 ];
 
 export const ORDER_PAYMENT_STATUS_OPTIONS: ReadonlyArray<{
   code: string;
   label: string;
 }> = [
-  { code: '', label: 'Tất cả thanh toán' },
-  { code: 'UNPAID', label: 'Chưa thanh toán' },
-  { code: 'PAID', label: 'Đã thanh toán' },
-  { code: 'REFUNDED', label: 'Đã hoàn tiền' },
+  { code: '', label: msg('All payments') },
+  { code: 'UNPAID', label: msg('Unpaid') },
+  { code: 'PAID', label: msg('Paid') },
+  { code: 'REFUNDED', label: msg('Refunded') },
 ];
 
 export function getOrderStatusBadgeClass(code?: string): string {

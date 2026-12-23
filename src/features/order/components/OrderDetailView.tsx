@@ -1,3 +1,5 @@
+import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { PurchaseReview } from './purchaseReview';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -61,9 +63,7 @@ export const OrderDetailView: React.FC = () => {
     return (
       <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
         <p className="text-sm font-medium text-rose-800">
-          {error instanceof Error
-            ? error.message
-            : 'Không tìm thấy thông tin đơn hàng.'}
+          {error instanceof Error ? error.message : msg('Order not found')}
         </p>
         <div className="mt-4 flex justify-center gap-3">
           <button
@@ -72,13 +72,13 @@ export const OrderDetailView: React.FC = () => {
             className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Thử lại</span>
+            <span>{msg('Retry')}</span>
           </button>
           <Link
             to="/account/orders"
             className="rounded-md bg-black px-4 py-2 text-xs font-semibold text-white"
           >
-            Về danh sách đơn
+            {msg('Back to orders')}
           </Link>
         </div>
       </div>
@@ -98,10 +98,10 @@ export const OrderDetailView: React.FC = () => {
         payload: { reason },
       });
       setIsCancelOpen(false);
-      setNotice(`Đơn hàng #${order.orderCode} đã được huỷ thành công.`);
+      setNotice(msg('Order #{0} cancelled.', order.orderCode));
     } catch (err) {
       setCancelError(
-        err instanceof Error ? err.message : 'Không thể huỷ đơn hàng.',
+        err instanceof Error ? err.message : msg('Could not cancel order.'),
       );
     }
   };
@@ -115,21 +115,22 @@ export const OrderDetailView: React.FC = () => {
             className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#71717a] hover:text-black"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Quay lại lịch sử đơn hàng</span>
+            <span>{msg('Back to order history')}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-medium text-black">
-              Đơn Hàng #{order.orderCode}
+              {msg('Order #')}
+              {order.orderCode}
             </h1>
             <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2.5 py-0.5 text-[11px] font-semibold text-black uppercase">
-              {order.status?.name || order.status?.code}
+              {statusLabel(order.status)}
             </span>
             <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2.5 py-0.5 text-[11px] font-semibold text-[#333333] uppercase">
-              {order.paymentStatus?.name || order.paymentStatus?.code}
+              {statusLabel(order.paymentStatus)}
             </span>
           </div>
           <p className="mt-1 text-xs text-[#71717a]">
-            Đặt lúc: {formatDateTime(order.placedAt)}
+            {msg('Placed:')} {formatDateTime(order.placedAt)}
           </p>
         </div>
 
@@ -145,8 +146,8 @@ export const OrderDetailView: React.FC = () => {
             <Truck className="h-3.5 w-3.5" />
             <span>
               {tracking?.shipment.trackingCode
-                ? `Tra cứu #${tracking.shipment.trackingCode}`
-                : 'Tra cứu vận đơn'}
+                ? msg('Track #{0}', tracking.shipment.trackingCode)
+                : msg('Track shipment')}
             </span>
           </Link>
 
@@ -155,7 +156,7 @@ export const OrderDetailView: React.FC = () => {
             className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] hover:border-black"
           >
             <MessageSquare className="h-3.5 w-3.5" />
-            <span>Cần hỗ trợ</span>
+            <span>{msg('Get help')}</span>
           </Link>
 
           {canReturn && (
@@ -164,7 +165,7 @@ export const OrderDetailView: React.FC = () => {
               className="inline-flex h-9 items-center gap-1.5 rounded-md bg-black px-4 text-xs font-medium text-white hover:bg-[#1f1f1f]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Yêu cầu đổi/trả</span>
+              <span>{msg('Request return')}</span>
             </Link>
           )}
 
@@ -178,7 +179,7 @@ export const OrderDetailView: React.FC = () => {
               className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
             >
               <XCircle className="h-3.5 w-3.5" />
-              <span>Huỷ đơn hàng</span>
+              <span>{msg('Cancel order')}</span>
             </button>
           )}
         </div>
@@ -193,10 +194,12 @@ export const OrderDetailView: React.FC = () => {
       {order.cancelledAt && (
         <div className="rounded-md border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
           <p className="font-semibold">
-            Đơn hàng đã bị huỷ lúc {formatDateTime(order.cancelledAt)}
+            {msg('Order cancelled at')} {formatDateTime(order.cancelledAt)}
           </p>
           {order.cancelReason && (
-            <p className="mt-1 text-rose-800">Lý do: {order.cancelReason}</p>
+            <p className="mt-1 text-rose-800">
+              {msg('Reason:')} {order.cancelReason}
+            </p>
           )}
         </div>
       )}
@@ -205,22 +208,19 @@ export const OrderDetailView: React.FC = () => {
         <div className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
           <div>
-            <p className="font-semibold">
-              Đơn hàng đã hoàn tất vòng đời giao dịch
-            </p>
+            <p className="font-semibold">{msg('Order completed.')}</p>
             <p className="mt-0.5 text-emerald-800">
-              Thời hạn đổi/trả cho đơn hàng này đã kết thúc và không còn khả
-              dụng.
+              {msg('Return period has ended.')}
             </p>
           </div>
         </div>
       )}
 
       {/* Embedded Shipment Tracking Timeline (US-22) */}
-      <section aria-label="Hành trình vận chuyển" className="space-y-3">
+      <section aria-label={msg('Shipment tracking')} className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            Hành trình vận chuyển &amp; vị trí đơn hàng
+            {msg('Tracking & location')}
           </h2>
         </div>
 
@@ -231,16 +231,14 @@ export const OrderDetailView: React.FC = () => {
           </div>
         ) : isTrackingError ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-            <span>
-              Không thể tải dữ liệu hành trình vận chuyển vào lúc này.
-            </span>
+            <span>{msg('Could not load tracking.')}</span>
             <button
               type="button"
               onClick={() => refetchTracking()}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-amber-300 bg-white px-3 py-1 font-medium text-amber-900 hover:bg-amber-100"
             >
               <RefreshCw className="h-3 w-3" />
-              <span>Tải lại</span>
+              <span>{msg('Reload')}</span>
             </button>
           </div>
         ) : tracking ? (
@@ -256,15 +254,15 @@ export const OrderDetailView: React.FC = () => {
               <Truck className="h-4 w-4 shrink-0 text-[#71717a]" />
               <span>
                 {order.cancelledAt
-                  ? 'Đơn hàng đã bị hủy nên không phát sinh mã vận đơn.'
-                  : 'Đơn hàng chưa có mã vận đơn. Lịch trình chi tiết sẽ hiển thị ngay khi đơn được bàn giao cho đơn vị vận chuyển.'}
+                  ? msg('Order cancelled. No shipment.')
+                  : msg('No tracking number yet. Check again later.')}
               </span>
             </div>
             <Link
               to="/track-order"
               className="font-semibold text-black underline underline-offset-4 hover:text-[#52525b]"
             >
-              Tra cứu theo mã khác
+              {msg('Track another shipment')}
             </Link>
           </div>
         )}
@@ -275,45 +273,47 @@ export const OrderDetailView: React.FC = () => {
         <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 text-xs">
           <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
             <MapPin className="h-3.5 w-3.5" />
-            <span>Thông tin nhận hàng</span>
+            <span>{msg('Delivery details')}</span>
           </p>
           <p className="mt-2 text-sm font-semibold text-black">
             {order.recipient.name}
           </p>
-          <p className="mt-1 text-[#333333]">SĐT: {order.recipient.phone}</p>
+          <p className="mt-1 text-[#333333]">
+            {msg('Phone:')} {order.recipient.phone}
+          </p>
           <p className="mt-1 text-[#333333]">{order.recipient.address}</p>
           {order.recipient.note && (
             <p className="mt-2 border-t border-[#eaeaea] pt-2 text-[#71717a]">
-              Ghi chú: {order.recipient.note}
+              {msg('Notes:')} {order.recipient.note}
             </p>
           )}
         </div>
 
         <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 text-xs">
           <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-            Chi tiết thanh toán
+            {msg('Payment details')}
           </p>
           <div className="mt-2 space-y-1.5">
             <div className="flex justify-between text-[#71717a]">
-              <span>Tạm tính</span>
+              <span>{msg('Subtotal')}</span>
               <span className="font-medium text-black">
                 {formatVND(order.pricing.subtotal)}
               </span>
             </div>
             <div className="flex justify-between text-[#71717a]">
-              <span>Giảm giá</span>
+              <span>{msg('Discount')}</span>
               <span className="font-medium text-black">
                 -{formatVND(order.pricing.discountTotal)}
               </span>
             </div>
             <div className="flex justify-between text-[#71717a]">
-              <span>Phí vận chuyển</span>
+              <span>{msg('Shipping')}</span>
               <span className="font-medium text-black">
                 {formatVND(order.pricing.shippingFee)}
               </span>
             </div>
             <div className="flex justify-between border-t border-[#eaeaea] pt-2 text-sm font-bold text-black">
-              <span>Tổng cộng</span>
+              <span>{msg('Total')}</span>
               <span>{formatVND(order.pricing.grandTotal)}</span>
             </div>
           </div>
@@ -323,11 +323,12 @@ export const OrderDetailView: React.FC = () => {
       {/* Purchased Items List */}
       <div className="space-y-3">
         <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-          Sản phẩm đã đặt ({order.items.length})
+          {msg('Ordered products (')}
+          {order.items.length})
         </h2>
         {statusCode !== 'DELIVERED' && (
           <p className="mb-3 text-xs text-neutral-600">
-            Chỉ có thể đánh giá sản phẩm khi đơn ở trạng thái Đã giao.
+            {msg('You can review items after delivery.')}
           </p>
         )}
         <div className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea]">

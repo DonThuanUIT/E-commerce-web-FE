@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
@@ -57,7 +58,7 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="mb-1 block text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-            Từ (VNĐ)
+            {msg('From (VND)')}
           </label>
           <input
             type="number"
@@ -71,7 +72,7 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
         </div>
         <div>
           <label className="mb-1 block text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-            Đến (VNĐ)
+            {msg('To (VND)')}
           </label>
           <input
             type="number"
@@ -88,7 +89,7 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
         type="submit"
         className="h-11 w-full cursor-pointer rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
       >
-        Áp dụng mức giá
+        {msg('Apply price')}
       </button>
     </form>
   );
@@ -116,7 +117,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
       <div className="mb-5 flex items-center justify-between border-b border-[#eaeaea] pb-3.5">
         <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-black uppercase">
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>Bộ lọc</span>
+          <span>{msg('Filters')}</span>
         </div>
         <button
           type="button"
@@ -124,7 +125,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
           className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#71717a] transition hover:text-black"
         >
           <RotateCcw className="h-3 w-3" />
-          <span>Đặt lại</span>
+          <span>{msg('Reset')}</span>
         </button>
       </div>
 
@@ -132,7 +133,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
         {/* 1. Category Tree */}
         <section className="space-y-2.5 border-b border-[#eaeaea] pb-5">
           <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            Danh mục trang phục
+            {msg('Clothing categories')}
           </h3>
           <ul className="space-y-1 text-xs">
             <li>
@@ -144,7 +145,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                     : 'text-[#333333] hover:bg-[#fafafa] hover:text-black'
                 }`}
               >
-                Tất cả sản phẩm
+                {msg('All products')}
               </Link>
             </li>
             {categories.map((cat) => (
@@ -185,7 +186,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
         {/* 2. Price Range */}
         <section className="space-y-2.5 border-b border-[#eaeaea] pb-5">
           <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            Khoảng giá
+            {msg('Price range')}
           </h3>
           <PriceRangeForm
             key={`${minPrice ?? ''}-${maxPrice ?? ''}`}
@@ -201,7 +202,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
             {filterOptions.attributes.map((attr) => {
               const isColorAttr =
                 attr.values.some((v) => Boolean(v.colorHex)) ||
-                attr.name.toLowerCase().includes('màu') ||
+                attr.name.toLowerCase().includes(msg('colors')) ||
                 attr.name.toLowerCase().includes('color');
 
               return (
@@ -260,7 +261,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
         {/* 4. Availability Filter */}
         <section className="space-y-2">
           <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            Tình trạng kho
+            {msg('Availability')}
           </h3>
           <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[#333333] select-none">
             <input
@@ -269,7 +270,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
               onChange={(e) => onToggleInStock(e.target.checked)}
               className="h-4 w-4 rounded border-[#eaeaea] accent-black"
             />
-            <span>Chỉ hiển thị sản phẩm còn hàng</span>
+            <span>{msg('In stock only')}</span>
           </label>
         </section>
       </div>

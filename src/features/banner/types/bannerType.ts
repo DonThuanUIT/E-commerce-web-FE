@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 export type BannerDisplayStatus =
   'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
 
@@ -77,9 +78,9 @@ export const BANNER_STATUS_OPTIONS: ReadonlyArray<{
   value: BannerStatusFilter;
   label: string;
 }> = [
-  { value: 'ALL', label: 'Tất cả' },
-  { value: 'ACTIVE', label: 'Đang hiển thị' },
-  { value: 'SCHEDULED', label: 'Đã lên lịch' },
-  { value: 'EXPIRED', label: 'Hết hạn' },
-  { value: 'DISABLED', label: 'Đã tắt' },
+  { value: 'ALL', label: msg('All') },
+  { value: 'ACTIVE', label: msg('Visible') },
+  { value: 'SCHEDULED', label: msg('Scheduled') },
+  { value: 'EXPIRED', label: msg('Expired') },
+  { value: 'DISABLED', label: msg('Disabled') },
 ];

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
@@ -58,10 +59,10 @@ export const SupportForm: React.FC = () => {
           className="mx-auto h-9 w-9 text-emerald-700"
         />
         <h2 className="mt-4 text-lg font-medium text-black">
-          Đã nhận yêu cầu {created.ticketCode}
+          {msg('Request received')} {created.ticketCode}
         </h2>
         <p className="mt-2 text-sm break-words text-[#71717a]">
-          Phản hồi sẽ được gửi tới {created.contactEmail}.
+          {msg('Replies will go to')} {created.contactEmail}.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           {!isGuest && (
@@ -69,7 +70,7 @@ export const SupportForm: React.FC = () => {
               to={`/account/support?id=${created.id}`}
               className="inline-flex h-10 items-center rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222]"
             >
-              Theo dõi yêu cầu
+              {msg('Track request')}
             </Link>
           )}
           <button
@@ -85,7 +86,7 @@ export const SupportForm: React.FC = () => {
             }}
             className="inline-flex h-10 cursor-pointer items-center rounded-md border border-[#eaeaea] bg-white px-5 text-xs font-medium text-black hover:border-black"
           >
-            Gửi yêu cầu khác
+            {msg('Send another request')}
           </button>
         </div>
       </div>
@@ -100,7 +101,7 @@ export const SupportForm: React.FC = () => {
     >
       {isGuest && (
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Họ tên" error={errors.name}>
+          <Field label={msg('Full name')} error={errors.name}>
             {(field) => (
               <input
                 {...field}
@@ -111,7 +112,7 @@ export const SupportForm: React.FC = () => {
               />
             )}
           </Field>
-          <Field label="Email nhận phản hồi" error={errors.email}>
+          <Field label={msg('Reply email')} error={errors.email}>
             {(field) => (
               <input
                 {...field}
@@ -126,12 +127,8 @@ export const SupportForm: React.FC = () => {
         </div>
       )}
       <Field
-        label="Mã đơn hàng (nếu có)"
-        hint={
-          isGuest
-            ? 'Email phía trên phải trùng với email đã dùng khi đặt đơn.'
-            : undefined
-        }
+        label={msg('Order number (optional)')}
+        hint={isGuest ? msg('Use the same email as your order.') : undefined}
       >
         {(field) => (
           <input
@@ -142,7 +139,7 @@ export const SupportForm: React.FC = () => {
           />
         )}
       </Field>
-      <Field label="Chủ đề" error={errors.subject}>
+      <Field label={msg('Subject')} error={errors.subject}>
         {(field) => (
           <input
             {...field}
@@ -152,7 +149,7 @@ export const SupportForm: React.FC = () => {
           />
         )}
       </Field>
-      <Field label="Nội dung" error={errors.message}>
+      <Field label={msg('Message')} error={errors.message}>
         {(field) => (
           <textarea
             {...field}
@@ -176,7 +173,7 @@ export const SupportForm: React.FC = () => {
         disabled={createTicket.isPending}
         className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-md bg-black px-6 text-sm font-medium text-white hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
-        {createTicket.isPending ? 'Đang gửi…' : 'Gửi yêu cầu'}
+        {createTicket.isPending ? msg('Sending…') : msg('Submit request')}
       </button>
     </form>
   );

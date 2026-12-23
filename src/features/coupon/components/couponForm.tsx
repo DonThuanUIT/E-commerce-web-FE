@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import type { Coupon, CouponCommand } from '../types/couponType';
 
@@ -58,14 +59,14 @@ export function CouponForm({
             ),
           ];
     if (start >= end) {
-      setValidation('End date must be after the start date.');
+      setValidation(msg('End date must be after the start date.'));
       return;
     }
     if (
       scope !== 'ALL' &&
       (!scopeIds.length || scopeIds.some((id) => !uuid.test(id)))
     ) {
-      setValidation('Enter at least one valid product or category ID.');
+      setValidation(msg('Enter at least one valid product or category ID.'));
       return;
     }
     onSubmit({
@@ -89,7 +90,7 @@ export function CouponForm({
       className="space-y-5 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5"
     >
       <h2 className="font-headline-sm">
-        {coupon ? 'Edit coupon' : 'Create coupon'}
+        {coupon ? msg('Edit coupon') : msg('Create coupon')}
       </h2>
       {(validation || error) && (
         <p role="alert" className="text-sm text-error">
@@ -98,7 +99,7 @@ export function CouponForm({
       )}
       <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
-          Coupon code
+          {msg('Coupon code')}
           <input
             name="code"
             className={fieldClass}
@@ -109,7 +110,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Discount type
+          {msg('Discount type')}
           <select
             className={fieldClass}
             value={discount}
@@ -117,12 +118,14 @@ export function CouponForm({
               setDiscount(event.target.value as CouponCommand['discountType'])
             }
           >
-            <option value="PERCENTAGE">Percentage</option>
-            <option value="FIXED_AMOUNT">Fixed amount</option>
+            <option value="PERCENTAGE">{msg('Percentage')}</option>
+            <option value="FIXED_AMOUNT">{msg('Fixed amount')}</option>
           </select>
         </label>
         <label className="space-y-1 text-sm">
-          {discount === 'PERCENTAGE' ? 'Discount (%)' : 'Discount (VND)'}
+          {discount === 'PERCENTAGE'
+            ? msg('Discount (%)')
+            : msg('Discount (VND)')}
           <input
             name="value"
             type="number"
@@ -135,7 +138,7 @@ export function CouponForm({
         </label>
         {discount === 'PERCENTAGE' && (
           <label className="space-y-1 text-sm">
-            Discount cap (VND)
+            {msg('Discount cap (VND)')}
             <input
               name="maxDiscount"
               type="number"
@@ -146,7 +149,7 @@ export function CouponForm({
           </label>
         )}
         <label className="space-y-1 text-sm">
-          Minimum spend (VND)
+          {msg('Minimum spend (VND)')}
           <input
             name="minOrderValue"
             type="number"
@@ -156,7 +159,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Total usage limit
+          {msg('Total usage limit')}
           <input
             name="usageLimit"
             type="number"
@@ -167,7 +170,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Limit per customer
+          {msg('Limit per customer')}
           <input
             name="perCustomerLimit"
             type="number"
@@ -178,7 +181,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Starts at
+          {msg('Starts at')}
           <input
             name="startsAt"
             type="datetime-local"
@@ -188,7 +191,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Ends at
+          {msg('Ends at')}
           <input
             name="endsAt"
             type="datetime-local"
@@ -198,7 +201,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Applies to
+          {msg('Applies to')}
           <select
             className={fieldClass}
             value={scope}
@@ -206,21 +209,21 @@ export function CouponForm({
               setScope(event.target.value as CouponCommand['scopeType'])
             }
           >
-            <option value="ALL">All products</option>
-            <option value="CATEGORY">Selected categories</option>
-            <option value="PRODUCT">Selected products</option>
+            <option value="ALL">{msg('All products')}</option>
+            <option value="CATEGORY">{msg('Selected categories')}</option>
+            <option value="PRODUCT">{msg('Selected products')}</option>
           </select>
         </label>
         {scope !== 'ALL' && (
           <label className="space-y-1 text-sm sm:col-span-2">
-            {scope === 'PRODUCT' ? 'Product IDs' : 'Category IDs'}
+            {scope === 'PRODUCT' ? msg('Product IDs') : msg('Category IDs')}
             <textarea
               name="scopeIds"
               className={fieldClass}
               defaultValue={
                 coupon?.scopeType === scope ? coupon.scopeIds.join(', ') : ''
               }
-              placeholder="Separate IDs with commas"
+              placeholder={msg('Separate IDs with commas')}
               key={scope}
               required
             />
@@ -234,14 +237,14 @@ export function CouponForm({
           onClick={onClose}
           className="border border-neutral-300 px-4 py-2 text-sm"
         >
-          Cancel
+          {msg('Cancel')}
         </button>
         <button
           type="submit"
           disabled={busy}
           className="bg-primary px-4 py-2 text-sm text-on-primary disabled:opacity-50"
         >
-          {busy ? 'Saving…' : 'Save coupon'}
+          {busy ? msg('Saving…') : msg('Save coupon')}
         </button>
       </div>
     </form>

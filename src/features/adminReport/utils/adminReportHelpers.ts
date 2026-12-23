@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import type {
   SalesDatePreset,
   SalesReportQueryParams,
@@ -62,22 +63,22 @@ export function validateReportDateRange(
   toDate: string,
 ): string | null {
   if (!fromDate || !toDate) {
-    return 'Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.';
+    return msg('Select start and end dates.');
   }
 
   const startMs = parseUtcYmd(fromDate);
   const endMs = parseUtcYmd(toDate);
   if (startMs === null || endMs === null) {
-    return 'Định dạng ngày phải tuân theo YYYY-MM-DD.';
+    return msg('Use YYYY-MM-DD.');
   }
 
   if (startMs > endMs) {
-    return 'Ngày bắt đầu không được lớn hơn ngày kết thúc.';
+    return msg('Start date cannot be after end date.');
   }
 
   const inclusiveDays = Math.floor((endMs - startMs) / 86_400_000) + 1;
   if (inclusiveDays > MAX_RANGE_DAYS) {
-    return `Khoảng thời gian báo cáo không được vượt quá ${MAX_RANGE_DAYS} ngày.`;
+    return msg('Choose a period of up to {0} days.', MAX_RANGE_DAYS);
   }
 
   return null;
@@ -100,7 +101,7 @@ export function buildSalesReportQueryParams(
 }
 
 export function formatReportVnd(amount: number): string {
-  return new Intl.NumberFormat('vi-VN', {
+  return new Intl.NumberFormat(uiLocale, {
     style: 'currency',
     currency: 'VND',
     maximumFractionDigits: 0,
@@ -124,18 +125,18 @@ export function formatCompactVnd(amount: number): string {
 export function formatReportDate(ymd: string): string {
   if (!YMD_PATTERN.test(ymd)) return ymd;
   const [y, m, d] = ymd.split('-');
-  return `${d}/${m}/${y}`;
+  return uiLocale === 'vi-VN' ? [d, m, y].join('/') : [m, d, y].join('/');
 }
 
 export function formatShortDate(ymd: string): string {
   if (!YMD_PATTERN.test(ymd)) return ymd;
   const [, m, d] = ymd.split('-');
-  return `${d}/${m}`;
+  return uiLocale === 'vi-VN' ? [d, m].join('/') : [m, d].join('/');
 }
 
 export function formatGrowthPercent(value: number | null): string {
   if (value === null || Number.isNaN(value)) {
-    return 'Kỳ trước: 0';
+    return msg('Previous period: 0');
   }
   const rounded = Math.abs(value).toFixed(1).replace('.0', '');
   if (value > 0) return `+${rounded}%`;
@@ -153,19 +154,19 @@ function escapeCsvCell(raw: string | number): string {
 
 export function buildDailySalesCsv(report: SalesReportResponse): string {
   const header = [
-    'Ngày',
-    'Tổng đơn hàng',
-    'Đơn đã thanh toán',
-    'Đơn hoàn tất',
-    'Đơn hủy',
-    'Đơn trả/hoàn tiền',
-    'Sản phẩm bán ra',
-    'Doanh thu gộp (VND)',
-    'Giảm giá (VND)',
-    'Phí vận chuyển (VND)',
-    'Tiền hoàn trả (VND)',
-    'Doanh thu thuần (VND)',
-    'Giá trị đơn TB (VND)',
+    msg('Date'),
+    msg('Total orders'),
+    msg('Paid orders'),
+    msg('Completed orders'),
+    msg('Cancelled orders'),
+    msg('Returned or refunded orders'),
+    msg('Items sold'),
+    msg('Gross sales (VND)'),
+    msg('Discounts (VND)'),
+    msg('Shipping (VND)'),
+    msg('Refunds (VND)'),
+    msg('Net revenue (VND)'),
+    msg('Average order value (VND)'),
   ];
 
   const rows = report.dailyStats.map((row) => [

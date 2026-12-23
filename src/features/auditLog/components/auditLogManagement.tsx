@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { useAuditLogs } from '../hooks/useAuditLogs';
 import { AuditLogHeader } from './auditLogHeader';
@@ -44,7 +45,7 @@ export const AuditLogManagement: React.FC = () => {
 
   const handleExportJson = () => {
     if (!data || !data.items.length) {
-      alert('No audit log records available to export as JSON');
+      alert(msg('No audit log records available to export as JSON'));
       return;
     }
     const blob = new Blob([JSON.stringify(data.items, null, 2)], {

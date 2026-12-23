@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 export {
   formatAdminVND as formatCustomerVND,
   formatAdminDateTime as formatCustomerDateTime,
@@ -14,16 +15,16 @@ export function getCustomerStatusMeta(
 ): CustomerBadgeMeta {
   const normalized = (status || '').trim().toUpperCase();
   if (normalized === '1' || normalized === 'ACTIVE') {
-    return { label: 'Hoạt động', tone: 'success' };
+    return { label: msg('Active'), tone: 'success' };
   }
   if (
     normalized === '0' ||
     normalized === 'LOCKED' ||
     normalized === 'BANNED'
   ) {
-    return { label: 'Tạm khóa', tone: 'danger' };
+    return { label: msg('Locked'), tone: 'danger' };
   }
-  return { label: status || 'Ngừng hoạt động', tone: 'neutral' };
+  return { label: status || msg('Inactive'), tone: 'neutral' };
 }
 
 export function getReturnStatusMeta(
@@ -32,26 +33,26 @@ export function getReturnStatusMeta(
   const normalized = (status || '').trim().toUpperCase();
   switch (normalized) {
     case 'REQUESTED':
-      return { label: 'Chờ duyệt', tone: 'warning' };
+      return { label: msg('Pending approval'), tone: 'warning' };
     case 'APPROVED':
-      return { label: 'Đã duyệt', tone: 'info' };
+      return { label: msg('Approved'), tone: 'info' };
     case 'RECEIVED':
-      return { label: 'Đã nhận hàng', tone: 'info' };
+      return { label: msg('Received'), tone: 'info' };
     case 'COMPLETED':
-      return { label: 'Hoàn tất', tone: 'success' };
+      return { label: msg('Completed'), tone: 'success' };
     case 'REJECTED':
-      return { label: 'Từ chối', tone: 'danger' };
+      return { label: msg('Rejected'), tone: 'danger' };
     case 'CANCELLED':
-      return { label: 'Đã hủy', tone: 'neutral' };
+      return { label: msg('Cancelled'), tone: 'neutral' };
     default:
-      return { label: status || 'Không rõ', tone: 'neutral' };
+      return { label: status || msg('Unknown'), tone: 'neutral' };
   }
 }
 
 export function getReturnTypeLabel(type: string | null | undefined): string {
   const normalized = (type || '').trim().toUpperCase();
-  if (normalized === 'EXCHANGE') return 'Đổi hàng';
-  if (normalized === 'REFUND') return 'Hoàn tiền';
+  if (normalized === 'EXCHANGE') return msg('Exchange');
+  if (normalized === 'REFUND') return msg('Refund');
   return type || '—';
 }
 
@@ -61,13 +62,13 @@ export function getReturnReasonLabel(
   const normalized = (reasonCategory || '').trim().toUpperCase();
   switch (normalized) {
     case 'DEFECTIVE':
-      return 'Sản phẩm lỗi';
+      return msg('Defective product');
     case 'WRONG_SIZE':
-      return 'Nhầm kích cỡ';
+      return msg('Wrong size');
     case 'NOT_AS_DESCRIBED':
-      return 'Không đúng mô tả';
+      return msg('Not as described');
     case 'OTHER':
-      return 'Lý do khác';
+      return msg('Other reason');
     default:
       return reasonCategory || '—';
   }
@@ -77,10 +78,10 @@ export function getCustomerGenderLabel(
   gender: string | null | undefined,
 ): string {
   const normalized = (gender || '').trim().toUpperCase();
-  if (normalized === 'MALE' || normalized === 'M') return 'Nam';
-  if (normalized === 'FEMALE' || normalized === 'F') return 'Nữ';
-  if (normalized === 'OTHER') return 'Khác';
-  return gender || 'Chưa cập nhật';
+  if (normalized === 'MALE' || normalized === 'M') return msg('Male');
+  if (normalized === 'FEMALE' || normalized === 'F') return msg('Female');
+  if (normalized === 'OTHER') return msg('Other');
+  return gender || msg('Not provided');
 }
 
 export function getCustomerInitials(name: string | null | undefined): string {

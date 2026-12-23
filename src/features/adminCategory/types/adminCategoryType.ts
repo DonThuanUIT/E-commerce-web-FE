@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 /** Category node returned by `GET /api/v1/admin/categories/tree`, hidden ones included. */
 export interface AdminCategoryNode {
   id: string;
@@ -64,9 +65,9 @@ export const CATEGORY_STATUS_OPTIONS: Array<{
   value: CategoryStatusFilter;
   label: string;
 }> = [
-  { value: 'ALL', label: 'Tất cả' },
-  { value: 'ACTIVE', label: 'Đang hiển thị' },
-  { value: 'HIDDEN', label: 'Đã ẩn' },
+  { value: 'ALL', label: msg('All') },
+  { value: 'ACTIVE', label: msg('Visible') },
+  { value: 'HIDDEN', label: msg('Hidden') },
 ];
 
 /** Raw form state; numeric fields stay strings until validation. */

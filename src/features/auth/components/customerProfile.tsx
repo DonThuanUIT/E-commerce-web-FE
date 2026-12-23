@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -21,9 +22,9 @@ function readContact(form: HTMLFormElement) {
   const rawPhone = String(values.get('phone') ?? '').trim();
   const phone = rawPhone ? rawPhone.replace(/[ ()-]/g, '') : null;
   let error = '';
-  if (!fullName) error = 'Vui lòng nhập họ tên.';
+  if (!fullName) error = msg('Enter your full name.');
   else if (phone !== null && !/^\+?[0-9]{7,15}$/.test(phone))
-    error = 'Nhập từ 7 đến 15 chữ số, có thể thêm dấu + ở đầu.';
+    error = msg('Enter 7–15 digits, optionally starting with +.');
   return { fullName, phone, error };
 }
 
@@ -65,7 +66,7 @@ export function CustomerProfile() {
     setContactError('');
     try {
       if (fullName === data.fullName && phone === data.phone) {
-        setContactError('Thông tin chưa thay đổi.');
+        setContactError(msg('No changes.'));
         return;
       }
       const updated = await profileService.update({
@@ -85,8 +86,8 @@ export function CustomerProfile() {
     } catch (e) {
       setContactError(
         e instanceof ApiRequestError && e.status === 401
-          ? 'Phiên đã hết hạn. Hãy đăng nhập lại.'
-          : 'Không lưu được hồ sơ. Vui lòng thử lại.',
+          ? msg('Session expired. Sign in again.')
+          : msg('Could not save profile. Try again.'),
       );
     } finally {
       setPending(undefined);
@@ -115,10 +116,10 @@ export function CustomerProfile() {
       const code = e instanceof ApiRequestError ? e.code : '';
       setPasswordError(
         code === 'CURRENT_PASSWORD_INVALID'
-          ? 'Mật khẩu hiện tại không đúng.'
+          ? msg('Incorrect current password.')
           : code === 'PASSWORD_UNCHANGED'
-            ? 'Hãy chọn mật khẩu khác mật khẩu hiện tại.'
-            : 'Chưa đổi được mật khẩu. Vui lòng thử lại.',
+            ? msg('Choose a different password.')
+            : msg('Could not change password. Try again.'),
       );
     } finally {
       setPending(undefined);
@@ -129,12 +130,12 @@ export function CustomerProfile() {
       <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-5 font-sans">
         <section className={panel}>
           <Check className="mb-4" />
-          <h1 className="text-2xl font-semibold">Đã đổi mật khẩu</h1>
+          <h1 className="text-2xl font-semibold">{msg('Password changed')}</h1>
           <p role="status" className="my-5 text-sm">
-            Hãy đăng nhập lại bằng mật khẩu mới trên các thiết bị của bạn.
+            {msg('Sign in again with your new password on your devices.')}
           </p>
           <a className={action} href="/auth/login">
-            Đăng nhập
+            {msg('Sign in')}
           </a>
         </section>
       </main>
@@ -143,21 +144,21 @@ export function CustomerProfile() {
   return (
     <AccountLayout contentFirstOnMobile>
       {profile.isPending ? (
-        <p role="status">Đang tải hồ sơ…</p>
+        <p role="status">{msg('Loading profile…')}</p>
       ) : profile.isError ? (
         <div className={panel} role="alert">
-          Không tải được hồ sơ.{' '}
+          {msg('Could not load profile.')}{' '}
           {profile.error instanceof ApiRequestError &&
           profile.error.status === 401 ? (
             <Link to="/auth/login" className="underline">
-              Đăng nhập lại
+              {msg('Sign in again')}
             </Link>
           ) : (
             <button
               className="underline"
               onClick={() => void profile.refetch()}
             >
-              Thử lại
+              {msg('Retry')}
             </button>
           )}
         </div>
@@ -174,7 +175,7 @@ export function CustomerProfile() {
                 </span>
                 <div className="min-w-0">
                   <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    Hồ sơ cá nhân
+                    {msg('My profile')}
                   </h1>
                   <p className="mt-1 [overflow-wrap:anywhere] text-sm font-medium">
                     {data.fullName}
@@ -207,7 +208,7 @@ export function CustomerProfile() {
                   className="grid gap-5 text-sm font-medium sm:grid-cols-2"
                 >
                   <label>
-                    Họ và tên
+                    {msg('Full name')}
                     <input
                       className={input}
                       name="fullName"
@@ -218,9 +219,9 @@ export function CustomerProfile() {
                     />
                   </label>
                   <label>
-                    Số điện thoại{' '}
+                    {msg('Phone number')}{' '}
                     <span className="text-xs font-normal text-zinc-500">
-                      (không bắt buộc)
+                      {msg('(optional)')}
                     </span>
                     <input
                       className={input}
@@ -240,7 +241,7 @@ export function CustomerProfile() {
                   )}
                   {saved && (
                     <p role="status" className="text-sm text-emerald-800">
-                      Đã lưu hồ sơ.
+                      {msg('Profile saved.')}
                     </p>
                   )}
                   <button
@@ -249,7 +250,9 @@ export function CustomerProfile() {
                     className={action}
                   >
                     <Check size={16} />
-                    {pending === 'contact' ? 'Đang lưu…' : 'Lưu hồ sơ'}
+                    {pending === 'contact'
+                      ? msg('Saving…')
+                      : msg('Save profile')}
                   </button>
                 </div>
               </form>
@@ -258,7 +261,7 @@ export function CustomerProfile() {
               <section className={panel}>
                 <h2 className="flex items-center gap-3 text-xl font-semibold">
                   <LockKeyhole size={20} />
-                  Đổi mật khẩu
+                  {msg('Change password')}
                 </h2>
 
                 <form
@@ -285,15 +288,16 @@ export function CustomerProfile() {
                   )}
                   <div className="flex items-start gap-2 rounded-lg bg-stone-100 p-3 text-sm leading-5 text-stone-700">
                     <Info size={17} className="mt-0.5 shrink-0" />
-                    Sau khi đổi mật khẩu, bạn cần đăng nhập lại trên tất cả
-                    thiết bị.
+                    {msg('Sign in again after changing your password.')}
                   </div>
                   <button
                     type="submit"
                     disabled={!!pending || !passwordReady}
                     className={action}
                   >
-                    {pending === 'password' ? 'Đang đổi…' : 'Đổi mật khẩu'}
+                    {pending === 'password'
+                      ? msg('Changing…')
+                      : msg('Change password')}
                   </button>
                 </form>
               </section>

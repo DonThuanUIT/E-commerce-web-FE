@@ -1,1 +1,2 @@
+npm run test:i18n || exit 1
 npx --no -- lint-staged

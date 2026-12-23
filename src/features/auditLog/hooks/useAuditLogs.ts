@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useQuery } from '@tanstack/react-query';
 import { auditLogService } from '../services/auditLogService';
 import type { AuditLogQueryParams } from '../types/auditLogType';
@@ -28,7 +29,7 @@ export function useAuditLogDetail(id: string | null) {
   return useQuery({
     queryKey: auditLogKeys.detail(id || ''),
     queryFn: () => {
-      if (!id) throw new Error('Invalid audit log ID');
+      if (!id) throw new Error(msg('Invalid audit log ID'));
       return auditLogService.getAuditLogById(id);
     },
     enabled: Boolean(id),

@@ -1,3 +1,4 @@
+import { msg } from '../shared/i18n/language.ts';
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router-dom';
 
@@ -12,11 +13,12 @@ export function RouteError() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center px-6 py-16 font-storefront">
       <h1 className="text-3xl font-semibold tracking-tight text-black sm:text-4xl">
-        Trang gặp sự cố
+        {msg('Something went wrong')}
       </h1>
       <p role="alert" className="mt-4 text-base leading-7 text-neutral-600">
-        Không hiển thị được trang này. Hãy tải lại; nếu vẫn lỗi, về trang chủ và
-        thử lại sau.
+        {msg(
+          'This page could not be displayed. Reload it or return home and try again later.',
+        )}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <button
@@ -24,13 +26,13 @@ export function RouteError() {
           onClick={() => window.location.reload()}
           className="min-h-11 cursor-pointer rounded-md bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800"
         >
-          Tải lại trang
+          {msg('Reload page')}
         </button>
         <a
           href="/"
           className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 text-sm font-semibold text-black hover:border-black"
         >
-          Về trang chủ
+          {msg('Back to home')}
         </a>
       </div>
     </main>

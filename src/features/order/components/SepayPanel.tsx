@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
@@ -15,32 +16,32 @@ import type { PlacedOrder } from '../types/orderType';
 
 const phases = {
   pending: {
-    title: 'Chờ thanh toán',
+    title: msg('Awaiting payment'),
     icon: Clock,
     color: 'bg-amber-50 text-amber-800',
   },
   loading: {
-    title: 'Đang kiểm tra thanh toán',
+    title: msg('Checking payment'),
     icon: RefreshCw,
     color: 'bg-blue-50 text-blue-800',
   },
   unknown: {
-    title: 'Chưa xác minh được thanh toán',
+    title: msg('Payment not verified'),
     icon: CircleAlert,
     color: 'bg-rose-50 text-rose-800',
   },
   paid: {
-    title: 'Đã thanh toán',
+    title: msg('Paid'),
     icon: CheckCircle2,
     color: 'bg-emerald-50 text-emerald-800',
   },
   expired: {
-    title: 'Đã hết hạn thanh toán online',
+    title: msg('Online payment expired'),
     icon: Hourglass,
     color: 'bg-neutral-100 text-neutral-700',
   },
   cancelled: {
-    title: 'Đơn hàng đã hủy',
+    title: msg('Order cancelled'),
     icon: CircleX,
     color: 'bg-neutral-100 text-neutral-700',
   },
@@ -70,7 +71,7 @@ export function SepayPanel({
   return (
     <section
       className="overflow-hidden rounded-2xl border border-stone-200 bg-white text-center shadow-sm"
-      aria-label="Thanh toán đơn hàng"
+      aria-label={msg('Order payment')}
     >
       <div className="flex flex-col items-center gap-3 bg-stone-50 px-4 py-6">
         <div
@@ -82,10 +83,10 @@ export function SepayPanel({
           aria-live="polite"
           className="text-2xl font-semibold tracking-tight sm:text-3xl"
         >
-          {pending && opened ? 'Chờ kết quả thanh toán' : title}
+          {pending && opened ? msg('Awaiting payment result') : title}
         </h1>
         <p className="text-sm text-neutral-600">
-          Mã đơn{' '}
+          {msg('Order code')}{' '}
           <strong className="font-mono text-black">
             {placed.order.orderCode}
           </strong>
@@ -97,52 +98,57 @@ export function SepayPanel({
         </p>
         {pending && (
           <div className="flex flex-wrap justify-center gap-x-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-            Thời gian thanh toán còn lại{' '}
+            {msg('Time left to pay')}{' '}
             <strong className="tabular-nums">{countdown}</strong>
           </div>
         )}
         {(pending || phase === 'expired') && (
           <p className="text-sm leading-6 text-neutral-600">
-            Nếu bạn không tạo mã QR, đơn vẫn được giữ và bạn trả tiền khi nhận
-            hàng. Nếu đã tạo mã QR mà không thanh toán đúng hạn, đơn sẽ tự hủy.
+            {msg(
+              'Without a QR code, your order remains reserved for cash on delivery. If you generate a QR code and miss the payment deadline, the order will be cancelled.',
+            )}
           </p>
         )}
         {phase === 'paid' && (
           <p className="text-sm text-emerald-800">
-            SePay đã xác nhận giao dịch. Bạn không cần thanh toán thêm.
+            {msg('SePay confirmed payment. No further payment is needed.')}
           </p>
         )}
         {phase === 'unknown' && (
           <p className="text-sm text-rose-800">
-            Kiểm tra lại trạng thái trước khi tiếp tục. Nếu đã chuyển khoản,
-            đừng thanh toán lần nữa.
+            {msg(
+              'Check the status first. If you already paid, do not pay again.',
+            )}
           </p>
         )}
         {(phase === 'expired' || phase === 'cancelled') && (
           <p className="text-sm leading-6">
-            Không sử dụng mã QR cũ. Nếu đã chuyển khoản, hãy liên hệ hỗ trợ và
-            cung cấp mã đơn.
+            {msg(
+              'Do not reuse the old QR code. If you paid, contact support with your order number.',
+            )}
           </p>
         )}
         {pending && (
           <p className="text-sm leading-6 text-neutral-600">
             <strong className="block text-neutral-900">
-              Thanh toán thử nghiệm · Không chuyển tiền thật
+              {msg('Test payment · Do not send real money')}
             </strong>
-            Trên SePay Sandbox, chọn “Giả lập thanh toán”.
+            {msg('Choose the simulated payment option in SePay Sandbox.')}
           </p>
         )}
         {pending && checkout.isError && (
           <p role="alert" className="text-sm text-rose-700">
-            Chưa tạo được mã QR. Hãy kiểm tra trạng thái thanh toán rồi thử lại.
+            {msg(
+              'Could not generate QR code. Check payment status before retrying.',
+            )}
           </p>
         )}
         {pending && opened && (
           <div role="status" className="space-y-2 text-sm leading-6">
             <p>
-              Trang sẽ tự cập nhật khi SePay xác nhận thanh toán.
+              {msg('This page updates when SePay confirms payment.')}
               <strong className="block">
-                Nếu đã chuyển khoản, đừng thanh toán lại.
+                {msg('If you already paid, do not pay again.')}
               </strong>
             </p>
             <button
@@ -151,7 +157,7 @@ export function SepayPanel({
               className="min-h-11 underline underline-offset-4 disabled:opacity-60"
               onClick={() => setOpened(false)}
             >
-              Chưa chuyển khoản? Xem lại mã QR
+              {msg('Not paid yet? View the QR code again.')}
             </button>
           </div>
         )}
@@ -170,7 +176,7 @@ export function SepayPanel({
                 <input key={name} type="hidden" name={name} value={value} />
               ))}
               <button className={button} type="submit" disabled={checking}>
-                Xem mã QR trên SePay <ExternalLink size={16} />
+                {msg('View QR code on SePay')} <ExternalLink size={16} />
               </button>
             </form>
           ) : (
@@ -180,13 +186,16 @@ export function SepayPanel({
               className={button}
               onClick={() => checkout.mutate()}
             >
-              {checkout.isPending ? 'Đang tạo mã QR…' : 'Tạo mã QR thanh toán'}
+              {checkout.isPending
+                ? msg('Generating QR code…')
+                : msg('Generate payment QR code')}
             </button>
           ))}
         {pending && !opened && checkout.data && (
           <p className="text-sm text-neutral-600">
-            Mã QR sẽ mở trong thẻ mới. Sau khi thanh toán, quay lại đây để xem
-            kết quả.
+            {msg(
+              'The QR code opens in a new tab. Return here after payment to see the result.',
+            )}
           </p>
         )}
         {phase !== 'paid' && phase !== 'loading' && (
@@ -200,7 +209,7 @@ export function SepayPanel({
             }}
           >
             <RefreshCw size={16} className={checking ? 'animate-spin' : ''} />
-            {checking ? 'Đang kiểm tra…' : 'Kiểm tra trạng thái'}
+            {checking ? msg('Checking…') : msg('Check status')}
           </button>
         )}
       </div>

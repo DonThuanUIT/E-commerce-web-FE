@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Send, X } from 'lucide-react';
@@ -44,7 +45,7 @@ export const TicketPanel: React.FC<TicketPanelProps> = ({
 
   return (
     <section
-      aria-label="Chi tiết yêu cầu hỗ trợ"
+      aria-label={msg('Ticket details')}
       className="min-w-0 space-y-5 rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-4"
     >
       <header className="flex items-start justify-between gap-2">
@@ -64,7 +65,7 @@ export const TicketPanel: React.FC<TicketPanelProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Đóng chi tiết"
+          aria-label={msg('Close details')}
           className="cursor-pointer rounded p-1 text-secondary hover:bg-surface-container hover:text-on-surface"
         >
           <X aria-hidden="true" className="h-4 w-4" />
@@ -74,7 +75,7 @@ export const TicketPanel: React.FC<TicketPanelProps> = ({
       {isLoading && (
         <div
           role="status"
-          aria-label="Đang tải chi tiết"
+          aria-label={msg('Loading details')}
           className="h-64 animate-pulse rounded-lg bg-surface-container"
         />
       )}
@@ -86,7 +87,7 @@ export const TicketPanel: React.FC<TicketPanelProps> = ({
             onClick={() => refetch()}
             className="cursor-pointer underline"
           >
-            Thử lại
+            {msg('Retry')}
           </button>
         </p>
       )}
@@ -108,7 +109,7 @@ export const TicketPanel: React.FC<TicketPanelProps> = ({
             viewer="staff"
             authorOf={(message) =>
               message.fromStaff
-                ? (message.staffName ?? 'Nhân viên')
+                ? (message.staffName ?? msg('Staff'))
                 : ticket.contactName
             }
           />
@@ -122,7 +123,7 @@ export const TicketPanel: React.FC<TicketPanelProps> = ({
           )}
           {ticket.status === 'CLOSED' ? (
             <p className="rounded-lg bg-surface-container-low p-3 font-body-sm text-secondary">
-              Yêu cầu đã đóng, không thể trả lời thêm.
+              {msg('Closed tickets cannot receive replies.')}
             </p>
           ) : (
             <Can perform="support:write">
@@ -157,14 +158,11 @@ const ContactCard: React.FC<{ ticket: AdminSupportTicket }> = ({ ticket }) => (
     </p>
     <p className="break-words text-secondary">{ticket.contactEmail}</p>
     {!ticket.customerId && (
-      <p className="text-amber-800">
-        Khách vãng lai, email chưa được xác minh. Không gửi thông tin riêng tư
-        của đơn hàng.
-      </p>
+      <p className="text-amber-800">{msg('Guest email not verified.')}</p>
     )}
     {ticket.orderId && (
       <p className="text-secondary">
-        Đơn{' '}
+        {msg('Order')}{' '}
         <Can
           perform={['order:read', 'order:write']}
           fallback={ticket.orderCode}
@@ -197,7 +195,7 @@ const AssigneeField: React.FC<ActionProps> = ({ ticket, pending, run }) => {
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label className="min-w-0 flex-1 font-label-sm text-secondary">
-        Người xử lý
+        {msg('Assigned to')}
         <select
           value={ticket.assignedStaffId ?? ''}
           disabled={pending}
@@ -206,7 +204,7 @@ const AssigneeField: React.FC<ActionProps> = ({ ticket, pending, run }) => {
         >
           {!ticket.assignedStaffId && (
             <option value="" disabled>
-              Chưa giao
+              {msg('Unassigned')}
             </option>
           )}
           {ticket.assignedStaffId && !isListed && (
@@ -228,12 +226,12 @@ const AssigneeField: React.FC<ActionProps> = ({ ticket, pending, run }) => {
           onClick={() => assign(ownId)}
           className={SECONDARY_CLASS}
         >
-          Nhận xử lý
+          {msg('Assign to me')}
         </button>
       )}
       {isError && (
         <p role="alert" className="w-full font-body-sm text-error">
-          Không thể tải danh sách nhân viên.
+          {msg('Could not load staff.')}
         </p>
       )}
     </div>
@@ -259,7 +257,7 @@ const ReplyForm: React.FC<ActionProps> = ({ ticket, pending, run }) => {
       }}
     >
       <label className="block font-label-sm text-secondary">
-        Trả lời khách (gửi kèm email)
+        {msg('Reply to customer by email')}
         <textarea
           rows={4}
           value={message}
@@ -270,16 +268,16 @@ const ReplyForm: React.FC<ActionProps> = ({ ticket, pending, run }) => {
       </label>
       <div className="flex flex-wrap items-center gap-2">
         <select
-          aria-label="Trạng thái sau khi trả lời"
+          aria-label={msg('Status after reply')}
           value={status}
           onChange={(event) =>
             setStatus(event.target.value as StaffSupportStatus)
           }
           className={`cursor-pointer ${CONTROL_CLASS}`}
         >
-          <option value="IN_PROGRESS">Tiếp tục xử lý</option>
-          <option value="RESOLVED">Đã giải quyết</option>
-          <option value="CLOSED">Đóng yêu cầu</option>
+          <option value="IN_PROGRESS">{msg('In progress')}</option>
+          <option value="RESOLVED">{msg('Resolved')}</option>
+          <option value="CLOSED">{msg('Close ticket')}</option>
         </select>
         <button
           type="submit"
@@ -287,7 +285,7 @@ const ReplyForm: React.FC<ActionProps> = ({ ticket, pending, run }) => {
           className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 font-label-md text-on-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Send aria-hidden="true" className="h-4 w-4" />
-          {pending ? 'Đang xử lý…' : 'Gửi trả lời'}
+          {pending ? msg('Processing…') : msg('Send reply')}
         </button>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -300,7 +298,7 @@ const ReplyForm: React.FC<ActionProps> = ({ ticket, pending, run }) => {
             }
             className={SECONDARY_CLASS}
           >
-            Đánh dấu đã giải quyết
+            {msg('Mark resolved')}
           </button>
         )}
         <button
@@ -309,7 +307,7 @@ const ReplyForm: React.FC<ActionProps> = ({ ticket, pending, run }) => {
           onClick={() => {
             if (
               window.confirm(
-                'Đóng yêu cầu này? Sau khi đóng, cả khách và nhân viên đều không thể nhắn thêm.',
+                msg('Close ticket? Neither side can reply once closed.'),
               )
             ) {
               run({ action: 'status', body: { status: 'CLOSED' } });
@@ -317,7 +315,7 @@ const ReplyForm: React.FC<ActionProps> = ({ ticket, pending, run }) => {
           }}
           className={SECONDARY_CLASS}
         >
-          Đóng không trả lời
+          {msg('Close without replying')}
         </button>
       </div>
     </form>

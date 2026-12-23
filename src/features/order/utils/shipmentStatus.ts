@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ShipmentTrackingEvent } from '../types/orderType.ts';
 
 export type CanonicalShipmentStatus =
@@ -17,11 +18,11 @@ export interface ShipmentTimelineMilestone {
 
 export const SHIPMENT_TIMELINE_MILESTONES: readonly ShipmentTimelineMilestone[] =
   [
-    { code: 'READY', label: 'Đã đóng gói' },
-    { code: 'PICKED_UP', label: 'Đã lấy hàng' },
-    { code: 'IN_TRANSIT', label: 'Đang trung chuyển' },
-    { code: 'DELIVERING', label: 'Đang giao hàng' },
-    { code: 'DELIVERED', label: 'Đã giao hàng' },
+    { code: 'READY', label: msg('Packed') },
+    { code: 'PICKED_UP', label: msg('Picked up') },
+    { code: 'IN_TRANSIT', label: msg('In transit') },
+    { code: 'DELIVERING', label: msg('Out for delivery') },
+    { code: 'DELIVERED', label: msg('Delivered') },
   ];
 
 const NUMERIC_TO_CODE: Record<number, CanonicalShipmentStatus> = {
@@ -47,14 +48,14 @@ const KNOWN_CODES = new Set<string>([
 ]);
 
 const CODE_TO_LABEL: Record<string, string> = {
-  READY: 'Sẵn sàng bàn giao ĐVVC',
-  PICKED_UP: 'Đơn vị vận chuyển đã lấy hàng',
-  IN_TRANSIT: 'Đang trung chuyển',
-  DELIVERING: 'Đang giao hàng',
-  DELIVERY_FAILED: 'Giao hàng thất bại',
-  DELIVERED: 'Giao hàng thành công',
-  CANCELLED: 'Vận đơn đã hủy',
-  RETURNED: 'Đang hoàn hàng',
+  READY: msg('Ready for pickup'),
+  PICKED_UP: msg('Picked up by carrier'),
+  IN_TRANSIT: msg('In transit'),
+  DELIVERING: msg('Out for delivery'),
+  DELIVERY_FAILED: msg('Delivery failed'),
+  DELIVERED: msg('Delivery successful'),
+  CANCELLED: msg('Shipment cancelled'),
+  RETURNED: msg('Returning'),
 };
 
 const CODE_TO_STEP_INDEX: Record<string, number> = {
@@ -88,7 +89,7 @@ export function getShipmentStatusLabel(
   if (CODE_TO_LABEL[code]) {
     return CODE_TO_LABEL[code];
   }
-  return statusName?.trim() || 'Đang cập nhật';
+  return statusName?.trim() || msg('Updating');
 }
 
 export function getShipmentStepIndex(

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -35,7 +36,7 @@ export function HomePromoBannerCarousel() {
 
   const safeIndex = activeIndex % visibleBanners.length;
   const activeBanner = visibleBanners[safeIndex];
-  const ctaText = activeBanner.ctaLabel?.trim() || 'Khám phá ngay';
+  const ctaText = activeBanner.ctaLabel?.trim() || msg('Explore now');
   const hasMultiple = visibleBanners.length > 1;
   const safeMobileSrc =
     activeBanner.mobileImageUrl &&
@@ -55,7 +56,7 @@ export function HomePromoBannerCarousel() {
 
   return (
     <section
-      aria-label="Banner khuyến mãi trang chủ"
+      aria-label={msg('Homepage promotions')}
       data-testid="home-promo-banner-carousel"
       className="border-b border-[#eaeaea] bg-[#141414] text-white"
       onMouseEnter={() => setIsPaused(true)}
@@ -83,7 +84,7 @@ export function HomePromoBannerCarousel() {
 
           <div className="relative z-10 flex min-h-[260px] max-w-2xl flex-col justify-end px-4 py-8 sm:min-h-[340px] sm:px-6 sm:py-10 lg:min-h-[400px] lg:justify-center lg:px-10">
             <div className="inline-flex w-fit items-center gap-2 border border-white/25 bg-black/35 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-100 backdrop-blur-xs">
-              <span>Chiến dịch nổi bật</span>
+              <span>{msg('Featured campaign')}</span>
               {hasMultiple && (
                 <span className="text-neutral-300">
                   {String(safeIndex + 1).padStart(2, '0')}/
@@ -130,7 +131,7 @@ export function HomePromoBannerCarousel() {
               <div
                 className="flex items-center gap-1.5"
                 role="tablist"
-                aria-label="Danh sách banner khuyến mãi"
+                aria-label={msg('Promotional banners')}
               >
                 {visibleBanners.map((banner, idx) => (
                   <button
@@ -138,7 +139,11 @@ export function HomePromoBannerCarousel() {
                     type="button"
                     role="tab"
                     aria-selected={idx === safeIndex}
-                    aria-label={`Chọn banner ${idx + 1}: ${banner.title}`}
+                    aria-label={msg(
+                      'Select banner {0}: {1}',
+                      idx + 1,
+                      banner.title,
+                    )}
                     onClick={() => setActiveIndex(idx)}
                     className={`h-1.5 rounded-full transition-all ${
                       idx === safeIndex
@@ -152,7 +157,7 @@ export function HomePromoBannerCarousel() {
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  aria-label="Banner trước"
+                  aria-label={msg('Previous banner')}
                   onClick={() =>
                     setActiveIndex(
                       (safeIndex - 1 + visibleBanners.length) %
@@ -165,7 +170,7 @@ export function HomePromoBannerCarousel() {
                 </button>
                 <button
                   type="button"
-                  aria-label="Banner tiếp theo"
+                  aria-label={msg('Next banner')}
                   onClick={() =>
                     setActiveIndex((safeIndex + 1) % visibleBanners.length)
                   }

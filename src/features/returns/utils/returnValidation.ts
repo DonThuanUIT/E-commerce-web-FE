@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ReturnRequestType } from '../types/returnType';
 
 export const UUID_REGEX =
@@ -121,15 +122,15 @@ export function validateReturnForm(
   const exchangeVariantErrors: Record<string, string> = {};
 
   if (!input.orderId.trim()) {
-    errors.orderId = 'Vui lòng chọn đơn hàng đủ điều kiện đổi trả.';
+    errors.orderId = msg('Choose an eligible order.');
   }
 
   if (!input.reasonCategory.trim()) {
-    errors.reasonCategory = 'Vui lòng chọn lý do đổi trả.';
+    errors.reasonCategory = msg('Choose a return reason.');
   }
 
   if (input.items.length === 0) {
-    errors.items = 'Vui lòng chọn ít nhất một sản phẩm trong đơn hàng.';
+    errors.items = msg('Select at least one product.');
   } else {
     for (const item of input.items) {
       if (
@@ -137,24 +138,27 @@ export function validateReturnForm(
         item.quantity < 1 ||
         item.quantity > item.maxQuantity
       ) {
-        errors.items = `Số lượng đổi trả phải nằm trong khoảng từ 1 đến ${item.maxQuantity}.`;
+        errors.items = msg('Enter a quantity from 1 to {0}.', item.maxQuantity);
         break;
       }
 
       if (input.type === 'EXCHANGE') {
         const candidateId = item.exchangeVariantId?.trim() || '';
         if (!candidateId) {
-          exchangeVariantErrors[item.orderItemId] =
-            'Vui lòng chọn hoặc nhập mã UUID biến thể muốn đổi.';
+          exchangeVariantErrors[item.orderItemId] = msg(
+            'Select or enter a replacement variant UUID.',
+          );
         } else if (!UUID_REGEX.test(candidateId)) {
-          exchangeVariantErrors[item.orderItemId] =
-            'Mã biến thể đổi không đúng định dạng UUID.';
+          exchangeVariantErrors[item.orderItemId] = msg(
+            'Invalid replacement UUID.',
+          );
         } else if (
           item.originalVariantId &&
           candidateId.toLowerCase() === item.originalVariantId.toLowerCase()
         ) {
-          exchangeVariantErrors[item.orderItemId] =
-            'Biến thể mới phải khác biến thể bạn đã mua.';
+          exchangeVariantErrors[item.orderItemId] = msg(
+            'Choose a different variant.',
+          );
         }
       }
     }
@@ -163,8 +167,7 @@ export function validateReturnForm(
   if (Object.keys(exchangeVariantErrors).length > 0) {
     errors.exchangeVariantErrors = exchangeVariantErrors;
     if (!errors.items) {
-      errors.items =
-        'Vui lòng hoàn tất thông tin biến thể đổi cho mọi sản phẩm.';
+      errors.items = msg('Complete replacement details.');
     }
   }
 
@@ -173,12 +176,11 @@ export function validateReturnForm(
     .filter(Boolean);
 
   if (cleanedImageUrls.length === 0) {
-    errors.imageUrls = 'Vui lòng thêm ít nhất một ảnh bằng chứng.';
+    errors.imageUrls = msg('Add at least one photo.');
   } else if (cleanedImageUrls.length > RETURN_IMAGE_LIMIT) {
-    errors.imageUrls = `Chỉ được gửi tối đa ${RETURN_IMAGE_LIMIT} ảnh bằng chứng.`;
+    errors.imageUrls = msg('Add up to {0} photos.', RETURN_IMAGE_LIMIT);
   } else if (cleanedImageUrls.some((url) => !isReturnEvidenceUrl(url))) {
-    errors.imageUrls =
-      'Hãy chọn ảnh JPEG, PNG, WebP hoặc nhập đường dẫn bắt đầu bằng http:// hoặc https://.';
+    errors.imageUrls = msg('Use JPEG, PNG, WebP or a valid image link.');
   }
 
   const estimate =
@@ -192,14 +194,13 @@ export function validateReturnForm(
 
   if (needsBankInfo) {
     if (!input.bankName.trim()) {
-      errors.bankName = 'Vui lòng nhập tên ngân hàng nhận hoàn tiền.';
+      errors.bankName = msg('Enter bank name.');
     }
     if (!input.bankAccountNumber.trim()) {
-      errors.bankAccountNumber = 'Vui lòng nhập số tài khoản ngân hàng.';
+      errors.bankAccountNumber = msg('Enter account number.');
     }
     if (!input.bankAccountHolder.trim()) {
-      errors.bankAccountHolder =
-        'Vui lòng nhập tên chủ tài khoản ngân hàng (viết hoa không dấu).';
+      errors.bankAccountHolder = msg('Enter account holder.');
     }
   }
 

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, MapPin, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
@@ -62,10 +63,10 @@ export const AddressBook: React.FC = () => {
   const extractErrorMessage = (err: unknown, fallback: string): string => {
     if (err instanceof ApiRequestError) {
       if (err.status === 401) {
-        return 'Your session has expired. Please sign in again.';
+        return msg('Your session has expired. Please sign in again.');
       }
       if (err.status === 404) {
-        return err.message || 'Address not found.';
+        return err.message || msg('Address not found.');
       }
       if (err.status === 409 || err.status === 400) {
         return err.message || fallback;
@@ -90,17 +91,17 @@ export const AddressBook: React.FC = () => {
     try {
       if (editingAddress) {
         await updateMutation.mutateAsync({ id: editingAddress.id, payload });
-        showToast('success', 'Delivery address updated successfully.');
+        showToast('success', msg('Delivery address updated successfully.'));
       } else {
         await createMutation.mutateAsync(payload);
-        showToast('success', 'New delivery address added.');
+        showToast('success', msg('New delivery address added.'));
       }
       setIsFormOpen(false);
       setEditingAddress(null);
     } catch (err) {
       showToast(
         'error',
-        extractErrorMessage(err, 'Failed to save delivery address.'),
+        extractErrorMessage(err, msg('Failed to save delivery address.')),
       );
     }
   };
@@ -109,12 +110,12 @@ export const AddressBook: React.FC = () => {
     if (!deletingAddress) return;
     try {
       await deleteMutation.mutateAsync(deletingAddress.id);
-      showToast('success', 'Delivery address removed.');
+      showToast('success', msg('Delivery address removed.'));
       setDeletingAddress(null);
     } catch (err) {
       showToast(
         'error',
-        extractErrorMessage(err, 'Failed to delete delivery address.'),
+        extractErrorMessage(err, msg('Failed to delete delivery address.')),
       );
     }
   };
@@ -123,11 +124,11 @@ export const AddressBook: React.FC = () => {
     setSettingDefaultId(id);
     try {
       await setDefaultMutation.mutateAsync(id);
-      showToast('success', 'Default delivery address updated.');
+      showToast('success', msg('Default delivery address updated.'));
     } catch (err) {
       showToast(
         'error',
-        extractErrorMessage(err, 'Failed to update default address.'),
+        extractErrorMessage(err, msg('Failed to update default address.')),
       );
     } finally {
       setSettingDefaultId(null);
@@ -162,14 +163,15 @@ export const AddressBook: React.FC = () => {
         <div className="mb-6 flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
-              Client Logistics
+              {msg('Client Logistics')}
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
-              Address Book
+              {msg('Address Book')}
             </h1>
             <p className="mt-1 text-sm text-gray-500">
-              Pre-registered locations for priority shipping and concierge
-              returns.
+              {msg(
+                'Pre-registered locations for priority shipping and concierge returns.',
+              )}
             </p>
           </div>
 
@@ -179,7 +181,7 @@ export const AddressBook: React.FC = () => {
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>Add New Address</span>
+            <span>{msg('Add New Address')}</span>
           </button>
         </div>
 
@@ -197,7 +199,7 @@ export const AddressBook: React.FC = () => {
             <p className="text-sm font-medium text-rose-800">
               {extractErrorMessage(
                 error,
-                'Unable to load your delivery addresses.',
+                msg('Unable to load your delivery addresses.'),
               )}
             </p>
             <button
@@ -206,17 +208,17 @@ export const AddressBook: React.FC = () => {
               className="mt-4 inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>{msg('Retry')}</span>
             </button>
           </div>
         ) : sortedAddresses.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
             <MapPin className="mx-auto h-10 w-10 text-gray-400" />
             <h2 className="mt-3 text-base font-semibold text-gray-900">
-              No saved delivery addresses
+              {msg('No saved delivery addresses')}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Add your first shipping destination for faster checkout.
+              {msg('Add your first shipping destination for faster checkout.')}
             </p>
             <button
               type="button"
@@ -224,7 +226,7 @@ export const AddressBook: React.FC = () => {
               className="mt-5 inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-neutral-800 cursor-pointer"
             >
               <Plus className="h-4 w-4" />
-              <span>Add New Address</span>
+              <span>{msg('Add New Address')}</span>
             </button>
           </div>
         ) : (

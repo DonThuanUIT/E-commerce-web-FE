@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { SupportPage } from '../../support/types/supportType';
@@ -38,7 +39,7 @@ export const adminSupportService = {
       },
       signal,
     });
-    return unwrap(response, 'Không thể tải danh sách yêu cầu hỗ trợ.');
+    return unwrap(response, msg('Could not load tickets.'));
   },
 
   async getTicket(
@@ -49,7 +50,7 @@ export const adminSupportService = {
       `${BASE_URL}/tickets/${encodeURIComponent(ticketId)}`,
       { signal },
     );
-    return unwrap(response, 'Không thể tải yêu cầu hỗ trợ.');
+    return unwrap(response, msg('Could not load ticket.'));
   },
 
   async getAssignees(signal?: AbortSignal): Promise<SupportAssignee[]> {
@@ -57,7 +58,7 @@ export const adminSupportService = {
       `${BASE_URL}/assignees`,
       { signal },
     );
-    return unwrap(response, 'Không thể tải danh sách nhân viên.');
+    return unwrap(response, msg('Could not load staff.'));
   },
 
   async process({
@@ -70,6 +71,6 @@ export const adminSupportService = {
       `${BASE_URL}/tickets/${encodeURIComponent(ticketId)}/${path}`,
       body,
     );
-    return unwrap(response, 'Không thể cập nhật yêu cầu hỗ trợ.');
+    return unwrap(response, msg('Could not update ticket.'));
   },
 };

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import {
   X,
@@ -45,15 +46,15 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
     setSuccessToast(null);
 
     if (!fullName.trim()) {
-      setGeneralError('Full name is required.');
+      setGeneralError(msg('Full name is required.'));
       return;
     }
     if (!email.trim()) {
-      setGeneralError('Corporate email is required.');
+      setGeneralError(msg('Corporate email is required.'));
       return;
     }
     if (!currentRoleId) {
-      setGeneralError('Please select a security role.');
+      setGeneralError(msg('Please select a security role.'));
       return;
     }
 
@@ -65,7 +66,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
       });
 
       setSuccessToast(
-        `Setup instructions sent to ${email.trim().toLowerCase()}`,
+        msg('Setup instructions sent to {0}', email.trim().toLowerCase()),
       );
       setTimeout(() => {
         setFullName('');
@@ -82,13 +83,13 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
         errorObj.message?.includes('EMAIL_ALREADY_EXISTS')
       ) {
         setEmailConflictError(
-          'This email is already registered in the directory.',
+          msg('This email is already registered in the directory.'),
         );
       } else {
         setGeneralError(
           errorObj.response?.data?.message ||
             errorObj.message ||
-            'Failed to enroll new operator. Please try again.',
+            msg('Failed to enroll new operator. Please try again.'),
         );
       }
     }
@@ -102,19 +103,20 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="font-label-sm text-secondary uppercase tracking-widest">
-                ACCESS_CONTROLLER // ONBOARDING
+                {msg('ACCESS_CONTROLLER // ONBOARDING')}
               </span>
               <span className="w-1 h-1 rounded-full bg-secondary" />
               <span className="font-label-sm text-secondary">
-                HARDWARE ENFORCED
+                {msg('HARDWARE ENFORCED')}
               </span>
             </div>
             <h2 className="font-headline-md text-on-surface uppercase">
-              Enroll System Operator
+              {msg('Enroll System Operator')}
             </h2>
             <p className="font-body-sm text-secondary mt-0.5">
-              Create operator profile and dispatch initial credential setup
-              token.
+              {msg(
+                'Create operator profile and dispatch initial credential setup token.',
+              )}
             </p>
           </div>
 
@@ -150,28 +152,29 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
           <div className="space-y-4">
             <div className="flex items-center gap-space-xs pb-1 border-b border-[#edeef0]">
               <span className="font-label-sm text-secondary uppercase tracking-wider">
-                01. Identity Details
+                {msg('01. Identity Details')}
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
               <div className="flex flex-col gap-1">
                 <label className="font-label-sm text-on-surface uppercase">
-                  Operator Full Name <span className="text-error">*</span>
+                  {msg('Operator Full Name')}{' '}
+                  <span className="text-error">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Marc Jacobs"
+                  placeholder={msg('e.g. Marc Jacobs')}
                   className="h-[38px] px-3 bg-surface-container-lowest text-on-surface font-body-sm rounded-lg border border-[#e5e7eb] focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
                 <label className="font-label-sm text-on-surface uppercase">
-                  Corporate Email <span className="text-error">*</span>
+                  {msg('Corporate Email')} <span className="text-error">*</span>
                 </label>
                 <input
                   type="email"
@@ -199,7 +202,8 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
 
             <div className="flex flex-col gap-1">
               <label className="font-label-sm text-on-surface uppercase">
-                Initial Security Role <span className="text-error">*</span>
+                {msg('Initial Security Role')}{' '}
+                <span className="text-error">*</span>
               </label>
               <select
                 value={currentRoleId}
@@ -219,52 +223,56 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
           <div className="space-y-4">
             <div className="flex items-center gap-space-xs pb-1 border-b border-[#edeef0]">
               <span className="font-label-sm text-secondary uppercase tracking-wider">
-                02. Capabilities Assigned by Role (
-                {selectedRole?.code || 'DEFAULT'})
+                {msg('02. Capabilities Assigned by Role (')}
+                {selectedRole?.code || msg('DEFAULT')})
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm text-[11px]">
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Catalog & Product Management
+                  {msg('Catalog & Product Management')}
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Inventory Variants & Size Charts
+                  {msg('Inventory Variants & Size Charts')}
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Order Processing & Fulfillment
+                  {msg('Order Processing & Fulfillment')}
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Returns & Refunds
+                  {msg('Returns & Refunds')}
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Audit Log Access
+                  {msg('Audit Log Access')}
                 </span>
-                <span className="font-label-sm text-secondary">ADMIN ONLY</span>
+                <span className="font-label-sm text-secondary">
+                  {msg('ADMIN ONLY')}
+                </span>
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Operator Role Provisioning
+                  {msg('Operator Role Provisioning')}
                 </span>
-                <span className="font-label-sm text-secondary">ADMIN ONLY</span>
+                <span className="font-label-sm text-secondary">
+                  {msg('ADMIN ONLY')}
+                </span>
               </div>
             </div>
           </div>
@@ -274,13 +282,12 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             <KeyRound className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
             <div>
               <p className="font-label-sm font-bold text-on-surface uppercase">
-                Security Credential Setup Requirement
+                {msg('Security Credential Setup Requirement')}
               </p>
               <p className="font-body-sm text-secondary mt-1 leading-relaxed">
-                An instruction email with a single-use activation link will be
-                dispatched to the operator address (valid for 24 hours). The
-                operator must complete verification and set up their password
-                before accessing the administration portal.
+                {msg(
+                  'An instruction email with a single-use activation link will be dispatched to the operator address (valid for 24 hours). The operator must complete verification and set up their password before accessing the administration portal.',
+                )}
               </p>
             </div>
           </div>
@@ -294,7 +301,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             disabled={isLoading}
             className="px-space-md py-2 text-secondary hover:text-on-surface font-label-md uppercase rounded-lg cursor-pointer transition-colors"
           >
-            Cancel
+            {msg('Cancel')}
           </button>
 
           <button
@@ -308,7 +315,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             ) : (
               <Send className="h-4 w-4" />
             )}
-            <span>Dispatch Token & Onboard</span>
+            <span>{msg('Dispatch Token & Onboard')}</span>
           </button>
         </div>
       </div>

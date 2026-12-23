@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Search, Truck } from 'lucide-react';
@@ -40,14 +41,13 @@ export const ShipmentTrackingView: React.FC = () => {
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="mb-8 border-b border-[#eaeaea] pb-6 text-center">
         <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-          ATELIER LOGISTICS TELEMETRY
+          {msg('ATELIER LOGISTICS TELEMETRY')}
         </p>
         <h1 className="mt-1 text-3xl font-medium tracking-tight text-black">
-          Tra Cứu Hành Trình Vận Đơn
+          {msg('Track shipment')}
         </h1>
         <p className="mt-2 text-xs text-[#71717a]">
-          Nhập mã vận đơn từ đơn vị vận chuyển để theo dõi trạng thái và vị trí
-          đơn hàng theo thời gian thực.
+          {msg('Enter carrier tracking code')}
         </p>
 
         <form
@@ -60,7 +60,7 @@ export const ShipmentTrackingView: React.FC = () => {
               type="text"
               value={inputCode}
               onChange={(e) => setInputCode(e.target.value)}
-              placeholder={`Ví dụ: ${SAMPLE_TRACKING_CODE}...`}
+              placeholder={msg('Example: {0}...', SAMPLE_TRACKING_CODE)}
               className="h-11 w-full rounded-md border border-[#eaeaea] bg-white pr-3 pl-10 text-sm text-[#333333] focus:border-black focus:outline-none"
             />
           </div>
@@ -68,7 +68,7 @@ export const ShipmentTrackingView: React.FC = () => {
             type="submit"
             className="h-11 cursor-pointer rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
           >
-            Tra cứu
+            {msg('Track')}
           </button>
         </form>
       </div>
@@ -77,14 +77,13 @@ export const ShipmentTrackingView: React.FC = () => {
         <div className="rounded-md border border-dashed border-[#cfc4c5] bg-white p-12 text-center">
           <Truck className="mx-auto h-10 w-10 text-[#71717a]" />
           <p className="mt-3 text-sm font-medium text-black">
-            Sẵn sàng tra cứu vận đơn
+            {msg('Ready to track')}
           </p>
           <p className="mt-1 text-xs text-[#71717a]">
-            Bạn có thể tìm thấy mã vận đơn trong email xác nhận giao hàng hoặc
-            chi tiết đơn hàng.
+            {msg('Find your tracking number in the order details.')}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#71717a]">
-            <span>Mã vận đơn mẫu:</span>
+            <span>{msg('Sample code:')}</span>
             <button
               type="button"
               onClick={() =>
@@ -106,12 +105,13 @@ export const ShipmentTrackingView: React.FC = () => {
       ) : isError || !timeline ? (
         <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
           <p className="text-sm font-semibold text-rose-800">
-            Không tìm thấy thông tin cho mã vận đơn &ldquo;{activeCode}&rdquo;
+            {msg('No information for tracking code “')}
+            {activeCode}&rdquo;
           </p>
           <p className="mt-1 text-xs text-rose-700">
             {error instanceof Error
               ? error.message
-              : 'Vui lòng kiểm tra lại ký tự mã vận đơn và thử lại.'}
+              : msg('Check your tracking code and try again.')}
           </p>
         </div>
       ) : (

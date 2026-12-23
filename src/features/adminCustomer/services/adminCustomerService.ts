@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
 import type {
@@ -28,7 +29,7 @@ export const adminCustomerService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh sách khách hàng',
+      response.data?.error?.message || msg('Could not load customers'),
     );
   },
 
@@ -43,7 +44,7 @@ export const adminCustomerService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải thống kê khách hàng',
+      response.data?.error?.message || msg('Could not load statistics'),
     );
   },
 
@@ -61,7 +62,7 @@ export const adminCustomerService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải hồ sơ khách hàng',
+      response.data?.error?.message || msg('Could not load customer'),
     );
   },
 };

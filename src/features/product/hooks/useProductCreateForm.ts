@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type {
@@ -426,7 +427,7 @@ export function useProductCreateForm() {
     setErrors(nextErrors);
     setMessage(null);
     if (Object.keys(nextErrors).length) {
-      setMessage('Please review the highlighted fields.');
+      setMessage(msg('Please review the highlighted fields.'));
       return;
     }
     requestLock.current = true;

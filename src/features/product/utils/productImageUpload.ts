@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 /** Formats the server signs for; other files are refused before any request. */
 export const productImageTypes: readonly string[] = [
   'image/jpeg',
@@ -17,9 +18,9 @@ export function getProductImageFileError(
   file: Pick<File, 'type' | 'size'>,
 ): string | null {
   if (!productImageTypes.includes(file.type))
-    return 'Use a JPG, PNG or WebP image.';
-  if (!file.size) return 'This file is empty.';
+    return msg('Use a JPG, PNG or WebP image.');
+  if (!file.size) return msg('This file is empty.');
   return file.size > maxProductImageBytes
-    ? 'The image must be 10 MB or smaller.'
+    ? msg('The image must be 10 MB or smaller.')
     : null;
 }

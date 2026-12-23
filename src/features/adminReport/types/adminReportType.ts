@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 export type SalesReportType = 'OVERVIEW' | 'REVENUE' | 'ORDERS';
 
 export type SalesDatePreset = '7D' | '30D' | '90D' | 'THIS_MONTH' | 'CUSTOM';
@@ -77,18 +78,18 @@ export const REPORT_TYPE_OPTIONS: ReadonlyArray<{
 }> = [
   {
     value: 'OVERVIEW',
-    label: 'Tổng quan',
-    description: 'Doanh thu thuần kết hợp số lượng đơn hàng theo ngày',
+    label: msg('Overview'),
+    description: msg('Daily net revenue and order volume'),
   },
   {
     value: 'REVENUE',
-    label: 'Doanh thu',
-    description: 'Cơ cấu doanh thu gộp, giảm giá, phí vận chuyển & hoàn tiền',
+    label: msg('Revenue'),
+    description: msg('Gross sales, discounts, shipping and refunds'),
   },
   {
     value: 'ORDERS',
-    label: 'Số lượng đơn',
-    description: 'Tổng đơn, đơn thanh toán, hoàn tất, hủy & sản phẩm bán ra',
+    label: msg('Order volume'),
+    description: msg('Total, paid, completed, cancelled and returned orders'),
   },
 ];
 
@@ -96,8 +97,8 @@ export const DATE_PRESET_OPTIONS: ReadonlyArray<{
   key: Exclude<SalesDatePreset, 'CUSTOM'>;
   label: string;
 }> = [
-  { key: '7D', label: '7 ngày' },
-  { key: '30D', label: '30 ngày' },
-  { key: '90D', label: '90 ngày' },
-  { key: 'THIS_MONTH', label: 'Tháng này' },
+  { key: '7D', label: msg('7 days') },
+  { key: '30D', label: msg('30 days') },
+  { key: '90D', label: msg('90 days') },
+  { key: 'THIS_MONTH', label: msg('This month') },
 ];

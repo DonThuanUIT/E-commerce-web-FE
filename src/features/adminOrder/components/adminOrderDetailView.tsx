@@ -1,3 +1,5 @@
+import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { PaymentSync, PaymentSyncShortcut } from './PaymentSync';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -34,9 +36,9 @@ const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
 
 const ACTION_DONE: Record<AdminOrderAction, string> = {
-  confirm: 'Đơn hàng đã được xác nhận.',
-  'start-packing': 'Đơn hàng đã chuyển sang đóng gói.',
-  cancel: 'Đơn hàng đã được huỷ và tồn kho đã được nhả.',
+  confirm: msg('Order confirmed.'),
+  'start-packing': msg('Packing started.'),
+  cancel: msg('Order cancelled and stock released.'),
 };
 
 /**
@@ -85,18 +87,18 @@ export const AdminOrderDetailView: React.FC = () => {
           className="inline-flex items-center gap-1.5 font-label-sm uppercase text-secondary hover:text-on-surface"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Quay lại danh sách đơn hàng
+          {msg('Back to orders')}
         </Link>
 
         <div className="mt-6 rounded-lg border border-error/40 bg-surface-container-lowest p-8 text-center shadow-sm">
           <AlertCircle className="mx-auto h-9 w-9 text-error" />
           <h2 className="mt-3 font-headline-sm uppercase text-on-surface">
-            Không tìm thấy thông tin đơn hàng
+            {msg('Order not found')}
           </h2>
           <p className="mt-1 font-body-sm text-secondary">
             {error instanceof Error
               ? error.message
-              : 'Đơn hàng không tồn tại hoặc bạn không có quyền truy cập.'}
+              : msg('Order not found or access denied.')}
           </p>
           <button
             type="button"
@@ -104,7 +106,7 @@ export const AdminOrderDetailView: React.FC = () => {
             className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container px-4 py-2 font-label-md uppercase text-on-surface hover:bg-surface-container-high"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Thử lại
+            {msg('Retry')}
           </button>
         </div>
       </div>
@@ -130,7 +132,7 @@ export const AdminOrderDetailView: React.FC = () => {
             className="inline-flex items-center gap-1.5 text-secondary transition hover:text-on-surface"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Đơn hàng
+            {msg('Orders')}
           </Link>
           <span>/</span>
           <span className="text-on-surface">#{order.orderCode}</span>
@@ -148,10 +150,10 @@ export const AdminOrderDetailView: React.FC = () => {
             >
               <ActionIcon aria-hidden="true" className="h-3.5 w-3.5" />
               {transition.isPending
-                ? 'Đang cập nhật…'
+                ? msg('Updating…')
                 : isConfirmation
-                  ? 'Xác nhận đơn'
-                  : 'Bắt đầu đóng gói'}
+                  ? msg('Confirm order')
+                  : msg('Start packing')}
             </button>
           )}
           {canUpdateOrder && orderAction && (
@@ -165,7 +167,7 @@ export const AdminOrderDetailView: React.FC = () => {
               className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-rose-300 bg-surface-container-lowest px-3.5 font-label-sm text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
-              Huỷ đơn
+              {msg('Cancel order')}
             </button>
           )}
           <button
@@ -177,7 +179,7 @@ export const AdminOrderDetailView: React.FC = () => {
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefetching ? 'animate-spin' : ''}`}
             />
-            Làm mới
+            {msg('Refresh')}
           </button>
         </div>
       </div>
@@ -215,7 +217,8 @@ export const AdminOrderDetailView: React.FC = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-headline-md tracking-tight text-on-surface">
-                Đơn #{order.orderCode}
+                {msg('Order #')}
+                {order.orderCode}
               </h1>
               <button
                 type="button"
@@ -227,32 +230,32 @@ export const AdminOrderDetailView: React.FC = () => {
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
-                {copiedCode ? 'Đã sao chép' : 'Copy'}
+                {copiedCode ? msg('Copied') : msg('Copy')}
               </button>
               <OrderStatusBadge status={order.status} />
               <PaymentStatusBadge paymentStatus={order.paymentStatus} />
               <span className="rounded border border-[#e5e7eb] bg-surface-container-low px-2 py-0.5 font-label-sm uppercase text-secondary">
-                {order.customerId ? 'Tài khoản thành viên' : 'Khách vãng lai'}
+                {order.customerId ? msg('Member account') : msg('Guest')}
               </span>
             </div>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-body-sm text-secondary">
               <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <Clock className="h-3.5 w-3.5" />
-                Đặt lúc: {formatAdminDateTime(order.placedAt)}
+                {msg('Placed:')} {formatAdminDateTime(order.placedAt)}
               </span>
               <span className="whitespace-nowrap">
-                Cập nhật: {formatAdminDateTime(order.updatedAt)}
+                {msg('Updated:')} {formatAdminDateTime(order.updatedAt)}
               </span>
               <span className="font-mono text-[11px] break-all">
-                ID: {order.id}
+                {msg('ID:')} {order.id}
               </span>
             </div>
           </div>
 
           <div className="shrink-0 text-left md:text-right">
             <p className="font-label-sm uppercase text-secondary">
-              Tổng thanh toán
+              {msg('Total due')}
             </p>
             <p className="mt-0.5 font-headline-md text-on-surface">
               {formatAdminVND(order.pricing.grandTotal)}
@@ -264,11 +267,11 @@ export const AdminOrderDetailView: React.FC = () => {
         {order.cancelledAt && (
           <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900">
             <p className="font-semibold">
-              Đơn hàng đã bị huỷ vào lúc{' '}
+              {msg('Order cancelled at')}{' '}
               {formatAdminDateTime(order.cancelledAt)}
             </p>
             <p className="mt-1">
-              Lý do: {order.cancelReason || 'Không có ghi chú'}
+              {msg('Reason:')} {order.cancelReason || msg('No notes')}
             </p>
           </div>
         )}
@@ -284,7 +287,8 @@ export const AdminOrderDetailView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-on-surface" />
                 <h2 className="font-label-md font-semibold uppercase text-on-surface">
-                  Chi tiết sản phẩm ({order.items.length})
+                  {msg('Product details (')}
+                  {order.items.length})
                 </h2>
               </div>
             </div>
@@ -312,7 +316,8 @@ export const AdminOrderDetailView: React.FC = () => {
                           : ''}
                       </p>
                       <p className="mt-1 font-body-sm text-secondary">
-                        Đơn giá: {formatAdminVND(item.unitPrice)} × SL:{' '}
+                        {msg('Unit price:')} {formatAdminVND(item.unitPrice)}{' '}
+                        {msg('× Qty:')}{' '}
                         <span className="font-semibold text-on-surface">
                           {item.quantity}
                         </span>
@@ -322,7 +327,7 @@ export const AdminOrderDetailView: React.FC = () => {
 
                   <div className="text-left sm:text-right">
                     <p className="font-label-sm uppercase text-secondary">
-                      Thành tiền
+                      {msg('Line total')}
                     </p>
                     <p className="font-mono font-semibold text-on-surface">
                       {formatAdminVND(item.lineTotal)}
@@ -335,16 +340,16 @@ export const AdminOrderDetailView: React.FC = () => {
             {/* Pricing Breakdown */}
             <div className="space-y-2 border-t border-[#e5e7eb] bg-surface-container-low/70 p-5 font-body-sm">
               <div className="flex justify-between text-secondary">
-                <span>Tạm tính (Subtotal)</span>
+                <span>{msg('Subtotal')}</span>
                 <span className="font-mono text-on-surface">
                   {formatAdminVND(order.pricing.subtotal)}
                 </span>
               </div>
               <div className="flex justify-between text-secondary">
                 <span>
-                  Giảm giá
+                  {msg('Discount')}
                   {order.pricing.couponCode
-                    ? ` (Mã: ${order.pricing.couponCode})`
+                    ? msg(' (Code: {0})', order.pricing.couponCode)
                     : ''}
                 </span>
                 <span className="font-mono text-on-surface">
@@ -352,13 +357,13 @@ export const AdminOrderDetailView: React.FC = () => {
                 </span>
               </div>
               <div className="flex justify-between text-secondary">
-                <span>Phí vận chuyển</span>
+                <span>{msg('Shipping')}</span>
                 <span className="font-mono text-on-surface">
                   {formatAdminVND(order.pricing.shippingFee)}
                 </span>
               </div>
               <div className="flex justify-between border-t border-[#e5e7eb] pt-2.5 text-sm font-semibold text-on-surface">
-                <span>Tổng cộng</span>
+                <span>{msg('Total')}</span>
                 <span className="font-mono">
                   {formatAdminVND(order.pricing.grandTotal)}
                 </span>
@@ -375,7 +380,8 @@ export const AdminOrderDetailView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <History className="h-4 w-4 text-on-surface" />
                 <h2 className="font-label-md font-semibold uppercase text-on-surface">
-                  Lịch sử trạng thái đơn hàng ({order.statusHistory.length})
+                  {msg('Order history (')}
+                  {order.statusHistory.length})
                 </h2>
               </div>
             </div>
@@ -383,7 +389,7 @@ export const AdminOrderDetailView: React.FC = () => {
             <div className="p-5">
               {order.statusHistory.length === 0 ? (
                 <p className="font-body-sm text-secondary">
-                  Chưa có bản ghi lịch sử chuyển trạng thái cho đơn hàng này.
+                  {msg('No status changes yet.')}
                 </p>
               ) : (
                 <ol className="relative space-y-5 border-l-2 border-[#e5e7eb] pl-5">
@@ -402,7 +408,7 @@ export const AdminOrderDetailView: React.FC = () => {
                             {entry.fromStatus ? (
                               <>
                                 <span className="rounded bg-surface-container px-2 py-0.5 font-label-sm uppercase text-secondary">
-                                  {entry.fromStatus.name}
+                                  {statusLabel(entry.fromStatus)}
                                 </span>
                                 <span className="font-label-sm text-secondary">
                                   →
@@ -410,7 +416,7 @@ export const AdminOrderDetailView: React.FC = () => {
                               </>
                             ) : (
                               <span className="rounded bg-surface-container px-2 py-0.5 font-label-sm uppercase text-secondary">
-                                Khởi tạo
+                                {msg('Created')}
                               </span>
                             )}
                             <OrderStatusBadge status={entry.toStatus} />
@@ -428,10 +434,10 @@ export const AdminOrderDetailView: React.FC = () => {
                         )}
 
                         <p className="mt-1 font-mono text-[11px] text-secondary">
-                          Thực hiện bởi:{' '}
+                          {msg('By:')}{' '}
                           {entry.changedByStaffId
-                            ? `Nhân viên (${entry.changedByStaffId})`
-                            : 'Hệ thống / Khách hàng'}
+                            ? msg('Staff ({0})', entry.changedByStaffId)
+                            : msg('System / Customer')}
                         </p>
                       </li>
                     );
@@ -449,14 +455,14 @@ export const AdminOrderDetailView: React.FC = () => {
             <div className="flex items-center gap-2 border-b border-[#e5e7eb] bg-surface-container-low px-5 py-3.5">
               <User className="h-4 w-4 text-on-surface" />
               <h2 className="font-label-md font-semibold uppercase text-on-surface">
-                Khách hàng &amp; Giao nhận
+                {msg('Customer & shipping')}
               </h2>
             </div>
 
             <div className="space-y-4 p-5 font-body-sm">
               <div>
                 <p className="font-label-sm uppercase text-secondary">
-                  Người nhận hàng
+                  {msg('Recipient')}
                 </p>
                 <p className="mt-1 font-semibold text-on-surface">
                   {order.recipient.name}
@@ -469,7 +475,7 @@ export const AdminOrderDetailView: React.FC = () => {
               <div className="border-t border-[#e5e7eb] pt-3">
                 <p className="inline-flex items-center gap-1 font-label-sm uppercase text-secondary">
                   <MapPin className="h-3 w-3" />
-                  Địa chỉ giao hàng
+                  {msg('Shipping address')}
                 </p>
                 <p className="mt-1 text-on-surface">
                   {order.recipient.address}
@@ -479,21 +485,21 @@ export const AdminOrderDetailView: React.FC = () => {
               {(order.customerId || order.guestEmail || order.guestPhone) && (
                 <div className="border-t border-[#e5e7eb] pt-3">
                   <p className="font-label-sm uppercase text-secondary">
-                    Định danh tài khoản đặt hàng
+                    {msg('Customer account')}
                   </p>
                   {order.customerId && (
                     <p className="mt-1 font-mono text-[11px] break-all text-on-surface">
-                      Customer UUID: {order.customerId}
+                      {msg('Customer UUID:')} {order.customerId}
                     </p>
                   )}
                   {order.guestEmail && (
                     <p className="mt-1 text-on-surface">
-                      Email khách: {order.guestEmail}
+                      {msg('Guest email:')} {order.guestEmail}
                     </p>
                   )}
                   {order.guestPhone && (
                     <p className="mt-0.5 font-mono text-secondary">
-                      SĐT khách: {order.guestPhone}
+                      {msg('Guest phone:')} {order.guestPhone}
                     </p>
                   )}
                 </div>
@@ -502,7 +508,7 @@ export const AdminOrderDetailView: React.FC = () => {
               {order.recipient.note && (
                 <div className="border-t border-[#e5e7eb] pt-3">
                   <p className="font-label-sm uppercase text-secondary">
-                    Ghi chú của khách
+                    {msg('Customer notes')}
                   </p>
                   <p className="mt-1 whitespace-pre-line text-on-surface">
                     {order.recipient.note}
@@ -517,14 +523,15 @@ export const AdminOrderDetailView: React.FC = () => {
             <div className="flex items-center gap-2 border-b border-[#e5e7eb] bg-surface-container-low px-5 py-3.5">
               <CreditCard className="h-4 w-4 text-on-surface" />
               <h2 className="font-label-md font-semibold uppercase text-on-surface">
-                Thông tin thanh toán ({order.payments.length})
+                {msg('Payment details (')}
+                {order.payments.length})
               </h2>
             </div>
 
             <div className="space-y-4 p-5 font-body-sm">
               <div className="flex items-center justify-between rounded border border-[#e5e7eb] bg-surface-container-low p-3">
                 <span className="font-label-sm uppercase text-secondary">
-                  Trạng thái thanh toán đơn
+                  {msg('Payment status')}
                 </span>
                 <PaymentStatusBadge paymentStatus={order.paymentStatus} />
               </div>
@@ -532,8 +539,8 @@ export const AdminOrderDetailView: React.FC = () => {
               <PaymentSync key={order.id} order={order} />
               {order.payments.length === 0 ? (
                 <p className="text-secondary">
-                  Chưa có giao dịch thanh toán chi tiết (mặc định{' '}
-                  {order.paymentStatus.name}).
+                  {msg('No transaction details (default')}{' '}
+                  {statusLabel(order.paymentStatus)}).
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -556,7 +563,7 @@ export const AdminOrderDetailView: React.FC = () => {
                       </div>
 
                       <div className="flex justify-between">
-                        <span className="text-secondary">Số tiền</span>
+                        <span className="text-secondary">{msg('Amount')}</span>
                         <span className="font-mono font-semibold text-on-surface">
                           {formatAdminVND(payment.amount)}
                         </span>
@@ -564,7 +571,9 @@ export const AdminOrderDetailView: React.FC = () => {
 
                       {payment.provider && (
                         <div className="flex justify-between">
-                          <span className="text-secondary">Cổng / Kênh</span>
+                          <span className="text-secondary">
+                            {msg('Gateway / Channel')}
+                          </span>
                           <span className="font-mono text-on-surface">
                             {payment.provider}
                           </span>
@@ -573,7 +582,9 @@ export const AdminOrderDetailView: React.FC = () => {
 
                       {payment.providerTxnId && (
                         <div className="flex flex-col gap-1">
-                          <span className="text-secondary">Mã giao dịch</span>
+                          <span className="text-secondary">
+                            {msg('Transaction code')}
+                          </span>
                           <span className="font-mono text-xs break-all select-all text-on-surface">
                             {payment.providerTxnId}
                           </span>
@@ -582,7 +593,9 @@ export const AdminOrderDetailView: React.FC = () => {
 
                       {payment.paidAt && (
                         <div className="flex justify-between">
-                          <span className="text-secondary">Thanh toán lúc</span>
+                          <span className="text-secondary">
+                            {msg('Paid at')}
+                          </span>
                           <span className="font-mono text-[11px] text-on-surface">
                             {formatAdminDateTime(payment.paidAt)}
                           </span>
@@ -591,7 +604,9 @@ export const AdminOrderDetailView: React.FC = () => {
 
                       {!payment.paidAt && payment.expiresAt && (
                         <div className="flex justify-between">
-                          <span className="text-secondary">Hết hạn giữ</span>
+                          <span className="text-secondary">
+                            {msg('Hold expires')}
+                          </span>
                           <span className="font-mono text-[11px] text-secondary">
                             {formatAdminDateTime(payment.expiresAt)}
                           </span>
@@ -607,7 +622,10 @@ export const AdminOrderDetailView: React.FC = () => {
                 <div className="border-t border-[#e5e7eb] pt-4">
                   <div className="mb-2.5 flex items-center gap-1.5 font-label-sm uppercase text-on-surface">
                     <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Giao dịch hoàn tiền ({order.refunds.length})</span>
+                    <span>
+                      {msg('Refunds (')}
+                      {order.refunds.length})
+                    </span>
                   </div>
                   <div className="space-y-2.5">
                     {order.refunds.map((refund) => (
@@ -625,12 +643,12 @@ export const AdminOrderDetailView: React.FC = () => {
                         </div>
                         {refund.reason && (
                           <p className="text-secondary">
-                            Lý do: {refund.reason}
+                            {msg('Reason:')} {refund.reason}
                           </p>
                         )}
                         {refund.transactionRef && (
                           <p className="font-mono text-[11px] text-secondary">
-                            Mã tham chiếu: {refund.transactionRef}
+                            {msg('Reference:')} {refund.transactionRef}
                           </p>
                         )}
                       </div>

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { ApiResponse, PageResponse } from '../../../shared/types/apiType';
 import type {
@@ -27,7 +28,7 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to load products');
+    throw new Error(msg('Failed to load products'));
   },
 
   /**
@@ -47,7 +48,7 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to create product');
+    throw new Error(msg('Failed to create product'));
   },
 
   /**
@@ -64,7 +65,7 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to publish product');
+    throw new Error(msg('Failed to publish product'));
   },
 
   /**
@@ -87,6 +88,6 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to update the size chart');
+    throw new Error(msg('Failed to update the size chart'));
   },
 };

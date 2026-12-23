@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type {
   ShipmentInfo,
   ShipmentTrackingEvent,
@@ -47,42 +48,42 @@ export const MANUAL_TRACKING_STATUS_OPTIONS: ReadonlyArray<{
 }> = [
   {
     code: 'PICKED_UP',
-    label: 'Đã lấy hàng (PICKED_UP)',
-    hint: 'Đơn vị vận chuyển đã nhận kiện hàng từ kho.',
+    label: msg('Picked up'),
+    hint: msg('Carrier collected the parcel.'),
   },
   {
     code: 'IN_TRANSIT',
-    label: 'Đang trung chuyển (IN_TRANSIT)',
-    hint: 'Kiện hàng đang luân chuyển giữa các kho phân loại.',
+    label: msg('In transit'),
+    hint: msg('Moving between distribution centers.'),
   },
   {
     code: 'DELIVERING',
-    label: 'Đang giao hàng (DELIVERING)',
-    hint: 'Shipper đang trên đường giao tới người nhận.',
+    label: msg('Out for delivery'),
+    hint: msg('On the way to the recipient.'),
   },
   {
     code: 'DELIVERY_FAILED',
-    label: 'Giao hàng thất bại (DELIVERY_FAILED)',
-    hint: 'Ghi nhận sự cố giao không thành công; có thể phát lại sau.',
+    label: msg('Delivery failed'),
+    hint: msg('Record a failed delivery. Retry or return the parcel.'),
   },
   {
     code: 'DELIVERED',
-    label: 'Giao thành công (DELIVERED)',
-    hint: 'Đồng bộ đơn hàng sang DELIVERED và khoá chuyển trạng thái vận đơn.',
+    label: msg('Delivered'),
+    hint: msg('Mark the order delivered and close tracking.'),
   },
   {
     code: 'RETURNED',
-    label: 'Chuyển hoàn (RETURNED)',
-    hint: 'Trạng thái kết thúc — hoàn kiện hàng về kho.',
+    label: msg('Returned'),
+    hint: msg('Final status — returned to sender.'),
   },
   {
     code: 'CANCELLED',
-    label: 'Hủy vận đơn (CANCELLED)',
-    hint: 'Trạng thái kết thúc — vận đơn không còn hiệu lực giao.',
+    label: msg('Cancelled'),
+    hint: msg('Final status — shipment cancelled.'),
   },
   {
     code: 'READY',
-    label: 'Sẵn sàng bàn giao (READY)',
-    hint: 'Dùng khi bổ sung mốc đóng gói / chờ lấy hàng.',
+    label: msg('Ready for handover'),
+    hint: msg('Packing complete or awaiting pickup.'),
   },
 ];

@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import {
   ChevronDown,
@@ -68,7 +69,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       <div className="flex flex-col items-center justify-center p-16 rounded-lg bg-surface-container-lowest border border-[#e5e7eb] shadow-sm">
         <Loader2 className="h-8 w-8 animate-spin text-secondary mb-3" />
         <p className="text-xs font-label-sm text-secondary uppercase tracking-wider">
-          Indexing and decrypting immutable audit log stream...
+          {msg('Indexing and decrypting immutable audit log stream...')}
         </p>
       </div>
     );
@@ -79,10 +80,10 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       <div className="flex flex-col items-center justify-center p-12 rounded-lg bg-error-container border border-error text-center shadow-sm">
         <AlertCircle className="h-8 w-8 text-error mb-3" />
         <p className="text-sm font-semibold text-on-error-container">
-          Failed to load audit logs
+          {msg('Failed to load audit logs')}
         </p>
         <p className="text-xs text-on-error-container/80 mt-1 font-body-sm">
-          {error?.message || 'Server connection error'}
+          {error?.message || msg('Server connection error')}
         </p>
       </div>
     );
@@ -93,10 +94,12 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
       <div className="flex flex-col items-center justify-center p-16 rounded-lg bg-surface-container-lowest border border-[#e5e7eb] text-center shadow-sm">
         <Shield className="h-10 w-10 text-secondary mb-3" />
         <p className="text-sm font-semibold text-on-surface">
-          No matching audit entries found
+          {msg('No matching audit entries found')}
         </p>
         <p className="text-xs text-secondary mt-1 font-body-sm">
-          Adjust filter criteria or date range to inspect historical events.
+          {msg(
+            'Adjust filter criteria or date range to inspect historical events.',
+          )}
         </p>
       </div>
     );
@@ -108,16 +111,20 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         <table className="w-full text-left border-collapse text-xs">
           <thead>
             <tr className="bg-surface-container-high text-secondary font-label-sm uppercase tracking-wider">
-              <th className="py-3 px-space-md font-medium">Timestamp (UTC)</th>
               <th className="py-3 px-space-md font-medium">
-                Operator Identity
+                {msg('Timestamp (UTC)')}
               </th>
-              <th className="py-3 px-space-md font-medium">Mutation Type</th>
               <th className="py-3 px-space-md font-medium">
-                Target Entity & ID
+                {msg('Operator Identity')}
+              </th>
+              <th className="py-3 px-space-md font-medium">
+                {msg('Mutation Type')}
+              </th>
+              <th className="py-3 px-space-md font-medium">
+                {msg('Target Entity & ID')}
               </th>
               <th className="py-3 px-space-md font-medium text-right">
-                Forensic Trace
+                {msg('Forensic Trace')}
               </th>
             </tr>
           </thead>
@@ -142,11 +149,11 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                       <div className="flex items-center gap-1.5 text-on-surface font-medium">
                         <Calendar className="h-3.5 w-3.5 text-secondary shrink-0" />
                         <span>
-                          {new Date(log.createdAt).toLocaleTimeString('vi-VN')}
+                          {new Date(log.createdAt).toLocaleTimeString(uiLocale)}
                         </span>
                       </div>
                       <span className="text-[10px] text-secondary block mt-0.5 font-label-sm">
-                        {new Date(log.createdAt).toLocaleDateString('vi-VN')}
+                        {new Date(log.createdAt).toLocaleDateString(uiLocale)}
                       </span>
                     </td>
 
@@ -156,11 +163,11 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-on-surface">
                             {log.actorId
-                              ? `Staff #${log.actorId.slice(0, 8)}`
-                              : 'System'}
+                              ? msg('Staff #{0}', log.actorId.slice(0, 8))
+                              : msg('System')}
                           </span>
                           <span className="px-1.5 py-0.2 rounded text-[9px] font-label-sm uppercase bg-surface-container text-secondary">
-                            Type {log.actorType}
+                            {msg('Type')} {log.actorType}
                           </span>
                         </div>
                         {log.ip && (
@@ -200,7 +207,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                               onClick={(e) =>
                                 handleCopyId(log.entityId ?? '', e)
                               }
-                              title="Copy Entity ID"
+                              title={msg('Copy Entity ID')}
                               className="text-secondary hover:text-on-surface cursor-pointer"
                             >
                               {copiedId === log.entityId ? (
@@ -231,7 +238,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                             }`}
                           >
                             <span>
-                              {isExpanded ? 'COLLAPSE' : 'VIEW DELTA'}
+                              {isExpanded ? msg('Collapse') : msg('VIEW DELTA')}
                             </span>
                             {isExpanded ? (
                               <ChevronUp className="h-3 w-3" />
@@ -247,7 +254,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                             e.stopPropagation();
                             onSelectLog(log);
                           }}
-                          title="Open detailed forensic drawer"
+                          title={msg('Open detailed forensic drawer')}
                           className="p-1.5 rounded-lg text-secondary hover:text-on-surface bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -279,15 +286,15 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         {/* Pagination Footer */}
         <div className="p-space-md bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-sm text-secondary font-label-sm border-t border-[#e5e7eb]">
           <div>
-            Page{' '}
+            {msg('Page')}{' '}
             <span className="text-on-surface font-semibold">
               {data.page + 1}
             </span>{' '}
-            of{' '}
+            {msg('of')}{' '}
             <span className="text-on-surface font-semibold">
               {Math.max(1, data.totalPages)}
             </span>{' '}
-            ({data.totalElements.toLocaleString()} total events)
+            ({data.totalElements.toLocaleString()} {msg('total events)')}
           </div>
 
           <div className="flex items-center gap-space-xs">
@@ -298,7 +305,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
               className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span>Prev</span>
+              <span>{msg('Prev')}</span>
             </button>
             <button
               type="button"
@@ -306,7 +313,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
               disabled={data.last}
               className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1"
             >
-              <span>Next</span>
+              <span>{msg('Next')}</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import type {
   StoreSettings,
   SystemSettings,
@@ -27,17 +28,17 @@ const NUMERIC_FIELDS: NumericField[] = [
 ];
 
 const FIELD_LABELS: Record<NumericField, string> = {
-  defaultShippingFee: 'Phí giao hàng',
-  freeShippingThreshold: 'Ngưỡng miễn phí giao hàng',
-  returnWindowDays: 'Hạn đổi trả',
-  orderReservationMinutes: 'Thời gian giữ hàng',
+  defaultShippingFee: msg('Delivery fee'),
+  freeShippingThreshold: msg('Free shipping threshold'),
+  returnWindowDays: msg('Return window'),
+  orderReservationMinutes: msg('Reservation time'),
 };
 
 const FIELD_UNITS: Record<NumericField, string> = {
-  defaultShippingFee: 'đ',
-  freeShippingThreshold: 'đ',
-  returnWindowDays: ' ngày',
-  orderReservationMinutes: ' phút',
+  defaultShippingFee: msg('VND'),
+  freeShippingThreshold: msg('VND'),
+  returnWindowDays: msg(' days'),
+  orderReservationMinutes: msg(' minutes'),
 };
 
 /**
@@ -73,16 +74,20 @@ export function validateSystemSettingsForm(
     const { min, max } = SYSTEM_SETTINGS_LIMITS[field];
     const label = FIELD_LABELS[field];
     if (!raw) {
-      errors[field] = `${label} là bắt buộc.`;
+      errors[field] = msg('{0} is required.', label);
     } else if (!/^\d+$/.test(raw)) {
-      errors[field] = `${label} phải là số nguyên không âm.`;
+      errors[field] = msg('{0} must be a nonnegative integer.', label);
     } else {
       const value = Number(raw);
       if (value < min || value > max) {
         const unit = FIELD_UNITS[field];
         errors[field] =
-          `${label} phải từ ${min.toLocaleString('vi-VN')}${unit} ` +
-          `đến ${max.toLocaleString('vi-VN')}${unit}.`;
+          msg(
+            '{0} must be from {1}{2} ',
+            label,
+            min.toLocaleString(uiLocale),
+            unit,
+          ) + msg('to {0}{1}.', max.toLocaleString(uiLocale), unit);
       }
     }
   }

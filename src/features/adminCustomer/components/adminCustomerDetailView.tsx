@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -90,10 +91,10 @@ const ProfileInfoCard: React.FC<{ customer: AdminCustomerProfile }> = ({
         <Phone className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
         <div>
           <p className="font-label-sm text-secondary uppercase">
-            Số điện thoại
+            {msg('Phone number')}
           </p>
           <p className="font-mono text-xs text-on-surface">
-            {customer.phone || 'Chưa cập nhật'}
+            {customer.phone || msg('Not provided')}
           </p>
         </div>
       </div>
@@ -102,13 +103,13 @@ const ProfileInfoCard: React.FC<{ customer: AdminCustomerProfile }> = ({
         <User className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
         <div>
           <p className="font-label-sm text-secondary uppercase">
-            Giới tính / Ngày sinh
+            {msg('Gender / Date of birth')}
           </p>
           <p className="font-body-sm text-xs text-on-surface">
             {getCustomerGenderLabel(customer.gender)} •{' '}
             {customer.dateOfBirth
               ? formatCustomerDate(customer.dateOfBirth)
-              : 'Chưa cập nhật'}
+              : msg('Not provided')}
           </p>
         </div>
       </div>
@@ -116,7 +117,9 @@ const ProfileInfoCard: React.FC<{ customer: AdminCustomerProfile }> = ({
       <div className="flex items-start gap-2.5">
         <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
         <div>
-          <p className="font-label-sm text-secondary uppercase">Ngày đăng ký</p>
+          <p className="font-label-sm text-secondary uppercase">
+            {msg('Registration date')}
+          </p>
           <p className="font-mono text-xs text-on-surface">
             {formatCustomerDateTime(customer.createdAt)}
           </p>
@@ -134,14 +137,15 @@ const AddressesCard: React.FC<{ addresses: AdminCustomerAddress[] }> = ({
       <div className="flex items-center gap-2">
         <MapPin className="h-4 w-4 text-secondary" />
         <h3 className="font-label-md text-on-surface uppercase">
-          Sổ địa chỉ ({addresses.length})
+          {msg('Address book (')}
+          {addresses.length})
         </h3>
       </div>
     </div>
 
     {addresses.length === 0 ? (
       <p className="mt-4 font-body-sm text-secondary">
-        Khách hàng chưa lưu địa chỉ giao hàng nào.
+        {msg('No saved addresses.')}
       </p>
     ) : (
       <div className="mt-4 space-y-3">
@@ -159,7 +163,7 @@ const AddressesCard: React.FC<{ addresses: AdminCustomerAddress[] }> = ({
               </p>
               {addr.isDefault && (
                 <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-label-sm text-[10px] text-emerald-700 uppercase">
-                  Mặc định
+                  {msg('Default')}
                 </span>
               )}
             </div>
@@ -182,7 +186,8 @@ const OrdersSection: React.FC<{
       <div className="flex items-center gap-2">
         <ShoppingBag className="h-4 w-4 text-secondary" />
         <h3 className="font-label-md text-on-surface uppercase">
-          Lịch sử đơn hàng ({orders.length})
+          {msg('Order history (')}
+          {orders.length})
         </h3>
       </div>
     </div>
@@ -191,7 +196,7 @@ const OrdersSection: React.FC<{
       <div className="px-5 py-10 text-center">
         <Package className="mx-auto h-7 w-7 text-secondary opacity-60" />
         <p className="mt-2 font-body-sm text-secondary">
-          Khách hàng này chưa phát sinh đơn hàng nào.
+          {msg('No orders yet.')}
         </p>
       </div>
     ) : (
@@ -199,17 +204,23 @@ const OrdersSection: React.FC<{
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e5e7eb] bg-surface-container-low/60 font-label-sm text-secondary uppercase">
-              <th className="px-4 py-2.5 whitespace-nowrap">Mã đơn</th>
-              <th className="px-3 py-2.5 whitespace-nowrap">Ngày đặt</th>
-              <th className="px-3 py-2.5">Sản phẩm</th>
-              <th className="px-3 py-2.5 whitespace-nowrap">Thanh toán</th>
-              <th className="px-3 py-2.5 whitespace-nowrap">Trạng thái</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">
+                {msg('Order code')}
+              </th>
+              <th className="px-3 py-2.5 whitespace-nowrap">
+                {msg('Order date')}
+              </th>
+              <th className="px-3 py-2.5">{msg('Product')}</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">
+                {msg('Payment')}
+              </th>
+              <th className="px-3 py-2.5 whitespace-nowrap">{msg('Status')}</th>
               <th className="px-3 py-2.5 text-right whitespace-nowrap">
-                Tổng tiền
+                {msg('Total')}
               </th>
               {canViewOrderDetail && (
                 <th className="px-4 py-2.5 text-right whitespace-nowrap">
-                  Chi tiết
+                  {msg('Details')}
                 </th>
               )}
             </tr>
@@ -228,10 +239,11 @@ const OrdersSection: React.FC<{
                 </td>
                 <td className="max-w-[220px] px-3 py-3 align-middle">
                   <p className="truncate text-xs font-medium text-on-surface">
-                    {order.firstItem?.productName || `${order.totalItems} SP`}
+                    {order.firstItem?.productName ||
+                      msg('{0} items', order.totalItems)}
                   </p>
                   <p className="text-[11px] text-secondary">
-                    {order.totalItems} sản phẩm
+                    {order.totalItems} {msg('products')}
                     {order.firstItem?.sku ? ` • ${order.firstItem.sku}` : ''}
                   </p>
                 </td>
@@ -250,7 +262,7 @@ const OrdersSection: React.FC<{
                       to={`/admin/orders/${order.id}`}
                       className="inline-flex items-center gap-1 font-label-sm text-on-surface uppercase hover:underline"
                     >
-                      Xem đơn
+                      {msg('View order')}
                       <ExternalLink className="h-3 w-3" />
                     </Link>
                   </td>
@@ -273,7 +285,8 @@ const ReturnsSection: React.FC<{
       <div className="flex items-center gap-2">
         <RotateCcw className="h-4 w-4 text-secondary" />
         <h3 className="font-label-md text-on-surface uppercase">
-          Yêu cầu đổi / trả hàng ({returnRequests.length})
+          {msg('Return requests (')}
+          {returnRequests.length})
         </h3>
       </div>
     </div>
@@ -282,7 +295,7 @@ const ReturnsSection: React.FC<{
       <div className="px-5 py-10 text-center">
         <RotateCcw className="mx-auto h-7 w-7 text-secondary opacity-60" />
         <p className="mt-2 font-body-sm text-secondary">
-          Khách hàng này chưa có yêu cầu đổi/trả hàng nào.
+          {msg('No return requests yet.')}
         </p>
       </div>
     ) : (
@@ -290,16 +303,20 @@ const ReturnsSection: React.FC<{
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e5e7eb] bg-surface-container-low/60 font-label-sm text-secondary uppercase">
-              <th className="px-4 py-2.5 whitespace-nowrap">Đơn liên quan</th>
-              <th className="px-3 py-2.5 whitespace-nowrap">Loại</th>
-              <th className="px-3 py-2.5">Lý do</th>
-              <th className="px-3 py-2.5 whitespace-nowrap">Trạng thái</th>
-              <th className="px-3 py-2.5 text-center whitespace-nowrap">SL</th>
+              <th className="px-4 py-2.5 whitespace-nowrap">
+                {msg('Related order')}
+              </th>
+              <th className="px-3 py-2.5 whitespace-nowrap">{msg('Type')}</th>
+              <th className="px-3 py-2.5">{msg('Reason')}</th>
+              <th className="px-3 py-2.5 whitespace-nowrap">{msg('Status')}</th>
+              <th className="px-3 py-2.5 text-center whitespace-nowrap">
+                {msg('Qty')}
+              </th>
               <th className="px-3 py-2.5 text-right whitespace-nowrap">
-                Hoàn / Phụ thu
+                {msg('Refund / Surcharge')}
               </th>
               <th className="px-4 py-2.5 text-right whitespace-nowrap">
-                Ngày tạo
+                {msg('Created')}
               </th>
             </tr>
           </thead>
@@ -337,11 +354,12 @@ const ReturnsSection: React.FC<{
                 <td className="px-3 py-3 text-right align-middle font-mono text-xs whitespace-nowrap tabular-nums">
                   {req.refundAmount > 0 ? (
                     <span className="font-semibold text-emerald-700">
-                      Hoàn {formatCustomerVND(req.refundAmount)}
+                      {msg('Refund')} {formatCustomerVND(req.refundAmount)}
                     </span>
                   ) : req.surchargeAmount > 0 ? (
                     <span className="font-semibold text-amber-800">
-                      Thu thêm {formatCustomerVND(req.surchargeAmount)}
+                      {msg('Surcharge')}{' '}
+                      {formatCustomerVND(req.surchargeAmount)}
                     </span>
                   ) : (
                     <span className="text-secondary">0 ₫</span>
@@ -394,10 +412,10 @@ export const AdminCustomerDetailView: React.FC = () => {
     const errorStatus = error instanceof ApiRequestError ? error.status : 0;
     const errorHeading =
       errorStatus === 403
-        ? 'Bạn không có quyền truy cập hồ sơ khách hàng'
+        ? msg('You cannot view this customer')
         : errorStatus === 404
-          ? 'Không tìm thấy hồ sơ khách hàng'
-          : 'Không thể tải hồ sơ khách hàng';
+          ? msg('Customer not found')
+          : msg('Could not load customer');
 
     return (
       <div className="mx-auto max-w-3xl p-4 sm:p-8">
@@ -406,7 +424,7 @@ export const AdminCustomerDetailView: React.FC = () => {
           className="inline-flex items-center gap-1.5 font-label-sm text-secondary uppercase hover:text-on-surface"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Quay lại danh sách khách hàng
+          {msg('Back to customers')}
         </Link>
 
         <div className="mt-6 rounded-lg border border-error/40 bg-surface-container-lowest p-8 text-center shadow-sm">
@@ -417,7 +435,7 @@ export const AdminCustomerDetailView: React.FC = () => {
           <p className="mt-1 font-body-sm text-secondary">
             {error instanceof Error
               ? error.message
-              : 'Khách hàng không tồn tại hoặc bạn không có quyền customer:read.'}
+              : msg('Customer not found or access denied.')}
           </p>
           <button
             type="button"
@@ -425,7 +443,7 @@ export const AdminCustomerDetailView: React.FC = () => {
             className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container px-4 py-2 font-label-md text-on-surface uppercase hover:bg-surface-container-high"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            Thử lại
+            {msg('Retry')}
           </button>
         </div>
       </div>
@@ -443,7 +461,7 @@ export const AdminCustomerDetailView: React.FC = () => {
           className="inline-flex items-center gap-1.5 font-label-sm text-secondary uppercase transition hover:text-on-surface"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Danh sách khách hàng
+          {msg('Customer list')}
         </Link>
 
         <button
@@ -455,7 +473,7 @@ export const AdminCustomerDetailView: React.FC = () => {
           <RefreshCw
             className={`h-3.5 w-3.5 ${isRefetching ? 'animate-spin' : ''}`}
           />
-          Làm mới
+          {msg('Refresh')}
         </button>
       </div>
 
@@ -463,38 +481,38 @@ export const AdminCustomerDetailView: React.FC = () => {
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-4 shadow-sm">
           <p className="font-label-sm text-secondary uppercase">
-            Tổng đơn hàng
+            {msg('Total orders')}
           </p>
           <p className="mt-2 font-mono text-2xl font-bold text-on-surface tabular-nums">
             {summary.totalOrders}
           </p>
           <p className="mt-1 text-xs text-secondary">
-            {summary.completedOrders} hoàn thành • {summary.cancelledOrders} đã
-            hủy
+            {summary.completedOrders} {msg('completed •')}{' '}
+            {summary.cancelledOrders} {msg('cancelled')}
           </p>
         </div>
 
         <div className="rounded-lg border border-[#111827] bg-[#111827] p-4 text-white shadow-sm">
           <p className="font-label-sm text-zinc-300 uppercase">
-            Tổng giá trị mua (LTV)
+            {msg('Lifetime value')}
           </p>
           <p className="mt-2 font-mono text-2xl font-bold tabular-nums">
             {formatCustomerVND(summary.lifetimeValue)}
           </p>
           <p className="mt-1 text-xs text-zinc-400">
-            Không tính đơn đã hủy / trả hàng
+            {msg('Excludes cancelled and returned orders')}
           </p>
         </div>
 
         <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-4 shadow-sm">
           <p className="font-label-sm text-secondary uppercase">
-            Yêu cầu đổi / trả
+            {msg('Return requests')}
           </p>
           <p className="mt-2 font-mono text-2xl font-bold text-on-surface tabular-nums">
             {summary.totalReturnRequests}
           </p>
           <p className="mt-1 text-xs text-secondary">
-            Tổng hồ sơ return_requests đã gửi
+            {msg('Total return requests')}
           </p>
         </div>
       </div>

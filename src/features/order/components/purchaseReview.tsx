@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useState, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Star, X } from 'lucide-react';
@@ -23,7 +24,7 @@ function Preview({ file, remove }: { file: File; remove: () => void }) {
       />
       <button
         type="button"
-        aria-label={'Xóa ảnh ' + file.name}
+        aria-label={msg('Remove image ') + file.name}
         className="absolute top-0 right-0 grid size-11 place-items-center rounded-full text-white focus-visible:ring-2"
         onClick={remove}
       >
@@ -86,20 +87,23 @@ export function PurchaseReview({
       setError(
         e instanceof ApiRequestError && e.status
           ? e.message
-          : 'Chưa rõ đánh giá đã được gửi chưa. Kiểm tra lại đơn hàng trước khi gửi lại.',
+          : msg(
+              'We could not confirm submission. Check your order before trying again.',
+            ),
       );
     },
   });
   if (send.isSuccess)
     return (
       <p role="status" className="text-emerald-800">
-        Đã gửi đánh giá.{' '}
+        {msg('Review submitted.')}{' '}
         <Link className="underline" to={'/products/' + send.data + '#reviews'}>
-          Xem trên trang sản phẩm
+          {msg('View on product page')}
         </Link>
       </p>
     );
-  if (reviewed.isPending) return <p role="status">Đang kiểm tra đánh giá…</p>;
+  if (reviewed.isPending)
+    return <p role="status">{msg('Checking reviews…')}</p>;
   if (reviewed.isError)
     return (
       <button
@@ -107,11 +111,13 @@ export function PurchaseReview({
         className="underline"
         onClick={() => void reviewed.refetch()}
       >
-        Không tải được đánh giá. Thử lại
+        {msg('Could not load reviews. Retry.')}
       </button>
     );
   if (reviewed.data.includes(itemId))
-    return <span className="font-medium text-emerald-800">Đã đánh giá</span>;
+    return (
+      <span className="font-medium text-emerald-800">{msg('Reviewed')}</span>
+    );
   if (!open)
     return (
       <button
@@ -120,17 +126,17 @@ export function PurchaseReview({
         onClick={() => setOpen(true)}
       >
         <Star size={15} />
-        Viết đánh giá
+        {msg('Write a review')}
       </button>
     );
   return (
     <form
-      aria-label={'Đánh giá ' + name}
+      aria-label={msg('Review ') + name}
       className="min-w-0 rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!rating || !fit || !comment.trim()) {
-          setError('Hãy chọn số sao, độ vừa vặn và nhập nhận xét.');
+          setError(msg('Choose a rating and fit, then add a comment.'));
           return;
         }
         setError('');
@@ -139,7 +145,7 @@ export function PurchaseReview({
     >
       <fieldset disabled={send.isPending} className="min-w-0 space-y-4">
         <legend className="mb-2 text-base font-semibold">
-          Bạn thấy sản phẩm thế nào?
+          {msg('How was this product?')}
         </legend>
         <div className="flex flex-wrap items-center gap-x-3">
           <div className="flex max-w-full">
@@ -148,7 +154,7 @@ export function PurchaseReview({
                 key={n}
                 type="button"
                 aria-pressed={rating === n}
-                aria-label={n + ' sao'}
+                aria-label={n + msg(' stars')}
                 onClick={() => setRating(n)}
                 className="grid size-11 min-w-0 place-items-center rounded-lg transition-colors hover:bg-amber-100 focus-visible:ring-2"
               >
@@ -170,18 +176,18 @@ export function PurchaseReview({
           >
             {
               [
-                'Chọn từ 1 đến 5 sao',
-                'Rất không hài lòng',
-                'Không hài lòng',
-                'Bình thường',
-                'Hài lòng',
-                'Rất hài lòng',
+                msg('Choose 1 to 5 stars'),
+                msg('Very dissatisfied'),
+                msg('Dissatisfied'),
+                msg('Neutral'),
+                msg('Satisfied'),
+                msg('Very satisfied'),
               ][rating]
             }
           </span>
         </div>
         <fieldset>
-          <legend className="mb-2 font-medium">Độ vừa vặn</legend>
+          <legend className="mb-2 font-medium">{msg('Fit')}</legend>
           <div className="flex flex-wrap gap-2">
             {fitLabels.map((label, i) => (
               <button
@@ -197,13 +203,13 @@ export function PurchaseReview({
           </div>
         </fieldset>
         <label className="block font-medium">
-          Nhận xét
+          {msg('Comment')}
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={3}
             maxLength={1500}
-            placeholder="Chia sẻ về chất liệu, phom dáng hoặc cảm giác khi mặc…"
+            placeholder={msg('Share your thoughts on the fabric and fit...')}
             className="mt-2 block w-full rounded-md border border-neutral-300 bg-white p-3 text-base font-normal"
           />
           <span className="block text-right text-xs text-neutral-500">
@@ -224,7 +230,8 @@ export function PurchaseReview({
           {files.length < 3 && (
             <label className="flex min-h-14 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-neutral-400 bg-white px-3 py-3 text-xs focus-within:outline">
               <Camera size={18} />
-              Thêm ảnh ({files.length}/3)
+              {msg('Add photos (')}
+              {files.length}/3)
               <input
                 type="file"
                 className="sr-only"
@@ -235,25 +242,24 @@ export function PurchaseReview({
                   e.target.value = '';
                   if (next.length > 3) {
                     setError(
-                      'Bạn chỉ có thể thêm tối đa 3 ảnh. Hãy chọn ít ảnh hơn.',
+                      msg('Select up to 3 photos. Choose fewer photos.'),
                     );
                     return;
                   }
                   for (const [index, file] of next.entries()) {
-                    const label = 'Ảnh thứ ' + (index + 1);
+                    const label = msg('Photo ') + (index + 1);
                     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-                      setError(
-                        label +
-                          ' không đúng định dạng. Hãy chọn ảnh JPG hoặc PNG.',
-                      );
+                      setError(label + msg(' must be JPG or PNG.'));
                       return;
                     }
                     if (!file.size) {
-                      setError(label + ' là tệp trống. Hãy chọn ảnh khác.');
+                      setError(label + msg(' is empty. Choose another photo.'));
                       return;
                     }
                     if (file.size > 1048576) {
-                      setError(label + ' lớn hơn 1 MB. Hãy chọn ảnh nhỏ hơn.');
+                      setError(
+                        label + msg(' exceeds 1 MB. Choose a smaller photo.'),
+                      );
                       return;
                     }
                   }
@@ -265,14 +271,13 @@ export function PurchaseReview({
           )}
         </div>
         <p className="text-xs text-neutral-600">
-          Bạn có thể thêm tối đa 3 ảnh JPG hoặc PNG, mỗi ảnh không quá 1 MB.
+          {msg('Add up to 3 JPG or PNG photos, up to 1 MB each.')}
         </p>
         <details className="text-xs text-neutral-600">
           <summary className="cursor-pointer py-2">
-            Giới hạn độ phân giải ảnh
+            {msg('Photo resolution limits')}
           </summary>
-          Mỗi ảnh tối đa 12 megapixel (12 MP). Chiều rộng và chiều cao không quá
-          6000 px.
+          {msg('Up to 12 megapixels per photo and 6000 px per side.')}
         </details>
         {error && (
           <p role="alert" className="text-sm text-red-700">
@@ -285,13 +290,13 @@ export function PurchaseReview({
             onClick={() => setOpen(false)}
             className="min-h-11 px-3 py-2"
           >
-            Thu gọn
+            {msg('Collapse')}
           </button>
           <button
             type="submit"
             className="rounded-md bg-black px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
           >
-            {send.isPending ? 'Đang gửi…' : 'Gửi đánh giá'}
+            {send.isPending ? msg('Sending…') : msg('Submit review')}
           </button>
         </div>
       </fieldset>

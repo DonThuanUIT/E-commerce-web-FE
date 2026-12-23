@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse, PageResponse } from '../../../shared/types/apiType';
 import type {
@@ -22,7 +23,7 @@ export const catalogService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh mục sản phẩm',
+      response.data?.error?.message || msg('Could not load categories'),
     );
   },
 
@@ -39,9 +40,7 @@ export const catalogService = {
       return response.data.data;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Không tìm thấy thông tin danh mục',
-    );
+    throw new Error(response.data?.error?.message || msg('Category not found'));
   },
 
   async getProducts(
@@ -59,7 +58,7 @@ export const catalogService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh sách sản phẩm',
+      response.data?.error?.message || msg('Could not load products'),
     );
   },
 
@@ -80,8 +79,7 @@ export const catalogService = {
     }
 
     throw new Error(
-      response.data?.error?.message ||
-        'Không thể tải danh sách sản phẩm theo danh mục',
+      response.data?.error?.message || msg('Could not load products'),
     );
   },
 
@@ -99,7 +97,7 @@ export const catalogService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải bộ lọc danh mục',
+      response.data?.error?.message || msg('Could not load filters'),
     );
   },
 };

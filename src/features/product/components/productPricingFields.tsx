@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import ledgerIcon from '../assets/pricing-ledger.svg';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
 import { ProductFormField, productInputClassName } from './productFormField';
@@ -26,20 +27,20 @@ export function ProductPricingFields({ form }: ProductPricingFieldsProps) {
             id="product-pricing-heading"
             className="font-headline text-base font-semibold"
           >
-            Pricing &amp; Ledger
+            {msg('Pricing & Ledger')}
           </h2>
           <p className="mt-1 font-body text-sm leading-6 text-secondary">
-            Reference price, copied when adding new variants.
+            {msg('Reference price, copied when adding new variants.')}
           </p>
         </div>
         <img src={ledgerIcon} alt="" />
       </div>
       <ProductFormField
         id="product-basePrice"
-        label="Base price (VND)"
+        label={msg('Base price (VND)')}
         required
         error={error}
-        hint="Whole VND, e.g. 299.000. Zero is allowed."
+        hint={msg('Whole VND, e.g. 299.000. Zero is allowed.')}
       >
         <input
           id="product-basePrice"

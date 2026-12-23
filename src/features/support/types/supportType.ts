@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 export type SupportTicketStatus =
   'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
 
@@ -54,19 +55,19 @@ export const SUPPORT_STATUS_META: Record<
   { label: string; badgeClass: string }
 > = {
   OPEN: {
-    label: 'Mới',
+    label: msg('New'),
     badgeClass: 'border-amber-200 bg-amber-50 text-amber-800',
   },
   IN_PROGRESS: {
-    label: 'Đang xử lý',
+    label: msg('Processing'),
     badgeClass: 'border-blue-200 bg-blue-50 text-blue-800',
   },
   RESOLVED: {
-    label: 'Đã giải quyết',
+    label: msg('Resolved'),
     badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-800',
   },
   CLOSED: {
-    label: 'Đã đóng',
+    label: msg('Closed'),
     badgeClass: 'border-zinc-200 bg-zinc-100 text-zinc-600',
   },
 };

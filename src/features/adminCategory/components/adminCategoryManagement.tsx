@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useMemo, useState } from 'react';
 import { FolderTree, Plus, RotateCcw, Search } from 'lucide-react';
 import {
@@ -81,7 +82,10 @@ export function AdminCategoryManagement({
   const formMutation =
     formState?.mode === 'edit' ? updateMutation : createMutation;
   const formError = formMutation.error
-    ? getCategoryErrorMessage(formMutation.error, 'Không thể lưu danh mục.')
+    ? getCategoryErrorMessage(
+        formMutation.error,
+        msg('Could not save category.'),
+      )
     : null;
 
   function openCreate(parent: AdminCategoryNode | null) {
@@ -106,7 +110,7 @@ export function AdminCategoryManagement({
             setFormState(null);
             setFeedback({
               type: 'success',
-              message: `Đã cập nhật danh mục "${saved.name}".`,
+              message: msg('Updated category "{0}".', saved.name),
             });
           },
         },
@@ -128,8 +132,12 @@ export function AdminCategoryManagement({
         setFeedback({
           type: 'success',
           message: saved.parentName
-            ? `Đã tạo danh mục "${saved.name}" trong "${saved.parentName}".`
-            : `Đã tạo danh mục gốc "${saved.name}".`,
+            ? msg(
+                'Created category "{0}" in "{1}".',
+                saved.name,
+                saved.parentName,
+              )
+            : msg('Created root category "{0}".', saved.name),
         });
       },
     });
@@ -145,8 +153,8 @@ export function AdminCategoryManagement({
           setFeedback({
             type: 'success',
             message: saved.isActive
-              ? `Danh mục "${saved.name}" đã hiển thị lại trên cửa hàng.`
-              : `Đã ẩn danh mục "${saved.name}" khỏi cửa hàng.`,
+              ? msg('Category "{0}" is visible again.', saved.name)
+              : msg('Hidden category "{0}".', saved.name),
           });
         },
         onError: (error) => {
@@ -154,7 +162,7 @@ export function AdminCategoryManagement({
             type: 'error',
             message: getCategoryErrorMessage(
               error,
-              'Không thể đổi trạng thái danh mục.',
+              msg('Could not change category status.'),
             ),
           });
         },
@@ -178,7 +186,7 @@ export function AdminCategoryManagement({
           type: 'error',
           message: getCategoryErrorMessage(
             error,
-            'Không thể sắp xếp lại danh mục.',
+            msg('Could not reorder categories.'),
           ),
         });
       },
@@ -198,7 +206,10 @@ export function AdminCategoryManagement({
     deleteMutation.mutate(id, {
       onSuccess: () => {
         setDeleting(null);
-        setFeedback({ type: 'success', message: `Đã xoá danh mục "${name}".` });
+        setFeedback({
+          type: 'success',
+          message: msg('Deleted category "{0}".', name),
+        });
       },
     });
   }
@@ -223,11 +234,10 @@ export function AdminCategoryManagement({
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-neutral-900">
             <FolderTree className="h-6 w-6 text-neutral-800" />
-            <span>Quản lý Danh mục</span>
+            <span>{msg('Category management')}</span>
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Thêm, sửa, ẩn danh mục và sắp xếp thứ tự hiển thị trên menu cửa
-            hàng.
+            {msg('Manage categories and their order in the store menu.')}
           </p>
         </div>
 
@@ -239,35 +249,43 @@ export function AdminCategoryManagement({
             className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 whitespace-nowrap text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
           >
             <Plus className="h-4 w-4" />
-            <span>Thêm danh mục</span>
+            <span>{msg('Add category')}</span>
           </button>
         )}
       </header>
 
       <section
-        aria-label="Thống kê danh mục"
+        aria-label={msg('Category statistics')}
         className="grid grid-cols-2 gap-3 sm:grid-cols-4"
       >
         <div className="rounded-xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-medium text-neutral-500">Tổng danh mục</p>
+          <p className="text-xs font-medium text-neutral-500">
+            {msg('Total categories')}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-neutral-900">
             {treeQuery.data ? stats.total : '--'}
           </p>
         </div>
         <div className="rounded-xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-medium text-neutral-500">Danh mục gốc</p>
+          <p className="text-xs font-medium text-neutral-500">
+            {msg('Root category')}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-neutral-900">
             {treeQuery.data ? stats.roots : '--'}
           </p>
         </div>
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-          <p className="text-xs font-medium text-emerald-700">Đang hiển thị</p>
+          <p className="text-xs font-medium text-emerald-700">
+            {msg('Visible')}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-emerald-900">
             {treeQuery.data ? stats.active : '--'}
           </p>
         </div>
         <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-          <p className="text-xs font-medium text-neutral-600">Đã ẩn</p>
+          <p className="text-xs font-medium text-neutral-600">
+            {msg('Hidden')}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-neutral-900">
             {treeQuery.data ? stats.hidden : '--'}
           </p>
@@ -289,7 +307,7 @@ export function AdminCategoryManagement({
             onClick={() => setFeedback(null)}
             className="shrink-0 text-xs font-medium underline underline-offset-2"
           >
-            Đóng
+            {msg('Close')}
           </button>
         </div>
       )}
@@ -320,8 +338,8 @@ export function AdminCategoryManagement({
               type="search"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="Tìm theo tên hoặc slug..."
-              aria-label="Tìm danh mục"
+              placeholder={msg('Search name or slug...')}
+              aria-label={msg('Find category')}
               className="w-64 rounded-lg border border-neutral-300 py-1.5 pr-3 pl-9 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
             />
           </div>
@@ -332,7 +350,7 @@ export function AdminCategoryManagement({
               className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Đặt lại</span>
+              <span>{msg('Reset')}</span>
             </button>
           )}
         </div>
@@ -382,7 +400,7 @@ export function AdminCategoryManagement({
             deleteMutation.error
               ? getCategoryErrorMessage(
                   deleteMutation.error,
-                  'Không thể xoá danh mục.',
+                  msg('Could not delete category.'),
                 )
               : null
           }

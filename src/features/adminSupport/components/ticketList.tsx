@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { formatDateTime } from '../../../shared/utils/formatters';
 import { SupportStatusBadge } from '../../support/components/supportStatusBadge';
@@ -27,13 +28,13 @@ export const TicketList: React.FC<TicketListProps> = ({
 
   return (
     <section
-      aria-label="Danh sách yêu cầu hỗ trợ"
+      aria-label={msg('Support tickets')}
       className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest"
     >
       {isLoading && (
         <div
           role="status"
-          aria-label="Đang tải danh sách"
+          aria-label={msg('Loading tickets')}
           className="m-3 h-48 animate-pulse rounded-lg bg-surface-container"
         />
       )}
@@ -45,15 +46,15 @@ export const TicketList: React.FC<TicketListProps> = ({
             onClick={() => refetch()}
             className="cursor-pointer underline"
           >
-            Thử lại
+            {msg('Retry')}
           </button>
         </p>
       )}
       {data?.items.length === 0 && (
         <p className="p-8 text-center font-body-sm text-secondary">
           {query.scope === 'MINE' && !query.q && !query.status
-            ? 'Bạn chưa được giao yêu cầu nào. Xem mục "Chưa giao" để nhận xử lý.'
-            : 'Không có yêu cầu nào khớp bộ lọc.'}
+            ? msg('Nothing assigned yet. Check unassigned tickets.')
+            : msg('No matching tickets.')}
         </p>
       )}
       <ul className="divide-y divide-[#e5e7eb]">
@@ -75,16 +76,16 @@ export const TicketList: React.FC<TicketListProps> = ({
               </span>
               <span className="mt-1 block font-label-sm break-words text-secondary">
                 {ticket.ticketCode} · {ticket.contactName}
-                {ticket.orderCode && ` · Đơn ${ticket.orderCode}`}
+                {ticket.orderCode && msg(' · Order {0}', ticket.orderCode)}
               </span>
               <span className="mt-1 flex flex-wrap justify-between gap-2 font-label-sm text-secondary">
                 <span>
-                  {ticket.assignedStaffName ?? 'Chưa giao'} ·{' '}
+                  {ticket.assignedStaffName ?? msg('Unassigned')} ·{' '}
                   {formatDateTime(ticket.lastMessageAt)}
                 </span>
                 {ticket.awaitingReply && ticket.status !== 'CLOSED' && (
                   <span className="font-medium text-amber-700">
-                    Khách chờ trả lời
+                    {msg('Awaiting reply')}
                   </span>
                 )}
               </span>
@@ -94,7 +95,7 @@ export const TicketList: React.FC<TicketListProps> = ({
       </ul>
       {data && data.totalPages > 1 && (
         <nav
-          aria-label="Phân trang"
+          aria-label={msg('Pagination')}
           className="flex items-center justify-between border-t border-[#e5e7eb] p-3 font-label-sm"
         >
           <button
@@ -103,10 +104,10 @@ export const TicketList: React.FC<TicketListProps> = ({
             onClick={() => onPageChange(query.page - 1)}
             className={PAGER_CLASS}
           >
-            Trang trước
+            {msg('Previous page')}
           </button>
           <span className="text-secondary">
-            Trang {data.page + 1} / {data.totalPages}
+            {msg('Page')} {data.page + 1} / {data.totalPages}
           </span>
           <button
             type="button"
@@ -114,7 +115,7 @@ export const TicketList: React.FC<TicketListProps> = ({
             onClick={() => onPageChange(query.page + 1)}
             className={PAGER_CLASS}
           >
-            Trang sau
+            {msg('Next page')}
           </button>
         </nav>
       )}

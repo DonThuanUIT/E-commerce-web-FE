@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import axios from 'axios';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
@@ -26,7 +27,7 @@ export const productImageUploadService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to prepare the image upload');
+    throw new Error(msg('Failed to prepare the image upload'));
   },
 
   /**
@@ -62,7 +63,7 @@ export const productImageUploadService = {
           {
             status: 400,
             code: 'IMAGE_REJECTED',
-            message: 'The image was rejected.',
+            message: msg('The image was rejected.'),
             timestamp: new Date().toISOString(),
             fieldErrors: [],
           },
@@ -70,6 +71,6 @@ export const productImageUploadService = {
         );
       throw error;
     }
-    throw new Error('The image host returned no address');
+    throw new Error(msg('The image host returned no address'));
   },
 };

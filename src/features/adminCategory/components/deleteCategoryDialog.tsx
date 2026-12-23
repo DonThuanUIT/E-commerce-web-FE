@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { AlertTriangle } from 'lucide-react';
 import type { AdminCategoryNode } from '../types/adminCategoryType';
 
@@ -37,14 +38,16 @@ export function DeleteCategoryDialog({
               id="delete-category-title"
               className="text-base font-semibold text-neutral-900"
             >
-              Xoá danh mục "{category.name}"?
+              {msg('Delete category "')}
+              {category.name}"?
             </h2>
             <p
               id="delete-category-description"
               className="mt-1 text-sm text-neutral-600"
             >
-              Danh mục sẽ bị gỡ khỏi trang quản trị và cửa hàng. Danh mục đang
-              có sản phẩm sẽ không xoá được; khi đó hãy ẩn danh mục thay vì xoá.
+              {msg(
+                'This removes the category from the admin panel and store. Categories with products can only be hidden.',
+              )}
             </p>
           </div>
         </div>
@@ -65,7 +68,7 @@ export function DeleteCategoryDialog({
             disabled={isDeleting}
             className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
           >
-            Huỷ
+            {msg('Cancel')}
           </button>
           <button
             type="button"
@@ -74,7 +77,7 @@ export function DeleteCategoryDialog({
             data-testid="confirm-delete-category"
             className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isDeleting ? 'Đang xoá...' : 'Xoá danh mục'}
+            {isDeleting ? msg('Deleting...') : msg('Delete category')}
           </button>
         </div>
       </div>

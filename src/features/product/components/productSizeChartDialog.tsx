@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X } from 'lucide-react';
 import { useSizeCharts } from '../../sizeChart';
@@ -45,7 +46,7 @@ export function ProductSizeChartDialog({
   ) {
     options.unshift({
       id: product.sizeChartId,
-      name: product.sizeChartName ?? 'Current size chart',
+      name: product.sizeChartName ?? msg('Current size chart'),
     });
   }
   const unchanged = selected === (product.sizeChartId ?? '');
@@ -83,11 +84,11 @@ export function ProductSizeChartDialog({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="product-size-chart-title" className="font-headline-sm">
-          Size chart
+          {msg('Size chart')}
         </h2>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={msg('Close')}
           disabled={update.isPending}
           onClick={onClose}
           className="cursor-pointer rounded-lg p-2 text-secondary hover:bg-surface-container disabled:opacity-50"
@@ -102,8 +103,10 @@ export function ProductSizeChartDialog({
       <form className="mt-5 space-y-5" onSubmit={submit}>
         <ProductFormField
           id="product-size-chart"
-          label="Assigned chart"
-          hint="Shoppers see this chart in the size guide and get size recommendations from it."
+          label={msg('Assigned chart')}
+          hint={msg(
+            'Shoppers see this chart in the size guide and get size recommendations from it.',
+          )}
           error={error}
         >
           <select
@@ -118,7 +121,7 @@ export function ProductSizeChartDialog({
             aria-describedby={`product-size-chart-hint${error ? ' product-size-chart-error' : ''}`}
             className={productInputClassName}
           >
-            <option value="">No size chart</option>
+            <option value="">{msg('No size chart')}</option>
             {options.map((chart) => (
               <option key={chart.id} value={chart.id}>
                 {chart.name}
@@ -128,19 +131,19 @@ export function ProductSizeChartDialog({
         </ProductFormField>
         {charts.isPending && (
           <p role="status" className="font-body text-xs text-secondary">
-            Loading size charts…
+            {msg('Loading size charts…')}
           </p>
         )}
         {charts.isError && (
           <div role="alert" className="space-y-2 font-body text-xs text-error">
-            <p>Size charts could not be loaded.</p>
+            <p>{msg('Size charts could not be loaded.')}</p>
             <button
               type="button"
               disabled={charts.isFetching}
               onClick={() => void charts.refetch()}
               className="cursor-pointer underline underline-offset-4 disabled:opacity-50"
             >
-              {charts.isFetching ? 'Retrying…' : 'Retry size charts'}
+              {charts.isFetching ? msg('Retrying…') : msg('Retry size charts')}
             </button>
           </div>
         )}
@@ -151,14 +154,14 @@ export function ProductSizeChartDialog({
             onClick={onClose}
             className="cursor-pointer rounded-lg border border-outline-variant px-4 py-2.5 font-label-md uppercase tracking-wider text-secondary hover:bg-surface-container disabled:opacity-50"
           >
-            Cancel
+            {msg('Cancel')}
           </button>
           <button
             type="submit"
             disabled={update.isPending || unchanged}
             className="cursor-pointer rounded-lg bg-primary px-4 py-2.5 font-label-md uppercase tracking-wider text-on-primary hover:bg-neutral-800 disabled:cursor-default disabled:opacity-50"
           >
-            {update.isPending ? 'Saving…' : 'Save'}
+            {update.isPending ? msg('Saving…') : msg('Save')}
           </button>
         </div>
       </form>

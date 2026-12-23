@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useQuery } from '@tanstack/react-query';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
@@ -17,7 +18,7 @@ export function useSandboxConfig() {
         path + '/enabled',
       );
       if (!res.data.success || typeof res.data.data !== 'boolean')
-        throw new Error('Không xác định được cấu hình thanh toán.');
+        throw new Error(msg('Payment configuration unavailable'));
       return res.data.data;
     },
   });
@@ -34,7 +35,7 @@ export async function prepare(placed: PlacedOrder) {
     headers: headers(placed),
   });
   if (!data.success || !data.data)
-    throw new Error('Không tạo được yêu cầu thanh toán.');
+    throw new Error(msg('Could not create payment request.'));
   return data.data;
 }
 export async function getPayment(placed: PlacedOrder) {
@@ -43,6 +44,6 @@ export async function getPayment(placed: PlacedOrder) {
     { headers: headers(placed) },
   );
   if (!data.success || !data.data)
-    throw new Error('Chưa xác nhận được trạng thái.');
+    throw new Error(msg('Status not confirmed.'));
   return data.data;
 }

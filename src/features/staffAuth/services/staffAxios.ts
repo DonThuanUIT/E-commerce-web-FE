@@ -1,3 +1,4 @@
+import { msg, language } from '../../../shared/i18n/language.ts';
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import {
   ApiRequestError,
@@ -24,7 +25,7 @@ export const staffAxios = axios.create({
   timeout: 10_000,
   headers: {
     Accept: 'application/json',
-    'Accept-Language': 'vi',
+    'Accept-Language': language,
   },
 });
 
@@ -137,7 +138,7 @@ staffAxios.interceptors.response.use(
           }
           return staffAxios(originalRequest);
         } else {
-          throw new Error('Refresh token invalid');
+          throw new Error(msg('Refresh token invalid'));
         }
       } catch (refreshErr) {
         processQueue(refreshErr, null);

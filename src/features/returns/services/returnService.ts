@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type {
@@ -24,7 +25,7 @@ export const returnService = {
 
     throw new Error(
       response.data?.error?.message ||
-        'Không thể gửi yêu cầu đổi trả. Vui lòng thử lại.',
+        msg('Could not submit return. Try again.'),
     );
   },
 
@@ -40,8 +41,7 @@ export const returnService = {
     }
 
     throw new Error(
-      response.data?.error?.message ||
-        'Không thể tải danh sách yêu cầu đổi trả',
+      response.data?.error?.message || msg('Could not load returns.'),
     );
   },
 
@@ -59,7 +59,7 @@ export const returnService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải chi tiết yêu cầu đổi trả',
+      response.data?.error?.message || msg('Could not load return details.'),
     );
   },
 };

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, MessageSquare, Plus, RefreshCw } from 'lucide-react';
@@ -32,10 +33,10 @@ const TicketList: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eaeaea] pb-5">
         <div>
           <h1 className="text-2xl font-medium tracking-tight text-black">
-            Yêu cầu hỗ trợ
+            {msg('Support requests')}
           </h1>
           <p className="mt-1 text-xs text-[#71717a]">
-            Theo dõi câu hỏi, khiếu nại và phản hồi từ cửa hàng.
+            {msg('Track questions, complaints and replies.')}
           </p>
         </div>
         <Link
@@ -43,14 +44,14 @@ const TicketList: React.FC = () => {
           className="inline-flex h-10 items-center gap-2 rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222]"
         >
           <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-          Gửi yêu cầu mới
+          {msg('New request')}
         </Link>
       </div>
 
       {isLoading && (
         <div
           role="status"
-          aria-label="Đang tải yêu cầu hỗ trợ"
+          aria-label={msg('Loading requests')}
           className="h-40 animate-pulse rounded-md bg-[#fafafa]"
         />
       )}
@@ -62,7 +63,7 @@ const TicketList: React.FC = () => {
             className="mx-auto h-9 w-9 text-[#a1a1aa]"
           />
           <p className="mt-4 text-sm font-medium text-black">
-            Bạn chưa gửi yêu cầu hỗ trợ nào
+            {msg('No requests yet.')}
           </p>
         </div>
       )}
@@ -80,8 +81,9 @@ const TicketList: React.FC = () => {
                   </span>
                   <span className="mt-1 block text-xs text-[#71717a]">
                     {ticket.ticketCode}
-                    {ticket.orderCode && ` · Đơn ${ticket.orderCode}`} · Cập
-                    nhật {formatDateTime(ticket.lastMessageAt)}
+                    {ticket.orderCode &&
+                      msg(' · Order {0}', ticket.orderCode)}{' '}
+                    {msg('· Updated')} {formatDateTime(ticket.lastMessageAt)}
                   </span>
                 </span>
                 <SupportStatusBadge status={ticket.status} />
@@ -92,7 +94,7 @@ const TicketList: React.FC = () => {
       )}
       {data && data.totalPages > 1 && (
         <nav
-          aria-label="Phân trang"
+          aria-label={msg('Pagination')}
           className="flex items-center justify-between text-xs"
         >
           <button
@@ -101,10 +103,10 @@ const TicketList: React.FC = () => {
             onClick={() => setPage(page - 1)}
             className="cursor-pointer rounded-md border border-[#eaeaea] px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Trang trước
+            {msg('Previous page')}
           </button>
           <span className="text-[#71717a]">
-            Trang {data.page + 1} / {data.totalPages}
+            {msg('Page')} {data.page + 1} / {data.totalPages}
           </span>
           <button
             type="button"
@@ -112,7 +114,7 @@ const TicketList: React.FC = () => {
             onClick={() => setPage(page + 1)}
             className="cursor-pointer rounded-md border border-[#eaeaea] px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Trang sau
+            {msg('Next page')}
           </button>
         </nav>
       )}
@@ -132,12 +134,12 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
         className="inline-flex items-center gap-2 text-xs text-[#71717a] hover:text-black"
       >
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
-        Tất cả yêu cầu
+        {msg('All requests')}
       </Link>
       {isLoading && (
         <div
           role="status"
-          aria-label="Đang tải cuộc trao đổi"
+          aria-label={msg('Loading conversation')}
           className="h-64 animate-pulse rounded-md bg-[#fafafa]"
         />
       )}
@@ -154,11 +156,12 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
               <SupportStatusBadge status={ticket.status} />
             </div>
             <p className="mt-2 text-xs text-[#71717a]">
-              {ticket.ticketCode} · Gửi lúc {formatDateTime(ticket.createdAt)}
+              {ticket.ticketCode} {msg('· Sent')}{' '}
+              {formatDateTime(ticket.createdAt)}
               {ticket.orderId && (
                 <>
                   {' '}
-                  · Đơn{' '}
+                  {msg('· Order')}{' '}
                   <Link
                     to={`/account/orders/${ticket.orderId}`}
                     className="text-black underline underline-offset-2"
@@ -173,16 +176,16 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
             messages={data.messages}
             viewer="customer"
             authorOf={(message) =>
-              message.fromStaff ? 'Nhân viên hỗ trợ' : 'Bạn'
+              message.fromStaff ? msg('Support staff') : msg('You')
             }
           />
           {ticket.status === 'CLOSED' ? (
             <p className="rounded-md bg-[#fafafa] px-4 py-3 text-sm text-[#71717a]">
-              Yêu cầu này đã đóng.{' '}
+              {msg('This request is closed.')}{' '}
               <Link to="/support" className="text-black underline">
-                Gửi yêu cầu mới
+                {msg('New request')}
               </Link>{' '}
-              nếu bạn cần hỗ trợ thêm.
+              {msg('if you need more help.')}
             </p>
           ) : (
             <MessageForm
@@ -216,13 +219,12 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
     >
       {isResolved && (
         <p className="text-xs text-[#71717a]">
-          Cửa hàng đã đánh dấu giải quyết xong. Nhắn thêm nếu bạn vẫn cần hỗ
-          trợ, yêu cầu sẽ được mở lại.
+          {msg('Marked resolved. Send another message to reopen the request.')}
         </p>
       )}
       <textarea
-        aria-label="Tin nhắn"
-        placeholder="Nhập tin nhắn"
+        aria-label={msg('Message')}
+        placeholder={msg('Type a message')}
         rows={3}
         value={message}
         maxLength={MESSAGE_MAX_LENGTH}
@@ -239,7 +241,7 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
         disabled={sendMessage.isPending || !message.trim()}
         className="inline-flex h-10 cursor-pointer items-center rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {sendMessage.isPending ? 'Đang gửi…' : 'Gửi tin nhắn'}
+        {sendMessage.isPending ? msg('Sending…') : msg('Send message')}
       </button>
     </form>
   );
@@ -260,7 +262,7 @@ const LoadError: React.FC<{ error: unknown; onRetry: () => void }> = ({
       className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-black bg-white px-4 py-2 text-xs font-medium text-black"
     >
       <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
-      Thử lại
+      {msg('Retry')}
     </button>
   </div>
 );

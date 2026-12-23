@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
 import type { ApiResponse, PageResponse } from '../../../shared/types/apiType';
 
@@ -25,7 +26,7 @@ export interface Movement {
 const base = '/v1/admin/inventory';
 function unwrap<T>(body: ApiResponse<T>) {
   if (!body.success || !body.data)
-    throw new Error('Invalid inventory response');
+    throw new Error(msg('Invalid inventory response'));
   return body.data;
 }
 export async function listInventory(

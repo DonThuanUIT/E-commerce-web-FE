@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { staffAxios } from './staffAxios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type {
@@ -20,7 +21,7 @@ export const staffAuthService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Login failed');
+    throw new Error(response.data?.error?.message || msg('Login failed'));
   },
 
   /**
@@ -36,7 +37,9 @@ export const staffAuthService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Token refresh failed');
+    throw new Error(
+      response.data?.error?.message || msg('Token refresh failed'),
+    );
   },
 
   /**

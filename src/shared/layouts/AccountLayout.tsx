@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../i18n/languagePicker';
+import { msg } from '../i18n/language.ts';
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { CustomerLogoutButton } from '../../features/auth/components/customerLogoutButton';
@@ -20,34 +22,34 @@ interface AccountLayoutProps {
 }
 
 const ACCOUNT_NAV_ITEMS = [
-  { label: 'Hồ sơ cá nhân', to: '/account/profile', icon: User },
+  { label: msg('My profile'), to: '/account/profile', icon: User },
   {
-    label: 'Số đo cơ thể',
+    label: msg('Body measurements'),
     to: '/account/measurements',
     icon: Ruler,
   },
   {
-    label: 'Sổ địa chỉ',
+    label: msg('Address book'),
     to: '/account/addresses',
     icon: MapPin,
   },
   {
-    label: 'Lịch sử đơn hàng',
+    label: msg('Order history'),
     to: '/account/orders',
     icon: Package,
   },
   {
-    label: 'Đổi trả & Hoàn tiền',
+    label: msg('Returns & refunds'),
     to: '/account/returns',
     icon: RotateCcw,
   },
   {
-    label: 'Yêu cầu hỗ trợ',
+    label: msg('Support requests'),
     to: '/account/support',
     icon: MessageSquare,
   },
   {
-    label: 'Danh sách yêu thích',
+    label: msg('Wishlist'),
     to: '/account/wishlist',
     icon: Heart,
   },
@@ -72,10 +74,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
             <div className="sticky top-24 rounded-md border border-[#eaeaea] bg-white p-5">
               <div className="mb-4 border-b border-[#eaeaea] pb-4">
                 <p className="text-[10px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                  MAISON CLIENT
+                  {msg('Customer area')}
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-black">
-                  Cổng Tài Khoản
+                  {msg('My account')}
                 </p>
               </div>
 
@@ -85,10 +87,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                 </div>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-[#1a1c1c]">
-                    {customer?.fullName || 'Khách hàng ATELIER'}
+                    {customer?.fullName || msg('ATELIER customer')}
                   </p>
                   <p className="truncate text-[11px] text-[#71717a]">
-                    {customer?.email || 'Phiên đã xác thực'}
+                    {customer?.email || msg('Signed in')}
                   </p>
                 </div>
               </div>
@@ -121,8 +123,9 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
                   className="flex items-center gap-2 px-1 py-1 text-[#71717a] transition hover:text-black"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Quay lại cửa hàng</span>
+                  <span>{msg('Back to store')}</span>
                 </Link>
+                <LanguagePicker />
                 <CustomerLogoutButton className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-left text-rose-600 transition hover:text-rose-700" />
               </div>
             </div>

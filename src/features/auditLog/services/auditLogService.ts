@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type {
@@ -27,7 +28,7 @@ export const auditLogService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Failed to load audit logs',
+      response.data?.error?.message || msg('Failed to load audit logs'),
     );
   },
 
@@ -44,7 +45,7 @@ export const auditLogService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Audit log entry details not found',
+      response.data?.error?.message || msg('Audit log entry details not found'),
     );
   },
 };

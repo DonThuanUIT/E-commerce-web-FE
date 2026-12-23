@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { AlertCircle, Calendar } from 'lucide-react';
 import {
@@ -34,7 +35,7 @@ export const AdminReportToolbar: React.FC<AdminReportToolbarProps> = ({
         {/* Preset date buttons */}
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-label-sm tracking-wider text-secondary uppercase">
-            Khoảng thời gian:
+            {msg('Period:')}
           </span>
           <div className="flex items-center overflow-hidden rounded-lg border border-[#e5e7eb] bg-surface-container p-0.5">
             {DATE_PRESET_OPTIONS.map((item) => {
@@ -64,7 +65,7 @@ export const AdminReportToolbar: React.FC<AdminReportToolbarProps> = ({
             type="date"
             value={fromDate}
             onChange={(e) => onDateRangeChange(e.target.value, toDate)}
-            aria-label="Từ ngày"
+            aria-label={msg('From')}
             className="bg-transparent font-body-sm text-xs text-on-surface focus:outline-none"
           />
           <span className="text-secondary">→</span>
@@ -72,7 +73,7 @@ export const AdminReportToolbar: React.FC<AdminReportToolbarProps> = ({
             type="date"
             value={toDate}
             onChange={(e) => onDateRangeChange(fromDate, e.target.value)}
-            aria-label="Đến ngày"
+            aria-label={msg('To')}
             className="bg-transparent font-body-sm text-xs text-on-surface focus:outline-none"
           />
         </div>
@@ -82,11 +83,11 @@ export const AdminReportToolbar: React.FC<AdminReportToolbarProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#f1f3f5] pt-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-label-sm tracking-wider text-secondary uppercase">
-            Loại báo cáo:
+            {msg('Report:')}
           </span>
           <div
             role="tablist"
-            aria-label="Chọn loại báo cáo"
+            aria-label={msg('Select report')}
             className="flex flex-wrap items-center gap-1.5"
           >
             {REPORT_TYPE_OPTIONS.map((option) => {

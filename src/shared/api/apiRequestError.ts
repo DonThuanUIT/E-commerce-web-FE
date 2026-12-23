@@ -1,3 +1,4 @@
+import { msg } from '../i18n/language.ts';
 import { isAxiosError } from 'axios';
 import type { ApiError, FieldViolation } from '../types/apiType.ts';
 
@@ -142,10 +143,10 @@ export function normalizeApiError(error: unknown): ApiRequestError {
         status,
         code: status ? `HTTP_${status}` : error.code || 'NETWORK_ERROR',
         message: status
-          ? 'Unable to complete request. Please try again.'
+          ? msg('Unable to complete request. Please try again.')
           : isTimeout
-            ? 'Request timed out. Please try again.'
-            : 'Unable to connect to server. Please try again.',
+            ? msg('Request timed out. Please try again.')
+            : msg('Unable to connect to server. Please try again.'),
         timestamp: new Date().toISOString(),
         fieldErrors: [],
       },
@@ -157,7 +158,7 @@ export function normalizeApiError(error: unknown): ApiRequestError {
     {
       status: 0,
       code: 'UNKNOWN_ERROR',
-      message: 'An error occurred. Please try again.',
+      message: msg('An error occurred. Please try again.'),
       timestamp: new Date().toISOString(),
       fieldErrors: [],
     },

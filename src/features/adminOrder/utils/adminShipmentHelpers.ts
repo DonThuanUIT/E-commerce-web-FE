@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type { ShipmentEventStatusCode } from '../types/adminShipmentType.ts';
 
@@ -69,22 +70,21 @@ export function validateCreateShipmentForm(
   const errors: CreateShipmentFormErrors = {};
 
   if (!values.carrierId.trim()) {
-    errors.carrierId = 'Vui lòng chọn đơn vị vận chuyển.';
+    errors.carrierId = msg('Choose a carrier.');
   }
 
   const trimmedCode = values.trackingCode.trim();
   if (!trimmedCode) {
-    errors.trackingCode = 'Vui lòng nhập mã vận đơn.';
+    errors.trackingCode = msg('Enter a tracking code.');
   } else if (trimmedCode.length > 100) {
-    errors.trackingCode = 'Mã vận đơn tối đa 100 ký tự.';
+    errors.trackingCode = msg('Tracking code cannot exceed 100 characters.');
   }
 
   const trimmedFee = values.shippingFeeActual.trim();
   if (trimmedFee !== '') {
     const parsed = Number(trimmedFee);
     if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0) {
-      errors.shippingFeeActual =
-        'Phí vận chuyển thực tế phải là số nguyên không âm.';
+      errors.shippingFeeActual = msg('Enter a nonnegative whole shipping fee.');
     }
   }
 
@@ -108,25 +108,25 @@ export function validateTrackingEventForm(
   const errors: TrackingEventFormErrors = {};
 
   if (!values.status.trim()) {
-    errors.status = 'Vui lòng chọn trạng thái cập nhật.';
+    errors.status = msg('Select a status.');
   } else if (values.status.trim().length > 50) {
-    errors.status = 'Mã trạng thái tối đa 50 ký tự.';
+    errors.status = msg('Status code cannot exceed 50 characters.');
   }
 
   const trimmedLocation = values.location.trim();
   if (!trimmedLocation) {
-    errors.location = 'Vui lòng nhập vị trí / bưu cục cập nhật.';
+    errors.location = msg('Enter location or post office.');
   } else if (trimmedLocation.length > 255) {
-    errors.location = 'Vị trí tối đa 255 ký tự.';
+    errors.location = msg('Location cannot exceed 255 characters.');
   }
 
   if (values.description.trim().length > 1000) {
-    errors.description = 'Mô tả chi tiết tối đa 1000 ký tự.';
+    errors.description = msg('Description cannot exceed 1000 characters.');
   }
 
   const trimmedOccurredAt = values.occurredAtLocal.trim();
   if (trimmedOccurredAt !== '' && !toIsoFromDateTimeLocal(trimmedOccurredAt)) {
-    errors.occurredAtLocal = 'Thời điểm xảy ra không hợp lệ.';
+    errors.occurredAtLocal = msg('Invalid event time.');
   }
 
   return errors;
@@ -161,27 +161,27 @@ export function generateTrackingCode(carrierCode?: string | null): string {
 
 export function getShipmentErrorMessage(
   error: unknown,
-  fallback = 'Không thể thực hiện thao tác vận đơn.',
+  fallback = msg('Shipment action failed.'),
 ): string {
   if (error instanceof ApiRequestError) {
     switch (error.code) {
       case 'CARRIER_NOT_FOUND':
-        return 'Đơn vị vận chuyển không tồn tại hoặc đã ngừng hoạt động.';
+        return msg('Carrier unavailable.');
       case 'SHIPMENT_NOT_FOUND':
-        return 'Không tìm thấy vận đơn tương ứng.';
+        return msg('Shipment not found.');
       case 'DUPLICATE_TRACKING_CODE':
-        return 'Mã vận đơn này đã tồn tại cho đơn vị vận chuyển đã chọn.';
+        return msg('Tracking code already used for this carrier.');
       case 'INVALID_ORDER_STATUS_FOR_SHIPMENT':
-        return 'Đơn hàng phải ở trạng thái PACKING (Đang đóng gói) mới có thể tạo vận đơn.';
+        return msg('Start packing before creating a shipment.');
       case 'SHIPMENT_ALREADY_EXISTS_FOR_ORDER':
-        return 'Đơn hàng này đã có vận đơn. Vui lòng làm mới trang để xem chi tiết.';
+        return msg('Shipment already exists. Reload.');
       case 'INVALID_SHIPMENT_STATUS':
-        return 'Trạng thái hành trình vận đơn không hợp lệ.';
+        return msg('Invalid shipment status.');
       case 'SHIPMENT_ALREADY_TERMINAL':
-        return 'Vận đơn đã ở trạng thái kết thúc (DELIVERED/RETURNED/CANCELLED), không thể chuyển tiếp.';
+        return msg('Shipment already closed.');
       case 'FORBIDDEN':
       case 'ACCESS_DENIED':
-        return 'Bạn không có quyền shipment:write để thực hiện thao tác này.';
+        return msg('You need shipment write permission.');
       default:
         return error.message || fallback;
     }

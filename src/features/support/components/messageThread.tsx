@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { formatDateTime } from '../../../shared/utils/formatters';
 import type { SupportMessage } from '../types/supportType';
 
@@ -14,7 +15,7 @@ export const MessageThread = <T extends SupportMessage>({
   viewer,
   authorOf,
 }: MessageThreadProps<T>) => (
-  <ol aria-label="Nội dung trao đổi" className="space-y-4">
+  <ol aria-label={msg('Conversation')} className="space-y-4">
     {messages.map((message) => {
       const isOwn = message.fromStaff === (viewer === 'staff');
       return (

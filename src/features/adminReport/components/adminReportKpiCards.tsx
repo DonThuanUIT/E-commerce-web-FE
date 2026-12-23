@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import {
   ArrowDownRight,
@@ -59,108 +60,157 @@ export const AdminReportKpiCards: React.FC<AdminReportKpiCardsProps> = ({
   const cardsByType: Record<SalesReportType, KpiCardItem[]> = {
     OVERVIEW: [
       {
-        label: 'Doanh Thu Thuần',
+        label: msg('Net revenue'),
         value: formatReportVnd(summary.netRevenue),
         badgeText: formatGrowthPercent(comparison.revenueGrowthPercent),
         badgeTone: revenueGrowthTone,
-        footer: `Kỳ trước: ${formatReportVnd(comparison.previousNetRevenue)}`,
+        footer: msg(
+          'Previous period: {0}',
+          formatReportVnd(comparison.previousNetRevenue),
+        ),
         icon: Coins,
       },
       {
-        label: 'Tổng Đơn Hàng',
-        value: `${summary.totalOrders.toLocaleString('vi-VN')} đơn`,
+        label: msg('Total orders'),
+        value: msg('{0} orders', summary.totalOrders.toLocaleString(uiLocale)),
         badgeText: formatGrowthPercent(comparison.orderGrowthPercent),
         badgeTone: orderGrowthTone,
-        footer: `${summary.paidOrders.toLocaleString('vi-VN')} đơn đã thanh toán · TB ${(summary.totalOrders / Math.max(1, dayCount)).toFixed(1)} đơn/ngày`,
+        footer: msg(
+          '{0} paid · Avg. {1} orders/day',
+          summary.paidOrders.toLocaleString(uiLocale),
+          (summary.totalOrders / Math.max(1, dayCount)).toLocaleString(
+            uiLocale,
+            { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+          ),
+        ),
         icon: ShoppingBag,
       },
       {
-        label: 'Giá Trị Đơn TB (AOV)',
+        label: msg('Average order value'),
         value: formatReportVnd(summary.averageOrderValue),
-        badgeText: `${summary.totalItemsSold.toLocaleString('vi-VN')} SP`,
+        badgeText: msg(
+          '{0} items',
+          summary.totalItemsSold.toLocaleString(uiLocale),
+        ),
         badgeTone: 'neutral',
-        footer: `Tỷ lệ giao/hoàn tất: ${summary.completionRate.toFixed(1)}%`,
+        footer: msg(
+          'Delivery/completion rate: {0}%',
+          summary.completionRate.toLocaleString(uiLocale, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          }),
+        ),
         icon: TrendingUp,
       },
       {
-        label: 'Doanh Thu Đỉnh Ngày',
+        label: msg('Peak daily revenue'),
         value: formatReportVnd(summary.peakDailyRevenue),
         badgeText: summary.peakRevenueDate
           ? formatReportDate(summary.peakRevenueDate)
-          : 'Chưa có',
+          : msg('None yet'),
         badgeTone: summary.peakDailyRevenue > 0 ? 'positive' : 'neutral',
-        footer: `Doanh thu gộp: ${formatReportVnd(summary.grossRevenue)}`,
+        footer: msg('Gross sales: {0}', formatReportVnd(summary.grossRevenue)),
         icon: CheckCircle2,
       },
     ],
     REVENUE: [
       {
-        label: 'Doanh Thu Gộp (Subtotal)',
+        label: msg('Gross sales'),
         value: formatReportVnd(summary.grossRevenue),
-        badgeText: `${dayCount} ngày`,
+        badgeText: msg('{0} days', dayCount),
         badgeTone: 'neutral',
-        footer: 'Tổng giá trị hàng hóa trước giảm giá và vận chuyển',
+        footer: msg('Value before discounts and shipping'),
         icon: Coins,
       },
       {
-        label: 'Giảm Giá & Phí Vận Chuyển',
+        label: msg('Discounts & shipping'),
         value: formatReportVnd(summary.discountTotal),
         badgeText: `Ship ${formatReportVnd(summary.shippingFeeTotal)}`,
         badgeTone: 'neutral',
-        footer: 'Tổng chiết khấu áp dụng & phí giao hàng thu từ đơn hợp lệ',
+        footer: msg('Total discounts and shipping charges'),
         icon: TrendingUp,
       },
       {
-        label: 'Giá Trị Hoàn Trả',
+        label: msg('Returns'),
         value: formatReportVnd(summary.refundedAmount),
-        badgeText: `${summary.returnedOrders} đơn trả`,
+        badgeText: msg('{0} returns', summary.returnedOrders),
         badgeTone: summary.refundedAmount > 0 ? 'negative' : 'neutral',
-        footer: 'Các đơn trạng thái RETURNED hoặc đã hoàn tiền',
+        footer: msg('Returned or refunded orders'),
         icon: ArrowDownRight,
       },
       {
-        label: 'Doanh Thu Thuần Thực Nhận',
+        label: msg('Net revenue received'),
         value: formatReportVnd(summary.netRevenue),
         badgeText: formatGrowthPercent(comparison.revenueGrowthPercent),
         badgeTone: revenueGrowthTone,
-        footer: `Kỳ trước: ${formatReportVnd(comparison.previousNetRevenue)}`,
+        footer: msg(
+          'Previous period: {0}',
+          formatReportVnd(comparison.previousNetRevenue),
+        ),
         icon: CheckCircle2,
       },
     ],
     ORDERS: [
       {
-        label: 'Tổng Số Đơn Đặt',
-        value: `${summary.totalOrders.toLocaleString('vi-VN')} đơn`,
+        label: msg('Orders placed'),
+        value: msg('{0} orders', summary.totalOrders.toLocaleString(uiLocale)),
         badgeText: formatGrowthPercent(comparison.orderGrowthPercent),
         badgeTone: orderGrowthTone,
-        footer: `Kỳ trước: ${comparison.previousTotalOrders.toLocaleString('vi-VN')} đơn`,
+        footer: msg(
+          'Previous period: {0} orders',
+          comparison.previousTotalOrders.toLocaleString(uiLocale),
+        ),
         icon: ShoppingBag,
       },
       {
-        label: 'Đã Thanh Toán / Hoàn Tất',
-        value: `${summary.completedOrders.toLocaleString('vi-VN')} đơn`,
-        badgeText: `${summary.completionRate.toFixed(1)}%`,
+        label: msg('Paid / Completed'),
+        value: msg(
+          '{0} orders',
+          summary.completedOrders.toLocaleString(uiLocale),
+        ),
+        badgeText: `${summary.completionRate.toLocaleString(uiLocale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`,
         badgeTone: summary.completionRate >= 50 ? 'positive' : 'neutral',
-        footer: `${summary.paidOrders.toLocaleString('vi-VN')} đơn hợp lệ đã thanh toán (PAID)`,
+        footer: msg(
+          '{0} paid orders',
+          summary.paidOrders.toLocaleString(uiLocale),
+        ),
         icon: CheckCircle2,
       },
       {
-        label: 'Đơn Hủy & Trả Hàng',
-        value: `${(summary.cancelledOrders + summary.returnedOrders).toLocaleString('vi-VN')} đơn`,
-        badgeText: `Hủy ${summary.cancellationRate.toFixed(1)}%`,
+        label: msg('Cancellations & returns'),
+        value: msg(
+          '{0} orders',
+          (summary.cancelledOrders + summary.returnedOrders).toLocaleString(
+            uiLocale,
+          ),
+        ),
+        badgeText: msg(
+          'Cancelled {0}%',
+          summary.cancellationRate.toLocaleString(uiLocale, {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          }),
+        ),
         badgeTone:
           summary.cancelledOrders + summary.returnedOrders > 0
             ? 'negative'
             : 'neutral',
-        footer: `${summary.cancelledOrders} hủy · ${summary.returnedOrders} trả hàng`,
+        footer: msg(
+          '{0} cancelled · {1} returned',
+          summary.cancelledOrders,
+          summary.returnedOrders,
+        ),
         icon: ArrowDownRight,
       },
       {
-        label: 'Tổng Sản Phẩm Bán Ra',
-        value: `${summary.totalItemsSold.toLocaleString('vi-VN')} SP`,
+        label: msg('Items sold'),
+        value: msg(
+          '{0} items',
+          summary.totalItemsSold.toLocaleString(uiLocale),
+        ),
         badgeText: `AOV ${formatReportVnd(summary.averageOrderValue)}`,
         badgeTone: 'neutral',
-        footer: 'Tổng số lượng sản phẩm từ các đơn hàng không bị hủy/trả',
+        footer: msg('Total units sold across eligible orders'),
         icon: PackageCheck,
       },
     ],

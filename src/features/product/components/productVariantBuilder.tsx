@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import addVariantIcon from '../assets/add-variant.svg';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
 import { ProductFormField, productInputClassName } from './productFormField';
@@ -33,10 +34,10 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
             id="product-variants-heading"
             className="font-headline text-base font-semibold"
           >
-            Dimensional Matrix &amp; SKU Allocation
+            {msg('Dimensional Matrix & SKU Allocation')}
           </h2>
           <p className="mt-1 font-body text-sm leading-6 text-secondary">
-            Configure sizes, colors and independently priced SKUs.
+            {msg('Configure sizes, colors and independently priced SKUs.')}
           </p>
         </div>
         <button
@@ -45,7 +46,7 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
           className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-surface-container-high px-3 py-1 font-body text-xs hover:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-primary"
         >
           <img src={addVariantIcon} alt="" />
-          Add Another Variant
+          {msg('Add Another Variant')}
         </button>
       </div>
       <div className="space-y-4 rounded-lg bg-surface-container-low p-3">
@@ -85,8 +86,9 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
               id="product-attributes-pending"
               className="font-body text-sm leading-6 text-secondary"
             >
-              Size and color selection is awaiting an attribute data source. You
-              can create SKUs without attributes.
+              {msg(
+                'Size and color selection is awaiting an attribute data source. You can create SKUs without attributes.',
+              )}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               {['Size', 'Color'].map((label) => (
@@ -101,7 +103,7 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
                     aria-describedby="product-attributes-pending"
                     className={productInputClassName}
                   >
-                    <option>Not available yet</option>
+                    <option>{msg('Not available yet')}</option>
                   </select>
                 </ProductFormField>
               ))}
@@ -114,11 +116,12 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
           onClick={form.generateVariants}
           className="min-h-10 rounded-lg bg-primary px-4 font-body text-xs text-on-primary hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Generate combinations
+          {msg('Generate combinations')}
         </button>
         <p className="font-body text-xs leading-5 text-secondary">
-          Select a value in each group to add combinations. Existing rows are
-          kept. Prices use whole VND; comparison prices may be negative.
+          {msg(
+            'Select a value in each group to add combinations. Existing rows are kept. Prices use whole VND; comparison prices may be negative.',
+          )}
         </p>
       </div>
       {sectionError && (
@@ -142,15 +145,14 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
         </ol>
       ) : (
         <p className="py-5 font-body text-sm text-secondary">
-          No variants yet. Add a variant or generate combinations.
+          {msg('No variants yet. Add a variant or generate combinations.')}
         </p>
       )}
       <p
         aria-live="polite"
         className="border-t border-outline-variant/30 pt-4 font-label text-xs text-secondary"
       >
-        {form.values.variants.length} variant
-        {form.values.variants.length === 1 ? '' : 's'} configured
+        {msg('Configured variants: {0}', form.values.variants.length)}
       </p>
     </section>
   );

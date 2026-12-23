@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../../shared/i18n/languagePicker';
+import { msg } from '../../../shared/i18n/language.ts';
 import { PasswordChecklist } from './passwordChecklist';
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -54,11 +56,9 @@ const Register: React.FC = () => {
             className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 transition hover:text-black uppercase"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
-            <span>Về trang chủ</span>
+            <span>{msg('Back to home')}</span>
           </Link>
-          <span className="text-xs font-medium tracking-widest text-neutral-600 uppercase">
-            Atelier
-          </span>
+          <LanguagePicker />
         </div>
 
         {/* Form Container */}
@@ -69,10 +69,10 @@ const Register: React.FC = () => {
               to="/auth/login"
               className="rounded-lg py-2.5 text-center font-medium text-neutral-500 transition hover:text-neutral-900"
             >
-              Đăng nhập
+              {msg('Sign in')}
             </Link>
             <span className="rounded-lg bg-white py-2.5 text-center font-semibold text-neutral-900 shadow-sm transition">
-              Đăng ký
+              {msg('Register')}
             </span>
           </div>
 
@@ -88,27 +88,28 @@ const Register: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-base font-semibold text-emerald-900">
-                    Đã tạo tài khoản
+                    {msg('Account created')}
                   </h3>
                 </div>
               </div>
 
               <div className="space-y-2 rounded-lg bg-white/80 p-4 text-xs leading-relaxed text-neutral-700 border border-emerald-100">
                 <p>
-                  Mở email gửi đến
+                  {msg('Open the email sent to')}
                   <strong className="block break-all font-semibold text-neutral-900 mt-1">
                     {registeredUser.email}
                   </strong>
                 </p>
                 <p className="text-neutral-500">
-                  Chọn liên kết xác nhận để đăng nhập. Nếu chưa thấy email, hãy
-                  kiểm tra thư rác hoặc{' '}
+                  {msg(
+                    'Follow the verification link to sign in. Check spam if needed.',
+                  )}{' '}
                   <Link
                     to="/auth/verify-email"
                     state={{ email: registeredUser.email }}
                     className="font-medium text-neutral-900 underline underline-offset-4"
                   >
-                    gửi lại email
+                    {msg('resend email')}
                   </Link>
                   .
                 </p>
@@ -119,7 +120,7 @@ const Register: React.FC = () => {
                   to="/auth/login"
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 px-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-neutral-800"
                 >
-                  <span>Đến trang đăng nhập</span>
+                  <span>{msg('Go to sign in')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <button
@@ -131,7 +132,7 @@ const Register: React.FC = () => {
                   }}
                   className="w-full py-2 text-center text-xs text-neutral-500 underline underline-offset-4 transition hover:text-neutral-900 cursor-pointer"
                 >
-                  Đăng ký tài khoản khác
+                  {msg('Register another account')}
                 </button>
               </div>
             </div>
@@ -140,10 +141,10 @@ const Register: React.FC = () => {
             <div>
               <div className="mb-6">
                 <h1 className="text-3xl font-normal tracking-tight text-neutral-900 sm:text-4xl">
-                  Tạo tài khoản
+                  {msg('Create account')}
                 </h1>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                  Lưu sản phẩm yêu thích và theo dõi đơn hàng của bạn.
+                  {msg('Save favorites and track orders.')}
                 </p>
               </div>
 
@@ -171,7 +172,7 @@ const Register: React.FC = () => {
                       htmlFor="fullName"
                       className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Họ và tên
+                      {msg('Full name')}
                     </label>
                   </div>
                   <input
@@ -210,7 +211,7 @@ const Register: React.FC = () => {
                       htmlFor="email"
                       className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Địa chỉ email
+                      {msg('Email address')}
                     </label>
                   </div>
                   <input
@@ -244,7 +245,7 @@ const Register: React.FC = () => {
                       htmlFor="password"
                       className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Mật khẩu
+                      {msg('Password')}
                     </label>
                   </div>
                   <div className="relative">
@@ -274,7 +275,9 @@ const Register: React.FC = () => {
 
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={
-                        showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
+                        showPassword
+                          ? msg('Hide password')
+                          : msg('Show password')
                       }
                       className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-neutral-600 transition hover:text-neutral-700 cursor-pointer"
                     >
@@ -303,7 +306,7 @@ const Register: React.FC = () => {
                       htmlFor="confirmPassword"
                       className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
                     >
-                      Xác nhận mật khẩu
+                      {msg('Confirm password')}
                     </label>
                   </div>
                   <div className="relative">
@@ -334,8 +337,8 @@ const Register: React.FC = () => {
                       onClick={() => setShowConfirmPassword((prev) => !prev)}
                       aria-label={
                         showConfirmPassword
-                          ? 'Ẩn mật khẩu xác nhận'
-                          : 'Hiện mật khẩu xác nhận'
+                          ? msg('Hide confirmation')
+                          : msg('Show confirmation')
                       }
                       className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-neutral-600 transition hover:text-neutral-700 cursor-pointer"
                     >
@@ -365,11 +368,11 @@ const Register: React.FC = () => {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Đang tạo tài khoản…</span>
+                      <span>{msg('Creating account…')}</span>
                     </>
                   ) : (
                     <>
-                      <span>Tạo tài khoản</span>
+                      <span>{msg('Create account')}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </>
                   )}
@@ -380,8 +383,9 @@ const Register: React.FC = () => {
         </div>
 
         <p className="text-center text-xs leading-5 text-neutral-600">
-          Khi tiếp tục, bạn đồng ý với Điều khoản dịch vụ và Chính sách quyền
-          riêng tư của Atelier.
+          {msg(
+            'By continuing, you agree to ATELIER’s terms of service and privacy policy.',
+          )}
         </p>
       </div>
     </div>

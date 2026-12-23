@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useMemo, useState, type FormEvent } from 'react';
 import { FolderTree, X } from 'lucide-react';
 import type {
@@ -109,19 +110,19 @@ export function AdminCategoryFormModal({
               id="category-modal-title"
               className="text-lg font-semibold text-neutral-900"
             >
-              {isEdit ? 'Chỉnh sửa danh mục' : 'Tạo danh mục mới'}
+              {isEdit ? msg('Edit category') : msg('New category')}
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
               {isEdit
-                ? `Đang sửa "${category.name}"`
-                : 'Để trống danh mục cha để tạo danh mục gốc.'}
+                ? msg('Editing "{0}"', category.name)
+                : msg('Leave parent blank for a root category.')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            aria-label="Đóng"
+            aria-label={msg('Close')}
             className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
           >
             <X className="h-5 w-5" />
@@ -147,7 +148,7 @@ export function AdminCategoryFormModal({
               htmlFor="category-name"
               className="mb-1 block text-sm font-medium text-neutral-800"
             >
-              Tên danh mục <span className="text-rose-600">*</span>
+              {msg('Category name')} <span className="text-rose-600">*</span>
             </label>
             <input
               id="category-name"
@@ -156,7 +157,7 @@ export function AdminCategoryFormModal({
               onChange={(e) => update('name', e.target.value)}
               maxLength={255}
               autoFocus
-              placeholder="VD: Áo Polo Nam"
+              placeholder={msg('e.g. Men’s polo shirts')}
               aria-invalid={Boolean(errors.name)}
               aria-describedby={errors.name ? 'category-name-error' : undefined}
               className={inputClass(Boolean(errors.name))}
@@ -169,14 +170,14 @@ export function AdminCategoryFormModal({
               htmlFor="category-slug"
               className="mb-1 block text-sm font-medium text-neutral-800"
             >
-              Slug
+              {msg('Slug')}
             </label>
             <input
               id="category-slug"
               type="text"
               value={values.slug}
               onChange={(e) => update('slug', e.target.value)}
-              placeholder="Để trống để tạo tự động từ tên"
+              placeholder={msg('Leave blank to generate from name')}
               aria-invalid={Boolean(errors.slug)}
               aria-describedby="category-slug-hint"
               className={`${inputClass(Boolean(errors.slug))} font-mono`}
@@ -188,7 +189,7 @@ export function AdminCategoryFormModal({
                 id="category-slug-hint"
                 className="mt-1 text-xs text-neutral-500"
               >
-                Đường dẫn trên cửa hàng:{' '}
+                {msg('Store URL:')}{' '}
                 <span className="font-mono text-neutral-700">
                   /categories/{slugPreview || '…'}
                 </span>
@@ -201,7 +202,7 @@ export function AdminCategoryFormModal({
               htmlFor="category-parent"
               className="mb-1 block text-sm font-medium text-neutral-800"
             >
-              Danh mục cha
+              {msg('Parent category')}
             </label>
             <select
               id="category-parent"
@@ -209,17 +210,19 @@ export function AdminCategoryFormModal({
               onChange={(e) => update('parentId', e.target.value)}
               className={inputClass(false)}
             >
-              <option value="">— Không có (danh mục gốc) —</option>
+              <option value="">{msg('— None (root) —')}</option>
               {parentOptions.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
-                  {option.isActive ? '' : ' (đã ẩn)'}
+                  {option.isActive ? '' : msg(' (hidden)')}
                 </option>
               ))}
             </select>
             {isEdit && category.children.length > 0 && (
               <p className="mt-1 text-xs text-neutral-500">
-                Các danh mục con của "{category.name}" sẽ được chuyển theo.
+                {msg('Subcategories of "')}
+                {category.name}
+                {msg('" will move with it.')}
               </p>
             )}
           </div>
@@ -230,13 +233,13 @@ export function AdminCategoryFormModal({
                 htmlFor="category-image"
                 className="mb-1 block text-sm font-medium text-neutral-800"
               >
-                Ảnh đại diện (URL)
+                {msg('Image URL')}
               </label>
               <div className="flex items-center gap-3">
                 {canPreviewImage ? (
                   <img
                     src={imageUrl}
-                    alt="Xem trước ảnh danh mục"
+                    alt={msg('Category image preview')}
                     onError={() => setFailedPreviewUrl(imageUrl)}
                     className="h-10 w-10 shrink-0 rounded-lg border border-neutral-200 object-cover"
                   />
@@ -250,7 +253,7 @@ export function AdminCategoryFormModal({
                   type="text"
                   value={values.imageUrl}
                   onChange={(e) => update('imageUrl', e.target.value)}
-                  placeholder="https://... hoặc /images/..."
+                  placeholder={msg('https://... or /images/...')}
                   aria-invalid={Boolean(errors.imageUrl)}
                   aria-describedby={
                     errors.imageUrl ? 'category-image-error' : undefined
@@ -266,7 +269,7 @@ export function AdminCategoryFormModal({
                 htmlFor="category-sort-order"
                 className="mb-1 block text-sm font-medium text-neutral-800"
               >
-                Thứ tự hiển thị
+                {msg('Display order')}
               </label>
               <input
                 id="category-sort-order"
@@ -276,7 +279,7 @@ export function AdminCategoryFormModal({
                 inputMode="numeric"
                 value={values.sortOrder}
                 onChange={(e) => update('sortOrder', e.target.value)}
-                placeholder={isEdit ? undefined : 'Tự động'}
+                placeholder={isEdit ? undefined : msg('Automatic')}
                 aria-invalid={Boolean(errors.sortOrder)}
                 aria-describedby={
                   errors.sortOrder ? 'category-sort-order-error' : undefined
@@ -299,10 +302,10 @@ export function AdminCategoryFormModal({
             />
             <span>
               <span className="block text-sm font-medium text-neutral-800">
-                Hiển thị trên cửa hàng
+                {msg('Show in store')}
               </span>
               <span className="block text-xs text-neutral-500">
-                Bỏ chọn để ẩn danh mục khỏi khách hàng mà không cần xoá.
+                {msg('Uncheck to hide without deleting.')}
               </span>
             </span>
           </label>
@@ -314,7 +317,7 @@ export function AdminCategoryFormModal({
               disabled={isSubmitting}
               className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
             >
-              Huỷ
+              {msg('Cancel')}
             </button>
             <button
               type="submit"
@@ -323,10 +326,10 @@ export function AdminCategoryFormModal({
               className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting
-                ? 'Đang lưu...'
+                ? msg('Saving...')
                 : isEdit
-                  ? 'Lưu thay đổi'
-                  : 'Tạo danh mục'}
+                  ? msg('Save changes')
+                  : msg('Create category')}
             </button>
           </div>
         </form>

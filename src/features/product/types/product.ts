@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 /**
  * Category information associated with a product.
  */
@@ -83,4 +84,8 @@ export interface ProductDetail {
   reviews: ProductReviewDetail[];
 }
 
-export const fitLabels = ['Hơi chật', 'Vừa vặn', 'Hơi rộng'];
+export const fitLabels = [
+  msg('Slightly tight'),
+  msg('True to size'),
+  msg('Slightly loose'),
+];
