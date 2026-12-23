@@ -29,9 +29,7 @@ import {
 import { OrderStatusBadge, PaymentStatusBadge } from './adminOrderBadges';
 import { AdminCancelOrderDialog } from './adminCancelOrderDialog';
 import { AdminOrderShipmentSection } from './adminOrderShipmentSection';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 const ACTION_DONE: Record<AdminOrderAction, string> = {
   confirm: 'Đơn hàng đã được xác nhận.',
@@ -296,8 +294,8 @@ export const AdminOrderDetailView: React.FC = () => {
                   className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex items-start gap-3.5">
-                    <img
-                      src={item.imageUrl || FALLBACK_IMAGE}
+                    <ProductImage
+                      src={item.imageUrl}
                       alt={item.productName}
                       className="h-16 w-14 shrink-0 rounded border border-[#e5e7eb] bg-surface-container object-cover"
                     />

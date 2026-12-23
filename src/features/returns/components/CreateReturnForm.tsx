@@ -42,9 +42,7 @@ import {
   validateReturnForm,
   type ReturnFormValidationErrors,
 } from '../utils/returnValidation';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 interface ItemDraftState {
   selected: boolean;
@@ -617,8 +615,8 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                         }
                         className="mt-1 h-4 w-4 accent-black"
                       />
-                      <img
-                        src={item.imageUrl || FALLBACK_IMAGE}
+                      <ProductImage
+                        src={item.imageUrl}
                         alt={item.productName}
                         className="h-16 w-14 shrink-0 rounded bg-[#fafafa] object-cover"
                       />

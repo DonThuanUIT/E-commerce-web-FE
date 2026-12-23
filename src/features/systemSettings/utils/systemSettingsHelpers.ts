@@ -5,6 +5,7 @@ import type {
   SystemSettingsFormValues,
   UpdateSystemSettingsPayload,
 } from '../types/systemSettingsType.ts';
+import { formatVND } from '../../../shared/utils/formatters.ts';
 
 /**
  * Inclusive limits mirrored from cnweb-server `UpdateSystemSettingsCommand`.
@@ -160,4 +161,22 @@ export function amountUntilFreeShipping(
   }
   const remaining = settings.freeShippingThreshold - subtotal;
   return remaining > 0 ? remaining : null;
+}
+
+/**
+ * Describes the shipping fee before a cart exists, such as on a product page.
+ *
+ * @param {StoreSettings} settings - Public store policy.
+ * @returns {string} One or two sentences.
+ */
+export function describeShippingFee(
+  settings: Pick<StoreSettings, 'defaultShippingFee' | 'freeShippingThreshold'>,
+): string {
+  const { defaultShippingFee: fee, freeShippingThreshold: threshold } =
+    settings;
+  if (fee === 0) return 'Miễn phí giao hàng.';
+  const flatFee = `Phí giao hàng ${formatVND(fee)}.`;
+  return threshold > 0
+    ? `${flatFee} Miễn phí cho đơn từ ${formatVND(threshold)}.`
+    : flatFee;
 }

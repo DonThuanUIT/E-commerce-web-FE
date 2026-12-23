@@ -4,6 +4,7 @@ import { Heart, RefreshCw, ShoppingBag, Sparkles, Trash2 } from 'lucide-react';
 import { formatVND } from '../../../shared/utils/formatters';
 import { useWishlist } from '../hooks/useWishlist';
 import type { WishlistItem } from '../types/wishlistType';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 export const WishlistGrid: React.FC = () => {
   const { items, isLoading, isError, error, refetch, removeFromWishlist } =
@@ -138,11 +139,8 @@ export const WishlistGrid: React.FC = () => {
                 >
                   {/* Image Container */}
                   <div className="relative aspect-3/4 overflow-hidden rounded-md bg-neutral-100">
-                    <img
-                      src={
-                        item.primaryImageUrl ||
-                        'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80'
-                      }
+                    <ProductImage
+                      src={item.primaryImageUrl}
                       alt={item.name}
                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />

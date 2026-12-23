@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { useCart } from '../../features/cart/hooks/useCart';
+import { useStoreSettings } from '../../features/systemSettings/hooks/useSystemSettings';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
 
 interface StorefrontLayoutProps {
@@ -40,6 +41,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
   const customer = customerTokenStorage.getCustomerProfile();
   const { data: categoryTree = [] } = useCategoryTree();
   const { itemCount: cartItemCount } = useCart();
+  const { data: storeSettings } = useStoreSettings();
 
   const headerNavLinks = [
     { label: 'Tất cả sản phẩm', to: '/products' },
@@ -400,7 +402,10 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                 CHÍNH SÁCH & BẢO MẬT
               </p>
               <ul className="space-y-2 text-xs text-[#71717a]">
-                <li>Chính sách đổi trả 14 ngày</li>
+                <li>
+                  Chính sách đổi trả
+                  {storeSettings && ` ${storeSettings.returnWindowDays} ngày`}
+                </li>
                 <li>Điều khoản dịch vụ</li>
                 <li>Bảo mật thông tin khách hàng</li>
               </ul>
