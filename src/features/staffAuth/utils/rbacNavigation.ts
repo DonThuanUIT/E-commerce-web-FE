@@ -17,9 +17,21 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   }
   if (
     permissions.includes('order:read') ||
-    permissions.includes('shipment:read')
+    permissions.includes('order:write')
   ) {
     return '/admin/orders';
+  }
+  if (
+    permissions.includes('return:read') ||
+    permissions.includes('return:write')
+  ) {
+    return '/admin/returns';
+  }
+  if (
+    permissions.includes('support:read') ||
+    permissions.includes('support:write')
+  ) {
+    return '/admin/support';
   }
   if (permissions.includes('customer:read')) {
     return '/admin/customers';
@@ -41,6 +53,12 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
     permissions.includes('category:write')
   ) {
     return '/admin/categories';
+  }
+  if (
+    permissions.includes('settings:read') ||
+    permissions.includes('settings:write')
+  ) {
+    return '/admin/settings';
   }
   if (permissions.includes('report:read')) {
     return '/admin/overview';
