@@ -14,21 +14,30 @@ import {
   RefreshCw,
   RotateCcw,
   User,
+  X,
 } from 'lucide-react';
 import { useStaffPermission } from '../../staffAuth/hooks/useStaffPermission';
 import {
   useAdminOrderDetail,
   useAdminOrderTransition,
 } from '../hooks/useAdminOrders';
+import type { AdminOrderAction } from '../services/adminOrderService';
 import {
   formatAdminDateTime,
   formatAdminVND,
 } from '../utils/adminOrderFormatters';
 import { OrderStatusBadge, PaymentStatusBadge } from './adminOrderBadges';
+import { AdminCancelOrderDialog } from './adminCancelOrderDialog';
 import { AdminOrderShipmentSection } from './adminOrderShipmentSection';
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+
+const ACTION_DONE: Record<AdminOrderAction, string> = {
+  confirm: 'Đơn hàng đã được xác nhận.',
+  'start-packing': 'Đơn hàng đã chuyển sang đóng gói.',
+  cancel: 'Đơn hàng đã được huỷ và tồn kho đã được nhả.',
+};
 
 /**
  * Administrative Order Detail view matching Stitch Screen 5 (US-47).
@@ -48,6 +57,7 @@ export const AdminOrderDetailView: React.FC = () => {
   const transition = useAdminOrderTransition();
 
   const [copiedCode, setCopiedCode] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard?.writeText(code);
@@ -144,6 +154,20 @@ export const AdminOrderDetailView: React.FC = () => {
                   : 'Bắt đầu đóng gói'}
             </button>
           )}
+          {canUpdateOrder && orderAction && (
+            <button
+              type="button"
+              onClick={() => {
+                transition.reset();
+                setIsCancelling(true);
+              }}
+              disabled={transition.isPending}
+              className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-rose-300 bg-surface-container-lowest px-3.5 font-label-sm text-rose-700 transition hover:bg-rose-50 disabled:opacity-50"
+            >
+              <X aria-hidden="true" className="h-3.5 w-3.5" />
+              Huỷ đơn
+            </button>
+          )}
           <button
             type="button"
             onClick={() => refetch()}
@@ -158,16 +182,30 @@ export const AdminOrderDetailView: React.FC = () => {
         </div>
       </div>
 
-      {transition.isError && transition.variables.orderId === order.id && (
-        <p role="alert" className="text-error">
-          {transition.error.message}
-        </p>
+      {isCancelling && (
+        <AdminCancelOrderDialog
+          order={order}
+          isPending={transition.isPending}
+          serverError={transition.isError ? transition.error.message : null}
+          onClose={() => setIsCancelling(false)}
+          onConfirm={(reason) =>
+            transition.mutate(
+              { orderId: order.id, action: 'cancel', reason },
+              { onSuccess: () => setIsCancelling(false) },
+            )
+          }
+        />
       )}
+      {!isCancelling &&
+        transition.isError &&
+        transition.variables.orderId === order.id && (
+          <p role="alert" className="text-error">
+            {transition.error.message}
+          </p>
+        )}
       {transition.isSuccess && transition.variables.orderId === order.id && (
         <p role="status" className="text-emerald-700">
-          {transition.variables.action === 'confirm'
-            ? 'Đơn hàng đã được xác nhận.'
-            : 'Đơn hàng đã chuyển sang đóng gói.'}
+          {ACTION_DONE[transition.variables.action]}
         </p>
       )}
 

@@ -12,6 +12,8 @@ import {
   buildLocalDateRangeIso,
 } from '../src/features/adminOrder/utils/adminOrderQuery.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
+import { adminOrderService } from '../src/features/adminOrder/services/adminOrderService.ts';
+import { staffAxios } from '../src/features/staffAuth/services/staffAxios.ts';
 
 function createMockClient(adapter) {
   const client = axios.create({ adapter, baseURL: '/api' });
@@ -280,4 +282,31 @@ test('ORDER_STATUS_OPTIONS and getOrderStatusBadgeClass support COMPLETED status
     getOrderStatusBadgeClass('COMPLETED'),
     getOrderStatusBadgeClass('DELIVERED'),
   );
+});
+
+test('transitionOrder sends the reason only when an order is cancelled', async (t) => {
+  const adapter = staffAxios.defaults.adapter;
+  t.after(() => {
+    staffAxios.defaults.adapter = adapter;
+  });
+  const requests = [];
+  staffAxios.defaults.adapter = async (config) => {
+    requests.push([config.method, config.url, config.data]);
+    return jsonResponse(config, { success: true, data: { id: 'order-1' } });
+  };
+
+  await adminOrderService.transitionOrder({
+    orderId: 'order-1',
+    action: 'cancel',
+    reason: 'Hết hàng',
+  });
+  await adminOrderService.transitionOrder({
+    orderId: 'order-1',
+    action: 'confirm',
+  });
+
+  assert.deepEqual(requests, [
+    ['post', '/v1/admin/orders/order-1/cancel', '{"reason":"Hết hàng"}'],
+    ['post', '/v1/admin/orders/order-1/confirm', undefined],
+  ]);
 });

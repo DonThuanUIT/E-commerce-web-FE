@@ -45,7 +45,11 @@ export function useAdminOrderTransition() {
       await queryClient.invalidateQueries({ queryKey: adminOrderKeys.lists() });
     },
     onError: async (error, { orderId }) => {
-      if (error instanceof ApiRequestError && error.status === 409) {
+      // The order changed elsewhere: cancel answers 400 for this, the other actions 409.
+      if (
+        error instanceof ApiRequestError &&
+        (error.status === 409 || error.status === 400)
+      ) {
         await Promise.all([
           queryClient.invalidateQueries({
             queryKey: adminOrderKeys.detail(orderId),

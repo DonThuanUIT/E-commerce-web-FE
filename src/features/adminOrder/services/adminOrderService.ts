@@ -1,13 +1,13 @@
 import type { ApiResponse } from '../../../shared/types/apiType';
-import { staffAxios } from '../../staffAuth/services/staffAxios';
+import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type {
   AdminOrderDetail,
   AdminOrderPageResponse,
   AdminOrderQueryParams,
 } from '../types/adminOrderType';
-import { buildAdminOrderQueryParams } from '../utils/adminOrderQuery';
+import { buildAdminOrderQueryParams } from '../utils/adminOrderQuery.ts';
 
-export type AdminOrderAction = 'confirm' | 'start-packing';
+export type AdminOrderAction = 'confirm' | 'start-packing' | 'cancel';
 
 /**
  * Administrative Order Query API Service (`/api/v1/admin/orders`, US-47).
@@ -16,12 +16,16 @@ export const adminOrderService = {
   async transitionOrder({
     orderId,
     action,
+    reason,
   }: {
     orderId: string;
     action: AdminOrderAction;
+    /** Required by the server when action is 'cancel'. */
+    reason?: string;
   }): Promise<AdminOrderDetail> {
     const response = await staffAxios.post<ApiResponse<AdminOrderDetail>>(
       `/v1/admin/orders/${encodeURIComponent(orderId)}/${action}`,
+      reason === undefined ? undefined : { reason },
     );
 
     if (response.data?.success && response.data.data) {
