@@ -156,20 +156,20 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div>
             <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
-              {isEditing ? 'Modify Specification' : 'New Specification'}
+              {isEditing ? 'Bảng size đã lưu' : 'Bảng size mới'}
             </p>
             <h2
               id="size-chart-modal-title"
               className="text-lg font-semibold text-gray-900"
             >
-              {isEditing ? 'Edit Size Chart' : 'Create Size Chart'}
+              {isEditing ? 'Sửa bảng size' : 'Tạo bảng size'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
-            aria-label="Close modal"
+            aria-label="Đóng"
           >
             <X className="h-5 w-5" />
           </button>
@@ -185,7 +185,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                 htmlFor="size-chart-name"
                 className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
               >
-                Size Chart Name
+                Tên bảng size
               </label>
               <input
                 id="size-chart-name"
@@ -195,7 +195,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                   setName(e.target.value);
                   setValidation((prev) => ({ ...prev, nameError: undefined }));
                 }}
-                placeholder="e.g. Polo Shirt (Uniqlo Standard)"
+                placeholder="Ví dụ: Áo polo nam"
                 className={`w-full max-w-md rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 focus:border-black focus:outline-none ${
                   validation.nameError ? 'border-rose-400' : 'border-gray-300'
                 }`}
@@ -211,11 +211,10 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
               <div className="mb-2 flex items-center justify-between">
                 <div>
                   <h3 className="text-xs font-semibold tracking-wider text-gray-700 uppercase">
-                    Measurement Ranges
+                    Khoảng số đo
                   </h3>
                   <p className="text-xs text-gray-500">
-                    Leave optional measurement bounds blank if not applicable to
-                    this garment type.
+                    Bỏ trống số đo không dùng cho loại sản phẩm này.
                   </p>
                 </div>
                 <button
@@ -224,7 +223,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Add Size Row</span>
+                  <span>Thêm size</span>
                 </button>
               </div>
 
@@ -242,22 +241,22 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                         Size
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Height (cm)
+                        Chiều cao (cm)
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Weight (kg)
+                        Cân nặng (kg)
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Chest (cm)
+                        Vòng ngực (cm)
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Waist (cm)
+                        Vòng eo (cm)
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Hip (cm)
+                        Vòng hông (cm)
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-right">
-                        Action
+                        Thao tác
                       </th>
                     </tr>
                   </thead>
@@ -286,14 +285,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'heightMin',
                                 row.heightMin,
-                                'Min',
+                                'Từ',
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'heightMax',
                                 row.heightMax,
-                                'Max',
+                                'Đến',
                               )}
                             </div>
                           </td>
@@ -303,14 +302,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'weightMin',
                                 row.weightMin,
-                                'Min',
+                                'Từ',
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'weightMax',
                                 row.weightMax,
-                                'Max',
+                                'Đến',
                               )}
                             </div>
                           </td>
@@ -320,14 +319,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'chestMin',
                                 row.chestMin,
-                                'Min',
+                                'Từ',
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'chestMax',
                                 row.chestMax,
-                                'Max',
+                                'Đến',
                               )}
                             </div>
                           </td>
@@ -337,14 +336,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'waistMin',
                                 row.waistMin,
-                                'Min',
+                                'Từ',
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'waistMax',
                                 row.waistMax,
-                                'Max',
+                                'Đến',
                               )}
                             </div>
                           </td>
@@ -354,14 +353,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'hipMin',
                                 row.hipMin,
-                                'Min',
+                                'Từ',
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'hipMax',
                                 row.hipMax,
-                                'Max',
+                                'Đến',
                               )}
                             </div>
                           </td>
@@ -371,7 +370,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                               disabled={rows.length <= 1}
                               onClick={() => handleRemoveRow(index)}
                               className="rounded p-1 text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent cursor-pointer"
-                              aria-label="Remove size row"
+                              aria-label="Xóa dòng size"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -402,7 +401,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50 cursor-pointer"
             >
-              Cancel
+              Hủy
             </button>
             <button
               type="submit"
@@ -410,10 +409,10 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
               className="rounded-lg bg-black px-5 py-2 text-xs font-semibold tracking-wider text-white uppercase hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting
-                ? 'Saving...'
+                ? 'Đang lưu...'
                 : isEditing
-                  ? 'Save Changes'
-                  : 'Create Size Chart'}
+                  ? 'Lưu thay đổi'
+                  : 'Tạo bảng size'}
             </button>
           </div>
         </form>

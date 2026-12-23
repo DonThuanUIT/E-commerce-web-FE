@@ -22,6 +22,6 @@ export const categoryService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to load categories');
+    throw new Error('Không tải được danh mục. Vui lòng thử lại.');
   },
 };

@@ -54,7 +54,7 @@ test('live anonymous writes return 401 with usable form feedback', async (t) => 
         assert.equal(error.code, 'UNAUTHORIZED');
         assert.deepEqual(getProductFormFailure(error, operation), {
           message:
-            'Sign in with a staff account to create or publish products.',
+            'Vui lòng đăng nhập bằng tài khoản nhân viên để tạo hoặc đăng bán sản phẩm.',
           fieldErrors: {},
         });
         return true;
@@ -156,7 +156,7 @@ test(
           assert.equal(error.status, 409);
           assert.equal(error.code, code);
           const { message } = getProductFormFailure(error, operation);
-          assert.doesNotMatch(message, /^Unable to/);
+          assert.doesNotMatch(message, /^Không thể (tạo|đăng bán) sản phẩm\./);
           return true;
         });
       const other = smokeCommand(category.id, sizeChartId);
@@ -216,7 +216,7 @@ test(
           assert.equal(error.status, 403);
           assert.match(
             getProductFormFailure(error, operation).message,
-            /does not have permission/,
+            /không có quyền/,
           );
           return true;
         });

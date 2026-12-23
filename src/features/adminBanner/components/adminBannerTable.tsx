@@ -126,7 +126,7 @@ export function AdminBannerTable({
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-[10px] text-neutral-400">
-                            No preview
+                            Chưa có ảnh
                           </div>
                         )}
                       </div>

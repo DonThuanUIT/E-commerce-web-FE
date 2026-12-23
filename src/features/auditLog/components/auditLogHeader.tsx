@@ -21,21 +21,20 @@ export const AuditLogHeader: React.FC<AuditLogHeaderProps> = ({
         <div className="flex flex-col">
           <div className="flex items-center gap-space-xs mb-1">
             <span className="font-label-sm text-secondary uppercase tracking-widest">
-              TELEMETRY PIPELINE // AUDIT_STREAM
+              QUẢN TRỊ HỆ THỐNG
             </span>
             <span className="w-1 h-1 rounded-full bg-secondary" />
-            <span className="font-label-sm text-secondary">LIVE EVENTS</span>
+            <span className="font-label-sm text-secondary">SỰ KIỆN</span>
           </div>
 
           <div className="flex items-center gap-3">
             <h1 className="font-headline-lg text-on-surface tracking-tight uppercase">
-              Audit Trail & System Mutation Logs
+              Nhật ký hệ thống
             </h1>
           </div>
 
           <p className="font-body-sm text-secondary mt-1 max-w-2xl">
-            Real-time immutable audit event stream for configuration changes,
-            security mutations, and administrative operations.
+            Ghi lại các thay đổi cài đặt, tài khoản và thao tác quản trị.
           </p>
         </div>
 
@@ -43,10 +42,10 @@ export const AuditLogHeader: React.FC<AuditLogHeaderProps> = ({
           {/* Real Total Event Counter Badge */}
           <div className="bg-surface-container px-space-md py-2 rounded-lg flex items-center gap-space-xs text-on-surface border border-[#e5e7eb]">
             <span className="font-label-sm text-secondary uppercase">
-              Total Logged:
+              Tổng số:
             </span>
             <span className="font-label-md text-on-surface font-semibold">
-              {totalCount.toLocaleString()} EVENTS
+              {totalCount.toLocaleString('vi-VN')} sự kiện
             </span>
           </div>
 
@@ -60,7 +59,7 @@ export const AuditLogHeader: React.FC<AuditLogHeaderProps> = ({
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-primary' : 'text-secondary'}`}
             />
-            <span>Refresh</span>
+            <span>Làm mới</span>
           </button>
 
           {/* Export Forensic JSON */}
@@ -70,7 +69,7 @@ export const AuditLogHeader: React.FC<AuditLogHeaderProps> = ({
             className="h-[38px] px-space-md bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider flex items-center gap-2 rounded-lg transition-colors shadow-sm cursor-pointer"
           >
             <Download className="h-4 w-4" />
-            <span>Export Forensic JSON</span>
+            <span>Xuất JSON</span>
           </button>
         </div>
       </div>

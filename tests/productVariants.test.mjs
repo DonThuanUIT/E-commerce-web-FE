@@ -127,8 +127,8 @@ test('validation flags every exact duplicate SKU while preserving backend case/w
   const rows = validRows();
   rows[1].sku = rows[0].sku;
   const errors = validateProductVariants(rows, options);
-  assert.match(errors['variants[0].sku'], /unique/);
-  assert.match(errors['variants[1].sku'], /unique/);
+  assert.match(errors['variants[0].sku'], /không được trùng/);
+  assert.match(errors['variants[1].sku'], /không được trùng/);
   rows[1].sku = rows[0].sku.toLowerCase();
   assert.deepEqual(validateProductVariants(rows, options), {});
   rows[1].sku = rows[0].sku.trim();
@@ -196,7 +196,7 @@ test('selling prices are non-negative; optional comparison prices accept signed 
   assert.equal(formatProductPrice('-1.5', true), '-1.5');
   assert.throws(
     () => buildProductVariantInput({ ...row, compareAtPrice: '1.5' }),
-    /Invalid variant price/,
+    /Giá biến thể không hợp lệ/,
   );
 });
 

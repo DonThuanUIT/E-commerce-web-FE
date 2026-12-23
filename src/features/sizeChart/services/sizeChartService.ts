@@ -24,7 +24,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to load size charts',
+      response.data?.error?.message || 'Không tải được danh sách bảng size',
     );
   },
 
@@ -39,7 +39,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to load size chart detail',
+      response.data?.error?.message || 'Không tải được bảng size',
     );
   },
 
@@ -53,9 +53,7 @@ export const sizeChartService = {
       return response.data.data;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Unable to create size chart',
-    );
+    throw new Error(response.data?.error?.message || 'Không thể tạo bảng size');
   },
 
   async updateSizeChart(
@@ -72,7 +70,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to update size chart',
+      response.data?.error?.message || 'Không thể cập nhật bảng size',
     );
   },
 
@@ -85,8 +83,6 @@ export const sizeChartService = {
       return;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Unable to delete size chart',
-    );
+    throw new Error(response.data?.error?.message || 'Không thể xóa bảng size');
   },
 };

@@ -31,21 +31,20 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
           </div>
 
           <h1 className="font-headline-lg text-on-surface tracking-tight uppercase">
-            Staff Directory & Access Control
+            Nhân viên & phân quyền
           </h1>
           <p className="font-body-sm text-secondary mt-1">
-            Manage personnel identity, allocate system privileges, and monitor
-            real-time operational security posture.
+            Quản lý tài khoản nhân viên, vai trò và quyền truy cập.
           </p>
         </div>
 
         <div className="flex items-center gap-space-sm self-start md:self-auto">
           <div className="bg-surface-container px-space-md py-2 rounded-lg flex items-center gap-space-xs text-on-surface">
             <span className="font-label-sm text-secondary uppercase">
-              Total Agents:
+              Tổng số:
             </span>
             <span className="font-label-md text-on-surface font-semibold">
-              {String(totalCount).padStart(2, '0')} RECORDED
+              {String(totalCount).padStart(2, '0')} nhân viên
             </span>
           </div>
 
@@ -56,7 +55,7 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
               className="h-[42px] px-space-lg bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider flex items-center gap-2 rounded-lg transition-colors shadow-sm cursor-pointer"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
-              <span>Add New Staff</span>
+              <span>Thêm nhân viên</span>
             </button>
           </Can>
         </div>
@@ -68,7 +67,7 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
         <div className="bg-surface-container-lowest p-space-md rounded-lg shadow-sm flex flex-col justify-between border border-[#e5e7eb]">
           <div className="flex items-center justify-between">
             <span className="font-label-sm text-secondary uppercase">
-              Active Personnel
+              Đang hoạt động
             </span>
             <ShieldCheck className="h-[18px] w-[18px] text-emerald-600" />
           </div>
@@ -77,7 +76,7 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
               {activeCount}
             </span>
             <span className="font-label-sm text-secondary">
-              OF {totalCount} REGISTERED
+              trên tổng {totalCount}
             </span>
           </div>
         </div>
@@ -86,7 +85,7 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
         <div className="bg-surface-container-lowest p-space-md rounded-lg shadow-sm flex flex-col justify-between border border-[#e5e7eb]">
           <div className="flex items-center justify-between">
             <span className="font-label-sm text-secondary uppercase">
-              Locked Accounts
+              Tài khoản đã khóa
             </span>
             <Lock className="h-[18px] w-[18px] text-error" />
           </div>
@@ -95,7 +94,7 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
               {lockedCount}
             </span>
             <span className="font-label-sm text-secondary uppercase">
-              {lockedCount > 0 ? 'ACCESS REVOKED' : 'ALL CLEAR'}
+              {lockedCount > 0 ? 'Đã chặn truy cập' : 'Không có'}
             </span>
           </div>
         </div>
@@ -104,16 +103,16 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
         <div className="bg-surface-container-lowest p-space-md rounded-lg shadow-sm flex flex-col justify-between border border-[#e5e7eb]">
           <div className="flex items-center justify-between">
             <span className="font-label-sm text-secondary uppercase">
-              Role Partitioning
+              Vai trò
             </span>
             <Key className="h-[18px] w-[18px] text-secondary" />
           </div>
           <div className="mt-space-md flex items-baseline justify-between">
             <span className="font-headline-md text-on-surface">
-              {rolesCount} {rolesCount === 1 ? 'Role' : 'Roles'}
+              {rolesCount} vai trò
             </span>
             <span className="font-label-sm text-secondary uppercase">
-              SYSTEM TIERS
+              Trong hệ thống
             </span>
           </div>
         </div>

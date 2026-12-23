@@ -28,7 +28,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to load staff list',
+      response.data?.error?.message || 'Không tải được danh sách nhân viên',
     );
   },
 
@@ -42,7 +42,9 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Staff member not found');
+    throw new Error(
+      response.data?.error?.message || 'Không tìm thấy nhân viên',
+    );
   },
 
   /**
@@ -54,7 +56,9 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Failed to load roles');
+    throw new Error(
+      response.data?.error?.message || 'Không tải được danh sách vai trò',
+    );
   },
 
   /**
@@ -68,7 +72,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to load staff statistics',
+      response.data?.error?.message || 'Không tải được thống kê nhân viên',
     );
   },
 
@@ -84,7 +88,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to create new staff member',
+      response.data?.error?.message || 'Không thể thêm nhân viên',
     );
   },
 
@@ -99,7 +103,7 @@ export const staffService = {
       return;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to resend activation email',
+      response.data?.error?.message || 'Không thể gửi lại email kích hoạt',
     );
   },
 
@@ -114,7 +118,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to lock staff account',
+      response.data?.error?.message || 'Không thể khóa tài khoản',
     );
   },
 
@@ -129,7 +133,7 @@ export const staffService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Failed to unlock staff account',
+      response.data?.error?.message || 'Không thể mở khóa tài khoản',
     );
   },
 
@@ -147,9 +151,7 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(
-      response.data?.error?.message || 'Failed to change staff role',
-    );
+    throw new Error(response.data?.error?.message || 'Không thể đổi vai trò');
   },
 
   /**
@@ -163,6 +165,6 @@ export const staffService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Password setup failed');
+    throw new Error(response.data?.error?.message || 'Không thể đặt mật khẩu');
   },
 };

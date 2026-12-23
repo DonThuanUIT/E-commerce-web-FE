@@ -14,7 +14,7 @@ interface Profile extends Contact {
 const endpoint = '/v1/customers/me';
 function unwrap(response: ApiResponse<Profile>) {
   if (!response.success || !response.data)
-    throw new Error('Invalid customer profile');
+    throw new Error('Không đọc được hồ sơ khách hàng. Vui lòng thử lại.');
   return response.data;
 }
 

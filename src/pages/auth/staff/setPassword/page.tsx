@@ -32,15 +32,14 @@ export const StaffSetPasswordPage: React.FC = () => {
             <AlertTriangle className="h-6 w-6" />
           </div>
           <div className="font-label-sm tracking-widest text-error uppercase mb-1">
-            SECURITY EXCEPTION // TOKEN_MISSING
+            LIÊN KẾT KHÔNG HỢP LỆ
           </div>
           <h2 className="font-headline-sm text-on-surface uppercase">
-            Missing or Invalid Activation Token
+            Thiếu mã kích hoạt
           </h2>
           <p className="font-body-sm text-secondary mt-2.5 leading-relaxed">
-            The security activation token parameter was not found in the URL.
-            Please verify the full activation link in your invitation email or
-            contact your System Administrator to request a new invitation.
+            Đường dẫn này không có mã kích hoạt. Hãy mở lại đúng liên kết trong
+            email mời, hoặc nhờ quản trị viên gửi lại lời mời.
           </p>
           <div className="mt-6 pt-4 border-t border-[#edeef0] flex items-center justify-center gap-2 font-label-sm text-secondary">
             <ShieldCheck className="h-3.5 w-3.5 text-secondary" />

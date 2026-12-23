@@ -118,9 +118,9 @@ export function AdminCreateShipmentForm({
             Tạo vận đơn &amp; Bàn giao ĐVVC
           </h3>
           <p className="mt-0.5 text-xs text-secondary">
-            Đơn hàng đang ở trạng thái <strong>PACKING</strong>. Tạo vận đơn sẽ
-            tự động chuyển đơn sang <strong>SHIPPING</strong> và ghi mốc{' '}
-            <code>READY</code>.
+            Đơn hàng đang ở trạng thái <strong>Đang đóng gói</strong>. Tạo vận
+            đơn sẽ tự động chuyển đơn sang <strong>Đang giao hàng</strong> và
+            ghi mốc <code>Sẵn sàng bàn giao</code>.
           </p>
         </div>
       </div>

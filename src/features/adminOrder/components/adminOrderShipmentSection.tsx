@@ -148,12 +148,12 @@ export function AdminOrderShipmentSection({
         ) : orderStatusCode === 'PENDING' || orderStatusCode === 'CONFIRMED' ? (
           <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
             <p className="font-medium text-on-surface">
-              Chưa thể tạo vận đơn ở trạng thái {orderStatusCode}
+              Chưa thể tạo vận đơn ở trạng thái {order.status.name}
             </p>
             <p className="mt-1">
               Vui lòng xác nhận đơn và chuyển sang trạng thái{' '}
-              <strong>PACKING (Đang đóng gói)</strong> để tạo vận đơn bàn giao
-              đơn vị vận chuyển.
+              <strong>Đang đóng gói</strong> để tạo vận đơn bàn giao đơn vị vận
+              chuyển.
             </p>
           </div>
         ) : orderStatusCode === 'PACKING' ? (
@@ -163,7 +163,7 @@ export function AdminOrderShipmentSection({
               defaultShippingFee={order.pricing.shippingFee}
               onCreated={(created) => {
                 setFeedbackMessage(
-                  `Đã tạo vận đơn #${created.trackingCode} (${created.carrierName}) và chuyển đơn hàng sang SHIPPING.`,
+                  `Đã tạo vận đơn #${created.trackingCode} (${created.carrierName}) và chuyển đơn hàng sang Đang giao hàng.`,
                 );
               }}
             />
@@ -224,7 +224,7 @@ export function AdminOrderShipmentSection({
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
-                      {copiedTracking ? 'Đã chép' : 'Copy'}
+                      {copiedTracking ? 'Đã chép' : 'Sao chép'}
                     </button>
                   </div>
                 </div>
@@ -317,9 +317,9 @@ export function AdminOrderShipmentSection({
                   </p>
                   <p className="mt-0.5 text-orange-800">
                     Vận đơn vẫn đang mở. Bạn có thể cập nhật trạng thái{' '}
-                    <strong>DELIVERING</strong> để phát lại,{' '}
-                    <strong>DELIVERED</strong> khi giao thành công, hoặc{' '}
-                    <strong>RETURNED</strong> nếu chuyển hoàn.
+                    <strong>Đang giao hàng</strong> để phát lại,{' '}
+                    <strong>Giao thành công</strong> khi khách đã nhận, hoặc{' '}
+                    <strong>Chuyển hoàn</strong> nếu hàng quay về kho.
                   </p>
                 </div>
               </div>
@@ -353,7 +353,7 @@ export function AdminOrderShipmentSection({
                   onSuccess={(createdEvent) => {
                     setFeedbackMessage(
                       createdEvent.statusName.toUpperCase() === 'DELIVERED'
-                        ? `Đã ghi nhận DELIVERED — đơn hàng đã tự động đồng bộ sang DELIVERED.`
+                        ? `Đã ghi nhận giao thành công — đơn hàng đã tự động chuyển sang Đã giao hàng.`
                         : `Đã thêm mốc hành trình ${createdEvent.statusName} tại ${createdEvent.location || 'bưu cục'}.`,
                     );
                   }}

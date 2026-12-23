@@ -20,7 +20,9 @@ export const staffAuthService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Login failed');
+    throw new Error(
+      response.data?.error?.message || 'Không thể đăng nhập. Vui lòng thử lại.',
+    );
   },
 
   /**
@@ -36,7 +38,10 @@ export const staffAuthService = {
     if (response.data && response.data.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Token refresh failed');
+    throw new Error(
+      response.data?.error?.message ||
+        'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    );
   },
 
   /**

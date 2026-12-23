@@ -126,20 +126,20 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div>
             <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
-              {isEditing ? 'Update Destination' : 'Register Destination'}
+              {isEditing ? 'Địa chỉ đã lưu' : 'Địa chỉ mới'}
             </p>
             <h2
               id="address-modal-title"
               className="text-lg font-semibold text-gray-900"
             >
-              {isEditing ? 'Edit Delivery Address' : 'Add New Address'}
+              {isEditing ? 'Sửa địa chỉ giao hàng' : 'Thêm địa chỉ giao hàng'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
-            aria-label="Close modal"
+            aria-label="Đóng"
           >
             <X className="h-5 w-5" />
           </button>
@@ -152,7 +152,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 htmlFor="address-recipient"
                 className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
               >
-                Recipient Name
+                Tên người nhận
               </label>
               <input
                 id="address-recipient"
@@ -162,7 +162,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                   setRecipientName(e.target.value);
                   setErrors((prev) => ({ ...prev, recipientName: undefined }));
                 }}
-                placeholder="Nguyen Van A"
+                placeholder="Nguyễn Văn A"
                 className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-black focus:outline-none ${
                   errors.recipientName ? 'border-rose-400' : 'border-gray-300'
                 }`}
@@ -179,7 +179,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 htmlFor="address-phone"
                 className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
               >
-                Phone Number
+                Số điện thoại
               </label>
               <input
                 id="address-phone"
@@ -203,29 +203,29 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <SearchableSelect
               id="address-province"
-              label="Province / City"
+              label="Tỉnh / Thành phố"
               value={province}
               options={VIETNAM_PROVINCES}
-              placeholder="Select province"
+              placeholder="Chọn tỉnh / thành phố"
               error={errors.province}
               onChange={handleProvinceChange}
             />
             <SearchableSelect
               id="address-district"
-              label="District"
+              label="Quận / Huyện"
               value={district}
               options={districtOptions}
-              placeholder="Select district"
+              placeholder="Chọn quận / huyện"
               disabled={!province}
               error={errors.district}
               onChange={handleDistrictChange}
             />
             <SearchableSelect
               id="address-ward"
-              label="Ward"
+              label="Phường / Xã"
               value={ward}
               options={wardOptions}
-              placeholder="Select ward"
+              placeholder="Chọn phường / xã"
               disabled={!district}
               error={errors.ward}
               onChange={(nextWard) => {
@@ -240,7 +240,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
               htmlFor="address-line"
               className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
             >
-              Street Address
+              Địa chỉ cụ thể
             </label>
             <textarea
               id="address-line"
@@ -250,7 +250,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 setAddressLine(e.target.value);
                 setErrors((prev) => ({ ...prev, addressLine: undefined }));
               }}
-              placeholder="1 Vo Van Ngan Street, Apt 4B"
+              placeholder="Số 1 Võ Văn Ngân, căn hộ 4B"
               className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-black focus:outline-none ${
                 errors.addressLine ? 'border-rose-400' : 'border-gray-300'
               }`}
@@ -269,11 +269,11 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 onChange={(e) => setIsDefault(e.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 accent-black disabled:cursor-not-allowed disabled:opacity-60"
               />
-              <span>Set as default delivery address</span>
+              <span>Đặt làm địa chỉ mặc định</span>
             </label>
             {isOnlyAddress && (
               <span className="text-[11px] text-gray-500">
-                Required for primary address
+                Địa chỉ đầu tiên luôn là mặc định
               </span>
             )}
           </div>
@@ -285,7 +285,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-xs font-semibold tracking-wider text-gray-700 uppercase transition hover:bg-gray-50 cursor-pointer"
             >
-              Cancel
+              Hủy
             </button>
             <button
               type="submit"
@@ -293,10 +293,10 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
               className="rounded-lg bg-black px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting
-                ? 'Saving...'
+                ? 'Đang lưu...'
                 : isEditing
-                  ? 'Save Changes'
-                  : 'Save Address'}
+                  ? 'Lưu thay đổi'
+                  : 'Lưu địa chỉ'}
             </button>
           </div>
         </form>

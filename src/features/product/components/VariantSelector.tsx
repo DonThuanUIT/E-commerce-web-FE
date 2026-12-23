@@ -243,7 +243,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 {formatVND(comparePrice)}
               </span>
               <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                Save {formatVND(comparePrice - currentPrice)}
+                Tiết kiệm {formatVND(comparePrice - currentPrice)}
               </span>
             </>
           )}
@@ -255,14 +255,12 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold tracking-wider text-neutral-900 uppercase">
-              COLORWAY:{' '}
+              Màu sắc:{' '}
               <span className="font-normal text-neutral-600">
                 {selectedColor}
               </span>
             </span>
-            <span className="text-neutral-400">
-              {colorOptions.length} Options
-            </span>
+            <span className="text-neutral-400">{colorOptions.length} màu</span>
           </div>
 
           <div className="flex flex-wrap gap-2.5">
@@ -298,7 +296,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold tracking-wider text-neutral-900 uppercase">
-              SELECT SIZE:{' '}
+              Chọn size:{' '}
               <span className="font-normal text-neutral-600">
                 {selectedSize}
               </span>
@@ -309,7 +307,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               className="flex cursor-pointer items-center gap-1 text-neutral-600 underline underline-offset-2 transition-colors hover:text-neutral-900"
             >
               <Ruler className="h-3.5 w-3.5" />
-              <span>Size & Fit Guide</span>
+              <span>Hướng dẫn chọn size</span>
             </button>
           </div>
 
@@ -337,8 +335,8 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   onClick={() => setSelectedSize(size)}
                   title={
                     isSizeOutOfStock
-                      ? `Size ${size} in ${selectedColor} is currently out of stock`
-                      : `Size ${size} — ${stock} pieces in stock`
+                      ? `Size ${size}${selectedColor ? ` màu ${selectedColor}` : ''} đã hết hàng`
+                      : `Size ${size}: còn ${stock} sản phẩm`
                   }
                   className={`relative flex flex-col items-center justify-center rounded-md border py-3 text-xs font-semibold transition-all ${
                     isSizeOutOfStock
@@ -353,14 +351,14 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   {/* Out of Stock Label */}
                   {isSizeOutOfStock && (
                     <span className="text-[10px] font-normal not-italic text-rose-500">
-                      Sold Out
+                      Hết hàng
                     </span>
                   )}
 
                   {/* Low Stock Badge (Figma "2 left" equivalent) */}
                   {!isSizeOutOfStock && isLowStock && (
                     <span className="absolute -top-2 -right-1 rounded bg-amber-100 px-1.5 py-0.2 text-[9px] font-bold text-amber-800 shadow-xs">
-                      Only {stock} left
+                      Còn {stock}
                     </span>
                   )}
                 </button>
@@ -408,15 +406,13 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           {activeVariant.availableStock > 0 ? (
             <p className="flex items-center gap-1.5 font-medium text-emerald-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Ready for Dispatch •{' '}
-              <strong>{activeVariant.availableStock}</strong> pieces remaining
-              in atelier inventory
+              Còn hàng • <strong>{activeVariant.availableStock}</strong> sản
+              phẩm
             </p>
           ) : (
             <p className="flex items-center gap-1.5 font-medium text-rose-600">
               <span className="h-2 w-2 rounded-full bg-rose-500" />
-              This variant is currently out of stock. Please select an alternate
-              colorway or sizing.
+              Phiên bản này đã hết hàng. Vui lòng chọn màu hoặc size khác.
             </p>
           )}
         </div>

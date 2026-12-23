@@ -148,7 +148,7 @@ export const ShoppingCartView: React.FC = () => {
       <div className="mb-8 flex flex-col gap-3 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            ATELIER / SHOPPING BAG
+            ATELIER / GIỎ HÀNG
           </p>
           <div className="mt-1 flex items-baseline gap-3">
             <h1 className="text-2xl font-medium tracking-tight text-black sm:text-3xl">

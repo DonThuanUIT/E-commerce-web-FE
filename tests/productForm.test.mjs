@@ -148,7 +148,7 @@ test('category options retain hierarchy, inactive nodes and server ordering', ()
   const snapshot = structuredClone(tree);
   assert.deepEqual(flattenProductCategories(tree), [
     { id: 'root', label: 'Clothing' },
-    { id: 'child', label: 'Clothing / Polo (inactive)' },
+    { id: 'child', label: 'Clothing / Polo (đang ẩn)' },
   ]);
   assert.deepEqual(tree, snapshot);
   assert.deepEqual(flattenProductCategories([]), []);
@@ -267,7 +267,7 @@ test('serialization retains empty arrays and zero but rejects unsafe money', () 
         ...validDraft,
         basePrice: '9007199254740992',
       }),
-    /Invalid product price/,
+    /Giá sản phẩm không hợp lệ/,
   );
 });
 
@@ -285,7 +285,7 @@ test('server field paths survive normalization, keeping variant prices independe
       ],
     }),
   );
-  assert.equal(failure.message, 'Please review the highlighted fields.');
+  assert.equal(failure.message, 'Vui lòng kiểm tra các ô được đánh dấu.');
   assert.deepEqual(failure.fieldErrors, {
     'variants[0].sku': 'Invalid SKU',
     'variants[0].price': 'Invalid price',
@@ -304,7 +304,10 @@ test('auth and unknown failures provide actionable copy without exposing diagnos
         fieldErrors: [],
       }),
     );
-    assert.match(failure.message, status === 401 ? /Sign in/ : /permission/);
+    assert.match(
+      failure.message,
+      status === 401 ? /đăng nhập/ : /không có quyền/,
+    );
     assert.deepEqual(failure.fieldErrors, {});
   }
   assert.equal(

@@ -225,7 +225,7 @@ export const AdminOrderDetailView: React.FC = () => {
                 ) : (
                   <Copy className="h-3 w-3" />
                 )}
-                {copiedCode ? 'Đã sao chép' : 'Copy'}
+                {copiedCode ? 'Đã sao chép' : 'Sao chép'}
               </button>
               <OrderStatusBadge status={order.status} />
               <PaymentStatusBadge paymentStatus={order.paymentStatus} />
@@ -481,7 +481,7 @@ export const AdminOrderDetailView: React.FC = () => {
                   </p>
                   {order.customerId && (
                     <p className="mt-1 font-mono text-[11px] break-all text-on-surface">
-                      Customer UUID: {order.customerId}
+                      UUID khách hàng: {order.customerId}
                     </p>
                   )}
                   {order.guestEmail && (

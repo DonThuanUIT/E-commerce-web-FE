@@ -79,7 +79,7 @@ export function flattenProductCategories(
     return [
       {
         id: category.id,
-        label: `${path.join(' / ')}${category.isActive ? '' : ' (inactive)'}`,
+        label: `${path.join(' / ')}${category.isActive ? '' : ' (đang ẩn)'}`,
       },
       ...flattenProductCategories(category.children, path),
     ];
@@ -100,24 +100,23 @@ export function validateProductForm(
 ): ProductFormErrors {
   const errors = validateProductVariants(values.variants, attributes);
   for (const [field, label, value, maximum] of [
-    ['name', 'Product name', values.name, 255],
-    ['slug', 'Slug', values.slug, 255],
+    ['name', 'tên sản phẩm', values.name, 255],
+    ['slug', 'slug', values.slug, 255],
   ] as const) {
-    if (!value.trim()) errors[field] = `${label} is required.`;
-    else if (value.length > maximum)
-      errors[field] = `${label} must be at most ${maximum} characters.`;
+    if (!value.trim()) errors[field] = `Vui lòng nhập ${label}.`;
+    else if (value.length > maximum) errors[field] = `Tối đa ${maximum} ký tự.`;
   }
   if (values.material.length > 255)
-    errors.material = 'Material must be at most 255 characters.';
+    errors.material = 'Chất liệu tối đa 255 ký tự.';
   if (parseProductPrice(values.basePrice) === null) {
-    errors.basePrice = 'Enter whole VND from 0 to 9.007.199.254.740.991.';
+    errors.basePrice = 'Nhập số nguyên VND từ 0 đến 9.007.199.254.740.991.';
   }
   if (!categories.some((category) => category.id === values.categoryId)) {
-    errors.categoryId = 'Select an available category.';
+    errors.categoryId = 'Vui lòng chọn danh mục.';
   }
   values.images.forEach((image, index) => {
     if (!image.imageUrl.trim())
-      errors[`images[${index}].imageUrl`] = 'Image URL is required.';
+      errors[`images[${index}].imageUrl`] = 'Vui lòng nhập URL ảnh.';
   });
   return errors;
 }
@@ -133,7 +132,7 @@ export function buildCreateProductCommand(
   values: ProductFormValues,
 ): CreateProductCommand {
   const basePrice = parseProductPrice(values.basePrice);
-  if (basePrice === null) throw new Error('Invalid product price');
+  if (basePrice === null) throw new Error('Giá sản phẩm không hợp lệ');
   return {
     categoryId: values.categoryId,
     name: values.name,

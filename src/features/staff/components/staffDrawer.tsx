@@ -45,15 +45,15 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
     setSuccessToast(null);
 
     if (!fullName.trim()) {
-      setGeneralError('Full name is required.');
+      setGeneralError('Vui lòng nhập họ tên.');
       return;
     }
     if (!email.trim()) {
-      setGeneralError('Corporate email is required.');
+      setGeneralError('Vui lòng nhập email công việc.');
       return;
     }
     if (!currentRoleId) {
-      setGeneralError('Please select a security role.');
+      setGeneralError('Vui lòng chọn vai trò.');
       return;
     }
 
@@ -65,7 +65,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
       });
 
       setSuccessToast(
-        `Setup instructions sent to ${email.trim().toLowerCase()}`,
+        `Đã gửi hướng dẫn đặt mật khẩu tới ${email.trim().toLowerCase()}`,
       );
       setTimeout(() => {
         setFullName('');
@@ -81,14 +81,12 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
         errorObj.response?.status === 409 ||
         errorObj.message?.includes('EMAIL_ALREADY_EXISTS')
       ) {
-        setEmailConflictError(
-          'This email is already registered in the directory.',
-        );
+        setEmailConflictError('Email này đã thuộc về một nhân viên khác.');
       } else {
         setGeneralError(
           errorObj.response?.data?.message ||
             errorObj.message ||
-            'Failed to enroll new operator. Please try again.',
+            'Không thể thêm nhân viên. Vui lòng thử lại.',
         );
       }
     }
@@ -102,7 +100,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="font-label-sm text-secondary uppercase tracking-widest">
-                ACCESS_CONTROLLER // ONBOARDING
+                NHÂN VIÊN & VAI TRÒ
               </span>
               <span className="w-1 h-1 rounded-full bg-secondary" />
               <span className="font-label-sm text-secondary">
@@ -110,11 +108,10 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
               </span>
             </div>
             <h2 className="font-headline-md text-on-surface uppercase">
-              Enroll System Operator
+              Thêm nhân viên
             </h2>
             <p className="font-body-sm text-secondary mt-0.5">
-              Create operator profile and dispatch initial credential setup
-              token.
+              Tạo tài khoản và gửi email mời đặt mật khẩu.
             </p>
           </div>
 
@@ -150,28 +147,28 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
           <div className="space-y-4">
             <div className="flex items-center gap-space-xs pb-1 border-b border-[#edeef0]">
               <span className="font-label-sm text-secondary uppercase tracking-wider">
-                01. Identity Details
+                01. Thông tin nhân viên
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-space-md">
               <div className="flex flex-col gap-1">
                 <label className="font-label-sm text-on-surface uppercase">
-                  Operator Full Name <span className="text-error">*</span>
+                  Họ tên <span className="text-error">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Marc Jacobs"
+                  placeholder="Ví dụ: Nguyễn Văn A"
                   className="h-[38px] px-3 bg-surface-container-lowest text-on-surface font-body-sm rounded-lg border border-[#e5e7eb] focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs"
                 />
               </div>
 
               <div className="flex flex-col gap-1">
                 <label className="font-label-sm text-on-surface uppercase">
-                  Corporate Email <span className="text-error">*</span>
+                  Email công việc <span className="text-error">*</span>
                 </label>
                 <input
                   type="email"
@@ -181,7 +178,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
                     setEmail(e.target.value);
                     setEmailConflictError(null);
                   }}
-                  placeholder="m.jacobs@atelier-os.internal"
+                  placeholder="ten@example.com"
                   className={`h-[38px] px-3 bg-surface-container-lowest text-on-surface font-body-sm rounded-lg border focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs ${
                     emailConflictError
                       ? 'border-error focus:ring-error'
@@ -199,7 +196,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
 
             <div className="flex flex-col gap-1">
               <label className="font-label-sm text-on-surface uppercase">
-                Initial Security Role <span className="text-error">*</span>
+                Vai trò <span className="text-error">*</span>
               </label>
               <select
                 value={currentRoleId}
@@ -219,52 +216,51 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
           <div className="space-y-4">
             <div className="flex items-center gap-space-xs pb-1 border-b border-[#edeef0]">
               <span className="font-label-sm text-secondary uppercase tracking-wider">
-                02. Capabilities Assigned by Role (
-                {selectedRole?.code || 'DEFAULT'})
+                02. Quyền theo vai trò ({selectedRole?.code || 'chưa chọn'})
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm text-[11px]">
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Catalog & Product Management
+                  Quản lý sản phẩm
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Inventory Variants & Size Charts
+                  Tồn kho và bảng size
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Order Processing & Fulfillment
+                  Xử lý và giao đơn hàng
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Returns & Refunds
+                  Đổi trả và hoàn tiền
                 </span>
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Audit Log Access
+                  Xem nhật ký hệ thống
                 </span>
-                <span className="font-label-sm text-secondary">ADMIN ONLY</span>
+                <span className="font-label-sm text-secondary">CHỈ ADMIN</span>
               </div>
 
               <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
                 <span className="font-body-sm text-on-surface">
-                  Operator Role Provisioning
+                  Phân quyền nhân viên
                 </span>
-                <span className="font-label-sm text-secondary">ADMIN ONLY</span>
+                <span className="font-label-sm text-secondary">CHỈ ADMIN</span>
               </div>
             </div>
           </div>
@@ -274,13 +270,12 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             <KeyRound className="h-5 w-5 text-secondary shrink-0 mt-0.5" />
             <div>
               <p className="font-label-sm font-bold text-on-surface uppercase">
-                Security Credential Setup Requirement
+                Nhân viên phải tự đặt mật khẩu
               </p>
               <p className="font-body-sm text-secondary mt-1 leading-relaxed">
-                An instruction email with a single-use activation link will be
-                dispatched to the operator address (valid for 24 hours). The
-                operator must complete verification and set up their password
-                before accessing the administration portal.
+                Hệ thống gửi email kèm liên kết kích hoạt dùng một lần, có hiệu
+                lực 24 giờ. Nhân viên phải đặt mật khẩu qua liên kết đó rồi mới
+                vào được trang quản trị.
               </p>
             </div>
           </div>
@@ -294,7 +289,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             disabled={isLoading}
             className="px-space-md py-2 text-secondary hover:text-on-surface font-label-md uppercase rounded-lg cursor-pointer transition-colors"
           >
-            Cancel
+            Hủy
           </button>
 
           <button
@@ -308,7 +303,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
             ) : (
               <Send className="h-4 w-4" />
             )}
-            <span>Dispatch Token & Onboard</span>
+            <span>Thêm và gửi lời mời</span>
           </button>
         </div>
       </div>

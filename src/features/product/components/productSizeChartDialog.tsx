@@ -45,7 +45,7 @@ export function ProductSizeChartDialog({
   ) {
     options.unshift({
       id: product.sizeChartId,
-      name: product.sizeChartName ?? 'Current size chart',
+      name: product.sizeChartName ?? 'Bảng size hiện tại',
     });
   }
   const unchanged = selected === (product.sizeChartId ?? '');
@@ -83,11 +83,11 @@ export function ProductSizeChartDialog({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="product-size-chart-title" className="font-headline-sm">
-          Size chart
+          Bảng size
         </h2>
         <button
           type="button"
-          aria-label="Close"
+          aria-label="Đóng"
           disabled={update.isPending}
           onClick={onClose}
           className="cursor-pointer rounded-lg p-2 text-secondary hover:bg-surface-container disabled:opacity-50"
@@ -102,8 +102,8 @@ export function ProductSizeChartDialog({
       <form className="mt-5 space-y-5" onSubmit={submit}>
         <ProductFormField
           id="product-size-chart"
-          label="Assigned chart"
-          hint="Shoppers see this chart in the size guide and get size recommendations from it."
+          label="Bảng size áp dụng"
+          hint="Khách xem bảng này ở phần hướng dẫn chọn size và nhận gợi ý size từ đó."
           error={error}
         >
           <select
@@ -118,7 +118,7 @@ export function ProductSizeChartDialog({
             aria-describedby={`product-size-chart-hint${error ? ' product-size-chart-error' : ''}`}
             className={productInputClassName}
           >
-            <option value="">No size chart</option>
+            <option value="">Không dùng bảng size</option>
             {options.map((chart) => (
               <option key={chart.id} value={chart.id}>
                 {chart.name}
@@ -128,19 +128,19 @@ export function ProductSizeChartDialog({
         </ProductFormField>
         {charts.isPending && (
           <p role="status" className="font-body text-xs text-secondary">
-            Loading size charts…
+            Đang tải bảng size…
           </p>
         )}
         {charts.isError && (
           <div role="alert" className="space-y-2 font-body text-xs text-error">
-            <p>Size charts could not be loaded.</p>
+            <p>Không tải được bảng size.</p>
             <button
               type="button"
               disabled={charts.isFetching}
               onClick={() => void charts.refetch()}
               className="cursor-pointer underline underline-offset-4 disabled:opacity-50"
             >
-              {charts.isFetching ? 'Retrying…' : 'Retry size charts'}
+              {charts.isFetching ? 'Đang thử lại…' : 'Thử lại'}
             </button>
           </div>
         )}
@@ -151,14 +151,14 @@ export function ProductSizeChartDialog({
             onClick={onClose}
             className="cursor-pointer rounded-lg border border-outline-variant px-4 py-2.5 font-label-md uppercase tracking-wider text-secondary hover:bg-surface-container disabled:opacity-50"
           >
-            Cancel
+            Hủy
           </button>
           <button
             type="submit"
             disabled={update.isPending || unchanged}
             className="cursor-pointer rounded-lg bg-primary px-4 py-2.5 font-label-md uppercase tracking-wider text-on-primary hover:bg-neutral-800 disabled:cursor-default disabled:opacity-50"
           >
-            {update.isPending ? 'Saving…' : 'Save'}
+            {update.isPending ? 'Đang lưu…' : 'Lưu'}
           </button>
         </div>
       </form>

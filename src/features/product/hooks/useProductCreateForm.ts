@@ -426,7 +426,7 @@ export function useProductCreateForm() {
     setErrors(nextErrors);
     setMessage(null);
     if (Object.keys(nextErrors).length) {
-      setMessage('Please review the highlighted fields.');
+      setMessage('Vui lòng kiểm tra các ô được đánh dấu.');
       return;
     }
     requestLock.current = true;

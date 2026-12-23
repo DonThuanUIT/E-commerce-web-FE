@@ -40,7 +40,7 @@ export const ShipmentTrackingView: React.FC = () => {
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="mb-8 border-b border-[#eaeaea] pb-6 text-center">
         <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-          ATELIER LOGISTICS TELEMETRY
+          ATELIER / VẬN ĐƠN
         </p>
         <h1 className="mt-1 text-3xl font-medium tracking-tight text-black">
           Tra Cứu Hành Trình Vận Đơn

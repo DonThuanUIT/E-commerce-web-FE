@@ -21,7 +21,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to load delivery addresses',
+      response.data?.error?.message || 'Không tải được sổ địa chỉ',
     );
   },
 
@@ -35,9 +35,7 @@ export const addressService = {
       return response.data.data;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Unable to create delivery address',
-    );
+    throw new Error(response.data?.error?.message || 'Không thể thêm địa chỉ');
   },
 
   async updateAddress(
@@ -54,7 +52,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to update delivery address',
+      response.data?.error?.message || 'Không thể cập nhật địa chỉ',
     );
   },
 
@@ -67,9 +65,7 @@ export const addressService = {
       return;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Unable to delete delivery address',
-    );
+    throw new Error(response.data?.error?.message || 'Không thể xóa địa chỉ');
   },
 
   async setDefaultAddress(id: string): Promise<CustomerAddress> {
@@ -82,7 +78,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to set default address',
+      response.data?.error?.message || 'Không thể đổi địa chỉ mặc định',
     );
   },
 };

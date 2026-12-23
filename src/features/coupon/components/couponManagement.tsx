@@ -9,18 +9,18 @@ const money = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
   currency: 'VND',
 });
-const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+const date = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium' });
 const uuid = new RegExp(`^${uuidPattern}$`);
 const scopeLabels = {
-  ALL: 'All products',
-  CATEGORY: 'Selected categories',
-  PRODUCT: 'Selected products',
+  ALL: 'Tất cả sản phẩm',
+  CATEGORY: 'Danh mục được chọn',
+  PRODUCT: 'Sản phẩm được chọn',
 };
 const statusStyles = {
-  Active: 'bg-emerald-50 text-emerald-800',
-  Scheduled: 'bg-sky-50 text-sky-800',
-  Expired: 'bg-amber-50 text-amber-900',
-  Disabled: 'bg-neutral-100 text-neutral-700',
+  'Đang chạy': 'bg-emerald-50 text-emerald-800',
+  'Chưa bắt đầu': 'bg-sky-50 text-sky-800',
+  'Hết hạn': 'bg-amber-50 text-amber-900',
+  'Đã tắt': 'bg-neutral-100 text-neutral-700',
 };
 
 export function CouponManagement({ staffId }: { staffId: string }) {
@@ -65,10 +65,10 @@ export function CouponManagement({ staffId }: { staffId: string }) {
         <div className="min-w-0">
           <h1 className="flex items-start gap-3 font-headline-md">
             <Tag aria-hidden="true" className="mt-1.5 size-5 shrink-0" />
-            Coupons &amp; Promotions
+            Mã giảm giá
           </h1>
           <p className="mt-2 text-sm text-secondary">
-            Manage discount codes, validity periods and product scope.
+            Quản lý mã, thời hạn và sản phẩm áp dụng.
           </p>
         </div>
         <button
@@ -80,7 +80,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
           }}
           className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm text-on-primary disabled:opacity-50"
         >
-          <Plus size={16} /> Create coupon
+          <Plus size={16} /> Tạo mã giảm giá
         </button>
       </header>
       {editor && (
@@ -111,12 +111,12 @@ export function CouponManagement({ staffId }: { staffId: string }) {
         className="flex flex-col items-start gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-end sm:px-5"
       >
         <label className="grid w-full gap-2 text-sm font-medium sm:max-w-sm">
-          Coupon ID
+          ID mã giảm giá
           <input
             name="id"
             required
             className="h-10 w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3 font-normal"
-            placeholder="Enter a coupon ID"
+            placeholder="Nhập ID (UUID)"
             pattern={uuidPattern}
           />
         </label>
@@ -125,7 +125,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
           disabled={busy}
           className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 text-sm disabled:opacity-50"
         >
-          <Search aria-hidden="true" size={16} /> Find coupon
+          <Search aria-hidden="true" size={16} /> Tìm
         </button>
       </form>
       {lookup.isError && (
@@ -135,7 +135,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
       )}
       {queries.some((query) => query.isError) && (
         <p role="alert" className="text-sm text-error">
-          Some coupons could not be loaded.{' '}
+          Một số mã giảm giá không tải được.{' '}
           <button
             type="button"
             className="underline"
@@ -145,17 +145,17 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 .forEach((query) => void query.refetch())
             }
           >
-            Retry
+            Thử lại
           </button>
         </p>
       )}
       {disabling && (
         <div
           className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-300 bg-white p-4"
-          aria-label="Confirm coupon deactivation"
+          aria-label="Xác nhận tắt mã giảm giá"
         >
           <p className="flex-1 text-sm">
-            Disable <strong>{disabling.code}</strong>?
+            Tắt <strong>{disabling.code}</strong>?
           </p>
           <button
             type="button"
@@ -163,7 +163,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             className="px-3 py-2 text-sm underline"
             onClick={() => setDisabling(null)}
           >
-            Keep active
+            Giữ lại
           </button>
           <button
             type="button"
@@ -175,7 +175,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
               })
             }
           >
-            {disable.isPending ? 'Disabling…' : 'Confirm disable'}
+            {disable.isPending ? 'Đang tắt…' : 'Tắt mã'}
           </button>
           {disable.isError && (
             <p role="alert" className="w-full text-sm text-error">
@@ -187,7 +187,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
       <div className="rounded-xl border border-neutral-200 bg-white">
         <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <h2 id="coupon-table-title" className="text-sm font-semibold">
-            {linkedIds.length ? 'Opened coupons' : 'All coupons'}
+            {linkedIds.length ? 'Mã đang mở' : 'Tất cả mã giảm giá'}
           </h2>
           {linkedIds.length > 0 && (
             <button
@@ -198,7 +198,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 setParams({});
               }}
             >
-              Back to all coupons
+              Xem tất cả
             </button>
           )}
         </div>
@@ -215,13 +215,13 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             <thead className="border-b border-neutral-200 bg-surface-container-low text-secondary">
               <tr>
                 {[
-                  'Code',
-                  'Discount',
-                  'Scope',
-                  'Validity',
-                  'Uses',
-                  'Status',
-                  'Actions',
+                  'Mã',
+                  'Mức giảm',
+                  'Phạm vi',
+                  'Thời hạn',
+                  'Lượt dùng',
+                  'Trạng thái',
+                  'Thao tác',
                 ].map((label) => (
                   <th scope="col" className="px-4 py-3" key={label}>
                     {label}
@@ -232,12 +232,12 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             <tbody>
               {rows.map((coupon) => {
                 const status = !coupon.active
-                  ? 'Disabled'
+                  ? 'Đã tắt'
                   : now >= Date.parse(coupon.endsAt)
-                    ? 'Expired'
+                    ? 'Hết hạn'
                     : now < Date.parse(coupon.startsAt)
-                      ? 'Scheduled'
-                      : 'Active';
+                      ? 'Chưa bắt đầu'
+                      : 'Đang chạy';
                 return (
                   <tr className="border-b border-neutral-100" key={coupon.id}>
                     <td className="px-4 py-3 font-semibold">
@@ -279,7 +279,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                           setEditor(coupon);
                         }}
                       >
-                        Edit<span className="sr-only"> {coupon.code}</span>
+                        Sửa<span className="sr-only"> {coupon.code}</span>
                       </button>
                       {coupon.active && (
                         <button
@@ -291,7 +291,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                             setDisabling(coupon);
                           }}
                         >
-                          Disable<span className="sr-only"> {coupon.code}</span>
+                          Tắt<span className="sr-only"> {coupon.code}</span>
                         </button>
                       )}
                     </td>
@@ -305,8 +305,8 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                     className="px-4 py-8 text-center text-secondary"
                   >
                     {queries.some((query) => query.isPending)
-                      ? 'Loading coupons…'
-                      : 'No coupons yet. Create a coupon to get started.'}
+                      ? 'Đang tải mã giảm giá…'
+                      : 'Chưa có mã giảm giá nào. Hãy tạo mã đầu tiên.'}
                   </td>
                 </tr>
               )}
@@ -315,11 +315,11 @@ export function CouponManagement({ staffId }: { staffId: string }) {
         </div>
         {pagination && pagination.totalPages > 1 && (
           <nav
-            aria-label="Coupon pages"
+            aria-label="Phân trang mã giảm giá"
             className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 text-sm sm:px-5"
           >
             <span>
-              Page {pagination.page + 1} of {pagination.totalPages}
+              Trang {pagination.page + 1} / {pagination.totalPages}
             </span>
             <div className="flex gap-2">
               <button
@@ -328,7 +328,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 disabled={pagination.first || busy}
                 onClick={() => setPage(page - 1)}
               >
-                Previous
+                Trước
               </button>
               <button
                 type="button"
@@ -336,7 +336,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 disabled={pagination.last || busy}
                 onClick={() => setPage(page + 1)}
               >
-                Next
+                Sau
               </button>
             </div>
           </nav>

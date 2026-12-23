@@ -64,13 +64,13 @@ export function ProductManagement() {
       <div className="flex flex-col justify-between gap-space-md pb-space-md lg:flex-row lg:items-end">
         <div className="min-w-0">
           <p className="mb-1 font-label-sm uppercase tracking-widest text-secondary">
-            ATELIER // CATALOG MANAGEMENT
+            QUẢN LÝ CỬA HÀNG
           </p>
           <h1 className="font-headline-lg uppercase tracking-tight text-on-surface">
-            Catalog &amp; Products
+            Sản phẩm
           </h1>
           <p className="mt-1 max-w-2xl font-body-sm text-secondary">
-            Manage product details, variants, imagery and publishing.
+            Quản lý thông tin, biến thể, ảnh và việc đăng bán.
           </p>
         </div>
 
@@ -80,7 +80,7 @@ export function ProductManagement() {
             className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-start rounded-lg bg-primary px-space-lg py-3 font-label-md uppercase tracking-wider text-on-primary shadow-sm transition-colors hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
-            Create product
+            Tạo sản phẩm
           </Link>
         </Can>
       </div>
@@ -104,7 +104,7 @@ export function ProductManagement() {
             id="product-list-heading"
             className="font-label-md uppercase tracking-wider text-on-surface"
           >
-            Product catalog{data && ` (${data.totalElements})`}
+            Danh sách sản phẩm{data && ` (${data.totalElements})`}
           </h2>
           <form role="search" onSubmit={search} className="flex gap-2">
             <input
@@ -113,13 +113,13 @@ export function ProductManagement() {
               name="keyword"
               defaultValue={keyword}
               maxLength={100}
-              aria-label="Search products"
-              placeholder="Name, slug or SKU"
+              aria-label="Tìm sản phẩm"
+              placeholder="Tên, slug hoặc SKU"
               className="w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-sm text-on-surface focus:ring-1 focus:ring-primary focus:outline-none sm:w-64"
             />
             <button
               type="submit"
-              aria-label="Search"
+              aria-label="Tìm"
               className="cursor-pointer rounded-lg border border-outline-variant px-3 text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Search aria-hidden="true" className="h-4 w-4" />
@@ -132,14 +132,14 @@ export function ProductManagement() {
             role="alert"
             className="space-y-2 px-4 py-6 text-center font-body text-sm text-error"
           >
-            <p>Products could not be loaded.</p>
+            <p>Không tải được sản phẩm.</p>
             <button
               type="button"
               disabled={products.isFetching}
               onClick={() => void products.refetch()}
               className="cursor-pointer underline underline-offset-4 disabled:opacity-50"
             >
-              {products.isFetching ? 'Retrying…' : 'Retry'}
+              {products.isFetching ? 'Đang thử lại…' : 'Thử lại'}
             </button>
           </div>
         )}
@@ -148,7 +148,7 @@ export function ProductManagement() {
             role="status"
             className="px-4 py-12 text-center font-body text-sm text-secondary"
           >
-            Loading products…
+            Đang tải sản phẩm…
           </p>
         )}
         {data && data.items.length > 0 && (
@@ -163,17 +163,17 @@ export function ProductManagement() {
         {data && data.items.length === 0 && (
           <p className="px-4 py-12 text-center font-body text-sm text-secondary">
             {keyword
-              ? `No products match “${keyword}”.`
-              : 'No products on this page.'}
+              ? `Không có sản phẩm nào khớp với “${keyword}”.`
+              : 'Trang này không có sản phẩm nào.'}
           </p>
         )}
         {data && (data.totalPages > 1 || page > 0) && (
           <nav
-            aria-label="Product pages"
+            aria-label="Phân trang sản phẩm"
             className="flex items-center justify-between border-t border-[#e5e7eb] px-4 py-3 font-body text-xs text-secondary sm:px-6"
           >
             <span>
-              Page {data.page + 1} of {Math.max(data.totalPages, 1)}
+              Trang {data.page + 1} / {Math.max(data.totalPages, 1)}
             </span>
             <div className="flex gap-2">
               <button
@@ -182,7 +182,7 @@ export function ProductManagement() {
                 onClick={() => goToPage(data.page - 1)}
                 className="cursor-pointer rounded-lg border border-outline-variant px-3 py-1.5 disabled:cursor-default disabled:opacity-40"
               >
-                Previous
+                Trước
               </button>
               <button
                 type="button"
@@ -190,7 +190,7 @@ export function ProductManagement() {
                 onClick={() => goToPage(data.page + 1)}
                 className="cursor-pointer rounded-lg border border-outline-variant px-3 py-1.5 disabled:cursor-default disabled:opacity-40"
               >
-                Next
+                Sau
               </button>
             </div>
           </nav>
@@ -202,7 +202,7 @@ export function ProductManagement() {
           product={editing}
           onClose={() => setEditing(null)}
           onSaved={() => {
-            setNotice(`Size chart updated for ${editing.name}.`);
+            setNotice(`Đã cập nhật bảng size cho ${editing.name}.`);
             setEditing(null);
           }}
         />

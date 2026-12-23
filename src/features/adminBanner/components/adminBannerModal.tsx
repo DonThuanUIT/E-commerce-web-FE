@@ -22,8 +22,8 @@ interface AdminBannerModalProps {
 }
 
 const SAMPLE_IMAGE_PRESETS = [
-  { label: 'Atelier Hero', url: '/images/atelier-hero.png' },
-  { label: 'Editorial Lookbook', url: '/images/auth-editorial.png' },
+  { label: 'Ảnh bìa Atelier', url: '/images/atelier-hero.png' },
+  { label: 'Ảnh lookbook', url: '/images/auth-editorial.png' },
 ];
 
 function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {

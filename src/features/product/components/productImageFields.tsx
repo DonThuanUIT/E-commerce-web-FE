@@ -48,14 +48,14 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
             id="product-images-heading"
             className="font-headline text-base font-semibold"
           >
-            Garment Imagery
+            Ảnh sản phẩm
           </h2>
           <p className="mt-1 font-body text-sm leading-6 text-secondary">
-            High-res editorial assets &amp; detail shots.
+            Ảnh tổng thể và ảnh chi tiết, độ phân giải cao.
           </p>
         </div>
         <span
-          aria-label={`${values.images.length} images`}
+          aria-label={`${values.images.length} ảnh`}
           className="shrink-0 rounded-sm bg-surface-container-high px-2 py-1 font-body text-sm"
         >
           {values.images.length}
@@ -67,7 +67,7 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
         accept={productImageTypes.join(',')}
         multiple
         hidden
-        aria-label="Product image files"
+        aria-label="Chọn ảnh sản phẩm"
         onChange={chooseFiles}
       />
       <button
@@ -88,11 +88,11 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
         </span>
         <span className="font-body text-sm font-semibold" aria-live="polite">
           {progress
-            ? `Uploading ${progress.current} of ${progress.total}…`
-            : 'Upload images'}
+            ? `Đang tải ảnh ${progress.current}/${progress.total}…`
+            : 'Tải ảnh lên'}
         </span>
         <span className="font-body text-xs leading-5 text-secondary">
-          JPG, PNG or WebP, up to 10 MB each.
+          JPG, PNG hoặc WebP, tối đa 10 MB mỗi ảnh.
         </span>
       </button>
       {!!failures.length && (
@@ -110,22 +110,22 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
         onClick={form.addImage}
         className="min-h-9 cursor-pointer rounded-lg px-3 font-body text-xs underline underline-offset-4 hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
       >
-        Add image URL instead
+        Thêm ảnh bằng URL
       </button>
       {!values.images.length && (
-        <p className="font-body text-xs text-secondary">No images added.</p>
+        <p className="font-body text-xs text-secondary">Chưa có ảnh nào.</p>
       )}
       {!!values.images.length && (
-        <div className="grid grid-cols-2 gap-2" aria-label="Image previews">
+        <div className="grid grid-cols-2 gap-2" aria-label="Xem trước ảnh">
           {values.images.map((image, index) => (
             <div key={image.id} className="relative min-w-0">
               <ProductImagePreview
                 imageUrl={image.imageUrl}
-                alt={`Product image ${index + 1}`}
+                alt={`Ảnh sản phẩm ${index + 1}`}
               />
               {image.isPrimary && (
                 <span className="absolute left-2 top-2 rounded-sm bg-primary px-1.5 py-0.5 font-label text-[9px] uppercase text-white">
-                  Primary hero
+                  Ảnh chính
                 </span>
               )}
             </div>
@@ -142,7 +142,7 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
           >
             <ProductFormField
               id={id}
-              label={`Image ${index + 1} URL`}
+              label={`URL ảnh ${index + 1}`}
               required
               error={error}
             >
@@ -170,12 +170,12 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
                   }
                   className="h-4 w-4 accent-primary"
                 />
-                Primary image {index + 1}
+                Đặt ảnh {index + 1} làm ảnh chính
               </label>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  aria-label={`Move image ${index + 1} up`}
+                  aria-label={`Chuyển ảnh ${index + 1} lên`}
                   disabled={index === 0}
                   onClick={() => form.moveImage(image.id, -1)}
                   className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
@@ -184,7 +184,7 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Move image ${index + 1} down`}
+                  aria-label={`Chuyển ảnh ${index + 1} xuống`}
                   disabled={index === values.images.length - 1}
                   onClick={() => form.moveImage(image.id, 1)}
                   className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-30"
@@ -193,7 +193,7 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
                 </button>
                 <button
                   type="button"
-                  aria-label={`Remove image ${index + 1}`}
+                  aria-label={`Xóa ảnh ${index + 1}`}
                   onClick={() => form.removeImage(image.id)}
                   className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-error"
                 >

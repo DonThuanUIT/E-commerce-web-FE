@@ -137,7 +137,9 @@ staffAxios.interceptors.response.use(
           }
           return staffAxios(originalRequest);
         } else {
-          throw new Error('Refresh token invalid');
+          throw new Error(
+            'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+          );
         }
       } catch (refreshErr) {
         processQueue(refreshErr, null);

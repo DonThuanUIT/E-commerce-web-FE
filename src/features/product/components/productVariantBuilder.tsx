@@ -33,10 +33,10 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
             id="product-variants-heading"
             className="font-headline text-base font-semibold"
           >
-            Dimensional Matrix &amp; SKU Allocation
+            Biến thể và SKU
           </h2>
           <p className="mt-1 font-body text-sm leading-6 text-secondary">
-            Configure sizes, colors and independently priced SKUs.
+            Khai báo size, màu và giá riêng cho từng SKU.
           </p>
         </div>
         <button
@@ -45,7 +45,7 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
           className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-surface-container-high px-3 py-1 font-body text-xs hover:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-primary"
         >
           <img src={addVariantIcon} alt="" />
-          Add Another Variant
+          Thêm biến thể
         </button>
       </div>
       <div className="space-y-4 rounded-lg bg-surface-container-low p-3">
@@ -85,11 +85,11 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
               id="product-attributes-pending"
               className="font-body text-sm leading-6 text-secondary"
             >
-              Size and color selection is awaiting an attribute data source. You
-              can create SKUs without attributes.
+              Chưa chọn được size và màu vì hệ thống chưa có dữ liệu thuộc tính.
+              Bạn vẫn tạo được SKU không có thuộc tính.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
-              {['Size', 'Color'].map((label) => (
+              {['Size', 'Màu'].map((label) => (
                 <ProductFormField
                   key={label}
                   id={`product-pending-${label}`}
@@ -101,7 +101,7 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
                     aria-describedby="product-attributes-pending"
                     className={productInputClassName}
                   >
-                    <option>Not available yet</option>
+                    <option>Chưa có</option>
                   </select>
                 </ProductFormField>
               ))}
@@ -114,11 +114,11 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
           onClick={form.generateVariants}
           className="min-h-10 rounded-lg bg-primary px-4 font-body text-xs text-on-primary hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Generate combinations
+          Tạo tổ hợp
         </button>
         <p className="font-body text-xs leading-5 text-secondary">
-          Select a value in each group to add combinations. Existing rows are
-          kept. Prices use whole VND; comparison prices may be negative.
+          Chọn giá trị ở mỗi nhóm để thêm tổ hợp. Các dòng đã có được giữ
+          nguyên. Giá là số nguyên VND; giá so sánh có thể âm.
         </p>
       </div>
       {sectionError && (
@@ -142,15 +142,14 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
         </ol>
       ) : (
         <p className="py-5 font-body text-sm text-secondary">
-          No variants yet. Add a variant or generate combinations.
+          Chưa có biến thể nào. Hãy thêm biến thể hoặc tạo tổ hợp.
         </p>
       )}
       <p
         aria-live="polite"
         className="border-t border-outline-variant/30 pt-4 font-label text-xs text-secondary"
       >
-        {form.values.variants.length} variant
-        {form.values.variants.length === 1 ? '' : 's'} configured
+        {form.values.variants.length} biến thể
       </p>
     </section>
   );

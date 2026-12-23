@@ -23,7 +23,8 @@ export const productService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Failed to load product details',
+      response.data?.error?.message ||
+        'Không tải được sản phẩm. Vui lòng thử lại.',
     );
   },
 };

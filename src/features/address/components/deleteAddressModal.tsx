@@ -35,14 +35,14 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
               id="delete-address-title"
               className="text-base font-semibold text-gray-900"
             >
-              Delete Delivery Address
+              Xóa địa chỉ giao hàng
             </h2>
           </div>
           <button
             type="button"
             onClick={onCancel}
             className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
-            aria-label="Close dialog"
+            aria-label="Đóng"
           >
             <X className="h-4 w-4" />
           </button>
@@ -50,7 +50,7 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
 
         <div className="space-y-3 px-6 py-5 text-sm text-gray-600">
           <p>
-            Are you sure you want to remove the address for{' '}
+            Bạn có chắc muốn xóa địa chỉ của{' '}
             <span className="font-semibold text-gray-900">
               {address.recipientName}
             </span>
@@ -62,9 +62,8 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
           </p>
           {address.isDefault && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-              This is currently your <strong>default address</strong>. If you
-              delete it, your most recent remaining address will automatically
-              be set as the new default.
+              Đây đang là <strong>địa chỉ mặc định</strong>. Nếu xóa, địa chỉ
+              gần nhất còn lại sẽ tự động thành mặc định.
             </div>
           )}
         </div>
@@ -76,7 +75,7 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
             disabled={isDeleting}
             className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50 cursor-pointer"
           >
-            Cancel
+            Hủy
           </button>
           <button
             type="button"
@@ -84,7 +83,7 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
             disabled={isDeleting}
             className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
-            {isDeleting ? 'Deleting...' : 'Delete Address'}
+            {isDeleting ? 'Đang xóa...' : 'Xóa địa chỉ'}
           </button>
         </div>
       </div>

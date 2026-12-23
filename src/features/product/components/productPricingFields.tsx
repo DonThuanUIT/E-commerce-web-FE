@@ -26,20 +26,20 @@ export function ProductPricingFields({ form }: ProductPricingFieldsProps) {
             id="product-pricing-heading"
             className="font-headline text-base font-semibold"
           >
-            Pricing &amp; Ledger
+            Giá bán
           </h2>
           <p className="mt-1 font-body text-sm leading-6 text-secondary">
-            Reference price, copied when adding new variants.
+            Giá gốc, được điền sẵn khi thêm biến thể mới.
           </p>
         </div>
         <img src={ledgerIcon} alt="" />
       </div>
       <ProductFormField
         id="product-basePrice"
-        label="Base price (VND)"
+        label="Giá gốc (VND)"
         required
         error={error}
-        hint="Whole VND, e.g. 299.000. Zero is allowed."
+        hint="Số nguyên VND, ví dụ 299.000. Có thể nhập 0."
       >
         <input
           id="product-basePrice"

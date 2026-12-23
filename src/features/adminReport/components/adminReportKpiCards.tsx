@@ -115,7 +115,7 @@ export const AdminReportKpiCards: React.FC<AdminReportKpiCardsProps> = ({
         value: formatReportVnd(summary.refundedAmount),
         badgeText: `${summary.returnedOrders} đơn trả`,
         badgeTone: summary.refundedAmount > 0 ? 'negative' : 'neutral',
-        footer: 'Các đơn trạng thái RETURNED hoặc đã hoàn tiền',
+        footer: 'Các đơn bị trả hàng hoặc đã hoàn tiền',
         icon: ArrowDownRight,
       },
       {

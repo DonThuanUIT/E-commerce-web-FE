@@ -44,7 +44,7 @@ export const AuditLogManagement: React.FC = () => {
 
   const handleExportJson = () => {
     if (!data || !data.items.length) {
-      alert('No audit log records available to export as JSON');
+      alert('Chưa có nhật ký nào để xuất');
       return;
     }
     const blob = new Blob([JSON.stringify(data.items, null, 2)], {

@@ -75,13 +75,13 @@ test('a response without an HTTPS address is a failure', async () => {
   }
 });
 
-test('upload failures produce actionable English copy', async () => {
+test('upload failures produce actionable Vietnamese copy', async () => {
   axios.defaults.adapter = (config) =>
     respond(config, 400, { error: { message: 'Invalid image file' } });
   const rejected = await productImageUploadService
     .uploadImage(ticket, file)
     .catch((error) => error);
-  assert.match(getImageUploadMessage(rejected), /rejected this file/);
+  assert.match(getImageUploadMessage(rejected), /từ chối tệp này/);
 
   const failure = (status, code) =>
     new ApiRequestError({
@@ -93,16 +93,19 @@ test('upload failures produce actionable English copy', async () => {
     });
   assert.match(
     getImageUploadMessage(failure(409, 'IMAGE_UPLOAD_NOT_CONFIGURED')),
-    /not set up.*image URL/,
+    /chưa bật tải ảnh lên.*URL/,
   );
-  assert.match(getImageUploadMessage(failure(403, 'FORBIDDEN')), /permission/);
-  assert.match(getImageUploadMessage(new Error('x')), /Unable to upload/);
+  assert.match(
+    getImageUploadMessage(failure(403, 'FORBIDDEN')),
+    /không có quyền/,
+  );
+  assert.match(getImageUploadMessage(new Error('x')), /Không thể tải ảnh lên/);
 });
 
 test('files are checked before upload', () => {
   const check = (type, size) => getProductImageFileError({ type, size });
   assert.equal(check('image/webp', maxProductImageBytes), null);
   assert.match(check('image/jpeg', maxProductImageBytes + 1), /10 MB/);
-  assert.match(check('image/svg+xml', 10), /JPG, PNG or WebP/);
-  assert.match(check('image/png', 0), /empty/);
+  assert.match(check('image/svg+xml', 10), /JPG, PNG hoặc WebP/);
+  assert.match(check('image/png', 0), /rỗng/);
 });

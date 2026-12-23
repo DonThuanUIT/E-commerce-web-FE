@@ -14,7 +14,7 @@ const endpoint = '/v1/customer-measurements';
 
 function unwrap(response: ApiResponse<Measurements>) {
   if (!response.success || !response.data)
-    throw new Error('Invalid measurement response');
+    throw new Error('Không đọc được số đo. Vui lòng thử lại.');
   return response.data;
 }
 

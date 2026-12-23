@@ -494,7 +494,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 <CheckCircle2 className="h-4 w-4 text-black" />
                 <div>
                   <p className="text-xs font-semibold text-black">
-                    Đặt đơn &amp; Thanh toán sau / COD (PENDING)
+                    Đặt đơn &amp; Thanh toán sau / COD
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#71717a]">
                     Hệ thống giữ chỗ tồn kho ngay lập tức. Thanh toán khi nhận
@@ -789,7 +789,7 @@ export const CheckoutView: React.FC = () => {
             <span>Quay lại giỏ hàng</span>
           </Link>
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            ATELIER CHECKOUT &amp; RESERVATION
+            ATELIER / THANH TOÁN
           </p>
           <h1 className="mt-1 text-2xl font-medium tracking-tight text-black sm:text-3xl">
             Thanh Toán &amp; Giao Hàng

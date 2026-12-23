@@ -413,7 +413,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
           </div>
 
           <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#eaeaea] pt-6 text-[11px] text-[#71717a] sm:flex-row">
-            <p>© 2026 ATELIER MAISON. Disciplined Monochrome Minimalism.</p>
+            <p>© 2026 ATELIER MAISON. Thời trang tối giản đơn sắc.</p>
             <p className="tracking-[0.08em] uppercase">
               TP. HỒ CHÍ MINH • HÀ NỘI
             </p>

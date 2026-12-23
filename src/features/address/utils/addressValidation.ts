@@ -17,42 +17,43 @@ export function validateAddressPayload(
 
   const recipientName = payload.recipientName.trim();
   if (!recipientName) {
-    errors.recipientName = 'Recipient name is required';
+    errors.recipientName = 'Vui lòng nhập tên người nhận';
   } else if (recipientName.length > 255) {
-    errors.recipientName = 'Recipient name must not exceed 255 characters';
+    errors.recipientName = 'Tên người nhận tối đa 255 ký tự';
   }
 
   const phone = payload.phone.trim();
   if (!phone) {
-    errors.phone = 'Phone number is required';
+    errors.phone = 'Vui lòng nhập số điện thoại';
   } else if (!PHONE_REGEX.test(phone)) {
-    errors.phone = 'Phone number is invalid (e.g. 0912345678 or +84912345678)';
+    errors.phone =
+      'Số điện thoại không hợp lệ (ví dụ: 0912345678 hoặc +84912345678)';
   }
 
   const province = payload.province.trim();
   if (!province) {
-    errors.province = 'Province is required';
+    errors.province = 'Vui lòng chọn tỉnh / thành phố';
   } else if (province.length > 255) {
-    errors.province = 'Province must not exceed 255 characters';
+    errors.province = 'Tỉnh / thành phố tối đa 255 ký tự';
   }
 
   const district = payload.district.trim();
   if (!district) {
-    errors.district = 'District is required';
+    errors.district = 'Vui lòng chọn quận / huyện';
   } else if (district.length > 255) {
-    errors.district = 'District must not exceed 255 characters';
+    errors.district = 'Quận / huyện tối đa 255 ký tự';
   }
 
   const ward = payload.ward.trim();
   if (!ward) {
-    errors.ward = 'Ward is required';
+    errors.ward = 'Vui lòng chọn phường / xã';
   } else if (ward.length > 255) {
-    errors.ward = 'Ward must not exceed 255 characters';
+    errors.ward = 'Phường / xã tối đa 255 ký tự';
   }
 
   const addressLine = payload.addressLine.trim();
   if (!addressLine) {
-    errors.addressLine = 'Address line is required';
+    errors.addressLine = 'Vui lòng nhập địa chỉ cụ thể';
   }
 
   return errors;

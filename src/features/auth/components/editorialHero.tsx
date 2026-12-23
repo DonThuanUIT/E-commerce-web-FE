@@ -14,41 +14,40 @@ const EDITORIAL_SLIDES: EditorialSlide[] = [
   {
     id: 'slide-1',
     image: '/images/auth-tailoring.webp',
-    capsuleTag: 'Autumn / Winter Capsule',
+    capsuleTag: 'Bộ sưu tập Thu / Đông',
     editionNumber: 'N° 04 / 24',
-    statement:
-      '“Tailoring redefined through architectural proportion and tactile poise.”',
-    collection: 'ATELIER Studio Milano — Bespoke Editions',
+    statement: '“Nghệ thuật cắt may qua tỷ lệ kiến trúc và chất liệu tinh tế.”',
+    collection: 'ATELIER Studio Milano — Dòng may đo',
   },
   {
     id: 'slide-2',
     image:
       'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85',
-    capsuleTag: 'Master Atelier Collection',
+    capsuleTag: 'Bộ sưu tập Master Atelier',
     editionNumber: 'N° 08 / 24',
     statement:
-      '“Effortless silhouettes engineered with timeless artisan craftsmanship.”',
+      '“Phom dáng nhẹ nhàng từ tay nghề thủ công bền bỉ với thời gian.”',
     collection: 'ATELIER Studio Milano — Master Atelier',
   },
   {
     id: 'slide-3',
     image:
       'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85',
-    capsuleTag: 'Monolith Minimal Series',
+    capsuleTag: 'Bộ sưu tập Tối giản',
     editionNumber: 'N° 12 / 24',
     statement:
-      '“Precision cutting meeting sensual drapery in pure monolithic forms.”',
-    collection: 'ATELIER Studio Milano — Permanent Collection',
+      '“Đường cắt chuẩn xác hòa cùng nếp rủ mềm mại trong phom dáng thuần khiết.”',
+    collection: 'ATELIER Studio Milano — Bộ sưu tập thường trực',
   },
   {
     id: 'slide-4',
     image:
       'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=85',
-    capsuleTag: 'Cashmere & Silk Capsule',
+    capsuleTag: 'Bộ sưu tập Cashmere & Lụa',
     editionNumber: 'N° 18 / 24',
     statement:
-      '“An ode to understated luxury, where every stitch tells a story of devotion.”',
-    collection: 'ATELIER Studio Milano — Couture Line',
+      '“Vẻ sang trọng kín đáo, nơi mỗi đường kim kể một câu chuyện tận tâm.”',
+    collection: 'ATELIER Studio Milano — Dòng cao cấp',
   },
 ];
 
@@ -140,7 +139,7 @@ export const EditorialHero: React.FC = () => {
         <div className="space-y-6">
           <div className="max-w-lg space-y-4">
             <p className="text-[10px] font-semibold tracking-widest text-white/70 uppercase">
-              Collection Statement
+              Về bộ sưu tập
             </p>
             <h2 className="min-h-[5.5rem] text-2xl font-light leading-snug tracking-tight text-white transition-opacity duration-500 sm:text-3xl xl:text-4xl">
               {activeSlide.statement}

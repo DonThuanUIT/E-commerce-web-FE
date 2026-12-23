@@ -58,14 +58,14 @@ export function CouponForm({
             ),
           ];
     if (start >= end) {
-      setValidation('End date must be after the start date.');
+      setValidation('Ngày kết thúc phải sau ngày bắt đầu.');
       return;
     }
     if (
       scope !== 'ALL' &&
       (!scopeIds.length || scopeIds.some((id) => !uuid.test(id)))
     ) {
-      setValidation('Enter at least one valid product or category ID.');
+      setValidation('Nhập ít nhất một mã sản phẩm hoặc danh mục hợp lệ.');
       return;
     }
     onSubmit({
@@ -89,7 +89,7 @@ export function CouponForm({
       className="space-y-5 rounded-xl border border-neutral-200 bg-white p-4 sm:p-5"
     >
       <h2 className="font-headline-sm">
-        {coupon ? 'Edit coupon' : 'Create coupon'}
+        {coupon ? 'Sửa mã giảm giá' : 'Tạo mã giảm giá'}
       </h2>
       {(validation || error) && (
         <p role="alert" className="text-sm text-error">
@@ -98,7 +98,7 @@ export function CouponForm({
       )}
       <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
-          Coupon code
+          Mã giảm giá
           <input
             name="code"
             className={fieldClass}
@@ -109,7 +109,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Discount type
+          Loại giảm giá
           <select
             className={fieldClass}
             value={discount}
@@ -117,12 +117,12 @@ export function CouponForm({
               setDiscount(event.target.value as CouponCommand['discountType'])
             }
           >
-            <option value="PERCENTAGE">Percentage</option>
-            <option value="FIXED_AMOUNT">Fixed amount</option>
+            <option value="PERCENTAGE">Phần trăm</option>
+            <option value="FIXED_AMOUNT">Số tiền cố định</option>
           </select>
         </label>
         <label className="space-y-1 text-sm">
-          {discount === 'PERCENTAGE' ? 'Discount (%)' : 'Discount (VND)'}
+          {discount === 'PERCENTAGE' ? 'Mức giảm (%)' : 'Mức giảm (VND)'}
           <input
             name="value"
             type="number"
@@ -135,7 +135,7 @@ export function CouponForm({
         </label>
         {discount === 'PERCENTAGE' && (
           <label className="space-y-1 text-sm">
-            Discount cap (VND)
+            Giảm tối đa (VND)
             <input
               name="maxDiscount"
               type="number"
@@ -146,7 +146,7 @@ export function CouponForm({
           </label>
         )}
         <label className="space-y-1 text-sm">
-          Minimum spend (VND)
+          Đơn tối thiểu (VND)
           <input
             name="minOrderValue"
             type="number"
@@ -156,7 +156,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Total usage limit
+          Tổng số lượt dùng
           <input
             name="usageLimit"
             type="number"
@@ -167,7 +167,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Limit per customer
+          Số lượt mỗi khách
           <input
             name="perCustomerLimit"
             type="number"
@@ -178,7 +178,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Starts at
+          Bắt đầu
           <input
             name="startsAt"
             type="datetime-local"
@@ -188,7 +188,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Ends at
+          Kết thúc
           <input
             name="endsAt"
             type="datetime-local"
@@ -198,7 +198,7 @@ export function CouponForm({
           />
         </label>
         <label className="space-y-1 text-sm">
-          Applies to
+          Áp dụng cho
           <select
             className={fieldClass}
             value={scope}
@@ -206,21 +206,21 @@ export function CouponForm({
               setScope(event.target.value as CouponCommand['scopeType'])
             }
           >
-            <option value="ALL">All products</option>
-            <option value="CATEGORY">Selected categories</option>
-            <option value="PRODUCT">Selected products</option>
+            <option value="ALL">Tất cả sản phẩm</option>
+            <option value="CATEGORY">Danh mục được chọn</option>
+            <option value="PRODUCT">Sản phẩm được chọn</option>
           </select>
         </label>
         {scope !== 'ALL' && (
           <label className="space-y-1 text-sm sm:col-span-2">
-            {scope === 'PRODUCT' ? 'Product IDs' : 'Category IDs'}
+            {scope === 'PRODUCT' ? 'Mã sản phẩm (UUID)' : 'Mã danh mục (UUID)'}
             <textarea
               name="scopeIds"
               className={fieldClass}
               defaultValue={
                 coupon?.scopeType === scope ? coupon.scopeIds.join(', ') : ''
               }
-              placeholder="Separate IDs with commas"
+              placeholder="Ngăn cách các mã bằng dấu phẩy"
               key={scope}
               required
             />
@@ -234,14 +234,14 @@ export function CouponForm({
           onClick={onClose}
           className="border border-neutral-300 px-4 py-2 text-sm"
         >
-          Cancel
+          Hủy
         </button>
         <button
           type="submit"
           disabled={busy}
           className="bg-primary px-4 py-2 text-sm text-on-primary disabled:opacity-50"
         >
-          {busy ? 'Saving…' : 'Save coupon'}
+          {busy ? 'Đang lưu…' : 'Lưu mã giảm giá'}
         </button>
       </div>
     </form>

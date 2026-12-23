@@ -13,7 +13,7 @@ export function useProductDetail(slug: string | undefined) {
     queryKey: productKeys.detail(slug),
     queryFn: () => {
       if (!slug) {
-        throw new Error('Invalid product identifier (slug)');
+        throw new Error('Đường dẫn sản phẩm không hợp lệ.');
       }
       return productService.getProductBySlug(slug);
     },

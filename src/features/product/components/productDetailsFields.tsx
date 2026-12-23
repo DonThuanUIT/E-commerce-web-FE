@@ -23,18 +23,18 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 pb-1 font-label text-xs uppercase tracking-[0.06em] text-secondary">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span>Docket ref.</span>
+          <span>Mã sản phẩm</span>
           <span className="max-w-full break-all rounded-sm bg-surface-container px-2 py-1 text-on-surface">
-            {form.savedProduct?.id || 'New product'}
+            {form.savedProduct?.id || 'Sản phẩm mới'}
           </span>
         </div>
         <h2 id="product-details-heading" className="font-normal">
-          Primary configuration
+          Thông tin chính
         </h2>
       </div>
       <ProductFormField
         id="product-name"
-        label="Product identification title"
+        label="Tên sản phẩm"
         required
         error={errors.name}
       >
@@ -55,7 +55,7 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
       <div className="grid gap-4 sm:grid-cols-2">
         <ProductFormField
           id="product-slug"
-          label="Product slug"
+          label="Slug (đường dẫn)"
           required
           error={errors.slug}
         >
@@ -76,12 +76,12 @@ export function ProductDetailsFields({ form }: ProductDetailsFieldsProps) {
             onClick={form.restoreSuggestedSlug}
             className="cursor-pointer font-body text-xs underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary"
           >
-            Use suggested slug
+            Dùng slug gợi ý
           </button>
         </ProductFormField>
         <ProductFormField
           id="product-material"
-          label="Material"
+          label="Chất liệu"
           error={errors.material}
         >
           <input

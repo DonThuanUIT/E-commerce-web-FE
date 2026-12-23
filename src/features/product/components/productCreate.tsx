@@ -32,11 +32,11 @@ export function ProductCreate() {
     >
       <div className="space-y-3">
         <nav
-          aria-label="Breadcrumb"
+          aria-label="Đường dẫn"
           className="font-label text-sm uppercase tracking-[0.08em] text-secondary"
         >
           <ol className="flex flex-wrap items-center gap-2">
-            <li>Catalog</li>
+            <li>Quản trị</li>
             <li aria-hidden="true" className="text-outline-variant">
               /
             </li>
@@ -45,22 +45,22 @@ export function ProductCreate() {
                 to={productAdminPaths.list}
                 className="hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
               >
-                Products
+                Sản phẩm
               </Link>
             </li>
             <li aria-hidden="true" className="text-outline-variant">
               /
             </li>
             <li aria-current="page" className="font-semibold text-primary">
-              New silhouette
+              Sản phẩm mới
             </li>
           </ol>
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <h1 className="min-w-0 break-words font-headline text-base font-semibold text-on-surface">
-              {savedProduct ? 'Product' : 'Create Product'}:{' '}
-              {savedProduct?.name || form.values.name || 'New Silhouette'}
+              {savedProduct ? 'Sản phẩm' : 'Tạo sản phẩm'}:{' '}
+              {savedProduct?.name || form.values.name || 'Sản phẩm mới'}
             </h1>
             <ProductStatusBadge status={savedProduct?.status ?? 2} />
           </div>
@@ -73,7 +73,7 @@ export function ProductCreate() {
                 onClick={form.startAnother}
                 className="min-h-10 cursor-pointer rounded-lg border border-[#e5e7eb] bg-white px-4 font-body text-sm shadow-2xs hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Create another
+                Tạo sản phẩm khác
               </button>
             ) : (
               <button
@@ -86,7 +86,7 @@ export function ProductCreate() {
                 }
                 title={
                   form.isUploading
-                    ? 'Wait for the images to finish uploading.'
+                    ? 'Vui lòng đợi ảnh tải lên xong.'
                     : undefined
                 }
                 className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e5e7eb] bg-white px-4 font-body text-sm text-on-surface shadow-2xs hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
@@ -99,7 +99,7 @@ export function ProductCreate() {
                 ) : (
                   <img src={saveDraftIcon} alt="" />
                 )}
-                {mutation.isPending ? 'Saving draft…' : 'Save Draft'}
+                {mutation.isPending ? 'Đang lưu nháp…' : 'Lưu nháp'}
               </button>
             )}
             <button
@@ -107,7 +107,7 @@ export function ProductCreate() {
               disabled={savedProduct?.status !== 2 || form.isBusy}
               onClick={form.publish}
               title={
-                savedProduct ? undefined : 'Save a draft before publishing.'
+                savedProduct ? undefined : 'Hãy lưu nháp trước khi đăng bán.'
               }
               className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-4 font-body text-sm text-on-primary shadow-2xs hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -120,10 +120,10 @@ export function ProductCreate() {
                 <img src={publishIcon} alt="" />
               )}
               {publishMutation.isPending
-                ? 'Publishing…'
+                ? 'Đang đăng bán…'
                 : savedProduct?.status === 1
-                  ? 'Published'
-                  : 'Publish Product'}
+                  ? 'Đã đăng bán'
+                  : 'Đăng bán'}
             </button>
           </div>
         </div>
@@ -153,7 +153,7 @@ export function ProductCreate() {
         disabled={form.isLocked}
         className="min-w-0 disabled:opacity-70"
       >
-        <legend className="sr-only">Product creation fields</legend>
+        <legend className="sr-only">Thông tin sản phẩm</legend>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-6">
             <ProductDetailsFields form={form} />

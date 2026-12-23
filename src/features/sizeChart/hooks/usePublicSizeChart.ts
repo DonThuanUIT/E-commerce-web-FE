@@ -15,7 +15,7 @@ export function usePublicSizeChart(id: string | null) {
   return useQuery({
     queryKey: ['size-chart', id],
     queryFn: ({ signal }) => {
-      if (!id) throw new Error('Missing size chart ID');
+      if (!id) throw new Error('Sản phẩm chưa có bảng size.');
       return publicSizeChartService.getSizeChart(id, signal);
     },
     enabled: Boolean(id),

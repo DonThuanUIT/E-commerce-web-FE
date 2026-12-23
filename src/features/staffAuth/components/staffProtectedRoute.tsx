@@ -50,18 +50,18 @@ export const StaffProtectedRoute: React.FC<StaffProtectedRouteProps> = ({
         <div className="min-h-screen bg-surface-container-low flex flex-col items-center justify-center p-4">
           <div className="w-full max-w-md rounded-xl bg-surface-container-lowest border border-error p-8 text-center text-on-surface shadow-xl">
             <h2 className="font-headline-sm text-error uppercase mb-2">
-              Access Denied (403)
+              Không có quyền truy cập (403)
             </h2>
             <p className="font-body-sm text-secondary mb-6">
-              Your role ({staff?.roleCode || 'Current Role'}) does not have the
-              required permissions to access this console section.
+              Vai trò của bạn ({staff?.roleCode || 'hiện tại'}) không có quyền
+              vào mục này.
             </p>
             <div className="flex flex-col gap-3">
               <Link
                 to={targetRoute}
                 className="w-full py-2.5 px-5 bg-primary text-on-primary font-label-md uppercase tracking-wider rounded-lg hover:bg-neutral-800 transition text-center"
               >
-                Go to Accessible Workspace
+                Về mục được phép
               </Link>
               <button
                 type="button"
@@ -71,7 +71,7 @@ export const StaffProtectedRoute: React.FC<StaffProtectedRouteProps> = ({
                 }}
                 className="w-full py-2 px-4 border border-[#e5e7eb] hover:bg-surface-container font-label-sm text-secondary uppercase tracking-wider rounded-lg transition cursor-pointer"
               >
-                Sign In With Different Account
+                Đăng nhập tài khoản khác
               </button>
             </div>
           </div>

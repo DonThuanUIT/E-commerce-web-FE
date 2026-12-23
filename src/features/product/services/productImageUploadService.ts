@@ -26,7 +26,7 @@ export const productImageUploadService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to prepare the image upload');
+    throw new Error('Không thể chuẩn bị tải ảnh lên');
   },
 
   /**
@@ -62,7 +62,7 @@ export const productImageUploadService = {
           {
             status: 400,
             code: 'IMAGE_REJECTED',
-            message: 'The image was rejected.',
+            message: 'Ảnh bị từ chối.',
             timestamp: new Date().toISOString(),
             fieldErrors: [],
           },
@@ -70,6 +70,6 @@ export const productImageUploadService = {
         );
       throw error;
     }
-    throw new Error('The image host returned no address');
+    throw new Error('Máy chủ ảnh không trả về đường dẫn');
   },
 };

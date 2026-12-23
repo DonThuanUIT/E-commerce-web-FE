@@ -93,7 +93,7 @@ test('getSizeChart rejects failures and empty successes', async () => {
   const empty = createService(async (config) =>
     reply(config, { success: true, data: null, error: null }),
   );
-  await assert.rejects(empty.getSizeChart('x'), /Invalid size chart response/);
+  await assert.rejects(empty.getSizeChart('x'), /Không đọc được bảng size/);
 });
 
 test('an expired session is not sent with the public chart request', async () => {

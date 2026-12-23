@@ -224,9 +224,9 @@ export function AdminTrackingEventForm({
         <div className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
           <p>
-            Khi ghi nhận <strong>DELIVERED</strong>, hệ thống sẽ tự động đồng bộ
-            trạng thái đơn hàng sang <strong>DELIVERED</strong> và khóa việc
-            chuyển trạng thái mới cho vận đơn này.
+            Khi ghi nhận <strong>Giao thành công</strong>, hệ thống sẽ tự động
+            đồng bộ trạng thái đơn hàng sang <strong>Đã giao hàng</strong> và
+            khóa việc chuyển trạng thái mới cho vận đơn này.
           </p>
         </div>
       )}

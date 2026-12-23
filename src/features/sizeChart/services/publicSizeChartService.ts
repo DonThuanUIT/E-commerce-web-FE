@@ -29,7 +29,7 @@ export function createPublicSizeChartService(client: AxiosInstance) {
       if (response.data?.success && response.data.data) {
         return response.data.data;
       }
-      throw new Error('Invalid size chart response');
+      throw new Error('Không đọc được bảng size. Vui lòng thử lại.');
     },
   };
 }

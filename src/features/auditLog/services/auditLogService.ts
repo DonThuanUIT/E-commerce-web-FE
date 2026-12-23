@@ -26,9 +26,7 @@ export const auditLogService = {
       return response.data.data;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Failed to load audit logs',
-    );
+    throw new Error(response.data?.error?.message || 'Không tải được nhật ký');
   },
 
   /**
@@ -44,7 +42,7 @@ export const auditLogService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Audit log entry details not found',
+      response.data?.error?.message || 'Không tìm thấy chi tiết nhật ký',
     );
   },
 };

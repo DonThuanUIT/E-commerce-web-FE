@@ -27,7 +27,7 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to load products');
+    throw new Error('Không tải được sản phẩm');
   },
 
   /**
@@ -47,7 +47,7 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to create product');
+    throw new Error('Không thể tạo sản phẩm');
   },
 
   /**
@@ -64,7 +64,7 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to publish product');
+    throw new Error('Không thể đăng bán sản phẩm');
   },
 
   /**
@@ -87,6 +87,6 @@ export const productAdminService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to update the size chart');
+    throw new Error('Không thể đổi bảng size');
   },
 };

@@ -26,7 +26,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
   // Password strength evaluation
   const strength = useMemo(() => {
     if (!password)
-      return { score: 0, label: 'Not entered', color: 'bg-surface-container' };
+      return { score: 0, label: 'Chưa nhập', color: 'bg-surface-container' };
     let score = 0;
     if (password.length >= 8) score += 1;
     if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
@@ -35,23 +35,23 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
 
     switch (score) {
       case 1:
-        return { score: 1, label: 'Weak password', color: 'bg-error' };
+        return { score: 1, label: 'Yếu', color: 'bg-error' };
       case 2:
         return {
           score: 2,
-          label: 'Fair password',
+          label: 'Trung bình',
           color: 'bg-secondary',
         };
       case 3:
-        return { score: 3, label: 'Good password', color: 'bg-primary' };
+        return { score: 3, label: 'Khá', color: 'bg-primary' };
       case 4:
         return {
           score: 4,
-          label: 'Strong & secure',
+          label: 'Mạnh',
           color: 'bg-emerald-600',
         };
       default:
-        return { score: 0, label: 'Incomplete', color: 'bg-surface-container' };
+        return { score: 0, label: 'Chưa đủ', color: 'bg-surface-container' };
     }
   }, [password]);
 
@@ -67,25 +67,23 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
 
     if (!token) {
       setValidationError(
-        'Activation token is missing. Please check the email link.',
+        'Thiếu mã kích hoạt. Vui lòng mở lại liên kết trong email.',
       );
       return;
     }
 
     if (!hasLength) {
-      setValidationError('Password must be at least 8 characters long');
+      setValidationError('Mật khẩu phải có ít nhất 8 ký tự');
       return;
     }
 
     if (!hasLower || !hasUpper || !hasDigit) {
-      setValidationError(
-        'Password must contain at least one uppercase letter, one lowercase letter, and one number',
-      );
+      setValidationError('Mật khẩu phải có chữ hoa, chữ thường và chữ số');
       return;
     }
 
     if (password !== confirmPassword) {
-      setValidationError('Passwords do not match');
+      setValidationError('Mật khẩu nhập lại không khớp');
       return;
     }
 
@@ -97,7 +95,9 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
       setIsSuccess(true);
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : 'Failed to set password';
+        err instanceof Error
+          ? err.message
+          : 'Không thể đặt mật khẩu. Vui lòng thử lại.';
       setValidationError(message);
     }
   };
@@ -109,20 +109,20 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
           <CheckCircle2 className="h-7 w-7" />
         </div>
         <div className="font-label-sm tracking-widest text-emerald-700 uppercase mb-1">
-          CREDENTIAL ACTIVATED
+          ĐÃ KÍCH HOẠT
         </div>
         <h2 className="font-headline-sm text-on-surface uppercase">
-          Password Set Successfully
+          Đã đặt mật khẩu
         </h2>
         <p className="font-body-sm text-secondary mt-2.5 leading-relaxed">
-          Your Atelier administrative operator account has been provisioned and
-          activated successfully. You can now use these credentials to sign in.
+          Tài khoản nhân viên của bạn đã được kích hoạt. Bạn có thể đăng nhập
+          bằng mật khẩu vừa đặt.
         </p>
         <a
           href="/auth/login"
           className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary hover:bg-neutral-800 py-3 text-xs font-label-md uppercase tracking-wider text-on-primary transition-all cursor-pointer shadow-sm"
         >
-          Proceed to Admin Sign In
+          Đến trang đăng nhập
         </a>
       </div>
     );
@@ -137,13 +137,13 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         </div>
         <div>
           <div className="font-label-sm tracking-widest text-secondary uppercase">
-            OPERATOR INITIAL ONBOARDING
+            NHÂN VIÊN MỚI
           </div>
           <h2 className="font-headline-sm text-on-surface uppercase tracking-tight">
-            Initial Credential Setup
+            Đặt mật khẩu
           </h2>
           <p className="font-body-sm text-secondary">
-            Activate your Atelier Security operator account
+            Kích hoạt tài khoản nhân viên Atelier của bạn
           </p>
         </div>
       </div>
@@ -155,7 +155,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
             {validationError ||
               (setPasswordMutation.error instanceof Error
                 ? setPasswordMutation.error.message
-                : 'An error occurred while validating the activation token')}
+                : 'Không thể kiểm tra mã kích hoạt. Vui lòng thử lại.')}
           </span>
         </div>
       )}
@@ -164,7 +164,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         {/* New Password Input */}
         <div>
           <label className="block font-label-sm text-on-surface mb-1.5 uppercase">
-            New Password <span className="text-error">*</span>
+            Mật khẩu mới <span className="text-error">*</span>
           </label>
           <div className="relative">
             <input
@@ -172,7 +172,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters (upper, lower, digit)"
+              placeholder="Ít nhất 8 ký tự, có chữ hoa, chữ thường, chữ số"
               className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] px-3.5 py-2 pr-10 font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary transition-colors shadow-2xs"
             />
             <button
@@ -193,7 +193,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         {password && (
           <div className="space-y-2 p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb]">
             <div className="flex items-center justify-between font-label-sm">
-              <span className="text-secondary">Strength:</span>
+              <span className="text-secondary">Độ mạnh:</span>
               <span className="text-on-surface font-bold">
                 {strength.label}
               </span>
@@ -219,7 +219,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>At least 8 chars</span>
+                <span>Ít nhất 8 ký tự</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
@@ -229,7 +229,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>Upper & lowercase</span>
+                <span>Chữ hoa và chữ thường</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
@@ -237,7 +237,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>Number (0-9)</span>
+                <span>Chữ số (0-9)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
@@ -249,7 +249,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>Passwords match</span>
+                <span>Mật khẩu khớp nhau</span>
               </div>
             </div>
           </div>
@@ -258,14 +258,14 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         {/* Confirm Password Input */}
         <div>
           <label className="block font-label-sm text-on-surface mb-1.5 uppercase">
-            Confirm Password <span className="text-error">*</span>
+            Nhập lại mật khẩu <span className="text-error">*</span>
           </label>
           <input
             type={showPassword ? 'text' : 'password'}
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Re-enter new password"
+            placeholder="Nhập lại mật khẩu mới"
             className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] px-3.5 py-2 font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary transition-colors shadow-2xs"
           />
         </div>
@@ -280,7 +280,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
           ) : (
             <Lock className="h-4 w-4" />
           )}
-          <span>Confirm & Activate Account</span>
+          <span>Kích hoạt tài khoản</span>
         </button>
       </form>
     </div>

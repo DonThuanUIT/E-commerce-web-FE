@@ -44,7 +44,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
           {address.isDefault && (
             <span className="inline-flex items-center gap-1 rounded-full bg-black px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-white uppercase">
               <Check className="h-3 w-3" />
-              Default
+              Mặc định
             </span>
           )}
         </div>
@@ -67,7 +67,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
               onClick={() => onSetDefault(address.id)}
               className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
-              {isSettingDefault ? 'Updating...' : 'Set as Default'}
+              {isSettingDefault ? 'Đang cập nhật...' : 'Đặt làm mặc định'}
             </button>
           )}
         </div>
@@ -79,7 +79,7 @@ export const AddressCard: React.FC<AddressCardProps> = ({
             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 cursor-pointer"
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span>Edit</span>
+            <span>Sửa</span>
           </button>
 
           <button
@@ -87,14 +87,14 @@ export const AddressCard: React.FC<AddressCardProps> = ({
             disabled={disableDelete}
             title={
               disableDelete
-                ? 'Cannot delete your only default address'
-                : 'Delete address'
+                ? 'Không thể xóa địa chỉ mặc định duy nhất'
+                : 'Xóa địa chỉ'
             }
             onClick={() => onDelete(address)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400 disabled:hover:bg-transparent cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Delete</span>
+            <span>Xóa</span>
           </button>
         </div>
       </div>

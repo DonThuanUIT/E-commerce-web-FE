@@ -94,12 +94,12 @@ export const StaffManagement: React.FC = () => {
     try {
       setResendingStaffId(staff.id);
       await resendInviteMutation.mutateAsync(staff.id);
-      alert(`Activation email resent to ${staff.email}`);
+      alert(`Đã gửi lại email kích hoạt tới ${staff.email}`);
     } catch (err) {
       alert(
         err instanceof Error
           ? err.message
-          : 'Failed to resend invitation email',
+          : 'Không thể gửi lại email mời. Vui lòng thử lại.',
       );
     } finally {
       setResendingStaffId(null);

@@ -30,7 +30,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
     e.preventDefault();
     setError(null);
     if (!selectedRoleId) {
-      setError('Please select a new role');
+      setError('Vui lòng chọn vai trò mới');
       return;
     }
     if (selectedRoleId === staff.roleId) {
@@ -41,7 +41,11 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
       await onSubmit(staff.id, selectedRoleId);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update role');
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Không thể đổi vai trò. Vui lòng thử lại.',
+      );
     }
   };
 
@@ -55,7 +59,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
             </div>
             <div>
               <h2 className="font-headline-sm text-on-surface uppercase">
-                Update Security Role
+                Đổi vai trò
               </h2>
               <p className="font-body-sm text-secondary font-mono">
                 {staff.fullName} ({staff.email})
@@ -81,7 +85,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <label className="block font-label-sm text-on-surface mb-1.5 uppercase">
-              Select New Role
+              Chọn vai trò mới
             </label>
             <select
               value={selectedRoleId || staff.roleId}
@@ -95,8 +99,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               ))}
             </select>
             <p className="mt-1.5 font-body-sm text-secondary text-[11px]">
-              System privileges and access grants will be updated immediately
-              upon confirmation.
+              Quyền truy cập thay đổi ngay sau khi bạn lưu.
             </p>
           </div>
 
@@ -107,7 +110,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               disabled={isLoading}
               className="px-4 py-2 font-label-md text-secondary hover:text-on-surface transition-colors cursor-pointer uppercase"
             >
-              Cancel
+              Hủy
             </button>
             <button
               type="submit"
@@ -115,7 +118,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
             >
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              <span>Save Changes</span>
+              <span>Lưu thay đổi</span>
             </button>
           </div>
         </form>

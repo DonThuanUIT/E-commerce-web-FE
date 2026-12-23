@@ -28,17 +28,17 @@ function failure(code, status = 400, fieldErrors = []) {
   });
 }
 
-test('US-31 HTTP errors through either service write produce actionable English copy', async () => {
+test('US-31 HTTP errors through either service write produce actionable Vietnamese copy', async () => {
   for (const [status, code, feedback] of [
-    [409, 'PRODUCT_SLUG_CONFLICT', /slug.*already in use/],
-    [409, 'PRODUCT_SKU_CONFLICT', /SKU conflicts/],
-    [404, 'CATEGORY_NOT_FOUND', /category.*no longer available/],
-    [404, 'SIZE_CHART_NOT_FOUND', /size chart.*no longer available/],
-    [400, 'INVALID_ATTRIBUTE_VALUE', /size or color.*invalid/],
-    [404, 'PRODUCT_NOT_FOUND', /product could not be found/],
-    [409, 'PRODUCT_ALREADY_ACTIVE', /already active/],
-    [400, 'PRODUCT_INVALID_STATUS_TRANSITION', /current status/],
-    [400, 'PRODUCT_NO_ACTIVE_VARIANT', /at least one active variant/],
+    [409, 'PRODUCT_SLUG_CONFLICT', /Slug.*đã được dùng/],
+    [409, 'PRODUCT_SKU_CONFLICT', /SKU bị trùng/],
+    [404, 'CATEGORY_NOT_FOUND', /Danh mục.*không còn/],
+    [404, 'SIZE_CHART_NOT_FOUND', /Bảng size.*không còn/],
+    [400, 'INVALID_ATTRIBUTE_VALUE', /Size hoặc màu.*không hợp lệ/],
+    [404, 'PRODUCT_NOT_FOUND', /Không tìm thấy sản phẩm/],
+    [409, 'PRODUCT_ALREADY_ACTIVE', /đang được bán/],
+    [400, 'PRODUCT_INVALID_STATUS_TRANSITION', /trạng thái hiện tại/],
+    [400, 'PRODUCT_NO_ACTIVE_VARIANT', /ít nhất một biến thể đang bán/],
   ]) {
     staffAxios.defaults.adapter = async (config) => {
       throw new axios.AxiosError(
@@ -121,7 +121,7 @@ test('validation preserves exact scalar, gallery and indexed variant paths for e
       failure('VALIDATION_ERROR', 400, fieldErrors),
       operation,
     );
-    assert.equal(result.message, 'Please review the highlighted fields.');
+    assert.equal(result.message, 'Vui lòng kiểm tra các ô được đánh dấu.');
     assert.deepEqual(
       result.fieldErrors,
       Object.fromEntries(
@@ -139,12 +139,12 @@ test('HTTP auth statuses take precedence over business codes for both writes', (
     );
     assert.equal(
       unauthorized.message,
-      'Sign in with a staff account to create or publish products.',
+      'Vui lòng đăng nhập bằng tài khoản nhân viên để tạo hoặc đăng bán sản phẩm.',
     );
     assert.equal(
       getProductFormFailure(failure('PRODUCT_NOT_FOUND', 403), operation)
         .message,
-      'Your staff account does not have permission to create or publish products.',
+      'Tài khoản của bạn không có quyền tạo hoặc đăng bán sản phẩm.',
     );
   }
 });
@@ -159,7 +159,7 @@ test('unknown and unexpected errors use an operation-specific fallback without d
     ])
       assert.equal(
         getProductFormFailure(error, operation).message,
-        `Unable to ${operation} the product. Please try again.`,
+        `Không thể ${operation === 'create' ? 'tạo' : 'đăng bán'} sản phẩm. Vui lòng thử lại.`,
       );
 });
 
@@ -197,7 +197,7 @@ test('publish failures from the real service map envelopes and preserve indexed 
     productAdminService.publishProduct('saved-product'),
     (error) => {
       assert.deepEqual(getProductFormFailure(error, 'publish'), {
-        message: 'Please review the highlighted fields.',
+        message: 'Vui lòng kiểm tra các ô được đánh dấu.',
         fieldErrors: { 'variants[1].sku': 'Invalid saved SKU' },
       });
       return true;
@@ -205,7 +205,7 @@ test('publish failures from the real service map envelopes and preserve indexed 
   );
 });
 
-test('transport codes used by the interceptor show English network/timeout copy', async () => {
+test('transport codes used by the interceptor show Vietnamese network/timeout copy', async () => {
   for (const code of [
     'NETWORK_ERROR',
     'ERR_NETWORK',
@@ -222,8 +222,8 @@ test('transport codes used by the interceptor show English network/timeout copy'
         assert.equal(
           getProductFormFailure(error, 'publish').message,
           ['ECONNABORTED', 'ETIMEDOUT'].includes(code)
-            ? 'The request timed out. Please try again.'
-            : 'Unable to connect to the server. Please try again.',
+            ? 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.'
+            : 'Không kết nối được máy chủ. Vui lòng thử lại.',
         );
         return true;
       },
@@ -233,12 +233,12 @@ test('transport codes used by the interceptor show English network/timeout copy'
 
 test('size chart update failures get their own copy and hide diagnostics', () => {
   for (const [code, status, feedback] of [
-    ['SIZE_CHART_NOT_FOUND', 404, /size chart no longer exists/],
-    ['PRODUCT_NOT_FOUND', 404, /product no longer exists/],
-    ['UNAUTHORIZED', 401, /Sign in with a staff account/],
-    ['TOKEN_EXPIRED', 401, /Sign in with a staff account/],
-    ['FORBIDDEN', 403, /does not have permission/],
-    ['ERR_NETWORK', 0, /Unable to connect/],
+    ['SIZE_CHART_NOT_FOUND', 404, /Bảng size.*không còn.*chọn bảng khác/],
+    ['PRODUCT_NOT_FOUND', 404, /Sản phẩm này không còn/],
+    ['UNAUTHORIZED', 401, /đăng nhập bằng tài khoản nhân viên/],
+    ['TOKEN_EXPIRED', 401, /đăng nhập bằng tài khoản nhân viên/],
+    ['FORBIDDEN', 403, /không có quyền/],
+    ['ERR_NETWORK', 0, /Không kết nối được/],
   ])
     assert.match(getSizeChartUpdateMessage(failure(code, status)), feedback);
   for (const error of [
@@ -249,6 +249,6 @@ test('size chart update failures get their own copy and hide diagnostics', () =>
   ])
     assert.equal(
       getSizeChartUpdateMessage(error),
-      'Unable to update the size chart. Please try again.',
+      'Không thể đổi bảng size. Vui lòng thử lại.',
     );
 });

@@ -102,7 +102,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           <ul className="max-h-48 overflow-y-auto py-1">
             {filteredOptions.length === 0 ? (
               <li className="px-3.5 py-2 text-xs text-gray-400">
-                No matching results
+                Không có kết quả phù hợp
               </li>
             ) : (
               filteredOptions.map((opt) => (

@@ -17,9 +17,7 @@ export function getProductImageFileError(
   file: Pick<File, 'type' | 'size'>,
 ): string | null {
   if (!productImageTypes.includes(file.type))
-    return 'Use a JPG, PNG or WebP image.';
-  if (!file.size) return 'This file is empty.';
-  return file.size > maxProductImageBytes
-    ? 'The image must be 10 MB or smaller.'
-    : null;
+    return 'Chỉ nhận ảnh JPG, PNG hoặc WebP.';
+  if (!file.size) return 'Tệp này rỗng.';
+  return file.size > maxProductImageBytes ? 'Ảnh tối đa 10 MB.' : null;
 }

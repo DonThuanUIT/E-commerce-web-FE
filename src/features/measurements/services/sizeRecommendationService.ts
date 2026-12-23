@@ -24,7 +24,7 @@ const BASE_PATH = '/v1/customer-measurements/recommendations';
 
 function unwrap(body: ApiResponse<SizeRecommendation> | undefined) {
   if (body?.success && body.data) return body.data;
-  throw new Error('Invalid size recommendation response');
+  throw new Error('Không đọc được gợi ý size. Vui lòng thử lại.');
 }
 
 /**

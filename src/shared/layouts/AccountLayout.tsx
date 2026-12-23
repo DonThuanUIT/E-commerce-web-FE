@@ -72,7 +72,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
             <div className="sticky top-24 rounded-md border border-[#eaeaea] bg-white p-5">
               <div className="mb-4 border-b border-[#eaeaea] pb-4">
                 <p className="text-[10px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                  MAISON CLIENT
+                  KHÁCH HÀNG ATELIER
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-black">
                   Cổng Tài Khoản

@@ -251,7 +251,7 @@ for (const [name, operation] of operations) {
       { success: true, data: null, error: null },
     ]) {
       staffAxios.defaults.adapter = async (config) => response(config, data);
-      await assert.rejects(operation(), /Failed to/);
+      await assert.rejects(operation(), /Không (thể|tải được) /);
     }
   });
 }

@@ -16,12 +16,12 @@ const descriptionActions: {
   label: string;
   icon: string;
 }[] = [
-  { format: 'bold', label: 'Bold', icon: boldIcon },
-  { format: 'italic', label: 'Italic', icon: italicIcon },
-  { format: 'list', label: 'Bulleted list', icon: listIcon },
-  { format: 'quote', label: 'Quote', icon: quoteIcon },
-  { format: 'code', label: 'Inline code', icon: codeIcon },
-  { format: 'link', label: 'Link', icon: linkIcon },
+  { format: 'bold', label: 'In đậm', icon: boldIcon },
+  { format: 'italic', label: 'In nghiêng', icon: italicIcon },
+  { format: 'list', label: 'Danh sách', icon: listIcon },
+  { format: 'quote', label: 'Trích dẫn', icon: quoteIcon },
+  { format: 'code', label: 'Mã', icon: codeIcon },
+  { format: 'link', label: 'Liên kết', icon: linkIcon },
 ];
 
 /** Controlled description text and validation owned by the creation form. */
@@ -66,13 +66,13 @@ export function ProductDescriptionField({
   return (
     <ProductFormField
       id="product-description"
-      label="Editorial description & technical notes"
+      label="Mô tả sản phẩm"
       error={error}
     >
       <div className="space-y-1 rounded-lg bg-surface-container-low p-1">
         <div
           role="group"
-          aria-label="Description formatting"
+          aria-label="Định dạng mô tả"
           className="flex flex-wrap items-center gap-1 rounded-lg bg-white p-1 shadow-2xs"
         >
           {descriptionActions.map((action) => (
@@ -89,7 +89,7 @@ export function ProductDescriptionField({
             </button>
           ))}
           <span className="ml-auto px-1 font-body text-[10px] text-secondary">
-            Markdown text
+            Văn bản Markdown
           </span>
         </div>
         <textarea

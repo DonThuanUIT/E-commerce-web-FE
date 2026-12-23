@@ -142,10 +142,10 @@ export function normalizeApiError(error: unknown): ApiRequestError {
         status,
         code: status ? `HTTP_${status}` : error.code || 'NETWORK_ERROR',
         message: status
-          ? 'Unable to complete request. Please try again.'
+          ? 'Không thể thực hiện yêu cầu. Vui lòng thử lại.'
           : isTimeout
-            ? 'Request timed out. Please try again.'
-            : 'Unable to connect to server. Please try again.',
+            ? 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.'
+            : 'Không kết nối được máy chủ. Vui lòng thử lại.',
         timestamp: new Date().toISOString(),
         fieldErrors: [],
       },
@@ -157,7 +157,7 @@ export function normalizeApiError(error: unknown): ApiRequestError {
     {
       status: 0,
       code: 'UNKNOWN_ERROR',
-      message: 'An error occurred. Please try again.',
+      message: 'Đã có lỗi xảy ra. Vui lòng thử lại.',
       timestamp: new Date().toISOString(),
       fieldErrors: [],
     },

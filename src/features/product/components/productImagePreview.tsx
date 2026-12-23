@@ -36,7 +36,7 @@ export function ProductImagePreview({
       ) : (
         <div className="flex flex-col items-center gap-2 p-2 text-center text-secondary">
           <ImageOff aria-hidden="true" className="h-5 w-5" />
-          <span className="font-body text-[10px]">Preview unavailable</span>
+          <span className="font-body text-[10px]">Không xem trước được</span>
         </div>
       )}
     </div>

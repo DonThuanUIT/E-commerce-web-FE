@@ -35,13 +35,13 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
               </div>
               <div>
                 <div className="font-label-sm tracking-widest text-secondary uppercase">
-                  FORENSIC EVIDENCE DOSSIER
+                  NHẬT KÝ HỆ THỐNG
                 </div>
                 <h2 className="font-headline-sm text-on-surface uppercase">
-                  Audit Log Event Details
+                  Chi tiết sự kiện
                 </h2>
                 <p className="font-body-sm text-secondary font-mono">
-                  EVENT_UUID: {log.id}
+                  Mã sự kiện: {log.id}
                 </p>
               </div>
             </div>
@@ -60,20 +60,20 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
             <div className="p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb]">
               <div className="flex items-center gap-1.5 text-secondary text-[10px] mb-1 font-label-sm">
                 <Clock className="h-3 w-3 text-secondary" />
-                <span>TIMESTAMP (LOCAL)</span>
+                <span>THỜI GIAN</span>
               </div>
               <div className="text-on-surface font-semibold font-body-sm">
-                {new Date(log.createdAt).toLocaleString('en-US')}
+                {new Date(log.createdAt).toLocaleString('vi-VN')}
               </div>
             </div>
 
             <div className="p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb]">
               <div className="flex items-center gap-1.5 text-secondary text-[10px] mb-1 font-label-sm">
                 <Globe className="h-3 w-3 text-secondary" />
-                <span>ORIGIN IP / LOCATION</span>
+                <span>ĐỊA CHỈ IP</span>
               </div>
               <div className="text-on-surface font-semibold truncate font-body-sm">
-                {log.ip || 'Internal Network'}
+                {log.ip || 'Mạng nội bộ'}
               </div>
             </div>
           </div>
@@ -81,17 +81,17 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
           {/* Entity & Actor Information */}
           <div className="rounded-lg bg-surface-container-low border border-[#e5e7eb] p-4 space-y-3 text-xs font-mono">
             <div className="flex items-center justify-between border-b border-[#edeef0] pb-2 font-label-sm">
-              <span className="text-secondary uppercase">
-                Operator Identity
-              </span>
+              <span className="text-secondary uppercase">Người thực hiện</span>
               <span className="text-on-surface font-bold">
-                {log.actorId ? `Staff #${log.actorId.slice(0, 8)}` : 'SYSTEM'}{' '}
-                (Type {log.actorType})
+                {log.actorId
+                  ? `Nhân viên #${log.actorId.slice(0, 8)}`
+                  : 'Hệ thống'}{' '}
+                (loại {log.actorType})
               </span>
             </div>
 
             <div className="flex items-center justify-between border-b border-[#edeef0] pb-2 font-label-sm">
-              <span className="text-secondary uppercase">Target Entity</span>
+              <span className="text-secondary uppercase">Đối tượng</span>
               <span className="text-on-surface font-bold">
                 {log.entityType}
                 {log.entityId ? ` #${log.entityId.slice(0, 8)}` : ''}
@@ -99,7 +99,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
             </div>
 
             <div className="flex items-center justify-between font-label-sm">
-              <span className="text-secondary uppercase">Enacted Mutation</span>
+              <span className="text-secondary uppercase">Thao tác</span>
               <span className="px-2 py-0.5 rounded-lg font-bold bg-surface-container text-on-surface border border-outline-variant">
                 {log.action}
               </span>
@@ -110,7 +110,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
           <div className="space-y-2">
             <div className="flex items-center gap-2 font-label-sm text-secondary uppercase tracking-wider">
               <Database className="h-4 w-4 text-secondary" />
-              <span>State Transition Diff (Payload Comparison)</span>
+              <span>Dữ liệu trước và sau thay đổi</span>
             </div>
 
             <AuditLogDiffViewer
@@ -132,7 +132,7 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
             onClick={onClose}
             className="px-4 py-2 rounded-lg bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider transition-colors cursor-pointer shadow-sm"
           >
-            Close Dossier
+            Đóng
           </button>
         </div>
       </div>

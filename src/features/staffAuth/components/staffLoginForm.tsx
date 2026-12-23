@@ -13,6 +13,15 @@ import {
 import { useStaffAuthStore } from '../stores/useStaffAuthStore.ts';
 import { getDefaultAdminRoute } from '../utils/rbacNavigation.ts';
 
+/** The server sends these messages in English. */
+const signInErrors: Partial<Record<string, string>> = {
+  INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
+  STAFF_ACCOUNT_LOCKED:
+    'Tài khoản nhân viên đã bị khóa. Vui lòng liên hệ quản trị viên.',
+  RATE_LIMIT_EXCEEDED:
+    'Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.',
+};
+
 export const StaffLoginForm: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -31,11 +40,11 @@ export const StaffLoginForm: React.FC = () => {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMessage('Please enter your work email.');
+      setErrorMessage('Vui lòng nhập email công việc.');
       return;
     }
     if (!password) {
-      setErrorMessage('Please enter your password.');
+      setErrorMessage('Vui lòng nhập mật khẩu.');
       return;
     }
 
@@ -46,9 +55,11 @@ export const StaffLoginForm: React.FC = () => {
         redirectParam || getDefaultAdminRoute(response.staff.permissions);
       navigate(targetUrl, { replace: true });
     } catch (err: unknown) {
-      const errorObj = err as { message?: string };
+      const errorObj = err as { code?: string; message?: string };
       setErrorMessage(
-        errorObj.message || 'Invalid credentials or account access restricted.',
+        signInErrors[errorObj.code ?? ''] ||
+          errorObj.message ||
+          'Không thể đăng nhập. Vui lòng thử lại.',
       );
     }
   };
@@ -80,11 +91,10 @@ export const StaffLoginForm: React.FC = () => {
               <span>Strict PKI Enforced</span>
             </div>
             <h1 className="font-headline-md text-on-surface uppercase">
-              Atelier Console
+              Trang quản trị Atelier
             </h1>
             <p className="font-body-sm text-secondary mt-1">
-              Sign in with authorized enterprise credentials to access
-              administrative operations.
+              Đăng nhập bằng tài khoản nhân viên để vào trang quản trị.
             </p>
           </div>
 
@@ -101,7 +111,7 @@ export const StaffLoginForm: React.FC = () => {
                 htmlFor="staff-email"
                 className="block font-label-sm text-on-surface mb-1.5 uppercase"
               >
-                Work Email <span className="text-error">*</span>
+                Email công việc <span className="text-error">*</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
@@ -127,7 +137,7 @@ export const StaffLoginForm: React.FC = () => {
                 htmlFor="staff-password"
                 className="block font-label-sm text-on-surface mb-1.5 uppercase"
               >
-                Password <span className="text-error">*</span>
+                Mật khẩu <span className="text-error">*</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
@@ -149,7 +159,7 @@ export const StaffLoginForm: React.FC = () => {
                   tabIndex={-1}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-on-surface-variant hover:text-on-surface transition cursor-pointer"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -168,10 +178,10 @@ export const StaffLoginForm: React.FC = () => {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Authenticating...</span>
+                  <span>Đang đăng nhập...</span>
                 </>
               ) : (
-                <span>Sign In to Console</span>
+                <span>Đăng nhập</span>
               )}
             </button>
           </form>
@@ -182,7 +192,7 @@ export const StaffLoginForm: React.FC = () => {
               className="inline-flex items-center gap-1.5 hover:text-on-surface transition uppercase"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Storefront</span>
+              <span>Cửa hàng</span>
             </Link>
             <span>SEC_OPS // TIER_01</span>
           </div>
@@ -190,7 +200,7 @@ export const StaffLoginForm: React.FC = () => {
 
         {/* Security Notice Footer */}
         <p className="mt-6 text-center text-[11px] text-secondary font-label-sm uppercase tracking-wider">
-          Authorized personnel only. All access attempts and actions are logged.
+          Chỉ dành cho nhân viên. Mọi thao tác đều được ghi nhật ký.
         </p>
       </div>
     </div>

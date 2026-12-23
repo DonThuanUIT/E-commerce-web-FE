@@ -2,17 +2,17 @@ import type { ProductAdminDetail } from '../types/productAdmin';
 
 /** API status labels; color is supplementary to the visible status text. */
 const productStatuses = {
-  1: { label: 'ACTIVE', className: 'bg-emerald-50 text-emerald-800' },
+  1: { label: 'Đang bán', className: 'bg-emerald-50 text-emerald-800' },
   2: {
-    label: 'DRAFT',
+    label: 'Bản nháp',
     className: 'bg-surface-container-high text-secondary',
   },
   3: {
-    label: 'ARCHIVED',
+    label: 'Ngừng bán',
     className: 'bg-surface-container-high text-secondary',
   },
   4: {
-    label: 'OUT OF STOCK',
+    label: 'Hết hàng',
     className: 'bg-error-container text-on-error-container',
   },
 } as const;

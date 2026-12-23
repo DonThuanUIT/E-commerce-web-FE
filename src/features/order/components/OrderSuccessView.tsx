@@ -60,7 +60,7 @@ export const OrderSuccessView: React.FC = () => {
     queryKey: ['sepay-status', placedOrder?.order.id],
     enabled: sandbox && !!placedOrder,
     queryFn: () => {
-      if (!placedOrder) throw new Error('Missing order');
+      if (!placedOrder) throw new Error('Không tìm thấy đơn hàng');
       return getPayment(placedOrder);
     },
     retry: false,

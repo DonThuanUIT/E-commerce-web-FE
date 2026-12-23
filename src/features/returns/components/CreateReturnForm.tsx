@@ -514,8 +514,8 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               </p>
               <p className="mt-1">
                 Hệ thống chỉ cho phép tạo yêu cầu đổi trả khi đơn hàng ở trạng
-                thái Đã giao (DELIVERED) và còn trong thời hạn đổi trả (không áp
-                dụng cho đơn đã Hoàn tất / COMPLETED).
+                thái Đã giao và còn trong thời hạn đổi trả (không áp dụng cho
+                đơn đã Hoàn tất).
               </p>
             </div>
           </div>
@@ -1150,9 +1150,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           </button>
 
           <p className="text-[11px] leading-relaxed text-[#71717a]">
-            Điều kiện áp dụng: đơn hàng ở trạng thái Đã giao (DELIVERED) trong
-            thời hạn đổi trả (chưa tự động hoàn tất) và sản phẩm chưa vượt quá
-            số lượng đã mua.
+            Điều kiện áp dụng: đơn hàng ở trạng thái Đã giao trong thời hạn đổi
+            trả (chưa tự động hoàn tất) và sản phẩm chưa vượt quá số lượng đã
+            mua.
           </p>
         </div>
       </aside>

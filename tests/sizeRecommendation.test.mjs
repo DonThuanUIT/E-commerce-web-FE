@@ -69,7 +69,7 @@ test('calculate posts the entered measurements', async () => {
 
 test('an empty success response is rejected', async () => {
   const service = createService(async (config) => ok(config, null));
-  await assert.rejects(service.fromSaved('p1'), /Invalid size recommendation/);
+  await assert.rejects(service.fromSaved('p1'), /Không đọc được gợi ý size/);
 });
 
 test('only the calculate request leaves out the stored token', async () => {

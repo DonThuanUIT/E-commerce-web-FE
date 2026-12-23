@@ -5,6 +5,7 @@ import { useProductDetail } from '../../../features/product/hooks/useProductDeta
 import { ImageGallery } from '../../../features/product/components/ImageGallery';
 import { VariantSelector } from '../../../features/product/components/VariantSelector';
 import { ProductAccordion } from '../../../features/product/components/ProductAccordion';
+import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { StorefrontLayout } from '../../../shared/layouts/StorefrontLayout';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 
@@ -62,15 +63,18 @@ export const ProductDetailPage: React.FC = () => {
 
   // 2. Error State (e.g. 404 Product Not Found)
   if (isError || !product) {
+    const failed =
+      error && !(error instanceof ApiRequestError && error.status === 404);
     return (
       <StorefrontLayout>
         <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
-            Product Not Found
+            {failed ? 'Không tải được sản phẩm' : 'Không tìm thấy sản phẩm'}
           </h2>
           <p className="mt-2 text-sm text-neutral-500">
-            {error?.message ||
-              'The piece you are looking for does not exist or has been retired from the collection.'}
+            {failed
+              ? error.message
+              : 'Sản phẩm này không tồn tại hoặc đã ngừng bán.'}
           </p>
           <div className="mt-6 flex items-center gap-3">
             <button
@@ -79,7 +83,7 @@ export const ProductDetailPage: React.FC = () => {
               className="flex items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-neutral-900"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>Thử lại</span>
             </button>
             <Link
               to="/products"
@@ -101,7 +105,7 @@ export const ProductDetailPage: React.FC = () => {
           {/* Breadcrumbs */}
           <nav className="mb-6 flex items-center space-x-2 text-xs text-neutral-500">
             <Link to="/" className="transition-colors hover:text-neutral-900">
-              Home
+              Trang chủ
             </Link>
             <span>/</span>
             <Link

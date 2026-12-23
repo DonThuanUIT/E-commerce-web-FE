@@ -11,11 +11,11 @@ const METRICS: Array<{
   maxKey: keyof Omit<SizeChartRow, 'id' | 'sizeCode'>;
   label: string;
 }> = [
-  { minKey: 'heightMin', maxKey: 'heightMax', label: 'Height' },
-  { minKey: 'weightMin', maxKey: 'weightMax', label: 'Weight' },
-  { minKey: 'chestMin', maxKey: 'chestMax', label: 'Chest' },
-  { minKey: 'waistMin', maxKey: 'waistMax', label: 'Waist' },
-  { minKey: 'hipMin', maxKey: 'hipMax', label: 'Hip' },
+  { minKey: 'heightMin', maxKey: 'heightMax', label: 'Chiều cao' },
+  { minKey: 'weightMin', maxKey: 'weightMax', label: 'Cân nặng' },
+  { minKey: 'chestMin', maxKey: 'chestMax', label: 'Vòng ngực' },
+  { minKey: 'waistMin', maxKey: 'waistMax', label: 'Vòng eo' },
+  { minKey: 'hipMin', maxKey: 'hipMax', label: 'Vòng hông' },
 ];
 
 /**
@@ -27,11 +27,11 @@ export function validateSizeChartPayload(
   const result: SizeChartValidationResult = { rowErrors: {} };
 
   if (!payload.name.trim()) {
-    result.nameError = 'Size chart name is required';
+    result.nameError = 'Vui lòng nhập tên bảng size';
   }
 
   if (!payload.rows || payload.rows.length === 0) {
-    result.rowsError = 'At least one size row is required';
+    result.rowsError = 'Cần ít nhất một dòng size';
     return result;
   }
 
@@ -40,12 +40,12 @@ export function validateSizeChartPayload(
   payload.rows.forEach((row, index) => {
     const code = row.sizeCode.trim().toUpperCase();
     if (!code) {
-      result.rowErrors[index] = 'Size code is required';
+      result.rowErrors[index] = 'Vui lòng nhập size';
       return;
     }
 
     if (seenCodes.has(code)) {
-      result.rowErrors[index] = `Duplicate size code "${row.sizeCode.trim()}"`;
+      result.rowErrors[index] = `Size "${row.sizeCode.trim()}" bị trùng`;
       return;
     }
     seenCodes.add(code);
@@ -55,13 +55,13 @@ export function validateSizeChartPayload(
       const maxVal = row[metric.maxKey];
 
       if ((minVal !== null && minVal < 0) || (maxVal !== null && maxVal < 0)) {
-        result.rowErrors[index] = `${metric.label} values must be non-negative`;
+        result.rowErrors[index] = `${metric.label} không được âm`;
         return;
       }
 
       if (minVal !== null && maxVal !== null && minVal > maxVal) {
         result.rowErrors[index] =
-          `${metric.label} min (${minVal}) must not exceed max (${maxVal})`;
+          `${metric.label}: số nhỏ nhất (${minVal}) không được lớn hơn số lớn nhất (${maxVal})`;
         return;
       }
     }

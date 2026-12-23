@@ -106,21 +106,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     ready: boolean;
   }> = [
     {
-      name: 'Overview',
+      name: 'Tổng quan',
       href: '/admin/overview',
       icon: LayoutDashboard,
       permission: 'report:read',
       ready: true, // Implemented in US-41
     },
     {
-      name: 'Catalog & Products',
+      name: 'Sản phẩm',
       href: '/admin/products',
       icon: Package,
       permission: ['product:read', 'product:write'],
       ready: true, // Create/publish implemented in US-31
     },
     {
-      name: 'Categories',
+      name: 'Danh mục',
       href: '/admin/categories',
       icon: FolderTree,
       permission: [
@@ -132,77 +132,77 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       ready: true, // Implemented in US-30
     },
     {
-      name: 'Size Charts',
+      name: 'Bảng size',
       href: '/admin/size-charts',
       icon: Ruler,
       permission: 'product:read',
       ready: true, // Implemented in US-32
     },
     {
-      name: 'Inventory Management',
+      name: 'Tồn kho',
       href: '/admin/inventory',
       icon: Boxes,
       permission: ['inventory:read', 'inventory:write'],
       ready: true,
     },
     {
-      name: 'Orders & Shipments',
+      name: 'Đơn hàng & vận đơn',
       href: '/admin/orders',
       icon: Truck,
       permission: ['order:read', 'order:write', 'shipment:read'],
       ready: true, // Implemented in US-47
     },
     {
-      name: 'Returns & Refunds',
+      name: 'Đổi trả & hoàn tiền',
       href: '/admin/returns',
       icon: RotateCcw,
       permission: ['return:read', 'return:write'],
       ready: true, // Implemented in US-25
     },
     {
-      name: 'Customer Support',
+      name: 'Hỗ trợ khách hàng',
       href: '/admin/support',
       icon: MessageSquare,
       permission: ['support:read', 'support:write'],
       ready: true, // Implemented in US-28
     },
     {
-      name: 'Customers',
+      name: 'Khách hàng',
       href: '/admin/customers',
       icon: UserCheck,
       permission: 'customer:read',
       ready: true, // Implemented in US-38
     },
     {
-      name: 'Marketing & Coupons',
+      name: 'Mã giảm giá',
       href: '/admin/marketing',
       icon: Tag,
       permission: 'coupon:write',
       ready: true,
     },
     {
-      name: 'Homepage Banners',
+      name: 'Banner trang chủ',
       href: '/admin/banners',
       icon: ImageIcon,
       permission: ['banner:read', 'banner:write'],
       ready: true, // Implemented in US-48
     },
     {
-      name: 'Staff & Roles',
+      name: 'Nhân viên & vai trò',
       href: '/admin/staff',
       icon: Users,
       permission: 'staff:read',
       ready: true, // Implemented in US-39
     },
     {
-      name: 'Audit Logs',
+      name: 'Nhật ký hệ thống',
       href: '/admin/audit-logs',
       icon: History,
       permission: 'audit:read',
       ready: true, // Implemented in US-42
     },
     {
-      name: 'System Settings',
+      name: 'Cài đặt hệ thống',
       href: '/admin/settings',
       icon: Settings,
       permission: ['settings:read', 'settings:write'],
@@ -230,7 +230,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   ATELIER
                 </span>
                 <span className="font-label-sm text-[#9ca3af] tracking-wider uppercase mt-1">
-                  OS / ADMIN
+                  QUẢN TRỊ
                 </span>
               </div>
 
@@ -251,7 +251,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             {/* Section: OPERATIONS */}
             <div className="px-space-md py-space-sm">
               <span className="font-label-sm text-[#6b7280] uppercase tracking-wider block mb-space-xs">
-                Operations
+                Vận hành
               </span>
               {/* Navigation Items */}
               <nav className="flex flex-col gap-1">
@@ -286,11 +286,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       {item.ready ? (
                         <span
                           className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0"
-                          title="Active Module"
+                          title="Đang hoạt động"
                         />
                       ) : (
                         <span className="text-[10px] font-label-sm px-1.5 py-0.5 rounded bg-[#374151] text-[#9ca3af] shrink-0">
-                          Planned
+                          Sắp có
                         </span>
                       )}
                     </NavLink>
@@ -308,7 +308,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               className="flex items-center gap-2 px-space-sm py-1.5 rounded-lg font-body-sm text-[#9ca3af] hover:text-white hover:bg-[#1f2937] transition-colors"
             >
               <Store className="h-4 w-4 text-[#9ca3af]" />
-              <span>Storefront Front-Desk</span>
+              <span>Về trang cửa hàng</span>
             </NavLink>
 
             {/* Current Staff Card */}
@@ -319,12 +319,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 </div>
                 <div className="truncate text-left">
                   <span className="font-label-sm text-white block truncate">
-                    {staff?.fullName || 'Atelier Global'}
+                    {staff?.fullName || 'Nhân viên'}
                   </span>
                   <span className="font-body-sm text-[#9ca3af] text-[10px] block truncate">
-                    {staff?.role?.name ||
-                      staff?.roleCode ||
-                      'Staff Role Active'}
+                    {staff?.role?.name || staff?.roleCode || 'Quản trị'}
                   </span>
                 </div>
               </div>
@@ -335,7 +333,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   await logout();
                   navigate('/admin/login', { replace: true });
                 }}
-                title="Sign Out"
+                title="Đăng xuất"
                 className="p-1 rounded-lg text-[#9ca3af] hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
@@ -362,7 +360,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               <div className="relative w-full flex items-center">
                 <input
                   className="w-full h-[38px] pl-3 pr-3 md:pr-14 bg-surface-container-lowest border border-[#e5e7eb] rounded-lg font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition-colors"
-                  placeholder="Search operators, audit logs, permissions..."
+                  placeholder="Tìm nhân viên, nhật ký, quyền..."
                   type="text"
                 />
                 <div className="absolute right-2.5 hidden md:flex items-center gap-0.5 px-1.5 py-0.5 bg-surface-container border border-outline-variant rounded text-[10px] font-label-sm text-on-surface-variant">
@@ -383,10 +381,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               <div className="flex items-center gap-space-sm pl-1">
                 <div className="hidden md:flex flex-col text-right">
                   <span className="font-label-md text-on-surface leading-tight font-medium">
-                    {staff?.fullName || 'Alexander Vance'}
+                    {staff?.fullName || 'Nhân viên'}
                   </span>
                   <span className="font-label-sm text-on-surface-variant leading-tight text-xs">
-                    {staff?.role?.name || staff?.roleCode || 'Lead Operations'}
+                    {staff?.role?.name || staff?.roleCode || 'Quản trị'}
                   </span>
                 </div>
                 <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-label-sm font-medium">

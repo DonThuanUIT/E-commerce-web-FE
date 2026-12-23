@@ -45,7 +45,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
             type="text"
             value={localKeyword}
             onChange={(e) => setLocalKeyword(e.target.value)}
-            placeholder="Search by name, email, or STAFF_ID..."
+            placeholder="Tìm theo tên hoặc email..."
             className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] pl-10 pr-9 py-2 text-xs font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition-colors"
           />
           {localKeyword && (
@@ -73,9 +73,9 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
             }
             className="bg-surface-container-lowest border border-[#e5e7eb] text-xs font-body-sm text-on-surface rounded-lg px-3 py-2 focus:outline-none focus:border-primary cursor-pointer"
           >
-            <option value="">All Statuses</option>
-            <option value="1">Active (ACTIVE)</option>
-            <option value="2">Locked (LOCKED)</option>
+            <option value="">Mọi trạng thái</option>
+            <option value="1">Đang hoạt động</option>
+            <option value="2">Đã khóa</option>
           </select>
 
           <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-secondary text-[11px] font-label-sm">
@@ -93,7 +93,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
               className="flex items-center gap-1 px-3 py-1.5 text-xs font-label-sm text-secondary hover:text-on-surface transition-colors cursor-pointer rounded-lg bg-surface-container"
             >
               <X className="h-3.5 w-3.5" />
-              Reset Filters
+              Xóa bộ lọc
             </button>
           )}
         </div>
@@ -102,7 +102,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
       {/* Quick Role Filter Pills matching Stitch Screen 9 */}
       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#edeef0]">
         <span className="font-label-sm text-secondary uppercase mr-1">
-          Filter Directory:
+          Vai trò:
         </span>
         <button
           type="button"
@@ -113,7 +113,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
               : 'bg-surface-container text-secondary hover:text-on-surface'
           }`}
         >
-          ALL
+          Tất cả
         </button>
 
         {roles.map((r) => {

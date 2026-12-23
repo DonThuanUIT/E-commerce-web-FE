@@ -12,6 +12,15 @@ import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { EditorialHero } from './editorialHero';
 
+/** The server sends these messages in English. */
+const signInErrors: Partial<Record<string, string>> = {
+  INVALID_CREDENTIALS: 'Email hoặc mật khẩu không đúng.',
+  ACCOUNT_NOT_ACTIVE:
+    'Tài khoản hiện không hoạt động. Vui lòng liên hệ hỗ trợ khách hàng.',
+  TOO_MANY_LOGIN_ATTEMPTS:
+    'Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.',
+};
+
 /**
  * Customer sign in screen matching the Atelier luxury editorial lookbook.
  */
@@ -33,7 +42,7 @@ const Login: React.FC = () => {
     setNeedsVerification(false);
 
     if (!email.trim() || !password) {
-      setErrorMessage('Please enter both your email address and password.');
+      setErrorMessage('Vui lòng nhập email và mật khẩu.');
       return;
     }
 
@@ -73,11 +82,11 @@ const Login: React.FC = () => {
         setNeedsVerification(true);
         setErrorMessage('Email chưa được xác minh.');
       } else if (err instanceof ApiRequestError) {
-        setErrorMessage(err.message);
+        setErrorMessage(signInErrors[err.code] ?? err.message);
       } else if (err instanceof Error) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage('Sign in failed. Please try again.');
+        setErrorMessage('Không thể đăng nhập. Vui lòng thử lại.');
       }
     } finally {
       setIsSubmitting(false);
@@ -98,10 +107,10 @@ const Login: React.FC = () => {
             className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 transition hover:text-black uppercase"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
-            <span>Return to Atelier</span>
+            <span>Về trang chủ</span>
           </Link>
           <span className="text-[11px] font-medium tracking-widest text-neutral-400 uppercase">
-            Client Portal
+            Tài khoản khách hàng
           </span>
         </div>
 
@@ -110,23 +119,22 @@ const Login: React.FC = () => {
           {/* Segmented Tab Switcher */}
           <div className="mb-8 grid grid-cols-2 rounded-xl bg-neutral-100 p-1 text-xs">
             <span className="rounded-lg bg-white py-2.5 text-center font-semibold text-neutral-900 shadow-sm transition">
-              Sign In
+              Đăng nhập
             </span>
             <Link
               to="/auth/register"
               className="rounded-lg py-2.5 text-center font-medium text-neutral-500 transition hover:text-neutral-900"
             >
-              Create Account
+              Tạo tài khoản
             </Link>
           </div>
 
           <div className="mb-6">
             <h1 className="text-3xl font-normal tracking-tight text-neutral-900 sm:text-4xl">
-              Welcome Back
+              Chào mừng trở lại
             </h1>
             <p className="mt-2 text-xs leading-relaxed text-neutral-500 sm:text-sm">
-              Access your bespoke orders, curated wishlist, and personal atelier
-              concierge.
+              Đăng nhập để xem đơn hàng và danh sách yêu thích của bạn.
             </p>
           </div>
 
@@ -158,16 +166,16 @@ const Login: React.FC = () => {
                   htmlFor="login-email"
                   className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
                 >
-                  Email Address
+                  Email
                 </label>
-                <span className="text-[11px] text-neutral-400">Required</span>
+                <span className="text-[11px] text-neutral-400">Bắt buộc</span>
               </div>
               <input
                 id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="elena.rostova@maison.vn"
+                placeholder="ten@example.com"
                 className="w-full rounded-lg border border-neutral-200 px-3.5 py-3 text-sm text-neutral-900 placeholder-neutral-400 transition focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
               />
             </div>
@@ -179,7 +187,7 @@ const Login: React.FC = () => {
                   htmlFor="login-password"
                   className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
                 >
-                  Password
+                  Mật khẩu
                 </label>
               </div>
               <div className="relative">
@@ -215,13 +223,13 @@ const Login: React.FC = () => {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="h-4 w-4 rounded border-neutral-300 accent-black text-black focus:ring-black"
                 />
-                <span className="text-neutral-600">Remember this device</span>
+                <span className="text-neutral-600">Ghi nhớ thiết bị này</span>
               </label>
               <Link
                 to="/auth/forgot-password"
                 className="text-neutral-500 transition hover:text-neutral-900"
               >
-                Forgot Password?
+                Quên mật khẩu?
               </Link>
             </div>
 
@@ -231,7 +239,7 @@ const Login: React.FC = () => {
               disabled={isSubmitting}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 px-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer shadow-sm active:scale-[0.99]"
             >
-              <span>{isSubmitting ? 'SIGNING IN...' : 'SIGN IN'}</span>
+              <span>{isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </form>
@@ -240,25 +248,25 @@ const Login: React.FC = () => {
         {/* Footer info & Concierge */}
         <div className="pt-6 text-center">
           <p className="text-[11px] leading-relaxed text-neutral-400">
-            By continuing, you agree to ATELIER's{' '}
+            Khi tiếp tục, bạn đồng ý với{' '}
             <a
               href="#terms"
               className="underline underline-offset-2 transition hover:text-neutral-700"
             >
-              Terms of Service
+              Điều khoản dịch vụ
             </a>{' '}
-            and{' '}
+            và{' '}
             <a
               href="#privacy"
               className="underline underline-offset-2 transition hover:text-neutral-700"
             >
-              Privacy Policy
-            </a>
-            .
+              Chính sách bảo mật
+            </a>{' '}
+            của ATELIER.
           </p>
           <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-semibold tracking-widest text-neutral-400 uppercase">
             <Headphones className="h-3.5 w-3.5" />
-            <span>Concierge Assistance Available 24/7</span>
+            <span>Hỗ trợ khách hàng 24/7</span>
           </div>
         </div>
       </div>

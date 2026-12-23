@@ -40,10 +40,10 @@ export const StaffTable: React.FC<StaffTableProps> = ({
     return (
       <div className="rounded-lg border border-error bg-error-container p-12 text-center shadow-sm">
         <p className="font-headline-sm text-on-error-container">
-          Unable to load staff directory
+          Không tải được danh sách nhân viên
         </p>
         <p className="mt-1 font-body-sm text-on-error-container/80">
-          {error?.message || 'Server connection error'}
+          {error?.message || 'Không kết nối được máy chủ'}
         </p>
       </div>
     );
@@ -53,7 +53,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
       <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-12 text-center shadow-sm">
         <Loader2 className="mx-auto h-8 w-8 animate-spin text-secondary" />
         <p className="mt-2 font-label-sm uppercase tracking-wider text-secondary">
-          Loading staff directory...
+          Đang tải danh sách nhân viên...
         </p>
       </div>
     );
@@ -66,10 +66,10 @@ export const StaffTable: React.FC<StaffTableProps> = ({
           <ShieldCheck className="h-6 w-6" />
         </div>
         <h3 className="mt-3 font-headline-sm text-on-surface">
-          No matching personnel found
+          Không có nhân viên phù hợp
         </h3>
         <p className="mt-1 font-body-sm text-secondary">
-          Try adjusting your search filters or onboarding a new operator.
+          Hãy đổi bộ lọc hoặc thêm nhân viên mới.
         </p>
       </div>
     );
@@ -81,13 +81,13 @@ export const StaffTable: React.FC<StaffTableProps> = ({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface-container text-secondary font-label-sm uppercase tracking-wider">
-              <th className="py-3 px-space-md font-medium">Staff Member</th>
+              <th className="py-3 px-space-md font-medium">Nhân viên</th>
               <th className="py-3 px-space-md font-medium">Email</th>
-              <th className="py-3 px-space-md font-medium">Assigned Role</th>
-              <th className="py-3 px-space-md font-medium">Created</th>
-              <th className="py-3 px-space-md font-medium">Account Status</th>
+              <th className="py-3 px-space-md font-medium">Vai trò</th>
+              <th className="py-3 px-space-md font-medium">Ngày tạo</th>
+              <th className="py-3 px-space-md font-medium">Trạng thái</th>
               <th className="py-3 px-space-md font-medium text-right">
-                Actions
+                Thao tác
               </th>
             </tr>
           </thead>
@@ -121,12 +121,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           </span>
                           {isSelf && (
                             <span className="px-1.5 py-0.2 rounded text-[9px] font-label-sm bg-primary text-on-primary">
-                              YOU
+                              BẠN
                             </span>
                           )}
                         </div>
                         <span className="font-label-sm text-secondary">
-                          STAFF_ID #{staff.id.slice(0, 8)}
+                          Mã #{staff.id.slice(0, 8)}
                         </span>
                       </div>
                     </div>
@@ -156,14 +156,14 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                   {/* Account Status */}
                   <td className="py-space-md px-space-md">
                     {isActive ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-label-sm font-semibold uppercase">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-label-sm font-semibold uppercase whitespace-nowrap">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        <span>ACTIVE</span>
+                        <span>Đang hoạt động</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-label-sm font-semibold uppercase">
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
-                        <span>LOCKED</span>
+                        <span>Đã khóa</span>
                       </span>
                     )}
                   </td>
@@ -174,7 +174,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                       perform="staff:write"
                       fallback={
                         <span className="text-secondary text-xs font-mono">
-                          View Only
+                          Chỉ xem
                         </span>
                       }
                     >
@@ -184,7 +184,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           type="button"
                           onClick={() => onResendInvite(staff)}
                           disabled={isResending || !isActive}
-                          title="Resend activation email"
+                          title="Gửi lại email kích hoạt"
                           className="p-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors disabled:opacity-30 cursor-pointer"
                         >
                           {isResending ? (
@@ -201,12 +201,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           disabled={isSelf}
                           title={
                             isSelf
-                              ? 'Cannot modify own role'
-                              : 'Edit operator role'
+                              ? 'Không thể đổi vai trò của chính mình'
+                              : 'Đổi vai trò nhân viên'
                           }
-                          className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high rounded-lg font-label-sm text-on-surface transition-colors disabled:opacity-40 cursor-pointer"
+                          className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high rounded-lg font-label-sm text-on-surface whitespace-nowrap transition-colors disabled:opacity-40 cursor-pointer"
                         >
-                          Edit Permissions
+                          Đổi vai trò
                         </button>
 
                         {/* Lock/Unlock Button */}
@@ -216,10 +216,10 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           disabled={isSelf}
                           title={
                             isSelf
-                              ? 'Cannot lock own account'
+                              ? 'Không thể khóa tài khoản của chính mình'
                               : isActive
-                                ? 'Lock operator account'
-                                : 'Unlock account'
+                                ? 'Khóa tài khoản'
+                                : 'Mở khóa tài khoản'
                           }
                           className={`px-2 py-1 rounded-lg font-label-sm transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1 ${
                             isActive
@@ -230,12 +230,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           {isActive ? (
                             <>
                               <Lock className="h-3.5 w-3.5" />
-                              <span>Revoke</span>
+                              <span>Khóa</span>
                             </>
                           ) : (
                             <>
                               <Unlock className="h-3.5 w-3.5" />
-                              <span>Unlock</span>
+                              <span>Mở khóa</span>
                             </>
                           )}
                         </button>
@@ -252,8 +252,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
         <div className="p-space-md bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-sm text-secondary font-label-sm border-t border-[#e5e7eb]">
           <div className="flex items-center gap-space-md">
             <span>
-              SHOWING {data.items.length} OF {data.totalElements} RECORDED
-              AGENTS
+              {data.items.length} / {data.totalElements} nhân viên
             </span>
             <span className="hidden md:inline">|</span>
             <span className="hidden md:inline font-mono">
@@ -269,7 +268,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
               className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1"
             >
               <ChevronLeft className="h-3 w-3" />
-              <span>Previous</span>
+              <span>Trước</span>
             </button>
             <span className="px-2.5 py-1 bg-surface-container-lowest text-on-surface font-semibold rounded-lg shadow-2xs">
               {data.page + 1} / {Math.max(1, data.totalPages)}
@@ -280,7 +279,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
               disabled={data.last}
               className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1"
             >
-              <span>Next</span>
+              <span>Sau</span>
               <ChevronRight className="h-3 w-3" />
             </button>
           </div>

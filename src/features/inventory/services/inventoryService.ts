@@ -25,7 +25,7 @@ export interface Movement {
 const base = '/v1/admin/inventory';
 function unwrap<T>(body: ApiResponse<T>) {
   if (!body.success || !body.data)
-    throw new Error('Invalid inventory response');
+    throw new Error('Không đọc được dữ liệu tồn kho. Vui lòng thử lại.');
   return body.data;
 }
 export async function listInventory(

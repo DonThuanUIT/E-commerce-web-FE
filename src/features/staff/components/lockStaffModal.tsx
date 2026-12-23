@@ -36,7 +36,9 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Failed to update account status',
+        err instanceof Error
+          ? err.message
+          : 'Không thể đổi trạng thái tài khoản. Vui lòng thử lại.',
       );
     }
   };
@@ -61,7 +63,9 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
             </div>
             <div>
               <h2 className="font-headline-sm text-on-surface uppercase">
-                {isActive ? 'Lock Operator Account' : 'Unlock Operator Account'}
+                {isActive
+                  ? 'Khóa tài khoản nhân viên'
+                  : 'Mở khóa tài khoản nhân viên'}
               </h2>
               <p className="font-body-sm text-secondary font-mono">
                 {staff.fullName} ({staff.email})
@@ -88,34 +92,33 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
           <p className="font-body-sm text-on-surface leading-relaxed">
             {isActive ? (
               <>
-                Are you sure you want to{' '}
+                Bạn có chắc muốn{' '}
                 <strong className="text-error font-semibold">
-                  revoke access
+                  khóa quyền truy cập
                 </strong>{' '}
-                for this operator? All active sessions and privileges will be
-                terminated immediately.
+                của nhân viên này? Mọi phiên đăng nhập và quyền của họ sẽ bị
+                ngắt ngay.
               </>
             ) : (
               <>
-                Are you sure you want to{' '}
+                Bạn có chắc muốn{' '}
                 <strong className="text-emerald-700 font-semibold">
-                  restore access
+                  mở lại quyền truy cập
                 </strong>{' '}
-                for this operator? The operator will be permitted to
-                authenticate and resume duties.
+                cho nhân viên này? Họ sẽ đăng nhập và làm việc lại được.
               </>
             )}
           </p>
 
           <div className="p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb] font-body-sm text-secondary space-y-1">
             <div>
-              • Role:{' '}
+              • Vai trò:{' '}
               <span className="text-on-surface font-medium">
                 {staff.roleName || staff.roleCode}
               </span>
             </div>
             <div>
-              • Current Status:{' '}
+              • Trạng thái hiện tại:{' '}
               <span
                 className={
                   isActive
@@ -123,7 +126,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
                     : 'text-error font-semibold'
                 }
               >
-                {isActive ? 'ACTIVE' : 'LOCKED'}
+                {isActive ? 'Đang hoạt động' : 'Đã khóa'}
               </span>
             </div>
           </div>
@@ -136,7 +139,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
             disabled={isLoading}
             className="px-4 py-2 font-label-md text-secondary hover:text-on-surface transition-colors cursor-pointer uppercase"
           >
-            Cancel
+            Hủy
           </button>
           <button
             type="button"
@@ -149,7 +152,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
             }`}
           >
             {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            <span>{isActive ? 'Confirm Lock' : 'Confirm Unlock'}</span>
+            <span>{isActive ? 'Khóa tài khoản' : 'Mở khóa'}</span>
           </button>
         </div>
       </div>

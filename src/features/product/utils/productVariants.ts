@@ -8,7 +8,7 @@ import { parseProductPrice } from './productPrice.ts';
 
 /** Shared feedback for rechecking client duplicates without clearing server errors. */
 export const duplicateProductSkuMessage =
-  'SKU must be unique within this product.';
+  'SKU không được trùng trong cùng sản phẩm.';
 
 /**
  * Allocates an independently editable variant with no invented SKU or attributes.
@@ -106,26 +106,25 @@ export function validateProductVariants(
   options: ProductAttributeOption[],
 ): ProductFormErrors {
   const errors: ProductFormErrors = {};
-  if (!rows.length) errors.variants = 'Add at least one variant.';
+  if (!rows.length) errors.variants = 'Cần ít nhất một biến thể.';
   const skuCounts = new Map<string, number>();
   for (const row of rows)
     skuCounts.set(row.sku, (skuCounts.get(row.sku) ?? 0) + 1);
   rows.forEach((row, index) => {
     const path = `variants[${index}]`;
-    if (!row.sku.trim()) errors[`${path}.sku`] = 'SKU is required.';
+    if (!row.sku.trim()) errors[`${path}.sku`] = 'Vui lòng nhập SKU.';
     else if (row.sku.length > 100)
-      errors[`${path}.sku`] = 'SKU must be at most 100 characters.';
+      errors[`${path}.sku`] = 'SKU tối đa 100 ký tự.';
     else if ((skuCounts.get(row.sku) ?? 0) > 1)
       errors[`${path}.sku`] = duplicateProductSkuMessage;
     if (parseProductPrice(row.price) === null)
       errors[`${path}.price`] =
-        'Enter whole VND from 0 to 9.007.199.254.740.991.';
+        'Nhập số nguyên VND từ 0 đến 9.007.199.254.740.991.';
     if (
       row.compareAtPrice !== '' &&
       parseProductPrice(row.compareAtPrice, true) === null
     )
-      errors[`${path}.compareAtPrice`] =
-        'Enter a safe signed whole-VND amount or leave empty.';
+      errors[`${path}.compareAtPrice`] = 'Nhập số nguyên VND hoặc bỏ trống.';
     const seen = new Set<string>();
     row.attributes.forEach((reference, attributeIndex) => {
       const attribute = options.find(
@@ -133,14 +132,14 @@ export function validateProductVariants(
       );
       if (seen.has(reference.attributeId))
         errors[`${path}.attributes[${attributeIndex}].attributeId`] =
-          'An attribute can appear only once per variant.';
+          'Mỗi thuộc tính chỉ được chọn một lần cho một biến thể.';
       else if (
         !attribute?.values.some(
           (value) => value.id === reference.attributeValueId,
         )
       )
         errors[`${path}.attributes[${attributeIndex}].attributeValueId`] =
-          'Select a value belonging to this attribute.';
+          'Vui lòng chọn giá trị thuộc thuộc tính này.';
       seen.add(reference.attributeId);
     });
   });
@@ -162,7 +161,7 @@ export function buildProductVariantInput(
       ? undefined
       : parseProductPrice(row.compareAtPrice, true);
   if (price === null || compareAtPrice === null)
-    throw new Error('Invalid variant price');
+    throw new Error('Giá biến thể không hợp lệ');
   return {
     sku: row.sku,
     price,

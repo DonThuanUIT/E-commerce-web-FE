@@ -27,7 +27,7 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
           id="product-result-heading"
           className="font-headline text-base font-semibold"
         >
-          Saved product
+          Sản phẩm đã lưu
         </h2>
         <ProductStatusBadge status={product.status} />
       </div>
@@ -38,13 +38,13 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
         <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="min-w-0 break-words">
           {product.status === 1
-            ? `Product published successfully: ${product.name}.`
-            : `Product saved successfully: ${product.name}.`}
+            ? `Đã đăng bán sản phẩm: ${product.name}.`
+            : `Đã lưu sản phẩm: ${product.name}.`}
         </span>
       </p>
       <dl className="grid min-w-0 gap-4 font-body text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div className="min-w-0">
-          <dt className="text-secondary">Product ID</dt>
+          <dt className="text-secondary">Mã sản phẩm</dt>
           <dd className="mt-1 break-all">{product.id}</dd>
         </div>
         <div className="min-w-0">
@@ -52,23 +52,23 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
           <dd className="mt-1 break-all">{product.slug}</dd>
         </div>
         <div>
-          <dt className="text-secondary">Base price</dt>
+          <dt className="text-secondary">Giá gốc</dt>
           <dd className="mt-1">
             {formatProductPrice(String(product.basePrice))} VND
           </dd>
         </div>
         <div>
-          <dt className="text-secondary">Saved variants</dt>
+          <dt className="text-secondary">Số biến thể</dt>
           <dd className="mt-1">{product.variants.length}</dd>
         </div>
         <div>
-          <dt className="text-secondary">Saved images</dt>
+          <dt className="text-secondary">Số ảnh</dt>
           <dd className="mt-1">{product.images.length}</dd>
         </div>
         <div>
-          <dt className="text-secondary">Size chart</dt>
+          <dt className="text-secondary">Bảng size</dt>
           <dd className="mt-1">
-            {product.sizeChartId ? 'Assigned' : 'Not assigned'}
+            {product.sizeChartId ? 'Đã gắn' : 'Chưa gắn'}
           </dd>
         </div>
       </dl>
@@ -77,7 +77,7 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
           to={`/products/${encodeURIComponent(product.slug)}`}
           className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 font-body text-sm text-on-primary hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary"
         >
-          View public product
+          Xem trên cửa hàng
         </Link>
       )}
     </section>

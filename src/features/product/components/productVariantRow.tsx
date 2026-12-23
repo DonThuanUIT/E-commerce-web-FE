@@ -21,10 +21,10 @@ const variantFields: {
   label: string;
   required?: boolean;
 }[] = [
-  { field: 'sku', label: 'SKU cipher', required: true },
-  { field: 'price', label: 'Unit price (VND)', required: true },
-  { field: 'compareAtPrice', label: 'Compare-at price (VND)' },
-  { field: 'imageUrl', label: 'Image URL' },
+  { field: 'sku', label: 'SKU', required: true },
+  { field: 'price', label: 'Giá bán (VND)', required: true },
+  { field: 'compareAtPrice', label: 'Giá so sánh (VND)' },
+  { field: 'imageUrl', label: 'URL ảnh' },
 ];
 
 /**
@@ -45,15 +45,15 @@ export function ProductVariantRow({
     <li className="min-w-0 space-y-4 border-b border-outline-variant/30 py-5 last:border-b-0">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-label text-xs uppercase tracking-wider text-secondary">
-          Variant {index + 1}
+          Biến thể {index + 1}
         </h3>
         <button
           type="button"
           onClick={() => form.removeVariant(row.id)}
-          aria-label={`Remove variant ${index + 1}`}
+          aria-label={`Xóa biến thể ${index + 1}`}
           className="min-h-9 rounded-lg px-3 font-body text-xs text-error hover:bg-error-container focus-visible:outline-2 focus-visible:outline-primary"
         >
-          Remove
+          Xóa
         </button>
       </div>
       {!!form.attributes.length && (
@@ -93,7 +93,7 @@ export function ProductVariantRow({
                   }
                   className={productInputClassName}
                 >
-                  <option value="">Not assigned</option>
+                  <option value="">Chưa chọn</option>
                   {attribute.values.map((value) => (
                     <option key={value.id} value={value.id}>
                       {value.label}

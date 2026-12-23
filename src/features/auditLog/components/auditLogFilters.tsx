@@ -14,23 +14,23 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
   onReset,
 }) => {
   const entityPills = [
-    { label: 'ALL ENTITIES', value: undefined },
-    { label: 'PRODUCT', value: 'PRODUCT' },
-    { label: 'STAFF', value: 'STAFF' },
-    { label: 'ORDER', value: 'ORDER' },
-    { label: 'INVENTORY', value: 'INVENTORY' },
-    { label: 'AUTH', value: 'AUTH' },
-    { label: 'SETTINGS', value: 'SYSTEM_SETTINGS' },
+    { label: 'Tất cả', value: undefined },
+    { label: 'Sản phẩm', value: 'PRODUCT' },
+    { label: 'Nhân viên', value: 'STAFF' },
+    { label: 'Đơn hàng', value: 'ORDER' },
+    { label: 'Tồn kho', value: 'INVENTORY' },
+    { label: 'Đăng nhập', value: 'AUTH' },
+    { label: 'Cài đặt', value: 'SYSTEM_SETTINGS' },
   ];
 
   const actions = [
-    { label: 'All Operations', value: '' },
-    { label: 'CREATE (Initial Provisioning)', value: 'CREATE' },
-    { label: 'UPDATE (State Mutation)', value: 'UPDATE' },
-    { label: 'DELETE (Record Removal)', value: 'DELETE' },
-    { label: 'LOCK (Revoke Access)', value: 'LOCK' },
-    { label: 'UNLOCK (Restore Access)', value: 'UNLOCK' },
-    { label: 'ROLE_CHANGE (Role Partitioning)', value: 'ROLE_CHANGE' },
+    { label: 'Mọi thao tác', value: '' },
+    { label: 'Tạo mới (CREATE)', value: 'CREATE' },
+    { label: 'Cập nhật (UPDATE)', value: 'UPDATE' },
+    { label: 'Xóa (DELETE)', value: 'DELETE' },
+    { label: 'Khóa (LOCK)', value: 'LOCK' },
+    { label: 'Mở khóa (UNLOCK)', value: 'UNLOCK' },
+    { label: 'Đổi vai trò (ROLE_CHANGE)', value: 'ROLE_CHANGE' },
   ];
 
   const hasActiveFilters = Boolean(
@@ -81,7 +81,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
                   actorId: e.target.value.trim() || undefined,
                 })
               }
-              placeholder="Filter by Operator / Actor UUID..."
+              placeholder="Lọc theo UUID người thực hiện..."
               className="bg-transparent text-xs font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none w-full"
             />
           </div>
@@ -124,7 +124,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-xs font-label-sm text-secondary hover:text-on-surface transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
-            <span>Clear Filters</span>
+            <span>Xóa bộ lọc</span>
           </button>
         )}
       </div>
@@ -132,7 +132,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
       {/* Entity Type Filter Pills matching Stitch Screen 10 */}
       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#edeef0]">
         <span className="font-label-sm uppercase text-secondary mr-1">
-          Entity Scope:
+          Đối tượng:
         </span>
         {entityPills.map((pill) => {
           const isSelected = filters.entityType === pill.value;

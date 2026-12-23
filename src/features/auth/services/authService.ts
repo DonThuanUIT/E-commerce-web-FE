@@ -58,7 +58,8 @@ export const authService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Account registration failed',
+      response.data?.error?.message ||
+        'Không thể tạo tài khoản. Vui lòng thử lại.',
     );
   },
 
@@ -85,7 +86,7 @@ export const authService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Invalid email or password',
+      response.data?.error?.message || 'Email hoặc mật khẩu không đúng.',
     );
   },
 };
