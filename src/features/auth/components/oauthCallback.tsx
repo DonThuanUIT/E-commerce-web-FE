@@ -20,14 +20,12 @@ function failureMessage(code: string | null, linking: boolean): string {
       );
     case 'OAUTH_ACCOUNT_LINK_REQUIRED':
       return msg(
-        'This email already has an account. Sign in the way you did before, then link Google or Facebook in your profile.',
+        'This email already has an account. Sign in the way you did before, then link Google in your profile.',
       );
     case 'OAUTH_EMAIL_REQUIRED':
       return msg('Allow access to your email address to continue.');
     case 'OAUTH_IDENTITY_CONFLICT':
-      return msg(
-        'This Google or Facebook account belongs to another customer.',
-      );
+      return msg('This Google account belongs to another customer.');
     case 'UNAUTHORIZED':
       return linking
         ? msg('Your session has ended. Sign in again, then link the account.')
