@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import {
   getCustomerStatusMeta,
@@ -45,7 +46,7 @@ export const EmailVerifiedBadge: React.FC<{ verified: boolean }> = ({
         : 'border-amber-200 bg-amber-50 text-amber-800'
     }`}
   >
-    {verified ? 'Đã xác thực' : 'Chưa xác thực'}
+    {verified ? msg('Verified') : msg('Unverified')}
   </span>
 );
 

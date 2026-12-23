@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../../shared/i18n/languagePicker';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
@@ -31,11 +33,11 @@ export const StaffLoginForm: React.FC = () => {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMessage('Please enter your work email.');
+      setErrorMessage(msg('Please enter your work email.'));
       return;
     }
     if (!password) {
-      setErrorMessage('Please enter your password.');
+      setErrorMessage(msg('Please enter your password.'));
       return;
     }
 
@@ -48,7 +50,8 @@ export const StaffLoginForm: React.FC = () => {
     } catch (err: unknown) {
       const errorObj = err as { message?: string };
       setErrorMessage(
-        errorObj.message || 'Invalid credentials or account access restricted.',
+        errorObj.message ||
+          msg('Invalid credentials or account access restricted.'),
       );
     }
   };
@@ -56,6 +59,9 @@ export const StaffLoginForm: React.FC = () => {
   return (
     <div className="min-h-screen bg-surface-container-low flex flex-col items-center justify-center p-4">
       {/* Brand logo top mark matching StaffSetPasswordPage & Atelier design standards */}
+      <div className="mb-4">
+        <LanguagePicker />
+      </div>
       <div className="mb-6 flex items-center gap-2.5">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-on-primary font-headline-sm text-sm tracking-widest shadow-sm">
           A
@@ -65,7 +71,7 @@ export const StaffLoginForm: React.FC = () => {
             ATELIER
           </span>
           <span className="font-label-sm text-secondary uppercase block">
-            CORE // SEC-OPS
+            {msg('CORE // SEC-OPS')}
           </span>
         </div>
       </div>
@@ -77,14 +83,15 @@ export const StaffLoginForm: React.FC = () => {
           <div className="mb-6">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-container border border-outline-variant text-[11px] font-label-sm text-secondary uppercase tracking-wider mb-3">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Strict PKI Enforced</span>
+              <span>{msg('Strict PKI Enforced')}</span>
             </div>
             <h1 className="font-headline-md text-on-surface uppercase">
-              Atelier Console
+              {msg('Atelier Console')}
             </h1>
             <p className="font-body-sm text-secondary mt-1">
-              Sign in with authorized enterprise credentials to access
-              administrative operations.
+              {msg(
+                'Sign in with authorized enterprise credentials to access administrative operations.',
+              )}
             </p>
           </div>
 
@@ -101,7 +108,7 @@ export const StaffLoginForm: React.FC = () => {
                 htmlFor="staff-email"
                 className="block font-label-sm text-on-surface mb-1.5 uppercase"
               >
-                Work Email <span className="text-error">*</span>
+                {msg('Work Email')} <span className="text-error">*</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
@@ -127,7 +134,7 @@ export const StaffLoginForm: React.FC = () => {
                 htmlFor="staff-password"
                 className="block font-label-sm text-on-surface mb-1.5 uppercase"
               >
-                Password <span className="text-error">*</span>
+                {msg('Password')} <span className="text-error">*</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
@@ -149,7 +156,9 @@ export const StaffLoginForm: React.FC = () => {
                   tabIndex={-1}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-on-surface-variant hover:text-on-surface transition cursor-pointer"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={
+                    showPassword ? msg('Hide password') : msg('Show password')
+                  }
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -168,10 +177,10 @@ export const StaffLoginForm: React.FC = () => {
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Authenticating...</span>
+                  <span>{msg('Authenticating...')}</span>
                 </>
               ) : (
-                <span>Sign In to Console</span>
+                <span>{msg('Sign In to Console')}</span>
               )}
             </button>
           </form>
@@ -182,15 +191,17 @@ export const StaffLoginForm: React.FC = () => {
               className="inline-flex items-center gap-1.5 hover:text-on-surface transition uppercase"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Storefront</span>
+              <span>{msg('Storefront')}</span>
             </Link>
-            <span>SEC_OPS // TIER_01</span>
+            <span>{msg('SEC_OPS // TIER_01')}</span>
           </div>
         </div>
 
         {/* Security Notice Footer */}
         <p className="mt-6 text-center text-[11px] text-secondary font-label-sm uppercase tracking-wider">
-          Authorized personnel only. All access attempts and actions are logged.
+          {msg(
+            'Authorized personnel only. All access attempts and actions are logged.',
+          )}
         </p>
       </div>
     </div>

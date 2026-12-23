@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import {
   ChevronLeft,
   ChevronRight,
@@ -46,7 +47,7 @@ export function AdminBannerTable({
   if (isLoading && banners.length === 0) {
     return (
       <div className="rounded-xl border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-500">
-        Đang tải danh sách banner...
+        {msg('Loading banners...')}
       </div>
     );
   }
@@ -55,14 +56,14 @@ export function AdminBannerTable({
     return (
       <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
         <p className="text-sm text-rose-700">
-          Không thể tải danh sách banner trang chủ.
+          {msg('Could not load homepage banners.')}
         </p>
         <button
           type="button"
           onClick={onRetry}
           className="mt-3 rounded-md border border-rose-300 bg-white px-3.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
         >
-          Thử lại
+          {msg('Retry')}
         </button>
       </div>
     );
@@ -72,11 +73,10 @@ export function AdminBannerTable({
     return (
       <div className="rounded-xl border border-neutral-200 bg-white p-10 text-center">
         <p className="text-sm font-medium text-neutral-800">
-          Chưa có banner nào phù hợp với bộ lọc hiện tại.
+          {msg('No banners match these filters.')}
         </p>
         <p className="mt-1 text-xs text-neutral-500">
-          Thử đổi bộ lọc trạng thái hoặc tạo banner mới để quảng bá chương trình
-          khuyến mãi.
+          {msg('Change the status filter or create a new promotional banner.')}
         </p>
       </div>
     );
@@ -88,16 +88,16 @@ export function AdminBannerTable({
         <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
           <thead className="bg-neutral-50 text-xs font-semibold uppercase tracking-wider text-neutral-500">
             <tr>
-              <th className="px-3 py-3">Banner</th>
-              <th className="px-3 py-3">Liên kết &amp; CTA</th>
-              <th className="px-3 py-3">Thời gian hiển thị</th>
+              <th className="px-3 py-3">{msg('Banner')}</th>
+              <th className="px-3 py-3">{msg('Link & button')}</th>
+              <th className="px-3 py-3">{msg('Display period')}</th>
               <th className="whitespace-nowrap px-3 py-3 text-center">
-                Thứ tự
+                {msg('Position')}
               </th>
-              <th className="whitespace-nowrap px-3 py-3">Trạng thái</th>
+              <th className="whitespace-nowrap px-3 py-3">{msg('Status')}</th>
               {canWrite && (
                 <th className="whitespace-nowrap px-3 py-3 text-right">
-                  Thao tác
+                  {msg('Actions')}
                 </th>
               )}
             </tr>
@@ -126,7 +126,7 @@ export function AdminBannerTable({
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-[10px] text-neutral-400">
-                            No preview
+                            {msg('No preview')}
                           </div>
                         )}
                       </div>
@@ -172,7 +172,7 @@ export function AdminBannerTable({
                       )}
                       {banner.ctaLabel && (
                         <p className="mt-1 truncate text-xs text-neutral-500">
-                          CTA: {banner.ctaLabel}
+                          {msg('CTA:')} {banner.ctaLabel}
                         </p>
                       )}
                     </div>
@@ -180,13 +180,13 @@ export function AdminBannerTable({
 
                   <td className="px-3 py-3 text-xs text-neutral-700">
                     <div className="whitespace-nowrap">
-                      <span className="text-neutral-400">Từ: </span>
+                      <span className="text-neutral-400">{msg('From:')} </span>
                       <span className="font-mono">
                         {formatBannerDateTime(banner.startsAt)}
                       </span>
                     </div>
                     <div className="mt-1 whitespace-nowrap">
-                      <span className="text-neutral-400">Đến: </span>
+                      <span className="text-neutral-400">{msg('To:')} </span>
                       <span className="font-mono">
                         {formatBannerDateTime(banner.endsAt)}
                       </span>
@@ -214,7 +214,7 @@ export function AdminBannerTable({
                           className="inline-flex whitespace-nowrap items-center gap-1 rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
                         >
                           <Pencil className="h-3.5 w-3.5" />
-                          <span>Sửa</span>
+                          <span>{msg('Edit')}</span>
                         </button>
                         <button
                           type="button"
@@ -229,10 +229,10 @@ export function AdminBannerTable({
                           <Power className="h-3.5 w-3.5" />
                           <span>
                             {isToggling
-                              ? 'Đang xử lý...'
+                              ? msg('Processing...')
                               : banner.active
-                                ? 'Tắt'
-                                : 'Bật lại'}
+                                ? msg('Disable')
+                                : msg('Enable')}
                           </span>
                         </button>
                       </div>
@@ -248,7 +248,8 @@ export function AdminBannerTable({
       {totalPages > 1 && (
         <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
           <span>
-            Trang {page + 1} / {totalPages} • Tổng {totalElements} banner
+            {msg('Page')} {page + 1} / {totalPages} {msg('• Total')}{' '}
+            {totalElements} {msg('banner')}
           </span>
           <div className="flex items-center gap-1.5">
             <button
@@ -258,7 +259,7 @@ export function AdminBannerTable({
               className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-2.5 py-1 text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span>Trước</span>
+              <span>{msg('Previous')}</span>
             </button>
             <button
               type="button"
@@ -266,7 +267,7 @@ export function AdminBannerTable({
               onClick={() => onPageChange(page + 1)}
               className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-2.5 py-1 text-neutral-700 hover:bg-neutral-100 disabled:opacity-40"
             >
-              <span>Sau</span>
+              <span>{msg('Next')}</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>

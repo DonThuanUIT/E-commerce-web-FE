@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { PlaceOrderPayload } from '../types/orderType';
 
 export type CheckoutFieldErrors = Partial<
@@ -18,42 +19,40 @@ export function validatePlaceOrderPayload(
 
   const recipientName = payload.recipientName.trim();
   if (!recipientName) {
-    errors.recipientName = 'Vui lòng nhập họ tên người nhận';
+    errors.recipientName = msg('Enter recipient name');
   } else if (recipientName.length > 255) {
-    errors.recipientName = 'Họ tên người nhận không được vượt quá 255 ký tự';
+    errors.recipientName = msg('Use up to 255 characters for recipient name');
   }
 
   const phone = payload.phone.trim();
   if (!phone) {
-    errors.phone = 'Vui lòng nhập số điện thoại nhận hàng';
+    errors.phone = msg('Enter recipient phone');
   } else if (!PHONE_PATTERN.test(phone)) {
-    errors.phone =
-      'Số điện thoại không hợp lệ (8-20 chữ số, có thể bắt đầu bằng +)';
+    errors.phone = msg('Use 8–20 digits, optionally starting with +');
   }
 
   const address = payload.address.trim();
   if (!address) {
-    errors.address = 'Vui lòng nhập địa chỉ giao hàng đầy đủ';
+    errors.address = msg('Enter shipping address');
   } else if (address.length > 500) {
-    errors.address = 'Địa chỉ giao hàng không được vượt quá 500 ký tự';
+    errors.address = msg('Use up to 500 characters for shipping address');
   }
 
   const guestEmail = payload.guestEmail?.trim() || '';
   if (!isAuthenticated) {
     if (!guestEmail) {
-      errors.guestEmail =
-        'Vui lòng nhập email liên hệ để nhận thông tin đơn hàng';
+      errors.guestEmail = msg('Enter your contact email');
     } else if (!EMAIL_PATTERN.test(guestEmail)) {
-      errors.guestEmail = 'Địa chỉ email không đúng định dạng';
+      errors.guestEmail = msg('Invalid email format');
     } else if (guestEmail.length > 255) {
-      errors.guestEmail = 'Email không được vượt quá 255 ký tự';
+      errors.guestEmail = msg('Email cannot exceed 255 characters');
     }
   } else if (guestEmail && !EMAIL_PATTERN.test(guestEmail)) {
-    errors.guestEmail = 'Địa chỉ email không đúng định dạng';
+    errors.guestEmail = msg('Invalid email format');
   }
 
   if (payload.note && payload.note.trim().length > 1000) {
-    errors.note = 'Ghi chú không được vượt quá 1000 ký tự';
+    errors.note = msg('Notes cannot exceed 1000 characters');
   }
 
   return errors;
@@ -62,10 +61,10 @@ export function validatePlaceOrderPayload(
 export function validateCancelReason(reason: string): string | null {
   const trimmed = reason.trim();
   if (!trimmed) {
-    return 'Vui lòng nhập lý do huỷ đơn hàng';
+    return msg('Enter a cancellation reason');
   }
   if (trimmed.length > 500) {
-    return 'Lý do huỷ đơn không được vượt quá 500 ký tự';
+    return msg('Reason cannot exceed 500 characters');
   }
   return null;
 }

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useRef } from 'react';
 import boldIcon from '../assets/description-bold.svg';
 import italicIcon from '../assets/description-italic.svg';
@@ -16,12 +17,12 @@ const descriptionActions: {
   label: string;
   icon: string;
 }[] = [
-  { format: 'bold', label: 'Bold', icon: boldIcon },
-  { format: 'italic', label: 'Italic', icon: italicIcon },
-  { format: 'list', label: 'Bulleted list', icon: listIcon },
-  { format: 'quote', label: 'Quote', icon: quoteIcon },
-  { format: 'code', label: 'Inline code', icon: codeIcon },
-  { format: 'link', label: 'Link', icon: linkIcon },
+  { format: 'bold', label: msg('Bold'), icon: boldIcon },
+  { format: 'italic', label: msg('Italic'), icon: italicIcon },
+  { format: 'list', label: msg('Bulleted list'), icon: listIcon },
+  { format: 'quote', label: msg('Quote'), icon: quoteIcon },
+  { format: 'code', label: msg('Inline code'), icon: codeIcon },
+  { format: 'link', label: msg('Link'), icon: linkIcon },
 ];
 
 /** Controlled description text and validation owned by the creation form. */
@@ -66,13 +67,13 @@ export function ProductDescriptionField({
   return (
     <ProductFormField
       id="product-description"
-      label="Editorial description & technical notes"
+      label={msg('Editorial description & technical notes')}
       error={error}
     >
       <div className="space-y-1 rounded-lg bg-surface-container-low p-1">
         <div
           role="group"
-          aria-label="Description formatting"
+          aria-label={msg('Description formatting')}
           className="flex flex-wrap items-center gap-1 rounded-lg bg-white p-1 shadow-2xs"
         >
           {descriptionActions.map((action) => (
@@ -89,7 +90,7 @@ export function ProductDescriptionField({
             </button>
           ))}
           <span className="ml-auto px-1 font-body text-[10px] text-secondary">
-            Markdown text
+            {msg('Markdown text')}
           </span>
         </div>
         <textarea

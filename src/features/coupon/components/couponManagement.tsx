@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Plus, Search, Tag } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -5,16 +6,22 @@ import { useCoupons } from '../hooks/useCoupons';
 import type { Coupon } from '../types/couponType';
 import { CouponForm, uuidPattern } from './couponForm';
 
-const money = new Intl.NumberFormat('vi-VN', {
+const money = new Intl.NumberFormat(uiLocale, {
   style: 'currency',
   currency: 'VND',
 });
-const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' });
+const date = new Intl.DateTimeFormat(uiLocale, { dateStyle: 'medium' });
 const uuid = new RegExp(`^${uuidPattern}$`);
 const scopeLabels = {
-  ALL: 'All products',
-  CATEGORY: 'Selected categories',
-  PRODUCT: 'Selected products',
+  ALL: msg('All products'),
+  CATEGORY: msg('Selected categories'),
+  PRODUCT: msg('Selected products'),
+};
+const statusLabels = {
+  Active: msg('Active'),
+  Scheduled: msg('Scheduled'),
+  Expired: msg('Expired'),
+  Disabled: msg('Disabled'),
 };
 const statusStyles = {
   Active: 'bg-emerald-50 text-emerald-800',
@@ -65,10 +72,10 @@ export function CouponManagement({ staffId }: { staffId: string }) {
         <div className="min-w-0">
           <h1 className="flex items-start gap-3 font-headline-md">
             <Tag aria-hidden="true" className="mt-1.5 size-5 shrink-0" />
-            Coupons &amp; Promotions
+            {msg('Coupons & Promotions')}
           </h1>
           <p className="mt-2 text-sm text-secondary">
-            Manage discount codes, validity periods and product scope.
+            {msg('Manage discount codes, validity periods and product scope.')}
           </p>
         </div>
         <button
@@ -80,7 +87,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
           }}
           className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-sm text-on-primary disabled:opacity-50"
         >
-          <Plus size={16} /> Create coupon
+          <Plus size={16} /> {msg('Create coupon')}
         </button>
       </header>
       {editor && (
@@ -111,12 +118,12 @@ export function CouponManagement({ staffId }: { staffId: string }) {
         className="flex flex-col items-start gap-3 rounded-xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-end sm:px-5"
       >
         <label className="grid w-full gap-2 text-sm font-medium sm:max-w-sm">
-          Coupon ID
+          {msg('Coupon ID')}
           <input
             name="id"
             required
             className="h-10 w-full min-w-0 rounded-lg border border-neutral-300 bg-white px-3 font-normal"
-            placeholder="Enter a coupon ID"
+            placeholder={msg('Enter a coupon ID')}
             pattern={uuidPattern}
           />
         </label>
@@ -125,7 +132,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
           disabled={busy}
           className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 text-sm disabled:opacity-50"
         >
-          <Search aria-hidden="true" size={16} /> Find coupon
+          <Search aria-hidden="true" size={16} /> {msg('Find coupon')}
         </button>
       </form>
       {lookup.isError && (
@@ -135,7 +142,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
       )}
       {queries.some((query) => query.isError) && (
         <p role="alert" className="text-sm text-error">
-          Some coupons could not be loaded.{' '}
+          {msg('Some coupons could not be loaded.')}{' '}
           <button
             type="button"
             className="underline"
@@ -145,17 +152,17 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 .forEach((query) => void query.refetch())
             }
           >
-            Retry
+            {msg('Retry')}
           </button>
         </p>
       )}
       {disabling && (
         <div
           className="flex flex-wrap items-center gap-3 rounded-xl border border-neutral-300 bg-white p-4"
-          aria-label="Confirm coupon deactivation"
+          aria-label={msg('Confirm coupon deactivation')}
         >
           <p className="flex-1 text-sm">
-            Disable <strong>{disabling.code}</strong>?
+            {msg('Disable')} <strong>{disabling.code}</strong>?
           </p>
           <button
             type="button"
@@ -163,7 +170,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             className="px-3 py-2 text-sm underline"
             onClick={() => setDisabling(null)}
           >
-            Keep active
+            {msg('Keep active')}
           </button>
           <button
             type="button"
@@ -175,7 +182,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
               })
             }
           >
-            {disable.isPending ? 'Disabling…' : 'Confirm disable'}
+            {disable.isPending ? msg('Disabling…') : msg('Confirm disable')}
           </button>
           {disable.isError && (
             <p role="alert" className="w-full text-sm text-error">
@@ -187,7 +194,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
       <div className="rounded-xl border border-neutral-200 bg-white">
         <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <h2 id="coupon-table-title" className="text-sm font-semibold">
-            {linkedIds.length ? 'Opened coupons' : 'All coupons'}
+            {linkedIds.length ? msg('Opened coupons') : msg('All coupons')}
           </h2>
           {linkedIds.length > 0 && (
             <button
@@ -198,7 +205,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 setParams({});
               }}
             >
-              Back to all coupons
+              {msg('Back to all coupons')}
             </button>
           )}
         </div>
@@ -215,13 +222,13 @@ export function CouponManagement({ staffId }: { staffId: string }) {
             <thead className="border-b border-neutral-200 bg-surface-container-low text-secondary">
               <tr>
                 {[
-                  'Code',
-                  'Discount',
-                  'Scope',
-                  'Validity',
-                  'Uses',
-                  'Status',
-                  'Actions',
+                  msg('Coupon'),
+                  msg('Discount'),
+                  msg('Scope'),
+                  msg('Validity'),
+                  msg('Uses'),
+                  msg('Status'),
+                  msg('Actions'),
                 ].map((label) => (
                   <th scope="col" className="px-4 py-3" key={label}>
                     {label}
@@ -266,7 +273,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                       <span
                         className={`inline-block rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[status]}`}
                       >
-                        {status}
+                        {statusLabels[status]}
                       </span>
                     </td>
                     <td className="space-x-3 whitespace-nowrap px-4 py-3">
@@ -279,7 +286,8 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                           setEditor(coupon);
                         }}
                       >
-                        Edit<span className="sr-only"> {coupon.code}</span>
+                        {msg('Edit')}
+                        <span className="sr-only"> {coupon.code}</span>
                       </button>
                       {coupon.active && (
                         <button
@@ -291,7 +299,8 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                             setDisabling(coupon);
                           }}
                         >
-                          Disable<span className="sr-only"> {coupon.code}</span>
+                          {msg('Disable')}
+                          <span className="sr-only"> {coupon.code}</span>
                         </button>
                       )}
                     </td>
@@ -305,8 +314,8 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                     className="px-4 py-8 text-center text-secondary"
                   >
                     {queries.some((query) => query.isPending)
-                      ? 'Loading coupons…'
-                      : 'No coupons yet. Create a coupon to get started.'}
+                      ? msg('Loading coupons…')
+                      : msg('No coupons yet. Create a coupon to get started.')}
                   </td>
                 </tr>
               )}
@@ -315,11 +324,12 @@ export function CouponManagement({ staffId }: { staffId: string }) {
         </div>
         {pagination && pagination.totalPages > 1 && (
           <nav
-            aria-label="Coupon pages"
+            aria-label={msg('Coupon pages')}
             className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 px-4 py-3 text-sm sm:px-5"
           >
             <span>
-              Page {pagination.page + 1} of {pagination.totalPages}
+              {msg('Page')} {pagination.page + 1} {msg('of')}{' '}
+              {pagination.totalPages}
             </span>
             <div className="flex gap-2">
               <button
@@ -328,7 +338,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 disabled={pagination.first || busy}
                 onClick={() => setPage(page - 1)}
               >
-                Previous
+                {msg('Previous')}
               </button>
               <button
                 type="button"
@@ -336,7 +346,7 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                 disabled={pagination.last || busy}
                 onClick={() => setPage(page + 1)}
               >
-                Next
+                {msg('Next')}
               </button>
             </div>
           </nav>

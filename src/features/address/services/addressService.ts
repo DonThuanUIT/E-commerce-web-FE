@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type {
@@ -21,7 +22,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to load delivery addresses',
+      response.data?.error?.message || msg('Unable to load delivery addresses'),
     );
   },
 
@@ -36,7 +37,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to create delivery address',
+      response.data?.error?.message || msg('Unable to create delivery address'),
     );
   },
 
@@ -54,7 +55,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to update delivery address',
+      response.data?.error?.message || msg('Unable to update delivery address'),
     );
   },
 
@@ -68,7 +69,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to delete delivery address',
+      response.data?.error?.message || msg('Unable to delete delivery address'),
     );
   },
 
@@ -82,7 +83,7 @@ export const addressService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to set default address',
+      response.data?.error?.message || msg('Unable to set default address'),
     );
   },
 };

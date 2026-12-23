@@ -1,3 +1,4 @@
+import './englishLocale.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';

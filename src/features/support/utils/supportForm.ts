@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { CreateSupportTicketPayload } from '../types/supportType';
 
 export const SUBJECT_MAX_LENGTH = 200;
@@ -23,12 +24,13 @@ export function validateSupportForm(
   isGuest: boolean,
 ): SupportFormErrors {
   const errors: SupportFormErrors = {};
-  if (isGuest && !values.name.trim()) errors.name = 'Vui lòng nhập họ tên.';
+  if (isGuest && !values.name.trim())
+    errors.name = msg('Enter your full name.');
   if (isGuest && !EMAIL_REGEX.test(values.email.trim())) {
-    errors.email = 'Vui lòng nhập email hợp lệ để nhận phản hồi.';
+    errors.email = msg('Enter a valid reply email.');
   }
-  if (!values.subject.trim()) errors.subject = 'Vui lòng nhập chủ đề.';
-  if (!values.message.trim()) errors.message = 'Vui lòng nhập nội dung.';
+  if (!values.subject.trim()) errors.subject = msg('Enter a subject.');
+  if (!values.message.trim()) errors.message = msg('Enter a message.');
   return errors;
 }
 
@@ -47,9 +49,9 @@ export function toSupportPayload(
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
-  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-  FORBIDDEN: 'Bạn không có quyền xử lý yêu cầu hỗ trợ.',
-  VALIDATION_ERROR: 'Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.',
+  UNAUTHORIZED: msg('Session expired. Sign in again.'),
+  FORBIDDEN: msg('Access denied.'),
+  VALIDATION_ERROR: msg('Check the information entered.'),
 };
 
 /** Vietnamese message for a failed support request. */
@@ -61,5 +63,5 @@ export function getSupportError(error: unknown): string {
   if (ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
   return error instanceof Error
     ? error.message
-    : 'Không thể xử lý yêu cầu hỗ trợ.';
+    : msg('Could not process request.');
 }

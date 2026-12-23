@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, PlusCircle } from 'lucide-react';
 import { useAddAdminTrackingEvent } from '../hooks/useAdminShipments';
@@ -87,10 +88,10 @@ export function AdminTrackingEventForm({
         <PlusCircle className="mt-0.5 h-4 w-4 shrink-0 text-on-surface" />
         <div>
           <h3 className="text-sm font-semibold text-on-surface">
-            Cập nhật hành trình giao hàng thủ công
+            {msg('Update tracking manually')}
           </h3>
           <p className="mt-0.5 text-xs text-secondary">
-            Ghi nhận mốc mới hoặc sự cố giao hàng cho vận đơn{' '}
+            {msg('Record an event or issue for shipment')}{' '}
             <span className="font-mono font-medium text-on-surface">
               #{shipment.trackingCode}
             </span>
@@ -106,7 +107,7 @@ export function AdminTrackingEventForm({
         >
           {getShipmentErrorMessage(
             addTrackingEvent.error,
-            'Không thể cập nhật hành trình vận đơn.',
+            msg('Could not update tracking.'),
           )}
         </div>
       )}
@@ -117,7 +118,7 @@ export function AdminTrackingEventForm({
             htmlFor="tracking-event-status"
             className="block font-label-sm uppercase text-secondary"
           >
-            Trạng thái cập nhật *
+            {msg('New status *')}
           </label>
           <select
             id="tracking-event-status"
@@ -150,7 +151,7 @@ export function AdminTrackingEventForm({
             htmlFor="tracking-event-occurred-at"
             className="block font-label-sm uppercase text-secondary"
           >
-            Thời điểm xảy ra (tùy chọn)
+            {msg('Event time (optional)')}
           </label>
           <input
             id="tracking-event-occurred-at"
@@ -164,7 +165,7 @@ export function AdminTrackingEventForm({
             className="mt-1.5 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
           />
           <p className="mt-1 text-[11px] text-secondary">
-            Để trống nếu lấy thời gian hiện tại của hệ thống.
+            {msg('Leave blank to use current time.')}
           </p>
           {errors.occurredAtLocal && (
             <p className="mt-1 text-xs text-error">{errors.occurredAtLocal}</p>
@@ -176,7 +177,7 @@ export function AdminTrackingEventForm({
             htmlFor="tracking-event-location"
             className="block font-label-sm uppercase text-secondary"
           >
-            Vị trí / Bưu cục *
+            {msg('Location / Post office *')}
           </label>
           <input
             id="tracking-event-location"
@@ -187,7 +188,7 @@ export function AdminTrackingEventForm({
               setLocation(e.target.value);
               setErrors((prev) => ({ ...prev, location: undefined }));
             }}
-            placeholder="VD: Bưu cục GHN Quận 1, TP. Hồ Chí Minh"
+            placeholder={msg('e.g. GHN District 1, Ho Chi Minh City')}
             className="mt-1.5 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
           />
           {errors.location && (
@@ -200,7 +201,7 @@ export function AdminTrackingEventForm({
             htmlFor="tracking-event-description"
             className="block font-label-sm uppercase text-secondary"
           >
-            Ghi chú chi tiết (tùy chọn)
+            {msg('Notes (optional)')}
           </label>
           <textarea
             id="tracking-event-description"
@@ -211,7 +212,9 @@ export function AdminTrackingEventForm({
               setDescription(e.target.value);
               setErrors((prev) => ({ ...prev, description: undefined }));
             }}
-            placeholder="VD: Đã liên hệ khách hẹn giao lại vào sáng mai"
+            placeholder={msg(
+              'e.g. Customer requested redelivery tomorrow morning',
+            )}
             className="mt-1.5 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
           />
           {errors.description && (
@@ -224,9 +227,10 @@ export function AdminTrackingEventForm({
         <div className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
           <p>
-            Khi ghi nhận <strong>DELIVERED</strong>, hệ thống sẽ tự động đồng bộ
-            trạng thái đơn hàng sang <strong>DELIVERED</strong> và khóa việc
-            chuyển trạng thái mới cho vận đơn này.
+            {msg('Recording')} <strong>{msg('DELIVERED')}</strong>
+            {msg(' automatically sets order status to')}{' '}
+            <strong>{msg('DELIVERED')}</strong>{' '}
+            {msg('and locks further shipment updates.')}
           </p>
         </div>
       )}
@@ -239,7 +243,7 @@ export function AdminTrackingEventForm({
           className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-primary px-4 py-2 font-label-sm uppercase text-on-primary transition hover:bg-neutral-800 disabled:opacity-50"
         >
           <PlusCircle className="h-3.5 w-3.5" />
-          {addTrackingEvent.isPending ? 'Đang cập nhật…' : 'Lưu mốc hành trình'}
+          {addTrackingEvent.isPending ? msg('Updating…') : msg('Save event')}
         </button>
       </div>
     </form>

@@ -1,5 +1,6 @@
+import { uiLocale } from '../../../shared/i18n/language.ts';
 export function formatAdminVND(amount: number): string {
-  return new Intl.NumberFormat('vi-VN', {
+  return new Intl.NumberFormat(uiLocale, {
     style: 'currency',
     currency: 'VND',
   }).format(amount);
@@ -9,7 +10,7 @@ export function formatAdminDateTime(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat(uiLocale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -22,7 +23,7 @@ export function formatAdminDateShort(iso: string | null | undefined): string {
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat(uiLocale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -33,7 +34,7 @@ export function formatAdminTimeShort(iso: string | null | undefined): string {
   if (!iso) return '';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('vi-VN', {
+  return new Intl.DateTimeFormat(uiLocale, {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date);

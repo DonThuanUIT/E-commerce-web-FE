@@ -1,3 +1,4 @@
+import { msg } from '../../shared/i18n/language.ts';
 import { Link, useLocation } from 'react-router-dom';
 import { StorefrontLayout } from '../../shared/layouts/StorefrontLayout';
 
@@ -14,25 +15,25 @@ export default function NotFoundPage() {
   const content = (
     <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-start justify-center px-6 py-16">
       <h1 className="text-3xl font-semibold tracking-tight text-black sm:text-4xl">
-        Không tìm thấy trang này
+        {msg('Page not found')}
       </h1>
       <p className="mt-4 text-base leading-7 text-neutral-600">
-        Địa chỉ{' '}
+        {msg('Address')}{' '}
         <span className="font-medium break-all text-black">{pathname}</span>{' '}
-        không tồn tại hoặc trang đã được chuyển đi. Hãy kiểm tra lại đường dẫn.
+        {msg('does not exist or has moved. Check the link and try again.')}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         {isAdmin ? (
           <Link to="/admin" className={PRIMARY}>
-            Về trang quản trị
+            {msg('Back to admin')}
           </Link>
         ) : (
           <>
             <Link to="/products" className={PRIMARY}>
-              Xem sản phẩm
+              {msg('View products')}
             </Link>
             <Link to="/track-order" className={SECONDARY}>
-              Tra cứu đơn
+              {msg('Track order')}
             </Link>
           </>
         )}

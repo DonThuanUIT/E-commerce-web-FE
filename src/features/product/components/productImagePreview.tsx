@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { ImageOff } from 'lucide-react';
 import { getProductImagePreviewUrl } from '../utils/productForm';
@@ -36,7 +37,9 @@ export function ProductImagePreview({
       ) : (
         <div className="flex flex-col items-center gap-2 p-2 text-center text-secondary">
           <ImageOff aria-hidden="true" className="h-5 w-5" />
-          <span className="font-body text-[10px]">Preview unavailable</span>
+          <span className="font-body text-[10px]">
+            {msg('Preview unavailable')}
+          </span>
         </div>
       )}
     </div>

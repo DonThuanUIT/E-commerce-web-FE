@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useQuery } from '@tanstack/react-query';
 import { axiosInstance } from '../../../config/axios';
 import { createPublicSizeChartService } from '../services/publicSizeChartService';
@@ -15,7 +16,7 @@ export function usePublicSizeChart(id: string | null) {
   return useQuery({
     queryKey: ['size-chart', id],
     queryFn: ({ signal }) => {
-      if (!id) throw new Error('Missing size chart ID');
+      if (!id) throw new Error(msg('Missing size chart ID'));
       return publicSizeChartService.getSizeChart(id, signal);
     },
     enabled: Boolean(id),

@@ -1,3 +1,5 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -25,11 +27,11 @@ import { CatalogFilterSidebar } from './CatalogFilterSidebar';
 import { ProductCard } from './ProductCard';
 
 const SORT_OPTIONS = [
-  { value: 'createdAt,desc', label: 'Mới nhất' },
-  { value: 'price,asc', label: 'Giá: Thấp đến Cao' },
-  { value: 'price,desc', label: 'Giá: Cao đến Thấp' },
-  { value: 'soldCount,desc', label: 'Bán chạy nhất' },
-  { value: 'avgRating,desc', label: 'Đánh giá cao nhất' },
+  { value: 'createdAt,desc', label: msg('Newest') },
+  { value: 'price,asc', label: msg('Price: low to high') },
+  { value: 'price,desc', label: msg('Price: high to low') },
+  { value: 'soldCount,desc', label: msg('Best sellers') },
+  { value: 'avgRating,desc', label: msg('Top rated') },
 ];
 
 const DEFAULT_PAGE_SIZE = 12;
@@ -103,7 +105,10 @@ export const ProductCatalog: React.FC = () => {
     const map = new Map<string, string>();
     for (const attr of filterOptions?.attributes ?? []) {
       for (const val of attr.values) {
-        map.set(val.id, `${attr.name}: ${val.value}`);
+        map.set(
+          val.id,
+          `${attributeLabel(attr.name)}: ${attributeLabel(val.value)}`,
+        );
       }
     }
     return map;
@@ -210,8 +215,8 @@ export const ProductCatalog: React.FC = () => {
   const pageTitle = categoryDetail
     ? categoryDetail.name
     : searchKeyword
-      ? `Kết quả tìm kiếm: "${searchKeyword}"`
-      : 'Bộ sưu tập Atelier';
+      ? msg('Search results: "{0}"', searchKeyword)
+      : msg('Atelier collection');
 
   const totalCount = searchKeyword
     ? displayedProducts.length
@@ -224,11 +229,11 @@ export const ProductCatalog: React.FC = () => {
         <div>
           <nav className="mb-2 flex items-center gap-2 text-xs text-[#71717a]">
             <Link to="/" className="hover:text-black">
-              Trang chủ
+              {msg('Home')}
             </Link>
             <span>/</span>
             <Link to="/products" className="hover:text-black">
-              Sản phẩm
+              {msg('Product')}
             </Link>
             {categoryDetail && (
               <>
@@ -246,7 +251,9 @@ export const ProductCatalog: React.FC = () => {
           <h1 className="mt-1 text-2xl font-medium tracking-tight text-black sm:text-3xl">
             {pageTitle}
           </h1>
-          <p className="mt-1.5 text-xs text-[#71717a]">{totalCount} sản phẩm</p>
+          <p className="mt-1.5 text-xs text-[#71717a]">
+            {totalCount} {msg('products')}
+          </p>
         </div>
 
         {/* Sort & Grid Density Controls */}
@@ -257,12 +264,12 @@ export const ProductCatalog: React.FC = () => {
             onClick={() => sheet.current?.showModal()}
             className="flex h-11 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm lg:hidden"
           >
-            <SlidersHorizontal size={16} /> Bộ lọc
+            <SlidersHorizontal size={16} /> {msg('Filters')}
             {filterCount > 0 && ' (' + filterCount + ')'}
           </button>
           <dialog
             ref={sheet}
-            aria-label="Bộ lọc sản phẩm"
+            aria-label={msg('Product filters')}
             className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[88dvh] w-full max-w-xl overscroll-contain [&_aside]:border-0 [&_aside]:pt-0 rounded-t-2xl backdrop:bg-black/50 open:starting:translate-y-full motion-safe:transition-transform"
             onClick={(e) => {
               if (
@@ -273,9 +280,9 @@ export const ProductCatalog: React.FC = () => {
             }}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-5 py-1">
-              <strong>Chọn tiêu chí</strong>
+              <strong>{msg('Choose filters')}</strong>
               <button
-                aria-label="Đóng bộ lọc"
+                aria-label={msg('Close filters')}
                 type="button"
                 className="grid size-11 place-items-center"
                 onClick={() => sheet.current?.close()}
@@ -290,7 +297,7 @@ export const ProductCatalog: React.FC = () => {
                 className="h-11 w-full rounded-md bg-black text-sm text-white"
                 onClick={() => sheet.current?.close()}
               >
-                Xem kết quả
+                {msg('Show results')}
               </button>
             </div>
           </dialog>
@@ -299,7 +306,7 @@ export const ProductCatalog: React.FC = () => {
               htmlFor="catalog-sort"
               className="max-lg:sr-only text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
             >
-              Sắp xếp:
+              {msg('Sort by:')}
             </label>
             <select
               id="catalog-sort"
@@ -319,7 +326,7 @@ export const ProductCatalog: React.FC = () => {
             <button
               type="button"
               onClick={() => setGridCols(2)}
-              title="Lưới 2 cột"
+              title={msg('Two columns')}
               className={`cursor-pointer rounded p-1.5 transition ${
                 gridCols === 2
                   ? 'bg-black text-white'
@@ -331,7 +338,7 @@ export const ProductCatalog: React.FC = () => {
             <button
               type="button"
               onClick={() => setGridCols(3)}
-              title="Lưới 3 cột"
+              title={msg('Three columns')}
               className={`cursor-pointer rounded p-1.5 transition ${
                 gridCols === 3
                   ? 'bg-black text-white'
@@ -348,7 +355,7 @@ export const ProductCatalog: React.FC = () => {
       {filterCount > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-            Đang lọc:
+            {msg('Filters:')}
           </span>
           {searchKeyword && (
             <button
@@ -356,7 +363,9 @@ export const ProductCatalog: React.FC = () => {
               onClick={handleClearSearchKeyword}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
             >
-              <span>Từ khóa: {searchKeyword}</span>
+              <span>
+                {msg('Keyword:')} {searchKeyword}
+              </span>
               <X className="h-3 w-3" />
             </button>
           )}
@@ -368,9 +377,9 @@ export const ProductCatalog: React.FC = () => {
             >
               <span>
                 {minPrice === null
-                  ? `Đến ${formatVND(maxPrice ?? 0)}`
+                  ? msg('Up to {0}', formatVND(maxPrice ?? 0))
                   : maxPrice === null
-                    ? `Từ ${formatVND(minPrice)}`
+                    ? msg('From {0}', formatVND(minPrice))
                     : `${formatVND(minPrice)} – ${formatVND(maxPrice)}`}
               </span>
               <X className="h-3 w-3" />
@@ -383,7 +392,7 @@ export const ProductCatalog: React.FC = () => {
               onClick={() => handleToggleAttribute(attrId)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
             >
-              <span>{attributeLabelMap.get(attrId) || 'Thuộc tính'}</span>
+              <span>{attributeLabelMap.get(attrId) || msg('Attribute')}</span>
               <X className="h-3 w-3" />
             </button>
           ))}
@@ -393,7 +402,7 @@ export const ProductCatalog: React.FC = () => {
               onClick={() => handleToggleInStock(false)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
             >
-              <span>Còn hàng</span>
+              <span>{msg('In stock')}</span>
               <X className="h-3 w-3" />
             </button>
           )}
@@ -402,7 +411,7 @@ export const ProductCatalog: React.FC = () => {
             onClick={handleResetFilters}
             className="ml-2 cursor-pointer text-xs font-semibold text-black underline underline-offset-4"
           >
-            Xóa tất cả bộ lọc
+            {msg('Clear all filters')}
           </button>
         </div>
       )}
@@ -434,7 +443,7 @@ export const ProductCatalog: React.FC = () => {
               <p className="text-sm font-medium text-rose-800">
                 {error instanceof Error
                   ? error.message
-                  : 'Không thể tải danh sách sản phẩm.'}
+                  : msg('Could not load products')}
               </p>
               <button
                 type="button"
@@ -442,24 +451,24 @@ export const ProductCatalog: React.FC = () => {
                 className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Thử lại</span>
+                <span>{msg('Retry')}</span>
               </button>
             </div>
           ) : displayedProducts.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-white px-6 py-16 text-center">
               <SearchX className="h-10 w-10 text-[#71717a]" />
               <h2 className="mt-4 text-base font-semibold text-black">
-                Không tìm thấy sản phẩm phù hợp
+                {msg('No matching products')}
               </h2>
               <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#71717a]">
-                Thử bỏ bớt bộ lọc hoặc tìm bằng từ khóa khác.
+                {msg('Remove filters or try another keyword.')}
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
                 className="mt-5 cursor-pointer rounded-md bg-black px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
               >
-                Xem tất cả sản phẩm
+                {msg('All products')}
               </button>
             </div>
           ) : (
@@ -478,8 +487,9 @@ export const ProductCatalog: React.FC = () => {
               {!searchKeyword && productPage && productPage.totalPages > 1 && (
                 <div className="mt-10 flex items-center justify-between border-t border-[#eaeaea] pt-6 text-xs">
                   <span className="text-[#71717a]">
-                    Trang {productPage.page + 1} / {productPage.totalPages} (
-                    {productPage.totalElements} sản phẩm)
+                    {msg('Page')} {productPage.page + 1} /{' '}
+                    {productPage.totalPages} ({productPage.totalElements}{' '}
+                    {msg('items)')}
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -489,7 +499,7 @@ export const ProductCatalog: React.FC = () => {
                       className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-md border border-[#eaeaea] bg-white px-3 font-medium text-[#333333] hover:border-black disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" />
-                      <span>Trước</span>
+                      <span>{msg('Previous')}</span>
                     </button>
                     <button
                       type="button"
@@ -497,7 +507,7 @@ export const ProductCatalog: React.FC = () => {
                       onClick={() => handlePageChange(productPage.page + 1)}
                       className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-md border border-[#eaeaea] bg-white px-3 font-medium text-[#333333] hover:border-black disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                      <span>Sau</span>
+                      <span>{msg('Next')}</span>
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
                   </div>

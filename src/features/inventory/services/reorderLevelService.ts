@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { AxiosInstance } from 'axios';
 import type {
   ApiResponse,
@@ -66,7 +67,7 @@ export function createReorderLevelService(client: AxiosInstance) {
         params: { page, size: LOW_STOCK_PAGE_SIZE },
         signal,
       });
-      return unwrap(response.data, 'Không thể tải danh sách sắp hết hàng');
+      return unwrap(response.data, msg('Could not load low stock'));
     },
 
     /**
@@ -84,7 +85,7 @@ export function createReorderLevelService(client: AxiosInstance) {
         `${BASE_PATH}/${encodeURIComponent(variantId)}/reorder-level`,
         { reorderLevel },
       );
-      return unwrap(response.data, 'Không thể lưu ngưỡng tồn kho');
+      return unwrap(response.data, msg('Could not save threshold'));
     },
   };
 }

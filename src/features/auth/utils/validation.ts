@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { RegisterFormErrors, RegisterFormValues } from '../types/auth';
 
 /**
@@ -24,32 +25,32 @@ export function validateRegisterForm(
 
   // 1. Full name validation
   if (!values.fullName || !values.fullName.trim()) {
-    errors.fullName = 'Vui lòng nhập họ tên.';
+    errors.fullName = msg('Enter your full name.');
   } else if (values.fullName.trim().length < 2) {
-    errors.fullName = 'Họ tên cần ít nhất 2 ký tự.';
+    errors.fullName = msg('Enter at least 2 characters.');
   }
 
   // 2. Email validation
   if (!values.email || !values.email.trim()) {
-    errors.email = 'Vui lòng nhập email.';
+    errors.email = msg('Enter your email.');
   } else if (!EMAIL_REGEX.test(values.email.trim())) {
-    errors.email = 'Nhập email hợp lệ, ví dụ ten@example.com.';
+    errors.email = msg('Enter a valid email, e.g. name@example.com.');
   }
 
   // 3. Password validation
   if (!values.password) {
-    errors.password = 'Vui lòng nhập mật khẩu.';
+    errors.password = msg('Enter your password.');
   } else if (values.password.length < 8) {
-    errors.password = 'Mật khẩu cần ít nhất 8 ký tự.';
+    errors.password = msg('Use at least 8 characters.');
   } else if (!PASSWORD_REGEX.test(values.password)) {
-    errors.password = 'Mật khẩu cần có chữ hoa, chữ thường và số.';
+    errors.password = msg('Include uppercase, lowercase and a number.');
   }
 
   // 4. Confirm password validation
   if (!values.confirmPassword) {
-    errors.confirmPassword = 'Vui lòng nhập lại mật khẩu.';
+    errors.confirmPassword = msg('Confirm your password.');
   } else if (values.confirmPassword !== values.password) {
-    errors.confirmPassword = 'Mật khẩu xác nhận chưa khớp.';
+    errors.confirmPassword = msg('Passwords do not match.');
   }
 
   return errors;
@@ -58,9 +59,11 @@ export function validateRegisterForm(
 export function passwordProblem(data: FormData) {
   const password = String(data.get('newPassword') ?? '');
   if (new TextEncoder().encode(password).length > 72)
-    return 'Mật khẩu quá dài. Hãy rút ngắn rồi thử lại.';
+    return msg('Password too long. Shorten it and try again.');
   if (password.length < 8 || !PASSWORD_REGEX.test(password))
-    return 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường và số.';
+    return msg(
+      'Use at least 8 characters including uppercase, lowercase and a digit.',
+    );
   if (password !== data.get('confirmPassword'))
-    return 'Mật khẩu xác nhận chưa khớp.';
+    return msg('Passwords do not match.');
 }

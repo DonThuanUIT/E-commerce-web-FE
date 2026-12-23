@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { SizeChartPayload, SizeChartRow } from '../types/sizeChartType';
 
 export interface SizeChartValidationResult {
@@ -11,11 +12,11 @@ const METRICS: Array<{
   maxKey: keyof Omit<SizeChartRow, 'id' | 'sizeCode'>;
   label: string;
 }> = [
-  { minKey: 'heightMin', maxKey: 'heightMax', label: 'Height' },
-  { minKey: 'weightMin', maxKey: 'weightMax', label: 'Weight' },
-  { minKey: 'chestMin', maxKey: 'chestMax', label: 'Chest' },
-  { minKey: 'waistMin', maxKey: 'waistMax', label: 'Waist' },
-  { minKey: 'hipMin', maxKey: 'hipMax', label: 'Hip' },
+  { minKey: 'heightMin', maxKey: 'heightMax', label: msg('Height') },
+  { minKey: 'weightMin', maxKey: 'weightMax', label: msg('Weight') },
+  { minKey: 'chestMin', maxKey: 'chestMax', label: msg('Chest') },
+  { minKey: 'waistMin', maxKey: 'waistMax', label: msg('Waist') },
+  { minKey: 'hipMin', maxKey: 'hipMax', label: msg('Hip') },
 ];
 
 /**
@@ -27,11 +28,11 @@ export function validateSizeChartPayload(
   const result: SizeChartValidationResult = { rowErrors: {} };
 
   if (!payload.name.trim()) {
-    result.nameError = 'Size chart name is required';
+    result.nameError = msg('Size chart name is required');
   }
 
   if (!payload.rows || payload.rows.length === 0) {
-    result.rowsError = 'At least one size row is required';
+    result.rowsError = msg('At least one size row is required');
     return result;
   }
 
@@ -40,12 +41,15 @@ export function validateSizeChartPayload(
   payload.rows.forEach((row, index) => {
     const code = row.sizeCode.trim().toUpperCase();
     if (!code) {
-      result.rowErrors[index] = 'Size code is required';
+      result.rowErrors[index] = msg('Size code is required');
       return;
     }
 
     if (seenCodes.has(code)) {
-      result.rowErrors[index] = `Duplicate size code "${row.sizeCode.trim()}"`;
+      result.rowErrors[index] = msg(
+        'Duplicate size code "{0}"',
+        row.sizeCode.trim(),
+      );
       return;
     }
     seenCodes.add(code);
@@ -55,13 +59,20 @@ export function validateSizeChartPayload(
       const maxVal = row[metric.maxKey];
 
       if ((minVal !== null && minVal < 0) || (maxVal !== null && maxVal < 0)) {
-        result.rowErrors[index] = `${metric.label} values must be non-negative`;
+        result.rowErrors[index] = msg(
+          '{0} values must be non-negative',
+          metric.label,
+        );
         return;
       }
 
       if (minVal !== null && maxVal !== null && minVal > maxVal) {
-        result.rowErrors[index] =
-          `${metric.label} min (${minVal}) must not exceed max (${maxVal})`;
+        result.rowErrors[index] = msg(
+          '{0} min ({1}) must not exceed max ({2})',
+          metric.label,
+          minVal,
+          maxVal,
+        );
         return;
       }
     }

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState, useMemo } from 'react';
 import {
   KeyRound,
@@ -26,7 +27,11 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
   // Password strength evaluation
   const strength = useMemo(() => {
     if (!password)
-      return { score: 0, label: 'Not entered', color: 'bg-surface-container' };
+      return {
+        score: 0,
+        label: msg('Not entered'),
+        color: 'bg-surface-container',
+      };
     let score = 0;
     if (password.length >= 8) score += 1;
     if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
@@ -35,23 +40,27 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
 
     switch (score) {
       case 1:
-        return { score: 1, label: 'Weak password', color: 'bg-error' };
+        return { score: 1, label: msg('Weak password'), color: 'bg-error' };
       case 2:
         return {
           score: 2,
-          label: 'Fair password',
+          label: msg('Fair password'),
           color: 'bg-secondary',
         };
       case 3:
-        return { score: 3, label: 'Good password', color: 'bg-primary' };
+        return { score: 3, label: msg('Good password'), color: 'bg-primary' };
       case 4:
         return {
           score: 4,
-          label: 'Strong & secure',
+          label: msg('Strong & secure'),
           color: 'bg-emerald-600',
         };
       default:
-        return { score: 0, label: 'Incomplete', color: 'bg-surface-container' };
+        return {
+          score: 0,
+          label: msg('Incomplete'),
+          color: 'bg-surface-container',
+        };
     }
   }, [password]);
 
@@ -67,25 +76,27 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
 
     if (!token) {
       setValidationError(
-        'Activation token is missing. Please check the email link.',
+        msg('Activation token is missing. Please check the email link.'),
       );
       return;
     }
 
     if (!hasLength) {
-      setValidationError('Password must be at least 8 characters long');
+      setValidationError(msg('Password must be at least 8 characters long'));
       return;
     }
 
     if (!hasLower || !hasUpper || !hasDigit) {
       setValidationError(
-        'Password must contain at least one uppercase letter, one lowercase letter, and one number',
+        msg(
+          'Password must contain at least one uppercase letter, one lowercase letter, and one number',
+        ),
       );
       return;
     }
 
     if (password !== confirmPassword) {
-      setValidationError('Passwords do not match');
+      setValidationError(msg('Passwords do not match'));
       return;
     }
 
@@ -97,7 +108,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
       setIsSuccess(true);
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : 'Failed to set password';
+        err instanceof Error ? err.message : msg('Failed to set password');
       setValidationError(message);
     }
   };
@@ -109,20 +120,21 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
           <CheckCircle2 className="h-7 w-7" />
         </div>
         <div className="font-label-sm tracking-widest text-emerald-700 uppercase mb-1">
-          CREDENTIAL ACTIVATED
+          {msg('CREDENTIAL ACTIVATED')}
         </div>
         <h2 className="font-headline-sm text-on-surface uppercase">
-          Password Set Successfully
+          {msg('Password Set Successfully')}
         </h2>
         <p className="font-body-sm text-secondary mt-2.5 leading-relaxed">
-          Your Atelier administrative operator account has been provisioned and
-          activated successfully. You can now use these credentials to sign in.
+          {msg(
+            'Your Atelier administrative operator account has been provisioned and activated successfully. You can now use these credentials to sign in.',
+          )}
         </p>
         <a
           href="/auth/login"
           className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary hover:bg-neutral-800 py-3 text-xs font-label-md uppercase tracking-wider text-on-primary transition-all cursor-pointer shadow-sm"
         >
-          Proceed to Admin Sign In
+          {msg('Proceed to Admin Sign In')}
         </a>
       </div>
     );
@@ -137,13 +149,13 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         </div>
         <div>
           <div className="font-label-sm tracking-widest text-secondary uppercase">
-            OPERATOR INITIAL ONBOARDING
+            {msg('OPERATOR INITIAL ONBOARDING')}
           </div>
           <h2 className="font-headline-sm text-on-surface uppercase tracking-tight">
-            Initial Credential Setup
+            {msg('Initial Credential Setup')}
           </h2>
           <p className="font-body-sm text-secondary">
-            Activate your Atelier Security operator account
+            {msg('Activate your Atelier Security operator account')}
           </p>
         </div>
       </div>
@@ -155,7 +167,9 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
             {validationError ||
               (setPasswordMutation.error instanceof Error
                 ? setPasswordMutation.error.message
-                : 'An error occurred while validating the activation token')}
+                : msg(
+                    'An error occurred while validating the activation token',
+                  ))}
           </span>
         </div>
       )}
@@ -164,7 +178,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         {/* New Password Input */}
         <div>
           <label className="block font-label-sm text-on-surface mb-1.5 uppercase">
-            New Password <span className="text-error">*</span>
+            {msg('New Password')} <span className="text-error">*</span>
           </label>
           <div className="relative">
             <input
@@ -172,7 +186,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 8 characters (upper, lower, digit)"
+              placeholder={msg('Minimum 8 characters (upper, lower, digit)')}
               className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] px-3.5 py-2 pr-10 font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary transition-colors shadow-2xs"
             />
             <button
@@ -193,7 +207,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         {password && (
           <div className="space-y-2 p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb]">
             <div className="flex items-center justify-between font-label-sm">
-              <span className="text-secondary">Strength:</span>
+              <span className="text-secondary">{msg('Strength:')}</span>
               <span className="text-on-surface font-bold">
                 {strength.label}
               </span>
@@ -219,7 +233,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>At least 8 chars</span>
+                <span>{msg('At least 8 chars')}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
@@ -229,7 +243,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>Upper & lowercase</span>
+                <span>{msg('Upper & lowercase')}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
@@ -237,7 +251,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>Number (0-9)</span>
+                <span>{msg('Number (0-9)')}</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span
@@ -249,7 +263,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
                 >
                   ✓
                 </span>
-                <span>Passwords match</span>
+                <span>{msg('Passwords match')}</span>
               </div>
             </div>
           </div>
@@ -258,14 +272,14 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
         {/* Confirm Password Input */}
         <div>
           <label className="block font-label-sm text-on-surface mb-1.5 uppercase">
-            Confirm Password <span className="text-error">*</span>
+            {msg('Confirm Password')} <span className="text-error">*</span>
           </label>
           <input
             type={showPassword ? 'text' : 'password'}
             required
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Re-enter new password"
+            placeholder={msg('Re-enter new password')}
             className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] px-3.5 py-2 font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary transition-colors shadow-2xs"
           />
         </div>
@@ -280,7 +294,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
           ) : (
             <Lock className="h-4 w-4" />
           )}
-          <span>Confirm & Activate Account</span>
+          <span>{msg('Confirm & Activate Account')}</span>
         </button>
       </form>
     </div>

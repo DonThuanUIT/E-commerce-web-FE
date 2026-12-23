@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ReturnItemCondition } from '../../returns/types/returnType';
 
 const RESTOCKABLE_CONDITIONS: ReadonlyArray<string> = ['INTACT', 'OPENED'];
@@ -24,20 +25,18 @@ export function validateRefundAmount(
 ): string | null {
   const trimmed = value.trim();
   if (!/^\d+$/.test(trimmed) || Number(trimmed) <= 0) {
-    return 'Nhập số tiền hoàn là số nguyên lớn hơn 0.';
+    return msg('Enter a positive whole refund amount.');
   }
   if (Number(trimmed) > requestedAmount) {
-    return 'Số tiền hoàn không được vượt quá số tiền khách yêu cầu.';
+    return msg('Refund cannot exceed requested amount.');
   }
   return null;
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
-  INSUFFICIENT_STOCK:
-    'Sản phẩm đổi không còn đủ tồn kho khả dụng. Hãy nhập thêm hàng trước khi hoàn tất.',
-  INVENTORY_NOT_FOUND:
-    'Sản phẩm chưa có bản ghi tồn kho nên không thể nhập hoặc xuất kho.',
-  FORBIDDEN: 'Bạn không có quyền xử lý yêu cầu đổi trả.',
+  INSUFFICIENT_STOCK: msg('Insufficient replacement stock.'),
+  INVENTORY_NOT_FOUND: msg('Missing inventory record.'),
+  FORBIDDEN: msg('You cannot manage returns.'),
 };
 
 /** Vietnamese message for a failed return action. */
@@ -49,5 +48,5 @@ export function getReturnActionError(error: unknown): string {
   if (ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
   return error instanceof Error
     ? error.message
-    : 'Không thể cập nhật yêu cầu đổi trả.';
+    : msg('Could not update return.');
 }

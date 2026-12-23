@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type { ProductDetail } from '../types/product';
@@ -23,7 +24,7 @@ export const productService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Failed to load product details',
+      response.data?.error?.message || msg('Failed to load product details'),
     );
   },
 };

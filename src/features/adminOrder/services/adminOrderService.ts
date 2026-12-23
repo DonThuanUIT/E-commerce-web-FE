@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type {
@@ -33,8 +34,7 @@ export const adminOrderService = {
     }
 
     throw new Error(
-      response.data?.error?.message ||
-        'Không thể cập nhật trạng thái đơn hàng.',
+      response.data?.error?.message || msg('Could not update order status.'),
     );
   },
 
@@ -55,7 +55,7 @@ export const adminOrderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh sách đơn hàng',
+      response.data?.error?.message || msg('Could not load orders'),
     );
   },
 
@@ -73,7 +73,7 @@ export const adminOrderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải chi tiết đơn hàng',
+      response.data?.error?.message || msg('Could not load order details'),
     );
   },
 };

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse, PageResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
 import type {
@@ -24,7 +25,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to load size charts',
+      response.data?.error?.message || msg('Unable to load size charts'),
     );
   },
 
@@ -39,7 +40,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to load size chart detail',
+      response.data?.error?.message || msg('Unable to load size chart detail'),
     );
   },
 
@@ -54,7 +55,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to create size chart',
+      response.data?.error?.message || msg('Unable to create size chart'),
     );
   },
 
@@ -72,7 +73,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to update size chart',
+      response.data?.error?.message || msg('Unable to update size chart'),
     );
   },
 
@@ -86,7 +87,7 @@ export const sizeChartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Unable to delete size chart',
+      response.data?.error?.message || msg('Unable to delete size chart'),
     );
   },
 };

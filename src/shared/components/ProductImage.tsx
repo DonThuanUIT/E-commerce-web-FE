@@ -1,3 +1,4 @@
+import { msg } from '../i18n/language.ts';
 import { useState, type ComponentProps } from 'react';
 import { ImageOff } from 'lucide-react';
 
@@ -25,14 +26,14 @@ export function ProductImage({
     return (
       <div
         role="img"
-        aria-label={`${alt} (chưa có ảnh)`}
-        title="Chưa có ảnh"
+        aria-label={`${alt} (${msg('No image available')})`}
+        title={msg('No image available')}
         className={`@container ${className}`}
       >
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-neutral-100 text-neutral-600">
           <ImageOff className="h-5 w-5" aria-hidden />
           <span className="hidden text-xs font-medium @min-[6rem]:block">
-            Chưa có ảnh
+            {msg('No image available')}
           </span>
         </div>
       </div>

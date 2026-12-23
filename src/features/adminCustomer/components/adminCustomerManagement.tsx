@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -90,30 +91,30 @@ export const AdminCustomerManagement: React.FC = () => {
 
   const kpiCards = [
     {
-      label: 'Tổng khách hàng',
+      label: msg('Total customers'),
       value: stats?.totalCustomers ?? '—',
-      sub: 'Hồ sơ hiện hành',
+      sub: msg('Current profiles'),
       icon: Users,
       accent: false,
     },
     {
-      label: 'Đang hoạt động',
+      label: msg('Active'),
       value: stats?.activeCustomers ?? '—',
-      sub: 'Tài khoản trạng thái mở',
+      sub: msg('Enabled accounts'),
       icon: CheckCircle2,
       accent: false,
     },
     {
-      label: 'Đã xác thực email',
+      label: msg('Email verified'),
       value: stats?.verifiedCustomers ?? '—',
-      sub: 'Email đã kích hoạt',
+      sub: msg('Verified email addresses'),
       icon: ShieldCheck,
       accent: false,
     },
     {
-      label: 'Đã phát sinh đơn',
+      label: msg('Ordered'),
       value: stats?.customersWithOrders ?? '—',
-      sub: 'Có ít nhất 1 đơn hàng',
+      sub: msg('At least one order'),
       icon: ShoppingBag,
       accent: true,
     },
@@ -125,14 +126,15 @@ export const AdminCustomerManagement: React.FC = () => {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e5e7eb] pb-space-md">
         <div>
           <p className="font-label-sm tracking-widest text-secondary uppercase">
-            CLIENT LEDGER • US-38
+            {msg('Customer records')}
           </p>
           <h1 className="mt-1 font-headline-md tracking-tight text-on-surface uppercase">
-            Tra cứu khách hàng
+            {msg('Customer lookup')}
           </h1>
           <p className="mt-1 font-body-sm text-secondary">
-            Tìm kiếm khách hàng theo email hoặc số điện thoại để xem hồ sơ, lịch
-            sử đơn hàng và yêu cầu đổi/trả liên quan.
+            {msg(
+              'Search by email or phone to view profiles, orders and returns.',
+            )}
           </p>
         </div>
 
@@ -145,7 +147,7 @@ export const AdminCustomerManagement: React.FC = () => {
           <RefreshCw
             className={`h-3.5 w-3.5 ${isRefetching ? 'animate-spin' : ''}`}
           />
-          Làm mới
+          {msg('Refresh')}
         </button>
       </div>
 

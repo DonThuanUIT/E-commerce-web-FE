@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -88,17 +89,17 @@ export const SizeChartManagement: React.FC = () => {
     try {
       if (editingChart) {
         await updateMutation.mutateAsync({ id: editingChart.id, payload });
-        showToast('success', 'Size chart updated successfully.');
+        showToast('success', msg('Size chart updated successfully.'));
       } else {
         await createMutation.mutateAsync(payload);
-        showToast('success', 'Size chart created successfully.');
+        showToast('success', msg('Size chart created successfully.'));
       }
       setIsModalOpen(false);
       setEditingChart(null);
     } catch (err) {
       showToast(
         'error',
-        extractErrorMessage(err, 'Failed to save size chart.'),
+        extractErrorMessage(err, msg('Failed to save size chart.')),
       );
     }
   };
@@ -107,12 +108,12 @@ export const SizeChartManagement: React.FC = () => {
     if (!deletingChart) return;
     try {
       await deleteMutation.mutateAsync(deletingChart.id);
-      showToast('success', 'Size chart deleted.');
+      showToast('success', msg('Size chart deleted.'));
       setDeletingChart(null);
     } catch (err) {
       showToast(
         'error',
-        extractErrorMessage(err, 'Failed to delete size chart.'),
+        extractErrorMessage(err, msg('Failed to delete size chart.')),
       );
     }
   };
@@ -145,14 +146,15 @@ export const SizeChartManagement: React.FC = () => {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
-            Catalog Configuration
+            {msg('Catalog Configuration')}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
-            Size Charts
+            {msg('Size Charts')}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            Configure body measurement ranges for garment types to power size
-            recommendations.
+            {msg(
+              'Configure body measurement ranges for garment types to power size recommendations.',
+            )}
           </p>
         </div>
 
@@ -166,7 +168,7 @@ export const SizeChartManagement: React.FC = () => {
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800 cursor-pointer"
           >
             <Plus className="h-4 w-4" />
-            <span>New Size Chart</span>
+            <span>{msg('New Size Chart')}</span>
           </button>
         </Can>
       </div>
@@ -183,7 +185,7 @@ export const SizeChartManagement: React.FC = () => {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search size charts by name..."
+              placeholder={msg('Search size charts by name...')}
               className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pr-4 pl-10 text-sm text-gray-900 placeholder:text-gray-400 focus:border-black focus:bg-white focus:outline-none"
             />
           </div>
@@ -191,7 +193,7 @@ export const SizeChartManagement: React.FC = () => {
             type="submit"
             className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50 cursor-pointer"
           >
-            Search
+            {msg('Search')}
           </button>
         </form>
       </div>
@@ -210,7 +212,7 @@ export const SizeChartManagement: React.FC = () => {
         ) : isError ? (
           <div className="p-8 text-center">
             <p className="text-sm font-medium text-rose-700">
-              {extractErrorMessage(error, 'Failed to load size charts.')}
+              {extractErrorMessage(error, msg('Failed to load size charts.'))}
             </p>
             <button
               type="button"
@@ -218,17 +220,17 @@ export const SizeChartManagement: React.FC = () => {
               className="mt-4 inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>{msg('Retry')}</span>
             </button>
           </div>
         ) : charts.length === 0 ? (
           <div className="p-12 text-center">
             <Ruler className="mx-auto h-10 w-10 text-gray-400" />
             <h2 className="mt-3 text-base font-semibold text-gray-900">
-              No size charts found
+              {msg('No size charts found')}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
-              Create your first size chart or adjust your search query.
+              {msg('Create your first size chart or adjust your search query.')}
             </p>
           </div>
         ) : (
@@ -237,11 +239,11 @@ export const SizeChartManagement: React.FC = () => {
               <table className="w-full border-collapse text-left text-sm">
                 <thead className="border-b border-gray-200 bg-gray-50 font-mono text-[10px] tracking-wider text-gray-500 uppercase">
                   <tr>
-                    <th className="px-6 py-3.5">Chart Name</th>
-                    <th className="px-6 py-3.5">Sizes</th>
-                    <th className="px-6 py-3.5">Rows</th>
-                    <th className="px-6 py-3.5">Last Updated</th>
-                    <th className="px-6 py-3.5 text-right">Actions</th>
+                    <th className="px-6 py-3.5">{msg('Chart Name')}</th>
+                    <th className="px-6 py-3.5">{msg('Sizes')}</th>
+                    <th className="px-6 py-3.5">{msg('Rows')}</th>
+                    <th className="px-6 py-3.5">{msg('Last Updated')}</th>
+                    <th className="px-6 py-3.5 text-right">{msg('Actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -283,7 +285,7 @@ export const SizeChartManagement: React.FC = () => {
                               className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 cursor-pointer"
                             >
                               <Pencil className="h-3.5 w-3.5" />
-                              <span>Edit</span>
+                              <span>{msg('Edit')}</span>
                             </button>
                             <button
                               type="button"
@@ -291,7 +293,7 @@ export const SizeChartManagement: React.FC = () => {
                               className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
-                              <span>Delete</span>
+                              <span>{msg('Delete')}</span>
                             </button>
                           </div>
                         </Can>
@@ -305,8 +307,8 @@ export const SizeChartManagement: React.FC = () => {
             {data && data.totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-gray-200 px-6 py-3.5 text-xs text-gray-600">
                 <span>
-                  Page {data.page + 1} / {data.totalPages} (Total{' '}
-                  {data.totalElements} charts)
+                  {msg('Page')} {data.page + 1} / {data.totalPages}{' '}
+                  {msg('(Total')} {data.totalElements} {msg('charts)')}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -315,7 +317,7 @@ export const SizeChartManagement: React.FC = () => {
                     onClick={() => handlePageChange(data.page - 1)}
                     className="rounded border border-gray-300 px-3 py-1 disabled:opacity-40 cursor-pointer"
                   >
-                    Previous
+                    {msg('Previous')}
                   </button>
                   <button
                     type="button"
@@ -323,7 +325,7 @@ export const SizeChartManagement: React.FC = () => {
                     onClick={() => handlePageChange(data.page + 1)}
                     className="rounded border border-gray-300 px-3 py-1 disabled:opacity-40 cursor-pointer"
                   >
-                    Next
+                    {msg('Next')}
                   </button>
                 </div>
               </div>
@@ -357,7 +359,7 @@ export const SizeChartManagement: React.FC = () => {
               <div className="flex items-center gap-2 text-rose-700">
                 <AlertTriangle className="h-5 w-5" />
                 <h2 className="text-base font-semibold text-gray-900">
-                  Delete Size Chart
+                  {msg('Delete Size Chart')}
                 </h2>
               </div>
               <button
@@ -369,9 +371,11 @@ export const SizeChartManagement: React.FC = () => {
               </button>
             </div>
             <div className="px-6 py-5 text-sm text-gray-600">
-              Are you sure you want to delete{' '}
-              <strong className="text-gray-900">{deletingChart.name}</strong>?
-              Charts currently assigned to products cannot be deleted.
+              {msg('Are you sure you want to delete')}{' '}
+              <strong className="text-gray-900">{deletingChart.name}</strong>
+              {msg(
+                '? Charts currently assigned to products cannot be deleted.',
+              )}
             </div>
             <div className="flex justify-end gap-3 border-t border-gray-200 px-6 py-4">
               <button
@@ -380,7 +384,7 @@ export const SizeChartManagement: React.FC = () => {
                 disabled={deleteMutation.isPending}
                 className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 uppercase hover:bg-gray-50 cursor-pointer"
               >
-                Cancel
+                {msg('Cancel')}
               </button>
               <button
                 type="button"
@@ -388,7 +392,7 @@ export const SizeChartManagement: React.FC = () => {
                 disabled={deleteMutation.isPending}
                 className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white uppercase hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
               >
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                {deleteMutation.isPending ? msg('Deleting...') : msg('Delete')}
               </button>
             </div>
           </div>

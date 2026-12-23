@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -68,10 +69,10 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
       <div className="rounded-lg border border-error/40 bg-surface-container-lowest p-8 text-center shadow-sm">
         <AlertCircle className="mx-auto h-8 w-8 text-error" />
         <p className="mt-3 font-headline-sm text-on-surface uppercase">
-          Không thể tải danh sách đơn hàng
+          {msg('Could not load orders')}
         </p>
         <p className="mt-1 font-body-sm text-secondary">
-          {error?.message || 'Đã có lỗi xảy ra khi kết nối máy chủ.'}
+          {error?.message || msg('Server connection failed.')}
         </p>
         <button
           type="button"
@@ -79,7 +80,7 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
           className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container px-4 py-2 font-label-md uppercase text-on-surface hover:bg-surface-container-high"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Thử lại
+          {msg('Retry')}
         </button>
       </div>
     );
@@ -91,12 +92,12 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
       <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest px-6 py-16 text-center shadow-sm">
         <PackageSearch className="mx-auto h-10 w-10 text-secondary opacity-70" />
         <p className="mt-4 font-headline-sm text-on-surface uppercase">
-          Không tìm thấy đơn hàng nào
+          {msg('No orders found')}
         </p>
         <p className="mt-1 font-body-sm text-secondary">
           {hasActiveFilters
-            ? 'Không có đơn hàng nào khớp đồng thời với các bộ lọc bạn đang chọn.'
-            : 'Hệ thống chưa ghi nhận đơn hàng nào.'}
+            ? msg('No matching orders.')
+            : msg('No orders yet.')}
         </p>
         {hasActiveFilters && (
           <button
@@ -104,7 +105,7 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
             onClick={onResetFilters}
             className="mt-5 inline-flex cursor-pointer items-center rounded-lg bg-primary px-4 py-2 font-label-md uppercase text-on-primary transition hover:bg-neutral-800"
           >
-            Xoá tất cả bộ lọc
+            {msg('Clear all filters')}
           </button>
         )}
       </div>
@@ -124,17 +125,23 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e5e7eb] bg-surface-container-low font-label-sm uppercase text-secondary">
-              <th className="px-2.5 py-3 whitespace-nowrap">Mã đơn</th>
-              <th className="px-2 py-3 whitespace-nowrap">Ngày đặt</th>
-              <th className="px-2 py-3">Khách hàng</th>
-              <th className="px-2 py-3 whitespace-nowrap">Thanh toán</th>
-              <th className="px-2 py-3 whitespace-nowrap">Trạng thái</th>
-              <th className="px-2 py-3 text-center whitespace-nowrap">SL</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">
+                {msg('Order code')}
+              </th>
+              <th className="px-2 py-3 whitespace-nowrap">
+                {msg('Order date')}
+              </th>
+              <th className="px-2 py-3">{msg('Customer')}</th>
+              <th className="px-2 py-3 whitespace-nowrap">{msg('Payment')}</th>
+              <th className="px-2 py-3 whitespace-nowrap">{msg('Status')}</th>
+              <th className="px-2 py-3 text-center whitespace-nowrap">
+                {msg('Qty')}
+              </th>
               <th className="px-2 py-3 text-right whitespace-nowrap">
-                Tổng tiền
+                {msg('Total')}
               </th>
               <th className="px-2.5 py-3 text-right whitespace-nowrap">
-                Thao tác
+                {msg('Actions')}
               </th>
             </tr>
           </thead>
@@ -155,7 +162,7 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopyCode(order.orderCode)}
-                      title="Sao chép mã đơn"
+                      title={msg('Copy order code')}
                       className="cursor-pointer rounded p-0.5 text-secondary hover:bg-surface-container hover:text-on-surface"
                     >
                       {copiedCode === order.orderCode ? (
@@ -188,7 +195,7 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
                       {order.guestEmail ? ` • ${order.guestEmail}` : ''}
                     </span>
                     <span className="mt-1 inline-block w-fit rounded bg-surface-container px-1.5 py-0.5 text-[9px] font-semibold uppercase text-secondary">
-                      {order.customerId ? 'Thành viên' : 'Vãng lai'}
+                      {order.customerId ? msg('Member') : msg('Guest')}
                     </span>
                   </div>
                 </td>
@@ -215,7 +222,7 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
                     className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 font-label-sm uppercase tracking-wider text-on-primary transition hover:bg-neutral-800"
                   >
                     <Eye className="h-3.5 w-3.5" />
-                    Chi tiết
+                    {msg('Details')}
                   </Link>
                 </td>
               </tr>
@@ -227,13 +234,13 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
       {/* Pagination Footer */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5e7eb] bg-surface-container-low px-4 py-3">
         <p className="font-body-sm text-secondary">
-          Hiển thị{' '}
+          {msg('Show')}{' '}
           <span className="font-semibold text-on-surface">
             {startRow}–{endRow}
           </span>{' '}
-          trên tổng số{' '}
+          {msg('of')}{' '}
           <span className="font-semibold text-on-surface">{totalElements}</span>{' '}
-          đơn hàng
+          {msg('orders')}
         </p>
 
         <div className="flex items-center gap-2">
@@ -244,11 +251,11 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
             className="inline-flex h-8 cursor-pointer items-center gap-1 rounded border border-[#e5e7eb] bg-surface-container-lowest px-2.5 font-label-sm uppercase text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
-            Trước
+            {msg('Previous')}
           </button>
 
           <span className="font-label-sm uppercase text-secondary">
-            Trang {page + 1} / {totalPages}
+            {msg('Page')} {page + 1} / {totalPages}
           </span>
 
           <button
@@ -257,7 +264,7 @@ export const AdminOrderTable: React.FC<AdminOrderTableProps> = ({
             onClick={() => onPageChange(page + 1)}
             className="inline-flex h-8 cursor-pointer items-center gap-1 rounded border border-[#e5e7eb] bg-surface-container-lowest px-2.5 font-label-sm uppercase text-on-surface transition hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Sau
+            {msg('Next')}
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { AxiosInstance } from 'axios';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type {
@@ -43,7 +44,7 @@ export function createAdminSystemSettingsService(client: AxiosInstance) {
         '/v1/admin/settings',
         { signal },
       );
-      return unwrap(response.data, 'Không thể tải cấu hình hệ thống');
+      return unwrap(response.data, msg('Could not load settings'));
     },
 
     /**
@@ -59,7 +60,7 @@ export function createAdminSystemSettingsService(client: AxiosInstance) {
         '/v1/admin/settings',
         payload,
       );
-      return unwrap(response.data, 'Không thể lưu cấu hình hệ thống');
+      return unwrap(response.data, msg('Could not save settings'));
     },
   };
 }
@@ -83,7 +84,7 @@ export function createStoreSettingsService(client: AxiosInstance) {
         '/v1/store-settings',
         { signal },
       );
-      return unwrap(response.data, 'Không thể tải chính sách cửa hàng');
+      return unwrap(response.data, msg('Could not load store policy'));
     },
   };
 }

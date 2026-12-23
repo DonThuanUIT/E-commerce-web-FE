@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { AlertCircle, Calendar, Filter, Search, X } from 'lucide-react';
 import {
@@ -58,15 +59,15 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
             type="text"
             value={searchText}
             onChange={(e) => onSearchTextChange(e.target.value)}
-            placeholder="Tìm mã đơn (VD: ORD-2026...), tên, SĐT hoặc email khách..."
-            aria-label="Tìm kiếm đơn hàng"
+            placeholder={msg('Search order code, name, phone or email...')}
+            aria-label={msg('Search orders')}
             className="w-full bg-transparent font-body-sm text-xs text-on-surface placeholder:text-on-surface-variant focus:outline-none"
           />
           {searchText && (
             <button
               type="button"
               onClick={() => onSearchTextChange('')}
-              aria-label="Xoá từ khoá tìm kiếm"
+              aria-label={msg('Clear search')}
               className="text-secondary hover:text-on-surface cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
@@ -78,10 +79,10 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
         <div className="flex items-center overflow-hidden rounded-lg border border-[#e5e7eb] bg-surface-container p-0.5">
           {(
             [
-              { key: 'ALL', label: 'Mọi lúc' },
-              { key: 'TODAY', label: 'Hôm nay' },
-              { key: '7D', label: '7 ngày' },
-              { key: '30D', label: '30 ngày' },
+              { key: 'ALL', label: msg('All time') },
+              { key: 'TODAY', label: msg('Today') },
+              { key: '7D', label: msg('7 days') },
+              { key: '30D', label: msg('30 days') },
             ] as const
           ).map((preset) => {
             const active = datePreset === preset.key;
@@ -110,8 +111,8 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
               type="date"
               value={fromYmd}
               onChange={(e) => onDateRangeChange(e.target.value, toYmd)}
-              aria-label="Từ ngày"
-              title="Từ ngày"
+              aria-label={msg('From')}
+              title={msg('From')}
               className="bg-transparent font-body-sm text-xs text-on-surface focus:outline-none cursor-pointer"
             />
             <span className="font-label-sm text-secondary">→</span>
@@ -119,8 +120,8 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
               type="date"
               value={toYmd}
               onChange={(e) => onDateRangeChange(fromYmd, e.target.value)}
-              aria-label="Đến ngày"
-              title="Đến ngày"
+              aria-label={msg('To')}
+              title={msg('To')}
               className="bg-transparent font-body-sm text-xs text-on-surface focus:outline-none cursor-pointer"
             />
           </div>
@@ -131,7 +132,7 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
             <select
               value={paymentStatus}
               onChange={(e) => onPaymentStatusChange(e.target.value)}
-              aria-label="Lọc trạng thái thanh toán"
+              aria-label={msg('Filter payment status')}
               className="cursor-pointer bg-transparent font-body-sm text-xs text-on-surface focus:outline-none"
             >
               {ORDER_PAYMENT_STATUS_OPTIONS.map((opt) => (
@@ -153,7 +154,7 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
               className="inline-flex h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-error/40 bg-error-container/40 px-3 font-label-sm uppercase text-error transition hover:bg-error-container"
             >
               <X className="h-3.5 w-3.5" />
-              Đặt lại
+              {msg('Reset')}
             </button>
           )}
         </div>
@@ -163,17 +164,14 @@ export const AdminOrderFilters: React.FC<AdminOrderFiltersProps> = ({
       {dateInvalid && (
         <div className="flex items-center gap-2 rounded-md border border-error/40 bg-error-container/30 px-3 py-2 text-xs text-error">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>
-            Khoảng ngày không hợp lệ: &quot;Từ ngày&quot; không thể lớn hơn
-            &quot;Đến ngày&quot;.
-          </span>
+          <span>{msg('Start date cannot be after end date.')}</span>
         </div>
       )}
 
       {/* Row 2: Order Status Filter Pills */}
       <div className="flex flex-wrap items-center gap-1.5 border-t border-[#e5e7eb] pt-2.5">
         <span className="mr-1 font-label-sm uppercase text-secondary">
-          Trạng thái đơn:
+          {msg('Order status:')}
         </span>
         {ORDER_STATUS_OPTIONS.map((opt) => {
           const active = status.toUpperCase() === opt.code;

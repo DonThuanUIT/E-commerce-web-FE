@@ -1,3 +1,5 @@
+import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -94,7 +96,7 @@ export function AdminOrderShipmentSection({
         <div className="flex items-center gap-2">
           <Truck className="h-4 w-4 text-on-surface" />
           <h2 className="font-label-md font-semibold uppercase text-on-surface">
-            Vận đơn &amp; Hành trình giao hàng
+            {msg('Shipment & tracking')}
           </h2>
         </div>
 
@@ -115,7 +117,7 @@ export function AdminOrderShipmentSection({
                   : ''
               }`}
             />
-            Đồng bộ
+            {msg('Sync')}
           </button>
         )}
       </div>
@@ -132,7 +134,7 @@ export function AdminOrderShipmentSection({
               onClick={() => setFeedbackMessage(null)}
               className="cursor-pointer font-medium underline underline-offset-2"
             >
-              Đóng
+              {msg('Close')}
             </button>
           </div>
         )}
@@ -141,19 +143,19 @@ export function AdminOrderShipmentSection({
           <div className="flex items-start gap-2.5 rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
             <p>
-              Tài khoản của bạn chưa được cấp quyền <code>shipment:read</code>{' '}
-              để xem hoặc cập nhật thông tin vận đơn.
+              {msg('You need')} <code>shipment:read</code>{' '}
+              {msg('to view or update shipments.')}
             </p>
           </div>
         ) : orderStatusCode === 'PENDING' || orderStatusCode === 'CONFIRMED' ? (
           <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
             <p className="font-medium text-on-surface">
-              Chưa thể tạo vận đơn ở trạng thái {orderStatusCode}
+              {msg('Cannot create shipment at status')}{' '}
+              {statusLabel(order.status)}
             </p>
             <p className="mt-1">
-              Vui lòng xác nhận đơn và chuyển sang trạng thái{' '}
-              <strong>PACKING (Đang đóng gói)</strong> để tạo vận đơn bàn giao
-              đơn vị vận chuyển.
+              {msg('Confirm the order and move it to')}{' '}
+              <strong>{msg('Packing')}</strong> {msg('to create a shipment.')}
             </p>
           </div>
         ) : orderStatusCode === 'PACKING' ? (
@@ -163,14 +165,18 @@ export function AdminOrderShipmentSection({
               defaultShippingFee={order.pricing.shippingFee}
               onCreated={(created) => {
                 setFeedbackMessage(
-                  `Đã tạo vận đơn #${created.trackingCode} (${created.carrierName}) và chuyển đơn hàng sang SHIPPING.`,
+                  msg(
+                    'Shipment #{0} ({1}) created. Order is now shipping.',
+                    created.trackingCode,
+                    created.carrierName,
+                  ),
                 );
               }}
             />
           ) : (
             <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
-              Đơn hàng đang đóng gói. Cần quyền <code>shipment:write</code> để
-              tạo vận đơn và bàn giao ĐVVC.
+              {msg('Packing in progress. You need')} <code>shipment:write</code>{' '}
+              {msg('to create a shipment.')}
             </div>
           )
         ) : shipmentQuery.isLoading ? (
@@ -180,7 +186,7 @@ export function AdminOrderShipmentSection({
             <span>
               {getShipmentErrorMessage(
                 shipmentQuery.error,
-                'Không thể tải thông tin vận đơn.',
+                msg('Could not load shipment.'),
               )}
             </span>
             <button
@@ -189,14 +195,14 @@ export function AdminOrderShipmentSection({
               className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-300 bg-white px-2.5 py-1 font-medium text-rose-800 hover:bg-rose-100"
             >
               <RefreshCw className="h-3 w-3" />
-              Thử lại
+              {msg('Retry')}
             </button>
           </div>
         ) : !shipment ? (
           <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
             {orderStatusCode === 'CANCELLED'
-              ? 'Đơn hàng đã bị hủy trước khi tạo vận đơn.'
-              : 'Chưa có thông tin vận đơn cho đơn hàng này.'}
+              ? msg('Order cancelled before shipment.')
+              : msg('No shipment yet.')}
           </div>
         ) : (
           <div className="space-y-5">
@@ -224,7 +230,7 @@ export function AdminOrderShipmentSection({
                       ) : (
                         <Copy className="h-3 w-3" />
                       )}
-                      {copiedTracking ? 'Đã chép' : 'Copy'}
+                      {copiedTracking ? msg('Copied') : msg('Copy')}
                     </button>
                   </div>
                 </div>
@@ -246,7 +252,9 @@ export function AdminOrderShipmentSection({
 
               <div className="mt-4 grid gap-3 border-t border-[#e5e7eb] pt-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <span className="block text-secondary">Phí thực tế</span>
+                  <span className="block text-secondary">
+                    {msg('Actual fee')}
+                  </span>
                   <span className="font-mono font-semibold text-on-surface">
                     {shipment.shippingFeeActual != null
                       ? formatAdminVND(shipment.shippingFeeActual)
@@ -254,7 +262,7 @@ export function AdminOrderShipmentSection({
                   </span>
                 </div>
                 <div>
-                  <span className="block text-secondary">Đóng gói lúc</span>
+                  <span className="block text-secondary">{msg('Packed')}</span>
                   <span className="font-mono text-on-surface">
                     {shipment.packedAt
                       ? formatAdminDateTime(shipment.packedAt)
@@ -262,7 +270,9 @@ export function AdminOrderShipmentSection({
                   </span>
                 </div>
                 <div>
-                  <span className="block text-secondary">Bàn giao lúc</span>
+                  <span className="block text-secondary">
+                    {msg('Handed over')}
+                  </span>
                   <span className="font-mono text-on-surface">
                     {shipment.shippedAt
                       ? formatAdminDateTime(shipment.shippedAt)
@@ -270,7 +280,9 @@ export function AdminOrderShipmentSection({
                   </span>
                 </div>
                 <div>
-                  <span className="block text-secondary">Đã giao lúc</span>
+                  <span className="block text-secondary">
+                    {msg('Delivered')}
+                  </span>
                   <span className="font-mono text-on-surface">
                     {shipment.deliveredAt
                       ? formatAdminDateTime(shipment.deliveredAt)
@@ -287,7 +299,7 @@ export function AdminOrderShipmentSection({
                   className="inline-flex items-center gap-1.5 rounded border border-[#e5e7eb] bg-white px-2.5 py-1 text-xs font-medium text-on-surface transition hover:border-primary"
                 >
                   <Truck className="h-3.5 w-3.5" />
-                  Xem trang tra cứu KH
+                  {msg('Customer tracking')}
                 </Link>
                 {isSafeExternalUrl(shipment.trackingUrl) && (
                   <a
@@ -296,7 +308,7 @@ export function AdminOrderShipmentSection({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 rounded border border-[#e5e7eb] bg-white px-2.5 py-1 text-xs font-medium text-on-surface transition hover:border-primary"
                   >
-                    <span>Trang ĐVVC</span>
+                    <span>{msg('Carrier website')}</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
@@ -313,13 +325,13 @@ export function AdminOrderShipmentSection({
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
                 <div>
                   <p className="font-semibold">
-                    Giao hàng thất bại — Cần xử lý phát lại
+                    {msg('Delivery failed — action needed')}
                   </p>
                   <p className="mt-0.5 text-orange-800">
-                    Vận đơn vẫn đang mở. Bạn có thể cập nhật trạng thái{' '}
-                    <strong>DELIVERING</strong> để phát lại,{' '}
-                    <strong>DELIVERED</strong> khi giao thành công, hoặc{' '}
-                    <strong>RETURNED</strong> nếu chuyển hoàn.
+                    {msg('Shipment still open. Select')}{' '}
+                    <strong>{msg('DELIVERING')}</strong> {msg('to retry,')}{' '}
+                    <strong>{msg('DELIVERED')}</strong> {msg('on success or')}{' '}
+                    <strong>{msg('RETURNED')}</strong> {msg('on return.')}
                   </p>
                 </div>
               </div>
@@ -336,9 +348,9 @@ export function AdminOrderShipmentSection({
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>
-                  Vận đơn đã ở trạng thái kết thúc (
-                  <strong>{shipmentStatusCode}</strong>). Hệ thống khóa việc
-                  chuyển sang trạng thái khác.
+                  {msg('Final shipment status (')}
+                  <strong>{shipmentStatusCode}</strong>
+                  {msg('). Further changes are disabled.')}
                 </p>
               </div>
             )}
@@ -353,15 +365,19 @@ export function AdminOrderShipmentSection({
                   onSuccess={(createdEvent) => {
                     setFeedbackMessage(
                       createdEvent.statusName.toUpperCase() === 'DELIVERED'
-                        ? `Đã ghi nhận DELIVERED — đơn hàng đã tự động đồng bộ sang DELIVERED.`
-                        : `Đã thêm mốc hành trình ${createdEvent.statusName} tại ${createdEvent.location || 'bưu cục'}.`,
+                        ? msg('Shipment and order marked delivered.')
+                        : msg(
+                            'Added event {0} at {1}.',
+                            createdEvent.statusName,
+                            createdEvent.location || msg('post office'),
+                          ),
                     );
                   }}
                 />
               ) : (
                 <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-3 text-xs text-secondary">
-                  Chế độ chỉ đọc: cần quyền <code>shipment:write</code> để thêm
-                  mốc hành trình giao hàng.
+                  {msg('Read only. You need')} <code>shipment:write</code>{' '}
+                  {msg('to add tracking events.')}
                 </div>
               ))}
 
@@ -369,10 +385,11 @@ export function AdminOrderShipmentSection({
             <div className="space-y-3 border-t border-[#e5e7eb] pt-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-label-sm font-semibold uppercase text-secondary">
-                  Lịch trình vận chuyển ({sortedEvents.length})
+                  {msg('Tracking events (')}
+                  {sortedEvents.length})
                 </h3>
                 <span className="text-[11px] text-secondary">
-                  Mới nhất ở trên
+                  {msg('Latest first')}
                 </span>
               </div>
 
@@ -380,19 +397,18 @@ export function AdminOrderShipmentSection({
                 <div className="h-20 animate-pulse rounded bg-surface-container" />
               ) : timelineQuery.isError ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                  <span>Không thể tải lịch sử sự kiện vận chuyển.</span>
+                  <span>{msg('Could not load tracking events.')}</span>
                   <button
                     type="button"
                     onClick={() => timelineQuery.refetch()}
                     className="cursor-pointer rounded border border-rose-300 bg-white px-2 py-0.5 font-medium"
                   >
-                    Thử lại
+                    {msg('Retry')}
                   </button>
                 </div>
               ) : sortedEvents.length === 0 ? (
                 <p className="text-xs text-secondary">
-                  Chưa có mốc hành trình chi tiết nào được ghi nhận cho vận đơn
-                  này.
+                  {msg('No tracking events yet.')}
                 </p>
               ) : (
                 <ol

@@ -1,3 +1,4 @@
+import { msg } from '../../shared/i18n/language.ts';
 import React from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import {
@@ -23,52 +24,59 @@ interface FeatureMeta {
 
 const FEATURE_METAS: Record<string, FeatureMeta> = {
   '/admin/overview': {
-    title: 'Operational Overview',
-    category: 'BI & ANALYTICS',
-    description:
+    title: msg('Operational Overview'),
+    category: msg('BI & ANALYTICS'),
+    description: msg(
       'Real-time business intelligence reports, traffic analytics, and operational health metrics.',
+    ),
     icon: LayoutDashboard,
   },
   '/admin/inventory': {
-    title: 'Inventory Management',
-    category: 'SUPPLY CHAIN',
-    description:
+    title: msg('Inventory Management'),
+    category: msg('SUPPLY CHAIN'),
+    description: msg(
       'Monitor multi-warehouse stock levels, low-inventory alerts, and stock transfers.',
+    ),
     icon: Boxes,
   },
   '/admin/orders': {
-    title: 'Orders & Shipments',
+    title: msg('Orders & Shipments'),
     category: 'FULFILLMENT',
-    description:
+    description: msg(
       'Order fulfillment pipeline, invoice generation, parcel tracking, and carrier integrations.',
+    ),
     icon: Truck,
   },
   '/admin/returns': {
-    title: 'Returns & Refunds',
-    category: 'CUSTOMER CARE',
-    description:
+    title: msg('Returns & Refunds'),
+    category: msg('CUSTOMER CARE'),
+    description: msg(
       'Return merchandising authorization (RMA), item inspection, and automated refund workflows.',
+    ),
     icon: RotateCcw,
   },
   '/admin/customers': {
-    title: 'Customers Directory',
-    category: 'CRM & CLIENTELE',
-    description:
+    title: msg('Customers Directory'),
+    category: msg('CRM & CLIENTELE'),
+    description: msg(
       'Clientele VIP profiles, bespoke tailoring measurements, and purchase histories.',
+    ),
     icon: UserCheck,
   },
   '/admin/marketing': {
-    title: 'Marketing & Coupons',
+    title: msg('Marketing & Coupons'),
     category: 'CAMPAIGNS',
-    description:
+    description: msg(
       'Campaign promotion codes, voucher discounts, and seasonal capsule events.',
+    ),
     icon: Tag,
   },
   '/admin/settings': {
-    title: 'System Settings',
-    category: 'CORE CONFIG',
-    description:
+    title: msg('System Settings'),
+    category: msg('CORE CONFIG'),
+    description: msg(
       'Payment gateway integrations, default currencies, email templates, and security policies.',
+    ),
     icon: Settings,
   },
 };
@@ -77,10 +85,11 @@ export const PlaceholderAdminPage: React.FC = () => {
   const location = useLocation();
   const currentPath = location.pathname;
   const meta = FEATURE_METAS[currentPath] || {
-    title: 'Module Under Construction',
-    category: 'UPCOMING FEATURE',
-    description:
+    title: msg('Module Under Construction'),
+    category: msg('UPCOMING FEATURE'),
+    description: msg(
       'This administrative docket is actively being provisioned and will be deployed in an upcoming milestone.',
+    ),
     icon: Hammer,
   };
 
@@ -92,7 +101,9 @@ export const PlaceholderAdminPage: React.FC = () => {
         {/* Category Pill */}
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface-container border border-outline-variant text-secondary text-[11px] font-label-sm tracking-widest uppercase mb-6">
           <Hammer className="h-3.5 w-3.5 text-secondary animate-bounce" />
-          <span>{meta.category} // IN ACTIVE DEVELOPMENT</span>
+          <span>
+            {meta.category} {msg('// IN ACTIVE DEVELOPMENT')}
+          </span>
         </div>
 
         {/* Feature Icon */}
@@ -112,19 +123,19 @@ export const PlaceholderAdminPage: React.FC = () => {
         {/* Notice Card */}
         <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-6 shadow-sm max-w-lg w-full text-left space-y-3 mb-8">
           <p className="font-label-sm font-semibold uppercase tracking-wider text-secondary">
-            Deployment Roadmap Advisory
+            {msg('Deployment Roadmap Advisory')}
           </p>
           <p className="font-body-sm text-on-surface leading-relaxed">
-            System priority is currently focused on Core Identity Access
-            Management and Immutable Audit Logging. This module will be wired to
-            backend endpoints in the subsequent sprint.
+            {msg(
+              'System priority is currently focused on Core Identity Access Management and Immutable Audit Logging. This module will be wired to backend endpoints in the subsequent sprint.',
+            )}
           </p>
         </div>
 
         {/* Quick Links to Available Features */}
         <div className="space-y-2 w-full max-w-sm">
           <p className="font-label-sm text-secondary uppercase tracking-wider font-semibold mb-3">
-            Ready for Live Operation:
+            {msg('Ready for Live Operation:')}
           </p>
           <div className="flex flex-col sm:flex-row gap-2">
             <Link
@@ -132,14 +143,14 @@ export const PlaceholderAdminPage: React.FC = () => {
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 font-label-md tracking-wider text-on-primary uppercase hover:bg-neutral-800 transition-colors shadow-sm"
             >
               <ShieldCheck className="h-4 w-4" />
-              <span>Staff Directory</span>
+              <span>{msg('Staff Directory')}</span>
             </Link>
             <Link
               to="/admin/audit-logs"
               className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container-lowest px-4 py-2.5 font-label-md tracking-wider text-on-surface uppercase hover:bg-surface-container transition-colors shadow-2xs"
             >
               <History className="h-4 w-4" />
-              <span>Audit Logs</span>
+              <span>{msg('Audit Logs')}</span>
             </Link>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 
 /** Upper bound accepted by `UpdateReorderLevelCommand`. */
@@ -32,14 +33,17 @@ export function parseReorderLevel(
   raw: string,
 ): { value: number } | { error: string } {
   const text = raw.trim();
-  if (!text) return { error: 'Nhập ngưỡng tồn kho tối thiểu.' };
+  if (!text) return { error: msg('Enter minimum stock') };
   if (!/^\d+$/.test(text)) {
-    return { error: 'Ngưỡng phải là số nguyên không âm.' };
+    return { error: msg('Enter a nonnegative integer.') };
   }
   const value = Number(text);
   if (value > MAX_REORDER_LEVEL) {
     return {
-      error: `Ngưỡng tối đa là ${MAX_REORDER_LEVEL.toLocaleString('vi-VN')}.`,
+      error: msg(
+        'Maximum threshold is {0}.',
+        MAX_REORDER_LEVEL.toLocaleString(uiLocale),
+      ),
     };
   }
   return { value };
@@ -54,14 +58,17 @@ export function parseReorderLevel(
 export function getReorderLevelErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     if (error.code === 'INVENTORY_NOT_FOUND' || error.status === 404) {
-      return 'Biến thể này chưa có bản ghi tồn kho. Hãy tải lại danh sách.';
+      return msg('No inventory record for this variant.');
     }
     if (error.status === 403) {
-      return 'Bạn không có quyền chỉnh ngưỡng tồn kho.';
+      return msg('You cannot change this threshold.');
     }
     if (error.status === 400) {
-      return `Ngưỡng phải là số nguyên từ 0 đến ${MAX_REORDER_LEVEL.toLocaleString('vi-VN')}.`;
+      return msg(
+        'Enter an integer from 0 to {0}.',
+        MAX_REORDER_LEVEL.toLocaleString(uiLocale),
+      );
     }
   }
-  return 'Không lưu được ngưỡng tồn kho. Vui lòng thử lại.';
+  return msg('Could not save threshold.');
 }

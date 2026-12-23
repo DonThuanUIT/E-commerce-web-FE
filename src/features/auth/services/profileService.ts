@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 
@@ -14,7 +15,7 @@ interface Profile extends Contact {
 const endpoint = '/v1/customers/me';
 function unwrap(response: ApiResponse<Profile>) {
   if (!response.success || !response.data)
-    throw new Error('Invalid customer profile');
+    throw new Error(msg('Invalid customer profile'));
   return response.data;
 }
 

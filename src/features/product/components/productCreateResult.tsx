@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ProductAdminDetail } from '../types/productAdmin';
@@ -27,7 +28,7 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
           id="product-result-heading"
           className="font-headline text-base font-semibold"
         >
-          Saved product
+          {msg('Saved product')}
         </h2>
         <ProductStatusBadge status={product.status} />
       </div>
@@ -38,37 +39,37 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
         <CheckCircle2 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
         <span className="min-w-0 break-words">
           {product.status === 1
-            ? `Product published successfully: ${product.name}.`
-            : `Product saved successfully: ${product.name}.`}
+            ? msg('Product published successfully: {0}.', product.name)
+            : msg('Product saved successfully: {0}.', product.name)}
         </span>
       </p>
       <dl className="grid min-w-0 gap-4 font-body text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div className="min-w-0">
-          <dt className="text-secondary">Product ID</dt>
+          <dt className="text-secondary">{msg('Product ID')}</dt>
           <dd className="mt-1 break-all">{product.id}</dd>
         </div>
         <div className="min-w-0">
-          <dt className="text-secondary">Slug</dt>
+          <dt className="text-secondary">{msg('Slug')}</dt>
           <dd className="mt-1 break-all">{product.slug}</dd>
         </div>
         <div>
-          <dt className="text-secondary">Base price</dt>
+          <dt className="text-secondary">{msg('Base price')}</dt>
           <dd className="mt-1">
             {formatProductPrice(String(product.basePrice))} VND
           </dd>
         </div>
         <div>
-          <dt className="text-secondary">Saved variants</dt>
+          <dt className="text-secondary">{msg('Saved variants')}</dt>
           <dd className="mt-1">{product.variants.length}</dd>
         </div>
         <div>
-          <dt className="text-secondary">Saved images</dt>
+          <dt className="text-secondary">{msg('Saved images')}</dt>
           <dd className="mt-1">{product.images.length}</dd>
         </div>
         <div>
-          <dt className="text-secondary">Size chart</dt>
+          <dt className="text-secondary">{msg('Size chart')}</dt>
           <dd className="mt-1">
-            {product.sizeChartId ? 'Assigned' : 'Not assigned'}
+            {product.sizeChartId ? msg('Assigned') : msg('Not assigned')}
           </dd>
         </div>
       </dl>
@@ -77,7 +78,7 @@ export function ProductCreateResult({ product }: ProductCreateResultProps) {
           to={`/products/${encodeURIComponent(product.slug)}`}
           className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 font-body text-sm text-on-primary hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-primary"
         >
-          View public product
+          {msg('View public product')}
         </Link>
       )}
     </section>

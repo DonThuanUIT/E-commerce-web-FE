@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import { fitLabels } from '../types/product';
 import { ReviewPhotos } from './reviewPhotos';
 import React, { useState } from 'react';
@@ -40,7 +41,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
             onClick={() => toggleSection('description')}
             className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
           >
-            <span>Mô tả</span>
+            <span>{msg('Description')}</span>
             {openSection === 'description' ? (
               <ChevronUp className="h-4 w-4 text-neutral-500" />
             ) : (
@@ -65,7 +66,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
             onClick={() => toggleSection('material')}
             className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
           >
-            <span>Chất liệu</span>
+            <span>{msg('Material')}</span>
             {openSection === 'material' ? (
               <ChevronUp className="h-4 w-4 text-neutral-500" />
             ) : (
@@ -90,7 +91,8 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
           className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
         >
           <span>
-            Đánh giá ({product.reviews.length}){' '}
+            {msg('Reviews (')}
+            {product.reviews.length}){' '}
             {product.reviews.length > 0 && (
               <span className="ml-2 rounded bg-neutral-100 px-2 py-1 text-xs">
                 {product.avgRating.toFixed(1)} / 5
@@ -108,8 +110,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
           <div className="space-y-4 pb-5">
             {product.reviews.length === 0 ? (
               <p className="text-xs text-neutral-500">
-                Chưa có đánh giá. Bạn có thể viết đánh giá từ chi tiết đơn đã
-                giao.
+                {msg('No reviews yet. Review your purchase after delivery.')}
               </p>
             ) : (
               product.reviews.map((rev) => (
@@ -120,7 +121,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
                   <div className="flex items-center justify-between">
                     <div
                       role="img"
-                      aria-label={rev.rating + ' trên 5 sao'}
+                      aria-label={rev.rating + msg(' out of 5 stars')}
                       className="flex items-center gap-1 text-amber-500"
                     >
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -133,12 +134,12 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
                       ))}
                     </div>
                     <span className="text-xs text-neutral-600">
-                      {new Date(rev.createdAt).toLocaleDateString('vi-VN')}
+                      {new Date(rev.createdAt).toLocaleDateString(uiLocale)}
                     </span>
                   </div>
                   {rev.fitFeedback && (
                     <p className="font-medium text-neutral-600">
-                      Độ vừa vặn · {fitLabels[rev.fitFeedback - 1]}
+                      {msg('Fit ·')} {fitLabels[rev.fitFeedback - 1]}
                     </p>
                   )}
                   <p className="text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere text-neutral-800">
@@ -148,7 +149,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
                   {rev.verifiedPurchase && (
                     <p className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-900">
                       <BadgeCheck size={15} aria-hidden />
-                      Đã mua hàng
+                      {msg('Verified purchase')}
                     </p>
                   )}
                 </div>

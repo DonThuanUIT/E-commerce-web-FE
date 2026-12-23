@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -86,22 +87,29 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#eaeaea] pb-5">
         <div className="space-y-1">
           <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-            Đơn vị vận chuyển: {shipment.carrierName} ({shipment.carrierCode})
+            {msg('Carrier:')} {shipment.carrierName} ({shipment.carrierCode})
           </p>
           <h2
             className={`${compact ? 'text-lg' : 'text-xl'} font-bold text-black`}
           >
-            Vận đơn #{shipment.trackingCode}
+            {msg('Shipment #')}
+            {shipment.trackingCode}
           </h2>
           <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-[#71717a]">
             {shipment.packedAt && (
-              <span>Đóng gói: {formatDateTime(shipment.packedAt)}</span>
+              <span>
+                {msg('Packed:')} {formatDateTime(shipment.packedAt)}
+              </span>
             )}
             {shipment.shippedAt && (
-              <span>Bàn giao: {formatDateTime(shipment.shippedAt)}</span>
+              <span>
+                {msg('Handed over:')} {formatDateTime(shipment.shippedAt)}
+              </span>
             )}
             {shipment.deliveredAt && (
-              <span>Đã giao: {formatDateTime(shipment.deliveredAt)}</span>
+              <span>
+                {msg('Delivered:')} {formatDateTime(shipment.deliveredAt)}
+              </span>
             )}
           </div>
         </div>
@@ -133,7 +141,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
               className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black transition hover:border-black"
             >
               <Truck className="h-3.5 w-3.5" />
-              <span>Mở trang tra cứu</span>
+              <span>{msg('Open tracking')}</span>
             </Link>
           )}
 
@@ -145,7 +153,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
                 rel="noopener noreferrer"
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black transition hover:border-black"
               >
-                <span>Trang ĐVVC</span>
+                <span>{msg('Carrier website')}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             )}
@@ -158,7 +166,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
               <MapPin className="h-3.5 w-3.5 text-black" />
-              <span>Vị trí cập nhật mới nhất</span>
+              <span>{msg('Latest location')}</span>
             </p>
             <span className="flex items-center gap-1 text-[11px] text-[#71717a]">
               <Clock className="h-3 w-3" />
@@ -168,7 +176,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <p className="text-sm font-semibold text-black">
-              {latestEvent.location || 'Đang cập nhật vị trí bưu cục'}
+              {latestEvent.location || msg('Updating location')}
             </p>
             <span
               className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${getStatusToneClasses(
@@ -199,12 +207,12 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
           <p className="font-semibold">{shipmentStatusLabel}</p>
           <p className="mt-0.5 text-rose-800">
             {shipmentStatusCode === 'CANCELLED'
-              ? 'Vận đơn này đã bị hủy trước khi hoàn tất giao hàng.'
-              : 'Kiện hàng đang trong quá trình chuyển hoàn về kho.'}
+              ? msg('Shipment cancelled before dispatch.')
+              : msg('Parcel in transit.')}
           </p>
         </div>
       ) : (
-        <div className="space-y-3" aria-label="Tiến độ giao hàng">
+        <div className="space-y-3" aria-label={msg('Delivery progress')}>
           {shipmentStatusCode === 'DELIVERY_FAILED' && (
             <div
               role="alert"
@@ -213,11 +221,12 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
               <div>
                 <p className="font-semibold">
-                  Giao hàng thất bại — Chờ phát lại
+                  {msg('Delivery failed — awaiting retry')}
                 </p>
                 <p className="mt-0.5 text-orange-800">
-                  Đơn vị vận chuyển chưa giao thành công trong lần phát vừa rồi.
-                  Vui lòng theo dõi cập nhật phát lại hoặc liên hệ hỗ trợ.
+                  {msg(
+                    'Delivery attempt failed. Check for updates or contact support.',
+                  )}
                 </p>
               </div>
             </div>
@@ -276,16 +285,16 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
       <div className="space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            Lịch trình vận chuyển chi tiết
+            {msg('Detailed tracking')}
           </h3>
           <span className="text-[11px] text-[#71717a]">
-            {sortedEvents.length} mốc cập nhật
+            {sortedEvents.length} {msg('updates')}
           </span>
         </div>
 
         {sortedEvents.length === 0 ? (
           <p className="text-xs text-[#71717a]">
-            Chưa có sự kiện cập nhật mới từ đơn vị vận chuyển.
+            {msg('No tracking events yet.')}
           </p>
         ) : (
           <ol className="relative ml-3 space-y-6 border-l border-[#eaeaea] pl-6">

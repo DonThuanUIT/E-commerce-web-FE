@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
@@ -127,31 +128,28 @@ export const AdminOrderManagement: React.FC = () => {
         <div className="flex flex-col">
           <div className="mb-1 flex items-center gap-space-xs">
             <span className="font-label-sm tracking-widest text-secondary uppercase">
-              MANIFEST LEDGER // FULFILLMENT PIPELINE
-            </span>
-            <span className="h-1 w-1 rounded-full bg-secondary" />
-            <span className="font-label-sm text-secondary uppercase">
-              US-47
+              {msg('MANIFEST LEDGER // FULFILLMENT PIPELINE')}
             </span>
           </div>
 
           <h1 className="font-headline-lg tracking-tight text-on-surface uppercase">
-            Quản Lý &amp; Tra Cứu Đơn Hàng
+            {msg('Order management & search')}
           </h1>
 
           <p className="mt-1 max-w-2xl font-body-sm text-secondary">
-            Theo dõi toàn bộ đơn hàng trên hệ thống, lọc nhanh theo mã đơn,
-            trạng thái xử lý, ngày đặt hàng và kiểm tra chi tiết từng giao dịch.
+            {msg(
+              'Filter orders by code, status or date and review transactions.',
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-space-sm self-start md:self-auto">
           <div className="flex items-center gap-space-xs rounded-lg border border-[#e5e7eb] bg-surface-container px-space-md py-2 text-on-surface">
             <span className="font-label-sm text-secondary uppercase">
-              Tổng đơn khớp:
+              {msg('Matching orders:')}
             </span>
             <span className="font-label-md font-semibold text-on-surface">
-              {totalElements.toLocaleString('vi-VN')} ĐƠN
+              {totalElements.toLocaleString(uiLocale)} {msg('ORDERS')}
             </span>
           </div>
 
@@ -166,7 +164,7 @@ export const AdminOrderManagement: React.FC = () => {
                 isRefetching ? 'animate-spin text-primary' : 'text-secondary'
               }`}
             />
-            <span>Làm mới</span>
+            <span>{msg('Refresh')}</span>
           </button>
         </div>
       </div>

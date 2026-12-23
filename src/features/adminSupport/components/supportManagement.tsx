@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
@@ -11,9 +12,9 @@ const SEARCH_DEBOUNCE_MS = 350;
 const PAGE_SIZE = 20;
 
 const SCOPES: ReadonlyArray<{ value: SupportScope; label: string }> = [
-  { value: 'MINE', label: 'Giao cho tôi' },
-  { value: 'UNASSIGNED', label: 'Chưa giao' },
-  { value: 'ALL', label: 'Tất cả' },
+  { value: 'MINE', label: msg('Assigned to me') },
+  { value: 'UNASSIGNED', label: msg('Unassigned') },
+  { value: 'ALL', label: msg('All') },
 ];
 
 /**
@@ -75,17 +76,17 @@ export const SupportManagement: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
       <header className="border-b border-[#e5e7eb] pb-4">
         <h1 className="font-headline-lg tracking-tight text-on-surface">
-          Hỗ trợ khách hàng
+          {msg('Customer support')}
         </h1>
         <p className="mt-1 font-body-sm text-secondary">
-          Nhận, trả lời và đóng câu hỏi, khiếu nại của khách.
+          {msg('Manage questions and complaints.')}
         </p>
       </header>
 
       <div className="flex flex-wrap gap-3">
         <div
           role="group"
-          aria-label="Phạm vi"
+          aria-label={msg('Scope')}
           className="flex rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-0.5"
         >
           {SCOPES.map(({ value, label }) => (
@@ -117,20 +118,20 @@ export const SupportManagement: React.FC = () => {
             value={searchInput}
             maxLength={100}
             onChange={(event) => setSearchInput(event.target.value)}
-            aria-label="Tìm yêu cầu hỗ trợ"
-            placeholder="Mã yêu cầu, chủ đề, khách hoặc mã đơn"
+            aria-label={msg('Search tickets')}
+            placeholder={msg('Ticket, subject, customer or order')}
             className="w-full bg-transparent font-body-sm text-on-surface focus:outline-none"
           />
         </label>
         <select
-          aria-label="Trạng thái"
+          aria-label={msg('Status')}
           value={status}
           onChange={(event) =>
             updateParams({ status: event.target.value, page: '' })
           }
           className="cursor-pointer rounded-lg border border-[#e5e7eb] bg-surface-container-lowest px-3 py-2 font-body-sm text-on-surface"
         >
-          <option value="">Mọi trạng thái</option>
+          <option value="">{msg('All statuses')}</option>
           {Object.entries(SUPPORT_STATUS_META).map(([code, meta]) => (
             <option key={code} value={code}>
               {meta.label}

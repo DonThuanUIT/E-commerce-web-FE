@@ -173,7 +173,7 @@ test('adminShipmentHelpers handle gating, suggested transitions, validators, and
   assert.ok(
     getShipmentErrorMessage(
       mkErr(400, 'INVALID_ORDER_STATUS_FOR_SHIPMENT'),
-    ).includes('PACKING'),
+    ).includes('đang đóng gói'),
   );
   assert.ok(
     getShipmentErrorMessage(
@@ -186,7 +186,9 @@ test('adminShipmentHelpers handle gating, suggested transitions, validators, and
     ),
   );
   assert.ok(
-    getShipmentErrorMessage(mkErr(403, 'FORBIDDEN')).includes('shipment:write'),
+    getShipmentErrorMessage(mkErr(403, 'FORBIDDEN')).includes(
+      'không có quyền tạo hoặc cập nhật vận đơn',
+    ),
   );
   assert.ok(
     getShipmentErrorMessage(mkErr(404, 'CARRIER_NOT_FOUND')).includes(

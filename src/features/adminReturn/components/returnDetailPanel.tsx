@@ -1,3 +1,5 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
@@ -35,7 +37,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
 
   return (
     <aside
-      aria-label="Chi tiết yêu cầu đổi trả"
+      aria-label={msg('Return details')}
       className="min-w-0 space-y-5 rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-4"
     >
       <header className="flex items-start justify-between gap-2">
@@ -52,7 +54,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
           </h2>
           {request && (
             <p className="mt-1 font-label-sm break-words text-secondary">
-              Đơn{' '}
+              {msg('Order')}{' '}
               <Can
                 perform={['order:read', 'order:write']}
                 fallback={request.orderCode}
@@ -70,7 +72,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Đóng chi tiết"
+          aria-label={msg('Close details')}
           className="cursor-pointer rounded p-1 text-secondary hover:bg-surface-container hover:text-on-surface"
         >
           <X aria-hidden="true" className="h-4 w-4" />
@@ -80,7 +82,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
       {isLoading && (
         <div
           role="status"
-          aria-label="Đang tải chi tiết"
+          aria-label={msg('Loading details')}
           className="h-64 animate-pulse rounded-lg bg-surface-container"
         />
       )}
@@ -92,7 +94,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
             onClick={() => refetch()}
             className="cursor-pointer underline"
           >
-            Thử lại
+            {msg('Retry')}
           </button>
         </div>
       )}
@@ -104,7 +106,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
             <p className="text-secondary">{data.customerPhone}</p>
           </div>
 
-          <Section title="Sản phẩm trả">
+          <Section title={msg('Returned items')}>
             {request.items.map((item) => (
               <ReturnedItem
                 key={item.id}
@@ -115,14 +117,14 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
             ))}
           </Section>
 
-          <Section title="Lý do của khách">
+          <Section title={msg('Customer reason')}>
             <div className="rounded-lg bg-surface-container-low p-3 font-body-sm">
               <p className="font-medium text-on-surface">
                 {RETURN_REASON_LABELS[request.reasonCategory] ??
                   request.reasonCategory}
               </p>
               <p className="text-secondary">
-                Gửi lúc {formatDateTime(request.createdAt)}
+                {msg('Submitted')} {formatDateTime(request.createdAt)}
               </p>
               {request.customerNote && (
                 <p className="mt-2 break-words text-on-surface italic">
@@ -132,7 +134,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
             </div>
           </Section>
 
-          <Section title={`Ảnh minh chứng (${request.imageUrls.length})`}>
+          <Section title={msg('Evidence ({0})', request.imageUrls.length)}>
             <div className="grid grid-cols-2 gap-2">
               {request.imageUrls.map((url, index) => (
                 <a
@@ -143,7 +145,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
                 >
                   <img
                     src={url}
-                    alt={`Ảnh minh chứng ${index + 1}`}
+                    alt={msg('Evidence photo {0}', index + 1)}
                     className="h-28 w-full rounded-lg bg-surface-container object-cover"
                   />
                 </a>
@@ -154,7 +156,7 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
           <Settlement request={request} />
 
           {request.staffNote && (
-            <Section title="Ghi chú của nhân viên">
+            <Section title={msg('Staff notes')}>
               <p className="font-body-sm break-words text-on-surface">
                 {request.staffNote}
               </p>
@@ -209,20 +211,26 @@ const ReturnedItem: React.FC<ReturnedItemProps> = ({
         {item.productName} × {item.quantity}
       </p>
       <p className="font-label-sm break-words text-secondary">
-        {[item.sku, item.attributesSummary].filter(Boolean).join(' · ')}
+        {[
+          item.sku,
+          item.attributesSummary && variantLabel(item.attributesSummary),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </p>
       <p className="text-on-surface">{formatVND(item.unitPrice)}</p>
       <p className="text-secondary">
-        {inspected ? 'Kiểm tra' : 'Khách khai'}:{' '}
+        {inspected ? msg('Inspection') : msg('Customer report')}:{' '}
         {RETURN_CONDITION_LABELS[item.itemCondition] ?? item.itemCondition}
-        {inspected && (restocked ? ' · Đã nhập kho' : ' · Không nhập kho')}
+        {inspected &&
+          (restocked ? msg(' · Restocked') : msg(' · Not restocked'))}
       </p>
       {item.exchangeVariantId && (
         <p className="text-on-surface">
-          Đổi sang:{' '}
+          {msg('Exchange for:')}{' '}
           {item.exchangeVariantAttributesSummary ||
             item.exchangeVariantSku ||
-            'biến thể khác'}
+            msg('another variant')}
         </p>
       )}
     </div>
@@ -232,10 +240,12 @@ const ReturnedItem: React.FC<ReturnedItemProps> = ({
 const Settlement: React.FC<{ request: ReturnRequestDetail }> = ({
   request,
 }) => (
-  <Section title="Thanh toán">
+  <Section title={msg('Payment')}>
     <div className="rounded-lg bg-surface-container-low p-3 font-body-sm">
       <p className="flex flex-wrap justify-between gap-2 font-medium text-on-surface">
-        <span>{request.type === 'EXCHANGE' ? 'Đổi hàng' : 'Hoàn tiền'}</span>
+        <span>
+          {request.type === 'EXCHANGE' ? msg('Exchange') : msg('Refund')}
+        </span>
         <ReturnAmount
           refundAmount={request.refundAmount}
           surchargeAmount={request.surchargeAmount}

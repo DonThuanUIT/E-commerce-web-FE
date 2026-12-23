@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
 import { ProductFormField, productInputClassName } from './productFormField';
 
@@ -28,7 +29,7 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
       <div className="min-w-0 space-y-2">
         <ProductFormField
           id="product-categoryId"
-          label="Taxonomy classification"
+          label={msg('Taxonomy classification')}
           required
           error={errors.categoryId}
         >
@@ -48,7 +49,7 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
             }
             className={productInputClassName}
           >
-            <option value="">Select a category</option>
+            <option value="">{msg('Select a category')}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.label}
@@ -58,15 +59,17 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
         </ProductFormField>
         {categoryQuery.isPending && (
           <p role="status" className="font-body text-xs text-secondary">
-            Loading categories…
+            {msg('Loading categories…')}
           </p>
         )}
         {categoryQuery.isError && (
           <div role="alert" className="space-y-2 font-body text-xs text-error">
             <p>
               {categories.length
-                ? 'Could not refresh categories. Previously loaded options are still available.'
-                : 'Categories could not be loaded.'}
+                ? msg(
+                    'Could not refresh categories. Previously loaded options are still available.',
+                  )
+                : msg('Categories could not be loaded.')}
             </p>
             <button
               type="button"
@@ -74,21 +77,24 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
               onClick={() => void categoryQuery.refetch()}
               className="cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
             >
-              {categoryQuery.isFetching ? 'Retrying…' : 'Retry categories'}
+              {categoryQuery.isFetching
+                ? msg('Retrying…')
+                : msg('Retry categories')}
             </button>
           </div>
         )}
         {categoryQuery.isSuccess && !categories.length && (
           <p role="status" className="font-body text-xs text-secondary">
-            No categories are available. A category must be added before a
-            product can be created.
+            {msg(
+              'No categories are available. A category must be added before a product can be created.',
+            )}
           </p>
         )}
       </div>
       <div className="min-w-0 space-y-2">
         <ProductFormField
           id="product-sizeChartId"
-          label="Size chart (optional)"
+          label={msg('Size chart (optional)')}
           error={errors.sizeChartId}
         >
           <select
@@ -105,7 +111,7 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
             }
             className={productInputClassName}
           >
-            <option value="">No size chart</option>
+            <option value="">{msg('No size chart')}</option>
             {sizeCharts.map((chart) => (
               <option key={chart.id} value={chart.id}>
                 {chart.name}
@@ -115,13 +121,15 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
         </ProductFormField>
         {sizeChartQuery.isPending && (
           <p role="status" className="font-body text-xs text-secondary">
-            Loading size charts…
+            {msg('Loading size charts…')}
           </p>
         )}
         {sizeChartQuery.isError && (
           <div role="alert" className="space-y-2 font-body text-xs text-error">
             <p>
-              Size charts could not be loaded. You can still save without one.
+              {msg(
+                'Size charts could not be loaded. You can still save without one.',
+              )}
             </p>
             <button
               type="button"
@@ -129,7 +137,9 @@ export function ProductCategoryFields({ form }: ProductCategoryFieldsProps) {
               onClick={() => void sizeChartQuery.refetch()}
               className="cursor-pointer underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-50"
             >
-              {sizeChartQuery.isFetching ? 'Retrying…' : 'Retry size charts'}
+              {sizeChartQuery.isFetching
+                ? msg('Retrying…')
+                : msg('Retry size charts')}
             </button>
           </div>
         )}

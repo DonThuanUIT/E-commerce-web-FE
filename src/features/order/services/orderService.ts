@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
@@ -36,7 +37,7 @@ export const orderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể kiểm tra mã giảm giá.',
+      response.data?.error?.message || msg('Could not check coupon.'),
     );
   },
 
@@ -54,7 +55,7 @@ export const orderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể đặt hàng. Vui lòng thử lại.',
+      response.data?.error?.message || msg('Could not place order. Try again.'),
     );
   },
 
@@ -69,7 +70,7 @@ export const orderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh sách đơn hàng',
+      response.data?.error?.message || msg('Could not load orders'),
     );
   },
 
@@ -87,7 +88,7 @@ export const orderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải chi tiết đơn hàng',
+      response.data?.error?.message || msg('Could not load order details'),
     );
   },
 
@@ -105,7 +106,7 @@ export const orderService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể huỷ đơn hàng này',
+      response.data?.error?.message || msg('Cannot cancel this order'),
     );
   },
 
@@ -123,9 +124,7 @@ export const orderService = {
       return response.data.data;
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Không tìm thấy thông tin vận đơn',
-    );
+    throw new Error(response.data?.error?.message || msg('Shipment not found'));
   },
 
   async getMyOrderTracking(
@@ -144,7 +143,7 @@ export const orderService = {
 
     throw new Error(
       response.data?.error?.message ||
-        'Không thể tải thông tin hành trình vận đơn',
+        msg('Could not load tracking information'),
     );
   },
 };

@@ -1,3 +1,5 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { X, Plus, Minus, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
@@ -55,28 +57,32 @@ export function MovementDialog({ item, close, finish }: Props) {
       });
       finish(
         item.sku +
-          ' · Đã ' +
-          (incoming ? 'nhập ' : 'xuất ') +
+          msg(' · ') +
+          (incoming ? msg('received ') : msg('issued ')) +
           quantity +
-          ' sản phẩm. Tồn kho: ' +
+          msg(' items. Stock: ') +
           result.onHand +
-          '. Có thể xuất: ' +
+          msg('. Available: ') +
           result.available +
           '.',
       );
     } catch (e) {
       const status = e instanceof ApiRequestError ? e.status : 0;
       if (status === 400) {
-        setError('Kiểm tra số lượng và lý do.');
+        setError(msg('Check quantity and reason.'));
         return;
       }
       setBlocked(true);
       setError(
         status === 409
-          ? 'Tồn kho đã thay đổi hoặc không đủ. Đóng cửa sổ này và kiểm tra lại số lượng trước khi tiếp tục.'
+          ? msg(
+              'Stock changed or is insufficient. Close and check quantities before continuing.',
+            )
           : status === 403
-            ? 'Bạn không có quyền điều chỉnh kho.'
-            : 'Chưa rõ kho đã được cập nhật chưa. Đóng cửa sổ này và kiểm tra lại tồn kho trước khi nhập hoặc xuất lần nữa.',
+            ? msg('You cannot adjust stock.')
+            : msg(
+                'Update not confirmed. Close and check stock before submitting again.',
+              ),
       );
     } finally {
       setPending(false);
@@ -94,10 +100,10 @@ export function MovementDialog({ item, close, finish }: Props) {
     >
       <div className="flex items-center justify-between">
         <h2 id="movement-title" className="text-xl font-semibold">
-          Điều chỉnh tồn kho
+          {msg('Adjust stock')}
         </h2>
         <button
-          aria-label="Đóng"
+          aria-label={msg('Close')}
           disabled={pending}
           className="grid size-11 place-items-center"
           onClick={close}
@@ -110,14 +116,14 @@ export function MovementDialog({ item, close, finish }: Props) {
       </p>
       <p className="mt-1 text-sm [overflow-wrap:anywhere]">
         <span className="font-mono text-slate-600 select-all">{item.sku}</span>
-        {item.options && ' · ' + item.options}
+        {item.options && ' · ' + variantLabel(item.options)}
       </p>
       <dl className="my-4 grid grid-cols-3 divide-x divide-slate-200 rounded-lg bg-slate-50 py-3 text-center">
         {(
           [
-            ['Tồn kho', item.onHand],
-            ['Đã giữ', item.reserved],
-            ['Có thể xuất', item.available],
+            [msg('On hand'), item.onHand],
+            [msg('Reserved'), item.reserved],
+            [msg('Available'), item.available],
           ] as const
         ).map(([label, count]) => (
           <div key={label} className="min-w-0 px-1">
@@ -152,18 +158,18 @@ export function MovementDialog({ item, close, finish }: Props) {
                 ) : (
                   <ArrowUpFromLine size={17} />
                 )}
-                {d === 'IN' ? 'Nhập kho' : 'Xuất kho'}
+                {d === 'IN' ? msg('Stock in') : msg('Stock out')}
               </button>
             ))}
           </div>
           <div>
             <label htmlFor="movement-quantity" className="block font-medium">
-              Số lượng
+              {msg('Quantity')}
             </label>
             <div className="mt-2 flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Giảm số lượng"
+                aria-label={msg('Decrease quantity')}
                 className={stepButton}
                 disabled={!valid || quantity <= 1}
                 onClick={() => setAmount(String(quantity - 1))}
@@ -184,7 +190,7 @@ export function MovementDialog({ item, close, finish }: Props) {
               />
               <button
                 type="button"
-                aria-label="Tăng số lượng"
+                aria-label={msg('Increase quantity')}
                 className={stepButton}
                 disabled={(!!amount && !valid) || quantity >= limit}
                 onClick={() => setAmount(String(quantity + 1))}
@@ -207,36 +213,37 @@ export function MovementDialog({ item, close, finish }: Props) {
             {canPreview ? (
               <>
                 <p className="flex flex-wrap justify-between gap-x-2">
-                  <span>Tồn kho</span>
+                  <span>{msg('On hand')}</span>
                   <strong className="tabular-nums">
                     {item.onHand} →{' '}
                     {item.onHand + (incoming ? quantity : -quantity)}
                   </strong>
                 </p>
                 <p className="flex flex-wrap justify-between gap-x-2">
-                  <span>Có thể xuất</span>
+                  <span>{msg('Available')}</span>
                   <strong className="tabular-nums">
                     {item.available} → {remaining}
                   </strong>
                 </p>
               </>
             ) : (
-              <p>Số lượng đã giữ cho các đơn hàng không thay đổi.</p>
+              <p>{msg('Reserved for existing orders.')}</p>
             )}
           </div>
           {amount && (!valid || remaining < 0 || overflow) && (
             <p role="alert" className="text-rose-700">
               {!valid
-                ? 'Nhập số lượng từ 1, không dùng số thập phân.'
+                ? msg('Enter a whole number starting at 1.')
                 : overflow
-                  ? 'Số lượng vượt giới hạn tồn kho.'
+                  ? msg('Stock limit exceeded.')
                   : item.available <= 0
-                    ? 'Không còn sản phẩm có thể xuất.'
-                    : `Bạn chỉ có thể xuất tối đa ${item.available} sản phẩm.`}
+                    ? msg('No stock available to issue.')
+                    : msg('You can issue up to {0} items.', item.available)}
             </p>
           )}
           <label className="block font-medium">
-            Lý do {incoming ? 'nhập' : 'xuất'} kho
+            {msg('Reason')} {incoming ? msg('incoming') : msg('outgoing')}{' '}
+            {msg('stock')}
             <textarea
               name="reason"
               required
@@ -260,7 +267,7 @@ export function MovementDialog({ item, close, finish }: Props) {
             className="px-3"
             onClick={close}
           >
-            {blocked ? 'Đóng' : 'Hủy'}
+            {blocked ? msg('Close') : msg('Cancel')}
           </button>
           <button
             type="submit"
@@ -278,10 +285,10 @@ export function MovementDialog({ item, close, finish }: Props) {
             }
           >
             {pending
-              ? 'Đang lưu…'
+              ? msg('Saving…')
               : incoming
-                ? 'Xác nhận nhập'
-                : 'Xác nhận xuất'}
+                ? msg('Confirm receipt')
+                : msg('Confirm issue')}
           </button>
         </div>
       </form>

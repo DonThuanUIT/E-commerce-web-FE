@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type {
   AdminCategoryNode,
@@ -326,28 +327,30 @@ export function validateCategoryForm(
   const name = values.name.trim();
 
   if (!name) {
-    errors.name = 'Vui lòng nhập tên danh mục.';
+    errors.name = msg('Enter a category name.');
   } else if (name.length > NAME_MAX_LENGTH) {
-    errors.name = `Tên danh mục tối đa ${NAME_MAX_LENGTH} ký tự.`;
+    errors.name = msg(
+      'Category names can contain up to {0} characters.',
+      NAME_MAX_LENGTH,
+    );
   }
 
   const slugSource = values.slug.trim() || name;
   if (name && !toCategorySlug(slugSource)) {
     errors.slug = values.slug.trim()
-      ? 'Slug cần có ít nhất một chữ cái hoặc chữ số.'
-      : 'Không tạo được slug từ tên này, vui lòng nhập slug.';
+      ? msg('Include a letter or number in the slug.')
+      : msg('Enter a slug manually for this name.');
   }
 
   if (!isAcceptableImageUrl(values.imageUrl)) {
-    errors.imageUrl =
-      'Đường dẫn ảnh phải bắt đầu bằng /, http:// hoặc https:// và không chứa khoảng trắng.';
+    errors.imageUrl = msg('Use /, http:// or https:// without spaces.');
   }
 
   const sortOrder = values.sortOrder.trim();
   if (sortOrder && !/^\d+$/.test(sortOrder)) {
-    errors.sortOrder = 'Thứ tự hiển thị phải là số nguyên không âm.';
+    errors.sortOrder = msg('Enter a nonnegative integer for display order.');
   } else if (sortOrder && Number(sortOrder) > 2147483647) {
-    errors.sortOrder = 'Thứ tự hiển thị quá lớn.';
+    errors.sortOrder = msg('Display order is too large.');
   }
 
   return errors;
@@ -378,18 +381,18 @@ export function toCategoryPayload(
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
-  CATEGORY_SLUG_ALREADY_EXISTS:
-    'Slug này đã được dùng cho danh mục khác. Vui lòng chọn slug khác.',
-  CATEGORY_NOT_FOUND:
-    'Không tìm thấy danh mục (hoặc danh mục cha). Có thể nó vừa bị xoá, hãy tải lại danh sách.',
-  PARENT_CATEGORY_NOT_FOUND:
-    'Không tìm thấy danh mục cha. Hãy tải lại danh sách và chọn lại.',
-  CIRCULAR_CATEGORY_REFERENCE:
-    'Không thể chuyển danh mục vào chính nó hoặc vào danh mục con của nó.',
-  CANNOT_DELETE_CATEGORY_WITH_CHILDREN:
-    'Không thể xoá danh mục đang có danh mục con. Hãy chuyển hoặc xoá các danh mục con trước.',
-  CANNOT_DELETE_CATEGORY_WITH_PRODUCTS:
-    'Không thể xoá danh mục đang có sản phẩm. Hãy chuyển sản phẩm sang danh mục khác, hoặc ẩn danh mục thay vì xoá.',
+  CATEGORY_SLUG_ALREADY_EXISTS: msg('This slug is taken. Choose another.'),
+  CATEGORY_NOT_FOUND: msg('Category or parent not found. Reload the list.'),
+  PARENT_CATEGORY_NOT_FOUND: msg('Parent not found. Reload and select again.'),
+  CIRCULAR_CATEGORY_REFERENCE: msg(
+    'A category cannot be its own parent or a child of its descendants.',
+  ),
+  CANNOT_DELETE_CATEGORY_WITH_CHILDREN: msg(
+    'Move or delete subcategories first.',
+  ),
+  CANNOT_DELETE_CATEGORY_WITH_PRODUCTS: msg(
+    'Move products to another category or hide this category.',
+  ),
 };
 
 /**
@@ -406,7 +409,7 @@ export function getCategoryErrorMessage(
   if (error instanceof ApiRequestError) {
     if (ERROR_MESSAGES[error.code]) return ERROR_MESSAGES[error.code];
     if (error.status === 403) {
-      return 'Bạn không có quyền thực hiện thao tác này với danh mục.';
+      return msg('You cannot perform this category action.');
     }
     if (error.fieldErrors.length > 0) {
       return error.fieldErrors.map((item) => item.message).join(' ');

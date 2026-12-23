@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import type {
   DailySalesStat,
@@ -131,21 +132,23 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
 
   const seriesLabels =
     reportType === 'OVERVIEW'
-      ? { primary: 'Doanh thu thuần (VNĐ)', secondary: 'Số đơn hàng' }
+      ? { primary: msg('Net revenue (VND)'), secondary: msg('Orders') }
       : reportType === 'REVENUE'
-        ? { primary: 'Doanh thu thuần (VNĐ)', secondary: 'Doanh thu gộp (VNĐ)' }
-        : { primary: 'Tổng đơn đặt', secondary: 'Đơn hoàn tất' };
+        ? {
+            primary: msg('Net revenue (VND)'),
+            secondary: msg('Gross sales (VND)'),
+          }
+        : { primary: msg('Total orders'), secondary: msg('Completed orders') };
 
   return (
     <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-headline-sm text-base font-semibold tracking-tight text-on-surface uppercase">
-            Xu Hướng Doanh Thu &amp; Đơn Hàng Theo Ngày
+            {msg('Daily sales & order trends')}
           </h2>
           <p className="mt-0.5 font-body-sm text-xs text-secondary">
-            Dữ liệu tổng hợp từ bảng daily_sales_stats (đã lấp đầy đủ mọi ngày
-            trong khoảng thời gian chọn)
+            {msg('Includes days with no orders.')}
           </p>
         </div>
 
@@ -165,14 +168,14 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
       <div className="relative mt-4">
         {dailyStats.length === 0 ? (
           <div className="flex h-56 items-center justify-center rounded border border-dashed border-[#e5e7eb] bg-surface-container/40 font-body-sm text-xs text-secondary">
-            Không có dữ liệu ngày trong khoảng thời gian đã chọn.
+            {msg('No daily data for this period.')}
           </div>
         ) : (
           <svg
             viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
             className="h-64 w-full overflow-visible select-none"
             role="img"
-            aria-label="Biểu đồ doanh thu và số đơn theo ngày"
+            aria-label={msg('Daily revenue and order chart')}
           >
             <defs>
               <linearGradient
@@ -353,23 +356,24 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
         {activeStat && activeIndex !== null && (
           <div className="pointer-events-none mt-2 flex flex-wrap items-center justify-between gap-4 rounded-md border border-[#e5e7eb] bg-[#111827] px-3.5 py-2 text-xs text-white shadow-md">
             <span className="font-label-sm tracking-wider uppercase">
-              Ngày {formatReportDate(activeStat.statDate)}
+              {msg('Date')} {formatReportDate(activeStat.statDate)}
             </span>
             <div className="flex flex-wrap items-center gap-4 font-body-sm">
               <span>
-                Doanh thu thuần:{' '}
+                {msg('Net revenue:')}{' '}
                 <strong>{formatReportVnd(activeStat.netRevenue)}</strong>
               </span>
               <span>
-                Doanh thu gộp:{' '}
+                {msg('Gross sales:')}{' '}
                 <strong>{formatReportVnd(activeStat.grossRevenue)}</strong>
               </span>
               <span className="text-[#6ee7b7]">
-                Tổng đơn: <strong>{activeStat.totalOrders}</strong> (Hoàn tất:{' '}
-                {activeStat.completedOrders})
+                {msg('Total orders:')} <strong>{activeStat.totalOrders}</strong>{' '}
+                {msg('(Completed:')} {activeStat.completedOrders})
               </span>
               <span>
-                SP bán ra: <strong>{activeStat.totalItemsSold}</strong>
+                {msg('Items sold:')}{' '}
+                <strong>{activeStat.totalItemsSold}</strong>
               </span>
             </div>
           </div>
@@ -380,7 +384,7 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
       <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[#e5e7eb] pt-4 sm:grid-cols-4">
         <div>
           <p className="font-label-sm text-[#6b7280] uppercase">
-            Doanh Thu Đỉnh Ngày
+            {msg('Peak daily revenue')}
           </p>
           <p className="mt-0.5 font-body-md font-semibold text-on-surface">
             {formatReportVnd(summary.peakDailyRevenue)}
@@ -388,7 +392,7 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
         </div>
         <div>
           <p className="font-label-sm text-[#6b7280] uppercase">
-            Giá Trị Đơn TB (AOV)
+            {msg('Average order value')}
           </p>
           <p className="mt-0.5 font-body-md font-semibold text-on-surface">
             {formatReportVnd(summary.averageOrderValue)}
@@ -396,7 +400,7 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
         </div>
         <div>
           <p className="font-label-sm text-[#6b7280] uppercase">
-            Tỷ Lệ Hoàn Tất
+            {msg('Completion rate')}
           </p>
           <p className="mt-0.5 font-body-md font-semibold text-[#047857]">
             {summary.completionRate.toFixed(1)}%
@@ -404,7 +408,7 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
         </div>
         <div>
           <p className="font-label-sm text-[#6b7280] uppercase">
-            Tỷ Lệ Hủy Đơn
+            {msg('Cancellation rate')}
           </p>
           <p className="mt-0.5 font-body-md font-semibold text-[#be123c]">
             {summary.cancellationRate.toFixed(1)}%

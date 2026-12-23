@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
 
@@ -94,7 +95,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${label.toLowerCase()}...`}
+              placeholder={msg('Search {0}...', label.toLowerCase())}
               autoFocus
               className="w-full text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />
@@ -102,7 +103,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           <ul className="max-h-48 overflow-y-auto py-1">
             {filteredOptions.length === 0 ? (
               <li className="px-3.5 py-2 text-xs text-gray-400">
-                No matching results
+                {msg('No matching results')}
               </li>
             ) : (
               filteredOptions.map((opt) => (

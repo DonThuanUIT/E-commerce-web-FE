@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { formatVND } from '../../../shared/utils/formatters';
 
@@ -12,6 +13,11 @@ export const ReturnAmount: React.FC<ReturnAmountProps> = ({
   surchargeAmount,
 }) => {
   if (refundAmount > 0) return <>{formatVND(refundAmount)}</>;
-  if (surchargeAmount > 0) return <>Thu thêm {formatVND(surchargeAmount)}</>;
-  return <>Đổi ngang giá</>;
+  if (surchargeAmount > 0)
+    return (
+      <>
+        {msg('Surcharge')} {formatVND(surchargeAmount)}
+      </>
+    );
+  return <>{msg('Even exchange')}</>;
 };

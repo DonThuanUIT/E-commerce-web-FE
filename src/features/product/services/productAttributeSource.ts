@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ProductAttributeOption } from '../types/productAttribute';
 
 /**
@@ -10,7 +11,7 @@ import type { ProductAttributeOption } from '../types/productAttribute';
 export const productAttributeOptions: ProductAttributeOption[] = [
   {
     id: '33333333-3333-3333-3333-333333333332',
-    name: 'Kích cỡ',
+    name: msg('Size'),
     values: [
       { id: '44444444-4444-4444-4444-444444444443', label: 'M' },
       { id: '44444444-4444-4444-4444-444444444444', label: 'L' },
@@ -19,10 +20,10 @@ export const productAttributeOptions: ProductAttributeOption[] = [
   },
   {
     id: '33333333-3333-3333-3333-333333333331',
-    name: 'Màu sắc',
+    name: msg('Color'),
     values: [
-      { id: '44444444-4444-4444-4444-444444444441', label: 'Đen' },
-      { id: '44444444-4444-4444-4444-444444444442', label: 'Trắng' },
+      { id: '44444444-4444-4444-4444-444444444441', label: msg('Black') },
+      { id: '44444444-4444-4444-4444-444444444442', label: msg('White') },
     ],
   },
 ];

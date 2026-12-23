@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { RelatedProducts } from '../../../features/catalog';
@@ -66,11 +67,13 @@ export const ProductDetailPage: React.FC = () => {
       <StorefrontLayout>
         <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
           <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
-            Product Not Found
+            {msg('Product Not Found')}
           </h2>
           <p className="mt-2 text-sm text-neutral-500">
             {error?.message ||
-              'The piece you are looking for does not exist or has been retired from the collection.'}
+              msg(
+                'The piece you are looking for does not exist or has been retired from the collection.',
+              )}
           </p>
           <div className="mt-6 flex items-center gap-3">
             <button
@@ -79,14 +82,14 @@ export const ProductDetailPage: React.FC = () => {
               className="flex items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-neutral-900"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Retry</span>
+              <span>{msg('Retry')}</span>
             </button>
             <Link
               to="/products"
               className="flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Quay lại danh sách</span>
+              <span>{msg('Back to list')}</span>
             </Link>
           </div>
         </div>
@@ -101,7 +104,7 @@ export const ProductDetailPage: React.FC = () => {
           {/* Breadcrumbs */}
           <nav className="mb-6 flex items-center space-x-2 text-xs text-neutral-500">
             <Link to="/" className="transition-colors hover:text-neutral-900">
-              Home
+              {msg('Home')}
             </Link>
             <span>/</span>
             <Link

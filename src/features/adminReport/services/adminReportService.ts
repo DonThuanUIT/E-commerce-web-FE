@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
 import type {
@@ -28,8 +29,7 @@ export const adminReportService = {
     }
 
     throw new Error(
-      response.data?.error?.message ||
-        'Không thể tải dữ liệu báo cáo doanh thu',
+      response.data?.error?.message || msg('Could not load sales report'),
     );
   },
 
@@ -48,8 +48,7 @@ export const adminReportService = {
     }
 
     throw new Error(
-      response.data?.error?.message ||
-        'Không thể đồng bộ dữ liệu báo cáo doanh thu',
+      response.data?.error?.message || msg('Could not sync sales report'),
     );
   },
 };

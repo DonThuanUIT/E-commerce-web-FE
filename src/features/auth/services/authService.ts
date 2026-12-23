@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage.ts';
@@ -58,7 +59,7 @@ export const authService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Account registration failed',
+      response.data?.error?.message || msg('Account registration failed'),
     );
   },
 
@@ -85,7 +86,7 @@ export const authService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Invalid email or password',
+      response.data?.error?.message || msg('Invalid email or password'),
     );
   },
 };

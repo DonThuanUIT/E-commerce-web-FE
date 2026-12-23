@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
 import type {
@@ -28,7 +29,7 @@ export const adminBannerService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh sách banner',
+      response.data?.error?.message || msg('Could not load banners'),
     );
   },
 
@@ -41,7 +42,7 @@ export const adminBannerService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể tải thống kê banner',
+      response.data?.error?.message || msg('Could not load banner statistics'),
     );
   },
 
@@ -57,7 +58,7 @@ export const adminBannerService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể tải chi tiết banner',
+      response.data?.error?.message || msg('Could not load banner details'),
     );
   },
 
@@ -69,7 +70,9 @@ export const adminBannerService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Không thể tạo banner');
+    throw new Error(
+      response.data?.error?.message || msg('Could not create banner'),
+    );
   },
 
   async updateBanner(
@@ -84,7 +87,7 @@ export const adminBannerService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể cập nhật banner',
+      response.data?.error?.message || msg('Could not update banner'),
     );
   },
 
@@ -95,7 +98,9 @@ export const adminBannerService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error(response.data?.error?.message || 'Không thể tắt banner');
+    throw new Error(
+      response.data?.error?.message || msg('Could not disable banner'),
+    );
   },
 
   async enableBanner(bannerId: string): Promise<AdminBanner> {
@@ -106,7 +111,7 @@ export const adminBannerService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể bật lại banner',
+      response.data?.error?.message || msg('Could not enable banner'),
     );
   },
 };

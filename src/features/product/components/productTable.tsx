@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { Ruler } from 'lucide-react';
 import { Can } from '../../staffAuth/components/can';
 import type { ProductAdminSummary } from '../types/productAdmin';
@@ -22,11 +23,11 @@ export function ProductTable({ products, onEditSizeChart }: ProductTableProps) {
       <table className="w-full min-w-[640px] border-collapse text-left font-body text-sm">
         <thead className="border-b border-[#e5e7eb] bg-surface-container-low font-label-sm uppercase tracking-wider text-secondary">
           <tr>
-            <th className="px-4 py-3 font-normal sm:px-6">Product</th>
-            <th className="px-4 py-3 font-normal">Status</th>
-            <th className="px-4 py-3 font-normal">Size chart</th>
+            <th className="px-4 py-3 font-normal sm:px-6">{msg('Product')}</th>
+            <th className="px-4 py-3 font-normal">{msg('Status')}</th>
+            <th className="px-4 py-3 font-normal">{msg('Size chart')}</th>
             <th className="px-4 py-3 sm:px-6">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{msg('Actions')}</span>
             </th>
           </tr>
         </thead>
@@ -47,18 +48,24 @@ export function ProductTable({ products, onEditSizeChart }: ProductTableProps) {
               <td
                 className={`px-4 py-4 ${product.sizeChartId ? 'text-on-surface' : 'text-secondary'}`}
               >
-                {product.sizeChartName ?? 'None'}
+                {product.sizeChartName ?? msg('None')}
               </td>
               <td className="px-4 py-4 text-right sm:px-6">
                 <Can perform="product:write">
                   <button
                     type="button"
-                    aria-label={`${product.sizeChartId ? 'Change' : 'Assign'} size chart for ${product.name}`}
+                    aria-label={
+                      product.sizeChartId
+                        ? msg('Change size chart for {0}', product.name)
+                        : msg('Assign size chart for {0}', product.name)
+                    }
                     onClick={() => onEditSizeChart(product)}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-outline-variant px-3 py-2 text-xs whitespace-nowrap text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <Ruler aria-hidden="true" className="h-3.5 w-3.5" />
-                    {product.sizeChartId ? 'Change chart' : 'Assign chart'}
+                    {product.sizeChartId
+                      ? msg('Change chart')
+                      : msg('Assign chart')}
                   </button>
                 </Can>
               </td>

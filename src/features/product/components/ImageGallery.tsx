@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Maximize2, X } from 'lucide-react';
 import type { ProductImageDetail } from '../types/product';
@@ -50,7 +51,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       <div className="group relative aspect-3/4 w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-100 shadow-sm">
         <ProductImage
           src={activeUrl}
-          alt={`${productName} - Ảnh ${activeIndex + 1}`}
+          alt={msg('{0} - Image {1}', productName, activeIndex + 1)}
           onError={() => setBrokenUrl(activeUrl)}
           className="h-full w-full object-cover object-center"
         />
@@ -62,7 +63,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             className="absolute right-4 bottom-4 flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-neutral-900/80 px-4 text-xs font-medium text-white hover:bg-neutral-900"
           >
             <Maximize2 className="h-3.5 w-3.5" aria-hidden />
-            <span>Phóng to</span>
+            <span>{msg('Zoom image')}</span>
           </button>
         )}
       </div>
@@ -70,7 +71,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
       {/* 2. Thumbnails Strip (Hàng ảnh thu nhỏ bên dưới) */}
       <div className="space-y-1.5">
         <div className="text-[11px] font-medium tracking-wider text-neutral-400 uppercase">
-          {sortedImages.length} ảnh
+          {msg('{0} images', sortedImages.length)}
         </div>
         <div className="flex gap-3 overflow-x-auto pb-1.5">
           {sortedImages.map((img, idx) => {
@@ -89,12 +90,12 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               >
                 <ProductImage
                   src={img.imageUrl}
-                  alt={`${productName} - Thu nhỏ ${idx + 1}`}
+                  alt={msg('{0} - Thumbnail {1}', productName, idx + 1)}
                   className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-110"
                 />
                 {isSelected && (
                   <span className="absolute inset-x-0 bottom-0 bg-neutral-900/75 py-0.5 text-center text-[9px] font-medium text-white">
-                    Đang xem
+                    {msg('Viewing')}
                   </span>
                 )}
               </button>
@@ -119,7 +120,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
               className="absolute top-4 right-4 z-10 flex cursor-pointer items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-white/30"
             >
               <X className="h-4 w-4" />
-              <span>Đóng (ESC)</span>
+              <span>{msg('Close (Esc)')}</span>
             </button>
 
             <img
@@ -131,7 +132,7 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({
             <div className="mt-3 flex items-center gap-2 text-xs text-neutral-400">
               <span>{productName}</span>
               <span>•</span>
-              <span>Ảnh {activeIndex + 1}</span>
+              <span>{msg('Image {0}', activeIndex + 1)}</span>
             </div>
           </div>
         </div>

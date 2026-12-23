@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useId, useState } from 'react';
 import { Check, PackageCheck, X } from 'lucide-react';
 import { formatVND } from '../../../shared/utils/formatters';
@@ -115,7 +116,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
           htmlFor={`${fieldId}-reason`}
           className="block font-label-sm text-secondary uppercase"
         >
-          Lý do từ chối (khách hàng sẽ thấy)
+          {msg('Rejection reason (visible to customer)')}
           <textarea
             id={`${fieldId}-reason`}
             value={note}
@@ -131,14 +132,14 @@ const InspectionForm: React.FC<ActionFormProps> = ({
             onClick={() => setRejecting(false)}
             className={SECONDARY_CLASS}
           >
-            Quay lại
+            {msg('Back')}
           </button>
           <button
             type="submit"
             disabled={pending || !note.trim()}
             className={REJECT_CLASS}
           >
-            {pending ? 'Đang xử lý…' : 'Xác nhận từ chối'}
+            {pending ? msg('Processing…') : msg('Confirm rejection')}
           </button>
         </div>
       </form>
@@ -162,7 +163,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
     >
       <fieldset className="space-y-3">
         <legend className="font-label-sm text-secondary uppercase">
-          Kiểm tra hàng thu hồi
+          {msg('Inspect returns')}
         </legend>
         {inspections.map((inspection, index) => (
           <InspectionRow
@@ -183,7 +184,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
             htmlFor={`${fieldId}-amount`}
             className="font-label-sm text-secondary uppercase"
           >
-            Số tiền hoàn (VND)
+            {msg('Refund amount (VND)')}
           </label>
           <input
             id={`${fieldId}-amount`}
@@ -198,12 +199,14 @@ const InspectionForm: React.FC<ActionFormProps> = ({
             id={`${fieldId}-amount-help`}
             className={`mt-1 font-body-sm ${amountError ? 'text-error' : 'text-secondary'}`}
           >
-            {amountError ?? `Tối đa ${formatVND(refundAmount)}.`}
+            {amountError ?? msg('Maximum {0}.', formatVND(refundAmount))}
           </p>
           {detail.orderDiscountTotal > 0 && (
             <p className="mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1.5 font-body-sm text-amber-800">
-              Đơn này được giảm {formatVND(detail.orderDiscountTotal)}. Số tiền
-              yêu cầu tính theo giá gốc, hãy trừ phần giảm giá nếu cần.
+              {msg('Order discount')} {formatVND(detail.orderDiscountTotal)}
+              {msg(
+                '. Requested amount uses original price. Deduct discounts if needed.',
+              )}
             </p>
           )}
         </div>
@@ -213,7 +216,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
         htmlFor={`${fieldId}-note`}
         className="block font-label-sm text-secondary uppercase"
       >
-        Ghi chú cho khách (không bắt buộc)
+        {msg('Customer note (optional)')}
         <textarea
           id={`${fieldId}-note`}
           value={note}
@@ -231,7 +234,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
           onChange={(event) => setConfirmed(event.target.checked)}
           className="mt-0.5 h-4 w-4"
         />
-        Đã nhận đủ hàng và kiểm tra tình trạng từng sản phẩm.
+        {msg('All items received and inspected.')}
       </label>
 
       <button
@@ -240,7 +243,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
         className={PRIMARY_CLASS}
       >
         <PackageCheck aria-hidden="true" className="h-4 w-4" />
-        {pending ? 'Đang xử lý…' : 'Xác nhận nhận hàng'}
+        {pending ? msg('Processing…') : msg('Confirm receipt')}
       </button>
       <div className="flex gap-2">
         <button
@@ -250,7 +253,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
           className={REJECT_CLASS}
         >
           <X aria-hidden="true" className="h-4 w-4" />
-          Từ chối
+          {msg('Rejected')}
         </button>
         {status === 'REQUESTED' && (
           <button
@@ -265,7 +268,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
             className={SECONDARY_CLASS}
           >
             <Check aria-hidden="true" className="h-4 w-4" />
-            Duyệt, chờ hàng về
+            {msg('Approve and await return')}
           </button>
         )}
       </div>
@@ -294,7 +297,7 @@ const InspectionRow: React.FC<InspectionRowProps> = ({
       {item.productName} × {item.quantity}
     </p>
     <select
-      aria-label={`Tình trạng ${item.productName}`}
+      aria-label={msg('Condition of {0}', item.productName)}
       value={condition}
       onChange={(event) =>
         onChange({ condition: event.target.value as ReturnItemCondition })
@@ -316,8 +319,8 @@ const InspectionRow: React.FC<InspectionRowProps> = ({
         className="h-4 w-4"
       />
       {isRestockable(condition)
-        ? 'Nhập lại kho bán'
-        : 'Hàng hỏng, không nhập lại kho bán'}
+        ? msg('Restock')
+        : msg('Damaged, do not restock')}
     </label>
   </div>
 );
@@ -346,9 +349,12 @@ const CompletionForm: React.FC<ActionFormProps> = ({
     >
       {type === 'EXCHANGE' && (
         <p className="font-body-sm text-secondary">
-          Hàng đổi sẽ được xuất khỏi kho khi hoàn tất.
+          {msg('Replacement stock will be deducted on completion.')}
           {surchargeAmount > 0 &&
-            ` Cần thu thêm ${formatVND(surchargeAmount)} khi giao hàng.`}
+            msg(
+              ' Collect an additional {0} on delivery.',
+              formatVND(surchargeAmount),
+            )}
         </p>
       )}
       {needsReference && (
@@ -357,7 +363,7 @@ const CompletionForm: React.FC<ActionFormProps> = ({
             htmlFor={`${fieldId}-ref`}
             className="font-label-sm text-secondary uppercase"
           >
-            Mã giao dịch hoàn tiền
+            {msg('Refund transaction ID')}
           </label>
           <input
             id={`${fieldId}-ref`}
@@ -367,7 +373,7 @@ const CompletionForm: React.FC<ActionFormProps> = ({
             className={FIELD_CLASS}
           />
           <p className="mt-1 font-body-sm text-secondary">
-            Chuyển khoản cho khách trước, rồi nhập mã giao dịch ngân hàng.
+            {msg('Transfer the refund first, then enter the bank reference.')}
           </p>
         </div>
       )}
@@ -378,10 +384,10 @@ const CompletionForm: React.FC<ActionFormProps> = ({
       >
         <Check aria-hidden="true" className="h-4 w-4" />
         {pending
-          ? 'Đang xử lý…'
+          ? msg('Processing…')
           : needsReference
-            ? `Xác nhận đã hoàn ${formatVND(refundAmount)}`
-            : 'Hoàn tất đổi hàng'}
+            ? msg('Confirm refund of {0}', formatVND(refundAmount))
+            : msg('Complete exchange')}
       </button>
     </form>
   );

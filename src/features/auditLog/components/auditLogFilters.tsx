@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Filter, X, Calendar, User } from 'lucide-react';
 import type { AuditLogQuery } from '../types/auditLogType';
@@ -14,23 +15,23 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
   onReset,
 }) => {
   const entityPills = [
-    { label: 'ALL ENTITIES', value: undefined },
-    { label: 'PRODUCT', value: 'PRODUCT' },
-    { label: 'STAFF', value: 'STAFF' },
-    { label: 'ORDER', value: 'ORDER' },
-    { label: 'INVENTORY', value: 'INVENTORY' },
-    { label: 'AUTH', value: 'AUTH' },
-    { label: 'SETTINGS', value: 'SYSTEM_SETTINGS' },
+    { label: msg('ALL ENTITIES'), value: undefined },
+    { label: msg('PRODUCT'), value: 'PRODUCT' },
+    { label: msg('STAFF'), value: 'STAFF' },
+    { label: msg('ORDER'), value: 'ORDER' },
+    { label: msg('INVENTORY'), value: 'INVENTORY' },
+    { label: msg('AUTH'), value: 'AUTH' },
+    { label: msg('SETTINGS'), value: 'SYSTEM_SETTINGS' },
   ];
 
   const actions = [
-    { label: 'All Operations', value: '' },
-    { label: 'CREATE (Initial Provisioning)', value: 'CREATE' },
-    { label: 'UPDATE (State Mutation)', value: 'UPDATE' },
-    { label: 'DELETE (Record Removal)', value: 'DELETE' },
-    { label: 'LOCK (Revoke Access)', value: 'LOCK' },
-    { label: 'UNLOCK (Restore Access)', value: 'UNLOCK' },
-    { label: 'ROLE_CHANGE (Role Partitioning)', value: 'ROLE_CHANGE' },
+    { label: msg('All Operations'), value: '' },
+    { label: msg('CREATE (Initial Provisioning)'), value: 'CREATE' },
+    { label: msg('UPDATE (State Mutation)'), value: 'UPDATE' },
+    { label: msg('DELETE (Record Removal)'), value: 'DELETE' },
+    { label: msg('LOCK (Revoke Access)'), value: 'LOCK' },
+    { label: msg('UNLOCK (Restore Access)'), value: 'UNLOCK' },
+    { label: msg('ROLE_CHANGE (Role Partitioning)'), value: 'ROLE_CHANGE' },
   ];
 
   const hasActiveFilters = Boolean(
@@ -81,7 +82,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
                   actorId: e.target.value.trim() || undefined,
                 })
               }
-              placeholder="Filter by Operator / Actor UUID..."
+              placeholder={msg('Filter by Operator / Actor UUID...')}
               className="bg-transparent text-xs font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none w-full"
             />
           </div>
@@ -124,7 +125,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-xs font-label-sm text-secondary hover:text-on-surface transition-colors cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
-            <span>Clear Filters</span>
+            <span>{msg('Clear Filters')}</span>
           </button>
         )}
       </div>
@@ -132,7 +133,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
       {/* Entity Type Filter Pills matching Stitch Screen 10 */}
       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#edeef0]">
         <span className="font-label-sm uppercase text-secondary mr-1">
-          Entity Scope:
+          {msg('Entity Scope:')}
         </span>
         {entityPills.map((pill) => {
           const isSelected = filters.entityType === pill.value;

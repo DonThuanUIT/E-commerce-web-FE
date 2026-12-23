@@ -1,3 +1,5 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -32,7 +34,7 @@ interface VariantSelectorProps {
  * Currency formatter for Vietnamese Dong (VND) adhering to project specifications.
  */
 function formatVND(amount: number): string {
-  return new Intl.NumberFormat('vi-VN', {
+  return new Intl.NumberFormat(uiLocale, {
     style: 'currency',
     currency: 'VND',
   }).format(amount);
@@ -108,9 +110,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
-      setWishlistFeedback(
-        'Vui lòng đăng nhập để lưu sản phẩm vào danh sách yêu thích.',
-      );
+      setWishlistFeedback(msg('Sign in to save favorites.'));
       setTimeout(() => setWishlistFeedback(null), 4000);
       return;
     }
@@ -118,14 +118,12 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       await toggleWishlist();
       setWishlistFeedback(
         isWishlisted
-          ? 'Đã xóa sản phẩm khỏi danh sách yêu thích'
-          : 'Đã lưu sản phẩm vào danh sách yêu thích!',
+          ? msg('Removed from wishlist.')
+          : msg('Added to wishlist.'),
       );
       setTimeout(() => setWishlistFeedback(null), 3000);
     } catch {
-      setWishlistFeedback(
-        'Không thể cập nhật danh sách yêu thích. Vui lòng thử lại.',
-      );
+      setWishlistFeedback(msg('Could not update wishlist.'));
       setTimeout(() => setWishlistFeedback(null), 3000);
     }
   };
@@ -160,7 +158,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const clampedQuantity = Math.min(quantity, maxSelectableQuantity);
 
   const selectionLabel = [
-    selectedColor,
+    attributeLabel(selectedColor),
     selectedSize && `Size ${selectedSize}`,
     activeVariant && matchingVariants.length > 1 && variantLabel(activeVariant),
   ]
@@ -186,7 +184,12 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       }
       setAddFeedback({
         type: 'success',
-        message: `Đã thêm ${clampedQuantity} sản phẩm "${product.name}" ${selectionLabel && `(${selectionLabel}) `}vào giỏ hàng.`,
+        message: msg(
+          'Added {0} × "{1}"{2} to cart.',
+          clampedQuantity,
+          product.name,
+          selectionLabel ? ' (' + selectionLabel + ')' : '',
+        ),
       });
     } catch (err) {
       setAddFeedback({
@@ -194,7 +197,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         message:
           err instanceof Error
             ? err.message
-            : 'Không thể thêm vào giỏ hàng. Vui lòng thử lại.',
+            : msg('Could not add to cart. Try again.'),
       });
     }
   };
@@ -226,10 +229,12 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           )}
           <Link to="#reviews" className="underline underline-offset-2">
             {product.reviewCount > 0
-              ? `${product.reviewCount} đánh giá`
-              : 'Chưa có đánh giá'}
+              ? msg('{0} reviews', product.reviewCount)
+              : msg('No reviews yet')}
           </Link>
-          {product.soldCount > 0 && <span>Đã bán {product.soldCount}</span>}
+          {product.soldCount > 0 && (
+            <span>{msg('{0} sold', product.soldCount)}</span>
+          )}
         </div>
 
         {/* Price Display */}
@@ -243,7 +248,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 {formatVND(comparePrice)}
               </span>
               <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                Save {formatVND(comparePrice - currentPrice)}
+                {msg('Save')} {formatVND(comparePrice - currentPrice)}
               </span>
             </>
           )}
@@ -255,13 +260,13 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold tracking-wider text-neutral-900 uppercase">
-              COLORWAY:{' '}
+              {msg('COLORWAY:')}{' '}
               <span className="font-normal text-neutral-600">
-                {selectedColor}
+                {attributeLabel(selectedColor)}
               </span>
             </span>
             <span className="text-neutral-400">
-              {colorOptions.length} Options
+              {colorOptions.length} {msg('Options')}
             </span>
           </div>
 
@@ -285,7 +290,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                       backgroundColor: opt.colorHex || '#1A1A1A',
                     }}
                   />
-                  <span>{opt.value}</span>
+                  <span>{attributeLabel(opt.value)}</span>
                 </button>
               );
             })}
@@ -298,7 +303,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold tracking-wider text-neutral-900 uppercase">
-              SELECT SIZE:{' '}
+              {msg('SELECT SIZE:')}{' '}
               <span className="font-normal text-neutral-600">
                 {selectedSize}
               </span>
@@ -309,7 +314,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               className="flex cursor-pointer items-center gap-1 text-neutral-600 underline underline-offset-2 transition-colors hover:text-neutral-900"
             >
               <Ruler className="h-3.5 w-3.5" />
-              <span>Size & Fit Guide</span>
+              <span>{msg('Size & Fit Guide')}</span>
             </button>
           </div>
 
@@ -319,7 +324,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100"
           >
             <Ruler aria-hidden className="h-4 w-4" />
-            Gợi ý chọn size
+            {msg('Size guide')}
           </button>
 
           <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
@@ -337,8 +342,12 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   onClick={() => setSelectedSize(size)}
                   title={
                     isSizeOutOfStock
-                      ? `Size ${size} in ${selectedColor} is currently out of stock`
-                      : `Size ${size} — ${stock} pieces in stock`
+                      ? msg(
+                          'Size {0} in {1} is currently out of stock',
+                          size,
+                          attributeLabel(selectedColor),
+                        )
+                      : msg('Size {0} — {1} pieces in stock', size, stock)
                   }
                   className={`relative flex flex-col items-center justify-center rounded-md border py-3 text-xs font-semibold transition-all ${
                     isSizeOutOfStock
@@ -353,14 +362,14 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   {/* Out of Stock Label */}
                   {isSizeOutOfStock && (
                     <span className="text-[10px] font-normal not-italic text-rose-500">
-                      Sold Out
+                      {msg('Sold Out')}
                     </span>
                   )}
 
                   {/* Low Stock Badge (Figma "2 left" equivalent) */}
                   {!isSizeOutOfStock && isLowStock && (
                     <span className="absolute -top-2 -right-1 rounded bg-amber-100 px-1.5 py-0.2 text-[9px] font-bold text-amber-800 shadow-xs">
-                      Only {stock} left
+                      {msg('Only')} {stock} {msg('left')}
                     </span>
                   )}
                 </button>
@@ -374,7 +383,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       {matchingVariants.length > 1 && (
         <fieldset className="space-y-3">
           <legend className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
-            Phiên bản
+            {msg('Variant')}
           </legend>
           <div className="flex flex-wrap gap-2.5">
             {matchingVariants.map((v) => {
@@ -394,7 +403,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   }`}
                 >
                   {variantLabel(v)}
-                  {isSoldOut && ' (hết hàng)'}
+                  {isSoldOut && ' (' + msg('Sold Out') + ')'}
                 </button>
               );
             })}
@@ -408,15 +417,16 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           {activeVariant.availableStock > 0 ? (
             <p className="flex items-center gap-1.5 font-medium text-emerald-700">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Ready for Dispatch •{' '}
-              <strong>{activeVariant.availableStock}</strong> pieces remaining
-              in atelier inventory
+              {msg('Ready for Dispatch •')}{' '}
+              <strong>{activeVariant.availableStock}</strong>{' '}
+              {msg('pieces remaining in atelier inventory')}
             </p>
           ) : (
             <p className="flex items-center gap-1.5 font-medium text-rose-600">
               <span className="h-2 w-2 rounded-full bg-rose-500" />
-              This variant is currently out of stock. Please select an alternate
-              colorway or sizing.
+              {msg(
+                'This variant is currently out of stock. Please select an alternate colorway or sizing.',
+              )}
             </p>
           )}
         </div>
@@ -431,7 +441,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               type="button"
               disabled={isOutOfStock || clampedQuantity <= 1}
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              aria-label="Giảm số lượng"
+              aria-label={msg('Decrease quantity')}
               className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus className="h-3.5 w-3.5" />
@@ -447,7 +457,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               onClick={() =>
                 setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))
               }
-              aria-label="Tăng số lượng"
+              aria-label={msg('Increase quantity')}
               className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -467,10 +477,13 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             <ShoppingBag className="h-4 w-4" />
             <span>
               {isOutOfStock
-                ? 'HẾT HÀNG'
+                ? msg('OUT OF STOCK')
                 : isAdding
-                  ? 'ĐANG THÊM...'
-                  : `THÊM VÀO GIỎ — ${formatVND(currentPrice * clampedQuantity)}`}
+                  ? msg('ADDING...')
+                  : msg(
+                      'ADD TO CART — {0}',
+                      formatVND(currentPrice * clampedQuantity),
+                    )}
             </span>
           </button>
 
@@ -481,8 +494,8 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             onClick={handleToggleWishlist}
             title={
               isWishlisted
-                ? 'Xóa khỏi yêu thích'
-                : 'Lưu vào danh sách yêu thích'
+                ? msg('Remove from favorites')
+                : msg('Save to wishlist')
             }
             className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-md border transition-all ${
               isWishlisted
@@ -503,7 +516,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           onClick={() => handleAddToCart(true)}
           className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 bg-white text-xs font-semibold tracking-wider text-neutral-900 uppercase transition hover:bg-neutral-900 hover:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:text-neutral-400 disabled:hover:bg-white"
         >
-          <span>MUA NGAY</span>
+          <span>{msg('BUY NOW')}</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </button>
 
@@ -518,7 +531,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   to="/auth/login"
                   className="font-semibold text-black underline underline-offset-2"
                 >
-                  Đăng nhập ngay
+                  {msg('Sign in now')}
                 </Link>
               </>
             )}
@@ -538,7 +551,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 to="/cart"
                 className="font-semibold underline underline-offset-2 hover:text-emerald-950"
               >
-                Xem giỏ hàng →
+                {msg('View cart →')}
               </Link>
             )}
           </div>
@@ -554,8 +567,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           </li>
           <li className="flex items-start gap-3">
             <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            Đổi trả trong {storeSettings.returnWindowDays} ngày kể từ khi nhận
-            hàng.
+            {msg(
+              'Returns accepted within {0} days of delivery.',
+              storeSettings.returnWindowDays,
+            )}
           </li>
         </ul>
       )}

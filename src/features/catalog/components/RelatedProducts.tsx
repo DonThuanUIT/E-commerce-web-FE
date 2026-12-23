@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { ProductDetail } from '../../product/types/product';
@@ -30,13 +31,13 @@ export function RelatedProducts({ product }: { product: ProductDetail }) {
           id="related-products"
           className="text-xl font-bold tracking-tight text-neutral-900"
         >
-          Sản phẩm cùng danh mục
+          {msg('More in this category')}
         </h2>
         <Link
           to={`/categories/${category.slug}`}
           className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-neutral-900 hover:underline"
         >
-          Xem tất cả {category.name}
+          {msg('View all')} {category.name}
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>

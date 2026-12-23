@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import {
   useStaffList,
@@ -94,12 +95,12 @@ export const StaffManagement: React.FC = () => {
     try {
       setResendingStaffId(staff.id);
       await resendInviteMutation.mutateAsync(staff.id);
-      alert(`Activation email resent to ${staff.email}`);
+      alert(msg('Activation email resent to {0}', staff.email));
     } catch (err) {
       alert(
         err instanceof Error
           ? err.message
-          : 'Failed to resend invitation email',
+          : msg('Failed to resend invitation email'),
       );
     } finally {
       setResendingStaffId(null);

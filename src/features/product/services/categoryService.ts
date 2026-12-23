@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type { CategoryTreeResponse } from '../types/category';
@@ -22,6 +23,6 @@ export const categoryService = {
     if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    throw new Error('Failed to load categories');
+    throw new Error(msg('Failed to load categories'));
   },
 };

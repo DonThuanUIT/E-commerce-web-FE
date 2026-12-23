@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { CreateProductCommand } from '../types/productAdmin';
 import type { CategoryTreeResponse } from '../types/category';
 import type {
@@ -79,7 +80,7 @@ export function flattenProductCategories(
     return [
       {
         id: category.id,
-        label: `${path.join(' / ')}${category.isActive ? '' : ' (inactive)'}`,
+        label: `${path.join(' / ')}${category.isActive ? '' : msg(' (inactive)')}`,
       },
       ...flattenProductCategories(category.children, path),
     ];
@@ -100,24 +101,28 @@ export function validateProductForm(
 ): ProductFormErrors {
   const errors = validateProductVariants(values.variants, attributes);
   for (const [field, label, value, maximum] of [
-    ['name', 'Product name', values.name, 255],
+    ['name', msg('Product name'), values.name, 255],
     ['slug', 'Slug', values.slug, 255],
   ] as const) {
-    if (!value.trim()) errors[field] = `${label} is required.`;
+    if (!value.trim()) errors[field] = msg('{0} is required.', label);
     else if (value.length > maximum)
-      errors[field] = `${label} must be at most ${maximum} characters.`;
+      errors[field] = msg(
+        '{0} must be at most {1} characters.',
+        label,
+        maximum,
+      );
   }
   if (values.material.length > 255)
-    errors.material = 'Material must be at most 255 characters.';
+    errors.material = msg('Material must be at most 255 characters.');
   if (parseProductPrice(values.basePrice) === null) {
-    errors.basePrice = 'Enter whole VND from 0 to 9.007.199.254.740.991.';
+    errors.basePrice = msg('Enter whole VND from 0 to 9.007.199.254.740.991.');
   }
   if (!categories.some((category) => category.id === values.categoryId)) {
-    errors.categoryId = 'Select an available category.';
+    errors.categoryId = msg('Select an available category.');
   }
   values.images.forEach((image, index) => {
     if (!image.imageUrl.trim())
-      errors[`images[${index}].imageUrl`] = 'Image URL is required.';
+      errors[`images[${index}].imageUrl`] = msg('Image URL is required.');
   });
   return errors;
 }
@@ -133,7 +138,7 @@ export function buildCreateProductCommand(
   values: ProductFormValues,
 ): CreateProductCommand {
   const basePrice = parseProductPrice(values.basePrice);
-  if (basePrice === null) throw new Error('Invalid product price');
+  if (basePrice === null) throw new Error(msg('Invalid product price'));
   return {
     categoryId: values.categoryId,
     name: values.name,

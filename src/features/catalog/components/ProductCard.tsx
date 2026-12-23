@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Star } from 'lucide-react';
@@ -59,7 +60,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
               {product.soldCount > 0 && (
                 <span className="rounded bg-black px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
-                  Đã bán {product.soldCount}
+                  {msg('Sold')} {product.soldCount}
                 </span>
               )}
             </div>
@@ -71,13 +72,13 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             onClick={handleToggleWishlist}
             title={
               isWishlisted
-                ? 'Xóa khỏi yêu thích'
-                : 'Thêm vào danh sách yêu thích'
+                ? msg('Remove from favorites')
+                : msg('Add to wishlist')
             }
             aria-label={
               isWishlisted
-                ? 'Xóa khỏi yêu thích'
-                : 'Thêm vào danh sách yêu thích'
+                ? msg('Remove from favorites')
+                : msg('Add to wishlist')
             }
             className={`absolute top-2.5 right-2.5 flex size-10 cursor-pointer items-center justify-center rounded-full border transition ${
               isWishlisted
@@ -123,7 +124,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           to={`/products/${product.slug}`}
           className="ml-auto text-xs font-medium text-black hover:underline"
         >
-          Xem chi tiết →
+          {msg('View details →')}
         </Link>
       </div>
     </article>

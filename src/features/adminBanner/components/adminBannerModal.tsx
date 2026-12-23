@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Image as ImageIcon, X } from 'lucide-react';
 import type {
@@ -22,8 +23,8 @@ interface AdminBannerModalProps {
 }
 
 const SAMPLE_IMAGE_PRESETS = [
-  { label: 'Atelier Hero', url: '/images/atelier-hero.png' },
-  { label: 'Editorial Lookbook', url: '/images/auth-editorial.png' },
+  { label: msg('Atelier Hero'), url: '/images/atelier-hero.png' },
+  { label: msg('Editorial Lookbook'), url: '/images/auth-editorial.png' },
 ];
 
 function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
@@ -52,7 +53,7 @@ function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
     imageUrl: '/images/atelier-hero.png',
     mobileImageUrl: '',
     linkUrl: '/products',
-    ctaLabel: 'Khám phá ngay',
+    ctaLabel: msg('Explore now'),
     displayOrder: '0',
     startsAtLocal: toDateTimeLocalValue(now.toISOString()),
     endsAtLocal: toDateTimeLocalValue(nextWeek.toISOString()),
@@ -125,17 +126,18 @@ export function AdminBannerModal({
               id="banner-modal-title"
               className="text-lg font-semibold text-neutral-900"
             >
-              {isEdit ? 'Chỉnh sửa banner trang chủ' : 'Tạo banner trang chủ'}
+              {isEdit
+                ? msg('Edit homepage banner')
+                : msg('Create homepage banner')}
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
-              Cấu hình ảnh, liên kết điều hướng và khung thời gian hiệu lực hiển
-              thị ngoài trang chủ.
+              {msg('Choose images, destination and display dates.')}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng biểu mẫu banner"
+            aria-label={msg('Close banner form')}
             className="rounded-md p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
           >
             <X className="h-5 w-5" />
@@ -156,14 +158,17 @@ export function AdminBannerModal({
           {/* Live banner preview */}
           <div className="rounded-md border border-neutral-200 bg-neutral-950 p-3 text-white">
             <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-neutral-400">
-              <span>Xem trước banner</span>
-              <span>Thứ tự: #{values.displayOrder || '0'}</span>
+              <span>{msg('Preview banner')}</span>
+              <span>
+                {msg('Position: #')}
+                {values.displayOrder || '0'}
+              </span>
             </div>
             <div className="relative flex h-36 items-end overflow-hidden rounded-sm bg-neutral-900">
               {canPreviewImage ? (
                 <img
                   src={trimmedImageUrl}
-                  alt={values.title || 'Xem trước banner'}
+                  alt={values.title || msg('Preview banner')}
                   onError={() => setFailedPreviewUrl(trimmedImageUrl)}
                   className="absolute inset-0 h-full w-full object-cover object-center opacity-70"
                 />
@@ -172,14 +177,14 @@ export function AdminBannerModal({
                   <ImageIcon className="h-6 w-6" />
                   <span>
                     {failedPreviewUrl === trimmedImageUrl
-                      ? 'Không tải được ảnh xem trước từ đường dẫn này'
-                      : 'Nhập URL ảnh hợp lệ để xem trước'}
+                      ? msg('Could not load preview from this URL')
+                      : msg('Enter a valid image URL to preview')}
                   </span>
                 </div>
               )}
               <div className="relative z-10 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4">
                 <p className="truncate text-base font-semibold text-white">
-                  {values.title.trim() || 'Tiêu đề chương trình khuyến mãi'}
+                  {values.title.trim() || msg('Promotion title')}
                 </p>
                 {values.subtitle.trim() && (
                   <p className="mt-0.5 truncate text-xs text-neutral-200">
@@ -196,7 +201,7 @@ export function AdminBannerModal({
                 htmlFor="banner-title"
                 className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
               >
-                Tiêu đề banner *
+                {msg('Banner title *')}
               </label>
               <input
                 id="banner-title"
@@ -204,7 +209,7 @@ export function AdminBannerModal({
                 type="text"
                 value={values.title}
                 onChange={(e) => updateField('title', e.target.value)}
-                placeholder="VD: Thu Đông 2026 — Ưu Đãi Thành Viên Đến 30%"
+                placeholder={msg('e.g. Fall 2026 — Members save up to 30%')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
               {errors.title && (
@@ -217,7 +222,7 @@ export function AdminBannerModal({
                 htmlFor="banner-subtitle"
                 className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
               >
-                Mô tả phụ
+                {msg('Subtitle')}
               </label>
               <input
                 id="banner-subtitle"
@@ -225,7 +230,7 @@ export function AdminBannerModal({
                 type="text"
                 value={values.subtitle}
                 onChange={(e) => updateField('subtitle', e.target.value)}
-                placeholder="Mô tả ngắn gọn ưu đãi hoặc điều kiện áp dụng"
+                placeholder={msg('Briefly describe the offer or terms')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
               {errors.subtitle && (
@@ -239,7 +244,7 @@ export function AdminBannerModal({
                   htmlFor="banner-image-url"
                   className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
                 >
-                  Đường dẫn ảnh (Desktop) *
+                  {msg('Desktop image URL *')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {SAMPLE_IMAGE_PRESETS.map((preset) => (
@@ -249,7 +254,7 @@ export function AdminBannerModal({
                       onClick={() => updateField('imageUrl', preset.url)}
                       className="rounded border border-neutral-300 bg-neutral-50 px-2 py-0.5 text-[11px] text-neutral-700 hover:bg-neutral-100"
                     >
-                      Mẫu: {preset.label}
+                      {msg('Example:')} {preset.label}
                     </button>
                   ))}
                 </div>
@@ -260,7 +265,7 @@ export function AdminBannerModal({
                 type="text"
                 value={values.imageUrl}
                 onChange={(e) => updateField('imageUrl', e.target.value)}
-                placeholder="/images/atelier-hero.png hoặc https://..."
+                placeholder={msg('/images/atelier-hero.png or https://...')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
               {errors.imageUrl && (
@@ -273,7 +278,7 @@ export function AdminBannerModal({
                 htmlFor="banner-mobile-image-url"
                 className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
               >
-                Đường dẫn ảnh Mobile (tùy chọn)
+                {msg('Mobile image URL (optional)')}
               </label>
               <input
                 id="banner-mobile-image-url"
@@ -281,7 +286,7 @@ export function AdminBannerModal({
                 type="text"
                 value={values.mobileImageUrl}
                 onChange={(e) => updateField('mobileImageUrl', e.target.value)}
-                placeholder="Để trống nếu dùng chung ảnh Desktop"
+                placeholder={msg('Leave blank to use the desktop image')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
               {errors.mobileImageUrl && (
@@ -296,7 +301,7 @@ export function AdminBannerModal({
                 htmlFor="banner-link-url"
                 className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
               >
-                Liên kết điều hướng *
+                {msg('Destination link *')}
               </label>
               <input
                 id="banner-link-url"
@@ -304,7 +309,7 @@ export function AdminBannerModal({
                 type="text"
                 value={values.linkUrl}
                 onChange={(e) => updateField('linkUrl', e.target.value)}
-                placeholder="/products hoặc https://..."
+                placeholder={msg('/products or https://...')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
               {errors.linkUrl && (
@@ -318,7 +323,7 @@ export function AdminBannerModal({
                   htmlFor="banner-cta-label"
                   className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
                 >
-                  Nhãn nút CTA
+                  {msg('Button label')}
                 </label>
                 <input
                   id="banner-cta-label"
@@ -326,7 +331,7 @@ export function AdminBannerModal({
                   type="text"
                   value={values.ctaLabel}
                   onChange={(e) => updateField('ctaLabel', e.target.value)}
-                  placeholder="Khám phá ngay"
+                  placeholder={msg('Explore now')}
                   className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
                 />
                 {errors.ctaLabel && (
@@ -341,7 +346,7 @@ export function AdminBannerModal({
                   htmlFor="banner-display-order"
                   className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
                 >
-                  Thứ tự hiển thị
+                  {msg('Display order')}
                 </label>
                 <input
                   id="banner-display-order"
@@ -366,7 +371,7 @@ export function AdminBannerModal({
                 htmlFor="banner-starts-at"
                 className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
               >
-                Thời gian bắt đầu *
+                {msg('Start time *')}
               </label>
               <input
                 id="banner-starts-at"
@@ -383,7 +388,7 @@ export function AdminBannerModal({
                 htmlFor="banner-ends-at"
                 className="block text-xs font-semibold uppercase tracking-wider text-neutral-700"
               >
-                Thời gian kết thúc *
+                {msg('End time *')}
               </label>
               <input
                 id="banner-ends-at"
@@ -410,8 +415,7 @@ export function AdminBannerModal({
                   className="h-4 w-4 rounded border-neutral-300 text-neutral-900 focus:ring-neutral-900"
                 />
                 <span className="text-sm text-neutral-800">
-                  Kích hoạt banner (hiển thị trên trang chủ khi nằm trong khung
-                  thời gian hiệu lực)
+                  {msg('Enable banner during the scheduled period')}
                 </span>
               </label>
             </div>
@@ -424,7 +428,7 @@ export function AdminBannerModal({
               disabled={isSubmitting}
               className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
             >
-              Hủy
+              {msg('Cancel')}
             </button>
             <button
               type="submit"
@@ -432,10 +436,10 @@ export function AdminBannerModal({
               className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
             >
               {isSubmitting
-                ? 'Đang lưu...'
+                ? msg('Saving...')
                 : isEdit
-                  ? 'Lưu thay đổi'
-                  : 'Tạo banner'}
+                  ? msg('Save changes')
+                  : msg('Create banner')}
             </button>
           </div>
         </form>

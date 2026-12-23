@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type {
@@ -23,7 +24,7 @@ export const supportService = {
     const response = await axiosInstance.post<
       ApiResponse<CreatedSupportTicket>
     >(BASE_URL, payload);
-    return unwrap(response, 'Không thể gửi yêu cầu hỗ trợ.');
+    return unwrap(response, msg('Could not submit request.'));
   },
 
   async getMyTickets(
@@ -33,7 +34,7 @@ export const supportService = {
     const response = await axiosInstance.get<
       ApiResponse<SupportPage<SupportTicket>>
     >(BASE_URL, { params: { page, size: 10 }, signal });
-    return unwrap(response, 'Không thể tải danh sách yêu cầu hỗ trợ.');
+    return unwrap(response, msg('Could not load tickets.'));
   },
 
   async getMyTicket(
@@ -44,7 +45,7 @@ export const supportService = {
       `${BASE_URL}/${encodeURIComponent(ticketId)}`,
       { signal },
     );
-    return unwrap(response, 'Không thể tải yêu cầu hỗ trợ.');
+    return unwrap(response, msg('Could not load ticket.'));
   },
 
   async sendMessage({
@@ -58,6 +59,6 @@ export const supportService = {
       `${BASE_URL}/${encodeURIComponent(ticketId)}/messages`,
       { message },
     );
-    return unwrap(response, 'Không thể gửi tin nhắn.');
+    return unwrap(response, msg('Could not send message.'));
   },
 };

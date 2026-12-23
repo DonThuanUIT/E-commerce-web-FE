@@ -1,3 +1,5 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useSandboxEnabled } from '../services/sepay';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -125,7 +127,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       setCouponNeedsRefresh(false);
     } catch (err) {
       setCouponError(
-        err instanceof Error ? err.message : 'Không thể kiểm tra mã giảm giá.',
+        err instanceof Error ? err.message : msg('Could not check coupon.'),
       );
     }
   };
@@ -176,7 +178,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       } else if (err instanceof Error) {
         setSubmitError(err.message);
       } else {
-        setSubmitError('Không thể hoàn tất đặt hàng. Vui lòng thử lại.');
+        setSubmitError(msg('Could not place order. Try again.'));
       }
     }
   };
@@ -201,17 +203,16 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-white px-6 py-16 text-center">
         <ShoppingBag className="h-10 w-10 text-[#71717a]" />
         <h2 className="mt-4 text-lg font-semibold text-black">
-          Không có sản phẩm để thanh toán
+          {msg('No items to check out')}
         </h2>
         <p className="mt-1.5 max-w-md text-xs text-[#71717a]">
-          Giỏ hàng của bạn hiện đang trống. Hãy chọn sản phẩm trước khi tiến
-          hành đặt hàng.
+          {msg('Your cart is empty.')}
         </p>
         <Link
           to="/products"
           className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-black px-6 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
         >
-          <span>Khám phá cửa hàng</span>
+          <span>{msg('Explore store')}</span>
           <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -239,7 +240,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 1
               </span>
               <h2 className="text-xs font-semibold tracking-[0.08em] text-black uppercase">
-                Thông tin liên hệ
+                {msg('Contact details')}
               </h2>
             </div>
             {!isAuthenticated && (
@@ -247,7 +248,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 to={`/auth/login?redirect=${encodeURIComponent('/checkout')}`}
                 className="text-xs font-medium text-black underline underline-offset-2"
               >
-                Đã có tài khoản? Đăng nhập
+                {msg('Already registered? Sign in')}
               </Link>
             )}
           </div>
@@ -256,15 +257,15 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             <div className="grid grid-cols-1 gap-3 rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 sm:grid-cols-2">
               <div>
                 <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                  Tài khoản khách hàng
+                  {msg('Customer account')}
                 </p>
                 <p className="mt-1 text-xs font-semibold text-black">
-                  {customerFullName || 'Khách hàng ATELIER'}
+                  {customerFullName || msg('ATELIER customer')}
                 </p>
               </div>
               <div>
                 <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                  Email xác nhận đơn
+                  {msg('Order confirmation email')}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#333333]">
                   {customerEmail}
@@ -277,14 +278,14 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 htmlFor="checkout-guest-email"
                 className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
               >
-                Email nhận thông báo đơn hàng *
+                {msg('Order notification email')}
               </label>
               <input
                 id="checkout-guest-email"
                 type="email"
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
-                placeholder="khachhang@example.com"
+                placeholder={msg('customer@example.com')}
                 className={`h-11 w-full rounded-md border px-3 text-sm text-[#333333] focus:outline-none ${
                   fieldErrors.guestEmail
                     ? 'border-[#ef4444]'
@@ -297,8 +298,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 </p>
               )}
               <p className="text-[11px] text-[#71717a]">
-                Đặt hàng không cần đăng nhập. Hàng được giữ cho bạn ngay sau khi
-                đặt.
+                {msg('Checkout as a guest. We will email your order details.')}
               </p>
             </div>
           )}
@@ -312,7 +312,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 2
               </span>
               <h2 className="text-xs font-semibold tracking-[0.08em] text-black uppercase">
-                Địa chỉ giao hàng
+                {msg('Shipping address')}
               </h2>
             </div>
             {isAuthenticated && (
@@ -321,7 +321,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 className="inline-flex items-center gap-1 text-xs font-medium text-[#71717a] hover:text-black"
               >
                 <MapPin className="h-3.5 w-3.5" />
-                <span>Quản lý sổ địa chỉ</span>
+                <span>{msg('Manage address book')}</span>
               </Link>
             )}
           </div>
@@ -329,7 +329,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           {isAuthenticated && savedAddresses.length > 0 && onSelectAddress && (
             <div className="mb-5 space-y-2">
               <p className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-                Chọn nhanh từ sổ địa chỉ đã lưu:
+                {msg('Choose a saved address')}
               </p>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {savedAddresses.map((addr) => {
@@ -351,7 +351,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                         </span>
                         {addr.isDefault && (
                           <span className="rounded bg-black px-1.5 py-0.5 text-[9px] font-semibold text-white uppercase">
-                            Mặc định
+                            {msg('Default')}
                           </span>
                         )}
                       </div>
@@ -375,7 +375,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   htmlFor="checkout-name"
                   className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
                 >
-                  Họ tên người nhận *
+                  {msg('Recipient name *')}
                 </label>
                 <input
                   id="checkout-name"
@@ -401,7 +401,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   htmlFor="checkout-phone"
                   className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
                 >
-                  Số điện thoại *
+                  {msg('Phone number *')}
                 </label>
                 <input
                   id="checkout-phone"
@@ -426,14 +426,14 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 htmlFor="checkout-address"
                 className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
               >
-                Địa chỉ giao hàng chi tiết *
+                {msg('Full shipping address *')}
               </label>
               <input
                 id="checkout-address"
                 type="text"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Số nhà, tên đường, Phường/Xã, Quận/Huyện, Tỉnh/Thành phố"
+                placeholder={msg('House number, street, ward, district, city')}
                 className={`h-11 w-full rounded-md border px-3 text-sm text-[#333333] focus:outline-none ${
                   fieldErrors.address
                     ? 'border-[#ef4444]'
@@ -450,14 +450,14 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 htmlFor="checkout-note"
                 className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
               >
-                Ghi chú giao hàng (Tùy chọn)
+                {msg('Delivery notes (optional)')}
               </label>
               <textarea
                 id="checkout-note"
                 rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Ví dụ: Giao trong giờ hành chính, gọi trước khi đến..."
+                placeholder={msg('e.g. Deliver during business hours')}
                 className={`w-full rounded-md border p-3 text-sm text-[#333333] focus:outline-none ${
                   fieldErrors.note
                     ? 'border-[#ef4444]'
@@ -479,12 +479,12 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 3
               </span>
               <h2 className="text-xs font-semibold tracking-[0.08em] text-black uppercase">
-                Phương thức thanh toán &amp; Vận chuyển
+                {msg('Payment & delivery')}
               </h2>
             </div>
             <span className="inline-flex items-center gap-1 text-[11px] text-[#71717a]">
               <Lock className="h-3 w-3" />
-              <span>Bảo mật đơn hàng</span>
+              <span>{msg('Order security')}</span>
             </span>
           </div>
 
@@ -494,11 +494,12 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 <CheckCircle2 className="h-4 w-4 text-black" />
                 <div>
                   <p className="text-xs font-semibold text-black">
-                    Đặt đơn &amp; Thanh toán sau / COD (PENDING)
+                    {msg('Place order and pay later')}
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#71717a]">
-                    Hệ thống giữ chỗ tồn kho ngay lập tức. Thanh toán khi nhận
-                    hàng hoặc chuyển khoản theo hướng dẫn.
+                    {msg(
+                      'Stock is reserved immediately. Pay on delivery or follow the transfer instructions.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -512,15 +513,14 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-xs font-semibold text-[#333333]">
-                        Thanh toán thử bằng mã QR
+                        {msg('Test QR payment')}
                       </p>
                       <span className="rounded bg-[#f3f3f3] px-1.5 py-0.5 text-[9px] font-semibold text-[#71717a] uppercase">
-                        SePay Sandbox
+                        {msg('SePay Sandbox')}
                       </span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-[#71717a]">
-                      Sau khi đặt đơn, bạn có thể thử thanh toán trên SePay.
-                      Không chuyển tiền thật.
+                      {msg('Try SePay after placing your order.')}
                     </p>
                   </div>
                 </div>
@@ -535,20 +535,21 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
         <div className="sticky top-24 space-y-5 rounded-md border border-[#eaeaea] bg-white p-6">
           <div className="flex items-center justify-between border-b border-[#eaeaea] pb-4">
             <h2 className="text-base font-semibold text-black">
-              Đơn Hàng Của Bạn ({itemCount} sản phẩm)
+              {msg('Your order (')}
+              {itemCount} {msg('items)')}
             </h2>
             <Link
               to="/cart"
               className="text-xs font-medium text-[#71717a] underline underline-offset-2 hover:text-black"
             >
-              Sửa giỏ hàng
+              {msg('Edit cart')}
             </Link>
           </div>
 
           <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
             {items.map((item) => {
               const optionsLabel = item.variant.attributes
-                .map((a) => a.value)
+                .map((a) => attributeLabel(a.value))
                 .join(' / ');
 
               return (
@@ -567,7 +568,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                         {item.variant.productName}
                       </p>
                       <p className="text-[11px] text-[#71717a]">
-                        {optionsLabel || item.variant.sku} • SL: {item.quantity}
+                        {optionsLabel || item.variant.sku} {msg('• Qty:')}{' '}
+                        {item.quantity}
                       </p>
                     </div>
                   </div>
@@ -584,7 +586,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               htmlFor="checkout-coupon"
               className="font-semibold text-black"
             >
-              Mã giảm giá
+              {msg('Coupon')}
             </label>
             <div className="flex flex-wrap gap-2">
               <input
@@ -623,7 +625,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   }
                   className="h-10 rounded-md border border-[#eaeaea] px-3 font-semibold text-black disabled:opacity-50"
                 >
-                  {couponPreview.isPending ? 'Đang kiểm tra…' : 'Áp dụng'}
+                  {couponPreview.isPending ? msg('Checking…') : msg('Apply')}
                 </button>
               )}
               {appliedCoupon && (
@@ -635,7 +637,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   }
                   className="h-10 rounded-md border border-[#eaeaea] px-3 font-semibold text-black disabled:opacity-50"
                 >
-                  Gỡ mã
+                  {msg('Remove coupon')}
                 </button>
               )}
             </div>
@@ -645,24 +647,24 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               </p>
             ) : couponStale ? (
               <p role="status" className="text-[#71717a]">
-                Vui lòng áp dụng lại hoặc gỡ mã để tiếp tục.
+                {msg('Reapply or remove this coupon.')}
               </p>
             ) : couponPricing ? (
               <p role="status" className="text-emerald-700">
-                Đã áp dụng mã {couponPricing.couponCode}.
+                {msg('Coupon applied')} {couponPricing.couponCode}.
               </p>
             ) : null}
           </div>
 
           <div className="space-y-2 border-t border-[#eaeaea] pt-4 text-xs">
             <div className="flex justify-between text-[#71717a]">
-              <span>Tạm tính</span>
+              <span>{msg('Subtotal')}</span>
               <span className="font-medium text-[#333333]">
                 {formatVND(couponPricing?.subtotal ?? subtotal)}
               </span>
             </div>
             <div className="flex justify-between text-[#71717a]">
-              <span>Phí giao hàng tiêu chuẩn</span>
+              <span>{msg('Standard shipping')}</span>
               <span
                 className={`font-medium ${shippingFee ? 'text-[#333333]' : 'text-emerald-700'}`}
               >
@@ -670,18 +672,18 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   ? '—'
                   : shippingFee > 0
                     ? formatVND(shippingFee)
-                    : 'Miễn phí'}
+                    : msg('Free')}
               </span>
             </div>
             {freeShippingGap !== null && (
               <p className="text-[11px] text-[#71717a]">
-                Mua thêm {formatVND(freeShippingGap)} để được miễn phí giao
-                hàng.
+                {msg('Spend another')} {formatVND(freeShippingGap)}{' '}
+                {msg('for free shipping.')}
               </p>
             )}
             {couponPricing && (
               <div className="flex justify-between text-emerald-700">
-                <span>Giảm giá</span>
+                <span>{msg('Discount')}</span>
                 <span>-{formatVND(couponPricing.discountTotal)}</span>
               </div>
             )}
@@ -689,7 +691,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 
           <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
             <span className="text-xs font-semibold tracking-wider text-black uppercase">
-              Tổng thanh toán
+              {msg('Total due')}
             </span>
             <span className="text-xl font-bold text-black">
               {formatVND(grandTotal)}
@@ -707,8 +709,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           >
             <span>
               {placeOrderMutation.isPending
-                ? 'ĐANG XỬ LÝ ĐẶT HÀNG...'
-                : 'XÁC NHẬN ĐẶT HÀNG'}
+                ? msg('PLACING ORDER...')
+                : msg('PLACE ORDER')}
             </span>
             <ArrowRight className="h-4 w-4" />
           </button>
@@ -716,11 +718,11 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           <div className="grid grid-cols-2 gap-3 rounded-md border border-[#eaeaea] bg-[#fafafa] p-3 text-[11px] text-[#71717a]">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 shrink-0 text-black" />
-              <span>Giữ tồn kho tự động</span>
+              <span>{msg('Automatic stock reservation')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 shrink-0 text-black" />
-              <span>Giao hàng 2–4 ngày</span>
+              <span>{msg('Delivery in 2–4 days')}</span>
             </div>
           </div>
         </div>
@@ -786,24 +788,24 @@ export const CheckoutView: React.FC = () => {
             className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#71717a] hover:text-black"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Quay lại giỏ hàng</span>
+            <span>{msg('Back to cart')}</span>
           </Link>
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            ATELIER CHECKOUT &amp; RESERVATION
+            {msg('ATELIER CHECKOUT')}
           </p>
           <h1 className="mt-1 text-2xl font-medium tracking-tight text-black sm:text-3xl">
-            Thanh Toán &amp; Giao Hàng
+            {msg('Checkout & delivery')}
           </h1>
         </div>
 
         <nav className="flex items-center gap-3 text-[11px] font-semibold tracking-wider uppercase">
           <Link to="/cart" className="text-[#71717a] hover:text-black">
-            01 Giỏ hàng
+            {msg('01 Cart')}
           </Link>
           <span className="text-[#cfc4c5]">/</span>
-          <span className="text-black">02 Đặt hàng</span>
+          <span className="text-black">{msg('02 Checkout')}</span>
           <span className="text-[#cfc4c5]">/</span>
-          <span className="text-[#71717a]">03 Hoàn tất</span>
+          <span className="text-[#71717a]">{msg('03 Complete')}</span>
         </nav>
       </div>
 

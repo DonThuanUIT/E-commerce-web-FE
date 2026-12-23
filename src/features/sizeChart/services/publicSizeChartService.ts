@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { AxiosInstance } from 'axios';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type { SizeChart } from '../types/sizeChartType.ts';
@@ -29,7 +30,7 @@ export function createPublicSizeChartService(client: AxiosInstance) {
       if (response.data?.success && response.data.data) {
         return response.data.data;
       }
-      throw new Error('Invalid size chart response');
+      throw new Error(msg('Invalid size chart response'));
     },
   };
 }

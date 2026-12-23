@@ -1,3 +1,4 @@
+import { language } from '../shared/i18n/language.ts';
 import axios from 'axios';
 import {
   CUSTOMER_ACCESS_TOKEN_KEY,
@@ -10,7 +11,7 @@ import { setupResponseInterceptor } from './interceptors/responseInterceptor.ts'
  * Shared HTTP client for feature services using paths relative to the API root.
  *
  * Uses the trimmed `VITE_BE_API_URL`, falling back to `/api` when absent or blank.
- * Requests time out after 10 seconds and ask for JSON with Vietnamese messages.
+ * Requests time out after 10 seconds and ask for JSON in the selected language.
  * Axios determines the request content type from the supplied body.
  *
  * {@link setupCustomerSessionInterceptor} renews an expired customer session and
@@ -24,7 +25,7 @@ export const axiosInstance = axios.create({
   timeout: 10_000,
   headers: {
     Accept: 'application/json',
-    'Accept-Language': 'vi',
+    'Accept-Language': language,
   },
 });
 

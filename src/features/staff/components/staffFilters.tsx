@@ -1,3 +1,5 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState, useEffect } from 'react';
 import { Search, X, ShieldAlert } from 'lucide-react';
 import type { StaffRole } from '../types/staffType';
@@ -45,7 +47,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
             type="text"
             value={localKeyword}
             onChange={(e) => setLocalKeyword(e.target.value)}
-            placeholder="Search by name, email, or STAFF_ID..."
+            placeholder={msg('Search by name, email, or STAFF_ID...')}
             className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] pl-10 pr-9 py-2 text-xs font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition-colors"
           />
           {localKeyword && (
@@ -73,14 +75,14 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
             }
             className="bg-surface-container-lowest border border-[#e5e7eb] text-xs font-body-sm text-on-surface rounded-lg px-3 py-2 focus:outline-none focus:border-primary cursor-pointer"
           >
-            <option value="">All Statuses</option>
-            <option value="1">Active (ACTIVE)</option>
-            <option value="2">Locked (LOCKED)</option>
+            <option value="">{msg('All Statuses')}</option>
+            <option value="1">{msg('Active (ACTIVE)')}</option>
+            <option value="2">{msg('Locked (LOCKED)')}</option>
           </select>
 
           <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline-variant text-secondary text-[11px] font-label-sm">
             <ShieldAlert className="h-3.5 w-3.5 text-secondary" />
-            <span>POLICY: STRICT_PKI</span>
+            <span>{msg('POLICY: STRICT_PKI')}</span>
           </div>
 
           {hasActiveFilters && (
@@ -93,7 +95,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
               className="flex items-center gap-1 px-3 py-1.5 text-xs font-label-sm text-secondary hover:text-on-surface transition-colors cursor-pointer rounded-lg bg-surface-container"
             >
               <X className="h-3.5 w-3.5" />
-              Reset Filters
+              {msg('Reset Filters')}
             </button>
           )}
         </div>
@@ -102,7 +104,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
       {/* Quick Role Filter Pills matching Stitch Screen 9 */}
       <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#edeef0]">
         <span className="font-label-sm text-secondary uppercase mr-1">
-          Filter Directory:
+          {msg('Filter Directory:')}
         </span>
         <button
           type="button"
@@ -113,7 +115,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
               : 'bg-surface-container text-secondary hover:text-on-surface'
           }`}
         >
-          ALL
+          {msg('ALL')}
         </button>
 
         {roles.map((r) => {
@@ -129,7 +131,7 @@ export const StaffFilters: React.FC<StaffFiltersProps> = ({
                   : 'bg-surface-container text-secondary hover:text-on-surface'
               }`}
             >
-              {r.code}
+              {roleLabel(r.code, r.name)}
             </button>
           );
         })}

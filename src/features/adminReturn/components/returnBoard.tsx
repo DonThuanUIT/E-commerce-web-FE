@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { ImageOff } from 'lucide-react';
 import { formatDateTime } from '../../../shared/utils/formatters';
@@ -20,10 +21,18 @@ const COLUMNS: ReadonlyArray<{
   label: string;
   dotClass: string;
 }> = [
-  { status: 'REQUESTED', label: 'Chờ duyệt', dotClass: 'bg-amber-500' },
-  { status: 'APPROVED', label: 'Chờ hàng về', dotClass: 'bg-blue-500' },
-  { status: 'RECEIVED', label: 'Đã kiểm tra', dotClass: 'bg-purple-500' },
-  { status: 'COMPLETED', label: 'Hoàn tất', dotClass: 'bg-emerald-500' },
+  {
+    status: 'REQUESTED',
+    label: msg('Pending approval'),
+    dotClass: 'bg-amber-500',
+  },
+  {
+    status: 'APPROVED',
+    label: msg('Awaiting return'),
+    dotClass: 'bg-blue-500',
+  },
+  { status: 'RECEIVED', label: msg('Inspected'), dotClass: 'bg-purple-500' },
+  { status: 'COMPLETED', label: msg('Completed'), dotClass: 'bg-emerald-500' },
 ];
 
 interface ReturnBoardProps {
@@ -95,7 +104,7 @@ const BoardColumn: React.FC<ReturnBoardProps & (typeof COLUMNS)[number]> = ({
         {isLoading && (
           <div
             role="status"
-            aria-label={`Đang tải cột ${label}`}
+            aria-label={msg('Loading {0}', label)}
             className="h-28 animate-pulse rounded-lg bg-surface-container-high"
           />
         )}
@@ -110,13 +119,13 @@ const BoardColumn: React.FC<ReturnBoardProps & (typeof COLUMNS)[number]> = ({
               onClick={() => refetch()}
               className="cursor-pointer underline"
             >
-              Thử lại
+              {msg('Retry')}
             </button>
           </div>
         )}
         {data?.items.length === 0 && (
           <p className="px-1 py-6 text-center font-body-sm text-secondary">
-            Không có yêu cầu nào.
+            {msg('No requests.')}
           </p>
         )}
         {data?.items.map((item) => (
@@ -133,7 +142,7 @@ const BoardColumn: React.FC<ReturnBoardProps & (typeof COLUMNS)[number]> = ({
             onClick={() => onShowAll(status)}
             className="w-full cursor-pointer rounded-lg py-2 font-label-sm text-secondary hover:bg-surface-container-high hover:text-on-surface"
           >
-            Xem thêm {hiddenCount} yêu cầu
+            {msg('Load more')} {hiddenCount} {msg('requests')}
           </button>
         )}
       </div>
@@ -170,7 +179,8 @@ const BoardCard: React.FC<BoardCardProps> = ({ item, selected, onSelect }) => (
       {item.customerName}
     </span>
     <span className="block truncate font-label-sm text-secondary">
-      {item.orderCode} · {item.type === 'EXCHANGE' ? 'Đổi hàng' : 'Hoàn tiền'}
+      {item.orderCode} ·{' '}
+      {item.type === 'EXCHANGE' ? msg('Exchange') : msg('Refund')}
     </span>
     <span className="mt-2 flex items-center gap-2 rounded bg-surface-container-low p-1.5">
       {item.firstItemImageUrl ? (
@@ -186,10 +196,10 @@ const BoardCard: React.FC<BoardCardProps> = ({ item, selected, onSelect }) => (
       )}
       <span className="min-w-0">
         <span className="block truncate font-body-sm text-on-surface">
-          {item.firstItemName ?? 'Sản phẩm'}
+          {item.firstItemName ?? msg('Product')}
         </span>
         <span className="block font-label-sm text-secondary">
-          {item.totalItems} sản phẩm
+          {item.totalItems} {msg('products')}
         </span>
       </span>
     </span>

@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { ArrowUpDown, BarChart3 } from 'lucide-react';
 import type {
@@ -35,13 +36,16 @@ export const AdminDailySalesTable: React.FC<AdminDailySalesTableProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e7eb] px-5 py-4">
         <div>
           <h2 className="font-headline-sm text-base font-semibold tracking-tight text-on-surface uppercase">
-            Bảng Tổng Hợp Theo Ngày (daily_sales_stats)
+            {msg('Daily summary')}
           </h2>
           <p className="mt-0.5 font-body-sm text-xs text-secondary">
-            Hiển thị {dailyStats.length} ngày trong khoảng chọn ·{' '}
+            {msg('Show')} {dailyStats.length} {msg('days selected ·')}{' '}
             {summary.totalOrders === 0
-              ? 'Chưa phát sinh đơn hàng trong giai đoạn này'
-              : `Tổng cộng ${summary.totalOrders.toLocaleString('vi-VN')} đơn hàng`}
+              ? msg('No orders during this period')
+              : msg(
+                  '{0} orders in total',
+                  summary.totalOrders.toLocaleString(uiLocale),
+                )}
           </p>
         </div>
 
@@ -51,7 +55,7 @@ export const AdminDailySalesTable: React.FC<AdminDailySalesTableProps> = ({
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#e5e7eb] bg-surface-container px-3 py-1.5 font-label-sm text-on-surface uppercase hover:bg-surface-container-high"
         >
           <ArrowUpDown className="h-3.5 w-3.5 text-secondary" />
-          <span>{newestFirst ? 'Mới nhất trước' : 'Cũ nhất trước'}</span>
+          <span>{newestFirst ? msg('Newest first') : msg('Oldest first')}</span>
         </button>
       </div>
 
@@ -59,8 +63,9 @@ export const AdminDailySalesTable: React.FC<AdminDailySalesTableProps> = ({
         <div className="flex items-center gap-3 border-b border-[#e5e7eb] bg-surface-container/40 px-5 py-3 text-xs text-secondary">
           <BarChart3 className="h-4 w-4 shrink-0 text-secondary" />
           <span>
-            Không có đơn hàng nào được đặt trong khoảng ngày này; bảng vẫn giữ
-            đủ các mốc ngày với giá trị 0 để đảm bảo tính liên tục của biểu đồ.
+            {msg(
+              'No orders in this period. Days without orders are shown as zero.',
+            )}
           </span>
         </div>
       )}
@@ -69,22 +74,24 @@ export const AdminDailySalesTable: React.FC<AdminDailySalesTableProps> = ({
         <table className="w-full min-w-[920px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#e5e7eb] bg-surface-container/60 font-label-sm tracking-wider text-secondary uppercase">
-              <th className="px-4 py-3">Ngày</th>
-              <th className="px-3 py-3 text-right">Tổng đơn</th>
-              <th className="px-3 py-3 text-right">Đã TT</th>
-              <th className="px-3 py-3 text-right">Hoàn tất</th>
-              <th className="px-3 py-3 text-right">Hủy / Trả</th>
-              <th className="px-3 py-3 text-right">SL SP</th>
+              <th className="px-4 py-3">{msg('Date')}</th>
+              <th className="px-3 py-3 text-right">{msg('Orders')}</th>
+              <th className="px-3 py-3 text-right">{msg('Paid')}</th>
+              <th className="px-3 py-3 text-right">{msg('Completed')}</th>
+              <th className="px-3 py-3 text-right">
+                {msg('Cancelled / Returned')}
+              </th>
+              <th className="px-3 py-3 text-right">{msg('Items')}</th>
               {reportType !== 'ORDERS' && (
                 <>
-                  <th className="px-3 py-3 text-right">Doanh thu gộp</th>
-                  <th className="px-3 py-3 text-right">Giảm giá</th>
-                  <th className="px-3 py-3 text-right">Phí ship</th>
-                  <th className="px-3 py-3 text-right">Hoàn tiền</th>
+                  <th className="px-3 py-3 text-right">{msg('Gross sales')}</th>
+                  <th className="px-3 py-3 text-right">{msg('Discount')}</th>
+                  <th className="px-3 py-3 text-right">{msg('Shipping')}</th>
+                  <th className="px-3 py-3 text-right">{msg('Refund')}</th>
                 </>
               )}
-              <th className="px-4 py-3 text-right">Doanh thu thuần</th>
-              <th className="px-4 py-3 text-right">AOV</th>
+              <th className="px-4 py-3 text-right">{msg('Net revenue')}</th>
+              <th className="px-4 py-3 text-right">{msg('AOV')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f1f3f5] font-body-sm">
@@ -157,7 +164,7 @@ export const AdminDailySalesTable: React.FC<AdminDailySalesTableProps> = ({
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-[#e5e7eb] bg-surface-container/70 font-body-sm font-semibold text-on-surface">
-              <td className="px-4 py-3 uppercase">Tổng cộng cả kỳ</td>
+              <td className="px-4 py-3 uppercase">{msg('Period total')}</td>
               <td className="px-3 py-3 text-right tabular-nums">
                 {summary.totalOrders}
               </td>

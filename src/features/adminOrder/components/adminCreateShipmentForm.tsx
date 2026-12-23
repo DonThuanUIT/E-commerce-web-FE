@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { RefreshCw, Send, Truck } from 'lucide-react';
 import {
@@ -76,7 +77,7 @@ export function AdminCreateShipmentForm({
   if (carriersQuery.isLoading) {
     return (
       <div className="rounded-md border border-[#e5e7eb] bg-surface-container-low p-4 text-xs text-secondary">
-        Đang tải danh sách đơn vị vận chuyển...
+        {msg('Loading carriers...')}
       </div>
     );
   }
@@ -84,14 +85,14 @@ export function AdminCreateShipmentForm({
   if (carriersQuery.isError) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
-        <span>Không thể tải danh sách đơn vị vận chuyển.</span>
+        <span>{msg('Could not load carriers.')}</span>
         <button
           type="button"
           onClick={() => carriersQuery.refetch()}
           className="inline-flex cursor-pointer items-center gap-1 rounded border border-rose-300 bg-white px-2.5 py-1 font-medium text-rose-800 hover:bg-rose-100"
         >
           <RefreshCw className="h-3 w-3" />
-          Thử lại
+          {msg('Retry')}
         </button>
       </div>
     );
@@ -100,7 +101,7 @@ export function AdminCreateShipmentForm({
   if (carriers.length === 0) {
     return (
       <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-        Hệ thống chưa có đơn vị vận chuyển nào khả dụng để tạo vận đơn.
+        {msg('No carriers available.')}
       </div>
     );
   }
@@ -115,12 +116,13 @@ export function AdminCreateShipmentForm({
         <Truck className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
         <div>
           <h3 className="text-sm font-semibold text-on-surface">
-            Tạo vận đơn &amp; Bàn giao ĐVVC
+            {msg('Create shipment & hand over')}
           </h3>
           <p className="mt-0.5 text-xs text-secondary">
-            Đơn hàng đang ở trạng thái <strong>PACKING</strong>. Tạo vận đơn sẽ
-            tự động chuyển đơn sang <strong>SHIPPING</strong> và ghi mốc{' '}
-            <code>READY</code>.
+            {msg('Order status:')} <strong>{msg('PACKING')}</strong>
+            {msg('. Creating a shipment changes the order to')}{' '}
+            <strong>{msg('SHIPPING')}</strong> {msg('and records')}{' '}
+            <code>{msg('READY')}</code>.
           </p>
         </div>
       </div>
@@ -132,7 +134,7 @@ export function AdminCreateShipmentForm({
         >
           {getShipmentErrorMessage(
             createShipment.error,
-            'Không thể tạo vận đơn cho đơn hàng.',
+            msg('Could not create shipment.'),
           )}
         </div>
       )}
@@ -143,7 +145,7 @@ export function AdminCreateShipmentForm({
             htmlFor="shipment-carrier"
             className="block font-label-sm uppercase text-secondary"
           >
-            Đơn vị vận chuyển *
+            {msg('Carrier *')}
           </label>
           <select
             id="shipment-carrier"
@@ -172,14 +174,14 @@ export function AdminCreateShipmentForm({
               htmlFor="shipment-tracking-code"
               className="block font-label-sm uppercase text-secondary"
             >
-              Mã vận đơn *
+              {msg('Tracking code *')}
             </label>
             <button
               type="button"
               onClick={handleGenerateTrackingCode}
               className="cursor-pointer text-[11px] font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900"
             >
-              Tạo mã nhanh
+              {msg('Generate code')}
             </button>
           </div>
           <input
@@ -191,7 +193,7 @@ export function AdminCreateShipmentForm({
               setTrackingCode(e.target.value);
               setErrors((prev) => ({ ...prev, trackingCode: undefined }));
             }}
-            placeholder="VD: GHN-20261222-ABCD"
+            placeholder={msg('e.g. GHN-20261222-ABCD')}
             className="mt-1.5 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 font-mono text-sm text-on-surface focus:border-primary focus:outline-none"
           />
           {errors.trackingCode && (
@@ -204,7 +206,7 @@ export function AdminCreateShipmentForm({
             htmlFor="shipment-fee-actual"
             className="block font-label-sm uppercase text-secondary"
           >
-            Phí vận chuyển thực tế (VND)
+            {msg('Actual shipping fee (VND)')}
           </label>
           <input
             id="shipment-fee-actual"
@@ -217,7 +219,7 @@ export function AdminCreateShipmentForm({
               setShippingFeeActual(e.target.value);
               setErrors((prev) => ({ ...prev, shippingFeeActual: undefined }));
             }}
-            placeholder="Để trống nếu chưa chốt phí"
+            placeholder={msg('Leave blank if unknown')}
             className="mt-1.5 w-full rounded-md border border-[#d1d5db] bg-white px-3 py-2 font-mono text-sm text-on-surface focus:border-primary focus:outline-none"
           />
           {errors.shippingFeeActual && (
@@ -237,8 +239,8 @@ export function AdminCreateShipmentForm({
         >
           <Send className="h-3.5 w-3.5" />
           {createShipment.isPending
-            ? 'Đang tạo vận đơn…'
-            : 'Tạo vận đơn & Bàn giao'}
+            ? msg('Creating shipment…')
+            : msg('Create & hand over')}
         </button>
       </div>
     </form>

@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Download, RefreshCw } from 'lucide-react';
@@ -38,10 +39,10 @@ function normalizePreset(raw: string | null): SalesDatePreset {
 }
 
 function formatLastSyncedAt(lastSyncedAt?: string | null): string {
-  if (!lastSyncedAt) return 'Chưa đồng bộ';
+  if (!lastSyncedAt) return msg('Not synced yet');
   const dt = new Date(lastSyncedAt);
   if (Number.isNaN(dt.getTime())) return lastSyncedAt;
-  return dt.toLocaleString('vi-VN', {
+  return dt.toLocaleString(uiLocale, {
     hour: '2-digit',
     minute: '2-digit',
     day: '2-digit',
@@ -132,7 +133,7 @@ export const AdminSalesReportView: React.FC = () => {
         toDate: urlTo,
       });
       setSyncNotice(
-        `Đã đồng bộ lại dữ liệu daily_sales_stats (${result.daysProcessed} ngày phát sinh đơn hàng).`,
+        msg('Sales synced ({0} days with orders).', result.daysProcessed),
       );
     } catch {
       // Error banner is rendered via refreshMutation.isError
@@ -162,25 +163,17 @@ export const AdminSalesReportView: React.FC = () => {
         <div className="flex flex-col">
           <div className="mb-1 flex items-center gap-space-xs">
             <span className="font-label-sm tracking-widest text-secondary uppercase">
-              ATELIER OS // EXECUTIVE TELEMETRY CORE
-            </span>
-            <span className="h-1 w-1 rounded-full bg-[#059669]" />
-            <span className="font-label-sm text-secondary uppercase">
-              US-41
+              {msg('Business analytics')}
             </span>
           </div>
 
           <h1 className="font-headline-lg tracking-tight text-on-surface uppercase">
-            Báo Cáo Doanh Thu &amp; Số Đơn Hàng
+            {msg('Revenue & order report')}
           </h1>
 
           <p className="mt-1 max-w-2xl font-body-sm text-secondary">
-            Theo dõi tổng hợp theo ngày từ bảng{' '}
-            <code className="rounded bg-surface-container px-1 py-0.5 text-on-surface">
-              daily_sales_stats
-            </code>{' '}
-            ({data?.timezone || 'Asia/Ho_Chi_Minh'}). Cập nhật gần nhất:{' '}
-            <strong>{formattedLastSync}</strong>.
+            {msg('Daily summary')} ({data?.timezone || 'Asia/Ho_Chi_Minh'}
+            {msg('). Last updated:')} <strong>{formattedLastSync}</strong>.
           </p>
         </div>
 
@@ -192,7 +185,7 @@ export const AdminSalesReportView: React.FC = () => {
             className="inline-flex h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container-lowest px-4 font-label-md tracking-wider text-on-surface uppercase shadow-2xs transition-colors hover:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5 text-secondary" />
-            <span>Xuất CSV</span>
+            <span>{msg('Export CSV')}</span>
           </button>
 
           <button
@@ -206,7 +199,7 @@ export const AdminSalesReportView: React.FC = () => {
                 refreshMutation.isPending || isFetching ? 'animate-spin' : ''
               }`}
             />
-            <span>Đồng bộ số liệu</span>
+            <span>{msg('Sync data')}</span>
           </button>
         </div>
       </div>
@@ -234,8 +227,7 @@ export const AdminSalesReportView: React.FC = () => {
         <div className="flex items-center gap-2 rounded-lg border border-error/40 bg-error-container/30 px-4 py-2.5 text-xs text-error">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>
-            {(refreshMutation.error as Error)?.message ||
-              'Đồng bộ dữ liệu thất bại.'}
+            {(refreshMutation.error as Error)?.message || msg('Sync failed.')}
           </span>
         </div>
       )}
@@ -260,11 +252,10 @@ export const AdminSalesReportView: React.FC = () => {
         <div className="rounded-lg border border-error/40 bg-surface-container-lowest p-8 text-center shadow-sm">
           <AlertCircle className="mx-auto h-8 w-8 text-error" />
           <p className="mt-3 font-headline-sm text-on-surface uppercase">
-            Không thể tải dữ liệu báo cáo doanh thu
+            {msg('Could not load sales report')}
           </p>
           <p className="mt-1 font-body-sm text-secondary">
-            {(error as Error)?.message ||
-              'Đã có lỗi xảy ra khi kết nối máy chủ.'}
+            {(error as Error)?.message || msg('Server connection failed.')}
           </p>
           <button
             type="button"
@@ -272,7 +263,7 @@ export const AdminSalesReportView: React.FC = () => {
             className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#e5e7eb] bg-surface-container px-4 py-2 font-label-md text-on-surface uppercase hover:bg-surface-container-high"
           >
             <RefreshCw className="h-3.5 w-3.5" />
-            <span>Thử lại</span>
+            <span>{msg('Retry')}</span>
           </button>
         </div>
       )}

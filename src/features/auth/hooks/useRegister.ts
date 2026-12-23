@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { authService } from '../services/authService';
@@ -71,7 +72,7 @@ export function useRegister() {
     const validationErrors = validateRegisterForm(values);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      setGeneralError('Vui lòng kiểm tra các thông tin được đánh dấu.');
+      setGeneralError(msg('Check the highlighted fields.'));
       return;
     }
 
@@ -105,18 +106,19 @@ export function useRegister() {
 
         // Map duplicate email status or code
         if (err.status === 409 || err.code === 'EMAIL_ALREADY_REGISTERED') {
-          serverErrors.email =
-            'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.';
+          serverErrors.email = msg(
+            'Email already registered. Sign in or reset your password.',
+          );
         }
 
         setErrors(serverErrors);
         setGeneralError(
           Object.keys(serverErrors).length
-            ? 'Vui lòng kiểm tra các thông tin được đánh dấu.'
-            : 'Chưa thể tạo tài khoản. Vui lòng thử lại.',
+            ? msg('Check the highlighted fields.')
+            : msg('Could not create account. Try again.'),
         );
       } else {
-        setGeneralError('Không thể kết nối. Vui lòng thử lại sau.');
+        setGeneralError(msg('Connection failed. Try again.'));
       }
     } finally {
       setIsSubmitting(false);

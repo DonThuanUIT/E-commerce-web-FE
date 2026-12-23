@@ -1,30 +1,43 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type { ProductFormFailure } from '../types/productForm';
 
 /** English feedback shared by product creation, publishing and section errors. */
 const productErrorMessages: Readonly<Record<string, string>> = {
-  PRODUCT_SLUG_CONFLICT: 'This slug is already in use. Choose another slug.',
-  PRODUCT_SKU_CONFLICT:
+  PRODUCT_SLUG_CONFLICT: msg(
+    'This slug is already in use. Choose another slug.',
+  ),
+  PRODUCT_SKU_CONFLICT: msg(
     'A SKU conflicts with an existing SKU. Review the variants and try again.',
-  CATEGORY_NOT_FOUND:
+  ),
+  CATEGORY_NOT_FOUND: msg(
     'The selected category is no longer available. Choose another category.',
-  SIZE_CHART_NOT_FOUND: 'The selected size chart is no longer available.',
-  INVALID_ATTRIBUTE_VALUE:
+  ),
+  SIZE_CHART_NOT_FOUND: msg('The selected size chart is no longer available.'),
+  INVALID_ATTRIBUTE_VALUE: msg(
     'The selected size or color references are invalid. Review the variants and try again.',
-  PRODUCT_NOT_FOUND: 'This product could not be found. It cannot be published.',
-  PRODUCT_ALREADY_ACTIVE: 'This product is already active.',
-  PRODUCT_INVALID_STATUS_TRANSITION:
+  ),
+  PRODUCT_NOT_FOUND: msg(
+    'This product could not be found. It cannot be published.',
+  ),
+  PRODUCT_ALREADY_ACTIVE: msg('This product is already active.'),
+  PRODUCT_INVALID_STATUS_TRANSITION: msg(
     'This product cannot be published from its current status.',
-  PRODUCT_NO_ACTIVE_VARIANT:
+  ),
+  PRODUCT_NO_ACTIVE_VARIANT: msg(
     'This product needs at least one active variant before it can be published.',
-  VALIDATION_ERROR: 'Please review the highlighted fields.',
-  UNAUTHORIZED: 'Sign in with a staff account to create or publish products.',
-  FORBIDDEN:
+  ),
+  VALIDATION_ERROR: msg('Please review the highlighted fields.'),
+  UNAUTHORIZED: msg(
+    'Sign in with a staff account to create or publish products.',
+  ),
+  FORBIDDEN: msg(
     'Your staff account does not have permission to create or publish products.',
-  NETWORK_ERROR: 'Unable to connect to the server. Please try again.',
-  ERR_NETWORK: 'Unable to connect to the server. Please try again.',
-  ECONNABORTED: 'The request timed out. Please try again.',
-  ETIMEDOUT: 'The request timed out. Please try again.',
+  ),
+  NETWORK_ERROR: msg('Unable to connect to the server. Please try again.'),
+  ERR_NETWORK: msg('Unable to connect to the server. Please try again.'),
+  ECONNABORTED: msg('The request timed out. Please try again.'),
+  ETIMEDOUT: msg('The request timed out. Please try again.'),
 };
 
 /**
@@ -49,7 +62,10 @@ export function getProductFormFailure(
   error: unknown,
   operation: 'create' | 'publish' = 'create',
 ): ProductFormFailure {
-  const fallback = `Unable to ${operation} the product. Please try again.`;
+  const fallback =
+    operation === 'create'
+      ? msg('Unable to create the product. Please try again.')
+      : msg('Unable to publish the product. Please try again.');
   if (!(error instanceof ApiRequestError))
     return { message: fallback, fieldErrors: {} };
 
@@ -81,11 +97,14 @@ export function getProductFormFailure(
 /** Copy that differs when staff change the size chart of an existing product. */
 const sizeChartErrorMessages: Readonly<Record<string, string>> = {
   ...productErrorMessages,
-  SIZE_CHART_NOT_FOUND:
+  SIZE_CHART_NOT_FOUND: msg(
     'The selected size chart no longer exists. Choose another one.',
-  PRODUCT_NOT_FOUND: 'This product no longer exists.',
-  UNAUTHORIZED: 'Sign in with a staff account to change size charts.',
-  FORBIDDEN: 'Your staff account does not have permission to change products.',
+  ),
+  PRODUCT_NOT_FOUND: msg('This product no longer exists.'),
+  UNAUTHORIZED: msg('Sign in with a staff account to change size charts.'),
+  FORBIDDEN: msg(
+    'Your staff account does not have permission to change products.',
+  ),
 };
 
 /**
@@ -97,17 +116,20 @@ export function getSizeChartUpdateMessage(error: unknown): string {
   const code = error instanceof ApiRequestError ? getFailureCode(error) : '';
   return Object.hasOwn(sizeChartErrorMessages, code)
     ? sizeChartErrorMessages[code]
-    : 'Unable to update the size chart. Please try again.';
+    : msg('Unable to update the size chart. Please try again.');
 }
 
 /** Copy that differs when staff upload images from their device. */
 const imageUploadErrorMessages: Readonly<Record<string, string>> = {
   ...productErrorMessages,
-  IMAGE_UPLOAD_NOT_CONFIGURED:
+  IMAGE_UPLOAD_NOT_CONFIGURED: msg(
     'Image upload is not set up on this server. Add an image URL instead.',
-  IMAGE_REJECTED: 'The image host rejected this file. Try another image.',
-  UNAUTHORIZED: 'Sign in with a staff account to upload images.',
-  FORBIDDEN: 'Your staff account does not have permission to upload images.',
+  ),
+  IMAGE_REJECTED: msg('The image host rejected this file. Try another image.'),
+  UNAUTHORIZED: msg('Sign in with a staff account to upload images.'),
+  FORBIDDEN: msg(
+    'Your staff account does not have permission to upload images.',
+  ),
 };
 
 /**
@@ -119,5 +141,5 @@ export function getImageUploadMessage(error: unknown): string {
   const code = error instanceof ApiRequestError ? getFailureCode(error) : '';
   return Object.hasOwn(imageUploadErrorMessages, code)
     ? imageUploadErrorMessages[code]
-    : 'Unable to upload the image. Please try again.';
+    : msg('Unable to upload the image. Please try again.');
 }

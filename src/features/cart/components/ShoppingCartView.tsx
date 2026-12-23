@@ -1,3 +1,5 @@
+import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -76,9 +78,7 @@ export const ShoppingCartView: React.FC = () => {
       await updateQuantity(item.id, nextQty);
     } catch (err) {
       setActionError(
-        err instanceof Error
-          ? err.message
-          : 'Không thể cập nhật số lượng sản phẩm.',
+        err instanceof Error ? err.message : msg('Could not update quantity.'),
       );
     } finally {
       setPendingItemId(null);
@@ -92,9 +92,7 @@ export const ShoppingCartView: React.FC = () => {
       await removeItem(itemId);
     } catch (err) {
       setActionError(
-        err instanceof Error
-          ? err.message
-          : 'Không thể xóa sản phẩm khỏi giỏ hàng.',
+        err instanceof Error ? err.message : msg('Could not remove item.'),
       );
     } finally {
       setPendingItemId(null);
@@ -123,12 +121,12 @@ export const ShoppingCartView: React.FC = () => {
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
         <ShoppingBag className="h-10 w-10 text-rose-500" />
         <h1 className="mt-4 text-xl font-semibold text-black">
-          Không thể tải giỏ hàng
+          {msg('Could not load cart')}
         </h1>
         <p className="mt-2 text-xs text-[#71717a]">
           {error instanceof Error
             ? error.message
-            : 'Đã xảy ra sự cố kết nối máy chủ.'}
+            : msg('Server connection failed.')}
         </p>
         <button
           type="button"
@@ -136,7 +134,7 @@ export const ShoppingCartView: React.FC = () => {
           className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-black px-5 py-2.5 text-xs font-medium text-white uppercase hover:bg-[#1f1f1f]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>Thử lại</span>
+          <span>{msg('Retry')}</span>
         </button>
       </main>
     );
@@ -148,19 +146,19 @@ export const ShoppingCartView: React.FC = () => {
       <div className="mb-8 flex flex-col gap-3 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            ATELIER / SHOPPING BAG
+            {msg('ATELIER / SHOPPING BAG')}
           </p>
           <div className="mt-1 flex items-baseline gap-3">
             <h1 className="text-2xl font-medium tracking-tight text-black sm:text-3xl">
-              Giỏ Hàng Của Bạn
+              {msg('Your cart')}
             </h1>
             <span className="text-xs text-[#71717a]">
-              ({itemCount} sản phẩm)
+              ({itemCount} {msg('items)')}
             </span>
           </div>
         </div>
         <p className="text-xs text-[#71717a]">
-          Tồn kho được kiểm tra trực tiếp trước khi thanh toán.
+          {msg('Stock is checked at checkout.')}
         </p>
       </div>
 
@@ -176,18 +174,17 @@ export const ShoppingCartView: React.FC = () => {
             <ShoppingBag className="h-7 w-7" />
           </div>
           <h2 className="mt-4 text-lg font-semibold text-black">
-            Giỏ hàng của bạn đang trống
+            {msg('Your cart is empty')}
           </h2>
           <p className="mt-2 max-w-md text-xs leading-relaxed text-[#71717a]">
-            Hãy khám phá các thiết kế may đo mới nhất và chọn size phù hợp để
-            thêm vào giỏ hàng của bạn.
+            {msg('Discover our latest designs.')}
           </p>
           <Link
             to="/products"
             className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-black px-6 text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
           >
             <Sparkles className="h-4 w-4" />
-            <span>Khám phá sản phẩm ngay</span>
+            <span>{msg('Explore products')}</span>
           </Link>
         </div>
       ) : (
@@ -199,12 +196,12 @@ export const ShoppingCartView: React.FC = () => {
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div>
                   <p className="font-semibold">
-                    Một số sản phẩm trong giỏ hiện không đủ tồn kho hoặc đã
-                    ngừng bán
+                    {msg(
+                      'Some items are unavailable or have insufficient stock',
+                    )}
                   </p>
                   <p className="mt-0.5 text-amber-800">
-                    Các sản phẩm này sẽ không được tính vào tổng tiền thanh toán
-                    cho tới khi bạn điều chỉnh số lượng hoặc xóa khỏi giỏ.
+                    {msg('These items will be excluded from checkout.')}
                   </p>
                 </div>
               </div>
@@ -220,7 +217,10 @@ export const ShoppingCartView: React.FC = () => {
                   item.variant.purchasable &&
                   item.quantity > item.variant.availableStock;
                 const optionsLabel = item.variant.attributes
-                  .map((a) => `${a.attributeName}: ${a.value}`)
+                  .map(
+                    (a) =>
+                      `${attributeLabel(a.attributeName)}: ${attributeLabel(a.value)}`,
+                  )
                   .join(' / ');
 
                 return (
@@ -258,16 +258,16 @@ export const ShoppingCartView: React.FC = () => {
                           </p>
                         )}
                         <p className="text-xs font-medium text-[#333333]">
-                          Đơn giá: {formatVND(item.variant.price)}
+                          {msg('Unit price:')} {formatVND(item.variant.price)}
                         </p>
                         {isUnavailable ? (
                           <p className="text-[11px] font-semibold text-rose-600">
-                            Sản phẩm tạm hết hàng hoặc ngừng kinh doanh
+                            {msg('Out of stock or discontinued')}
                           </p>
                         ) : exceedsStock ? (
                           <p className="text-[11px] font-semibold text-amber-700">
-                            Chỉ còn {item.variant.availableStock} sản phẩm khả
-                            dụng
+                            {msg('Only')} {item.variant.availableStock}{' '}
+                            {msg('available')}
                           </p>
                         ) : null}
                       </div>
@@ -282,7 +282,7 @@ export const ShoppingCartView: React.FC = () => {
                           onClick={() =>
                             handleQuantityChange(item, item.quantity - 1)
                           }
-                          aria-label="Giảm số lượng"
+                          aria-label={msg('Decrease quantity')}
                           className="flex h-full w-8 cursor-pointer items-center justify-center text-[#333333] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -301,7 +301,7 @@ export const ShoppingCartView: React.FC = () => {
                           onClick={() =>
                             handleQuantityChange(item, item.quantity + 1)
                           }
-                          aria-label="Tăng số lượng"
+                          aria-label={msg('Increase quantity')}
                           className="flex h-full w-8 cursor-pointer items-center justify-center text-[#333333] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Plus className="h-3.5 w-3.5" />
@@ -320,8 +320,8 @@ export const ShoppingCartView: React.FC = () => {
                         type="button"
                         disabled={isRowBusy}
                         onClick={() => handleRemoveItem(item.id)}
-                        title="Xóa sản phẩm"
-                        aria-label={`Xóa ${item.variant.productName}`}
+                        title={msg('Remove item')}
+                        aria-label={msg('Remove {0}', item.variant.productName)}
                         className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#71717a] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -338,7 +338,7 @@ export const ShoppingCartView: React.FC = () => {
                 className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[#333333] uppercase hover:text-black"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Tiếp tục mua sắm</span>
+                <span>{msg('Continue shopping')}</span>
               </Link>
             </div>
           </div>
@@ -348,7 +348,7 @@ export const ShoppingCartView: React.FC = () => {
             <div className="sticky top-24 space-y-5 rounded-md border border-[#eaeaea] bg-white p-6">
               <div className="flex items-center justify-between border-b border-[#eaeaea] pb-4">
                 <h2 className="text-lg font-medium text-black">
-                  Tóm Tắt Đơn Hàng
+                  {msg('Order summary')}
                 </h2>
                 <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2 py-0.5 text-[10px] font-semibold text-[#71717a] uppercase">
                   VND
@@ -357,13 +357,16 @@ export const ShoppingCartView: React.FC = () => {
 
               <div className="space-y-2.5 border-t border-[#eaeaea] pt-4 text-xs">
                 <div className="flex justify-between text-[#71717a]">
-                  <span>Tạm tính ({itemCount} món)</span>
+                  <span>
+                    {msg('Subtotal (')}
+                    {itemCount} {msg('items)')}
+                  </span>
                   <span className="font-medium text-[#333333]">
                     {formatVND(subtotal)}
                   </span>
                 </div>
                 <div className="flex justify-between text-[#71717a]">
-                  <span>Phí vận chuyển ước tính</span>
+                  <span>{msg('Estimated shipping')}</span>
                   <span
                     className={`font-medium ${shippingFee ? 'text-[#333333]' : 'text-emerald-700'}`}
                   >
@@ -371,20 +374,20 @@ export const ShoppingCartView: React.FC = () => {
                       ? '—'
                       : shippingFee > 0
                         ? formatVND(shippingFee)
-                        : 'Miễn phí'}
+                        : msg('Free')}
                   </span>
                 </div>
                 {freeShippingGap !== null && (
                   <p className="text-[11px] text-[#71717a]">
-                    Mua thêm {formatVND(freeShippingGap)} để được miễn phí giao
-                    hàng.
+                    {msg('Spend another')} {formatVND(freeShippingGap)}{' '}
+                    {msg('for free shipping.')}
                   </p>
                 )}
               </div>
 
               <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
                 <span className="text-xs font-semibold tracking-wider text-black uppercase">
-                  Tổng tạm tính
+                  {msg('Estimated total')}
                 </span>
                 <span className="text-xl font-bold text-black">
                   {formatVND(subtotal + (shippingFee ?? 0))}
@@ -397,20 +400,22 @@ export const ShoppingCartView: React.FC = () => {
                 onClick={() => navigate('/checkout')}
                 className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f] disabled:cursor-not-allowed disabled:bg-neutral-300"
               >
-                <span>Tiến hành thanh toán</span>
+                <span>{msg('Checkout')}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
 
               <div className="space-y-2 rounded-md border border-[#eaeaea] bg-[#fafafa] p-3.5 text-[11px] text-[#71717a]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-black" />
-                  <span>Giữ chỗ tồn kho an toàn ngay khi xác nhận đặt đơn</span>
+                  <span>
+                    {msg('Stock reserved when you place your order.')}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Truck className="h-4 w-4 shrink-0 text-black" />
                   <span>
-                    Hỗ trợ đổi trả linh hoạt trong vòng{' '}
-                    {storeSettings?.returnWindowDays ?? 14} ngày
+                    {msg('Returns within')}{' '}
+                    {storeSettings?.returnWindowDays ?? 14} {msg('days')}
                   </span>
                 </div>
               </div>

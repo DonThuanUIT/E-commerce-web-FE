@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import type { ApiResponse } from '../../../shared/types/apiType';
@@ -14,7 +15,7 @@ const endpoint = '/v1/customer-measurements';
 
 function unwrap(response: ApiResponse<Measurements>) {
   if (!response.success || !response.data)
-    throw new Error('Invalid measurement response');
+    throw new Error(msg('Invalid measurement response'));
   return response.data;
 }
 

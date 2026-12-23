@@ -1,3 +1,5 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BellRing, X } from 'lucide-react';
 import { staffAxios } from '../../staffAuth/services/staffAxios';
@@ -79,10 +81,10 @@ export function ReorderLevelDialog({ item, close, finish }: Props) {
     >
       <div className="flex items-center justify-between">
         <h2 id="reorder-level-title" className="text-xl font-semibold">
-          Ngưỡng tồn kho tối thiểu
+          {msg('Minimum stock threshold')}
         </h2>
         <button
-          aria-label="Đóng"
+          aria-label={msg('Close')}
           disabled={pending}
           className="p-2"
           onClick={close}
@@ -93,12 +95,12 @@ export function ReorderLevelDialog({ item, close, finish }: Props) {
       <p className="mt-3 break-words font-medium">{item.productName}</p>
       <p className="mt-1 break-all font-mono text-xs text-slate-600">
         {item.sku}
-        {item.options && ' · ' + item.options}
+        {item.options && ' · ' + variantLabel(item.options)}
       </p>
       <form className="mt-5 space-y-4" onSubmit={submit}>
         <fieldset className="space-y-4" disabled={pending}>
           <label className="block font-medium">
-            Cảnh báo khi tồn thực tế dưới
+            {msg('Alert when stock falls below')}
             <input
               name="reorderLevel"
               type="number"
@@ -123,11 +125,11 @@ export function ReorderLevelDialog({ item, close, finish }: Props) {
           )}
           <div className="space-y-2 rounded-md bg-slate-50 p-3">
             <div className="flex justify-between">
-              <span>Tồn thực tế</span>
+              <span>{msg('On hand')}</span>
               <strong className="font-mono">{item.onHand}</strong>
             </div>
             <div className="flex justify-between">
-              <span>Ngưỡng hiện tại</span>
+              <span>{msg('Current threshold')}</span>
               <strong className="font-mono">
                 {item.reorderLevel}
                 {nextLevel !== null && !unchanged ? ' → ' + nextLevel : ''}
@@ -143,10 +145,13 @@ export function ReorderLevelDialog({ item, close, finish }: Props) {
             >
               <BellRing size={15} className="mt-0.5 shrink-0" />
               {nextLevel === 0
-                ? 'Ngưỡng 0 sẽ tắt cảnh báo sắp hết hàng cho biến thể này.'
+                ? msg('Zero disables alerts.')
                 : item.onHand < nextLevel
-                  ? `Biến thể sẽ vào danh sách sắp hết hàng (thiếu ${nextLevel - item.onHand} so với ngưỡng).`
-                  : 'Biến thể sẽ được cảnh báo khi tồn thực tế xuống dưới ngưỡng này.'}
+                  ? msg(
+                      'This variant will appear under low stock (short by {0}).',
+                      nextLevel - item.onHand,
+                    )
+                  : msg('Alerts start when stock falls below this threshold.')}
             </p>
           )}
         </fieldset>
@@ -162,14 +167,14 @@ export function ReorderLevelDialog({ item, close, finish }: Props) {
             className="px-3"
             onClick={close}
           >
-            Hủy
+            {msg('Cancel')}
           </button>
           <button
             type="submit"
             disabled={pending || nextLevel === null || unchanged}
             className="rounded-md bg-black px-5 py-3 font-semibold text-white disabled:opacity-40"
           >
-            {pending ? 'Đang lưu…' : 'Lưu ngưỡng'}
+            {pending ? msg('Saving…') : msg('Save threshold')}
           </button>
         </div>
       </form>

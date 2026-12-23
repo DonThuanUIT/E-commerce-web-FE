@@ -1,3 +1,4 @@
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import { useState, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatAdminVND } from '../utils/adminOrderFormatters';
@@ -42,7 +43,7 @@ export function PaymentSyncShortcut({ order }: { order: AdminOrderDetail }) {
       }}
     >
       <RefreshCw size={16} aria-hidden />
-      Đến mục thanh toán SePay
+      {msg('Go to SePay payment')}
     </button>
   );
 }
@@ -67,7 +68,7 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         !matchesOrder(result, order) ||
         (result.paymentStatus !== 'PAID' && result.paymentStatus !== 'UNPAID')
       )
-        throw new Error('Không thể đối chiếu giao dịch với đơn hàng.');
+        throw new Error(msg('Could not match transaction to order.'));
       return { status: result.paymentStatus, checkedAt: new Date() };
     },
     onSettled: () => cache.invalidateQueries({ queryKey: adminOrderKeys.all }),
@@ -81,7 +82,7 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         className="flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
       >
         <CheckCircle2 size={18} />
-        Đã xác nhận thanh toán từ SePay.
+        {msg('SePay payment confirmed.')}
       </p>
     );
   const payment = pendingTransfer(order);
@@ -101,29 +102,29 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         : Clock;
   const message = latePayment
     ? closed
-      ? 'SePay đã nhận tiền nhưng đơn đã hủy hoặc hết hạn.'
-      : 'SePay đã nhận tiền nhưng chưa thể xác nhận đơn hàng.'
+      ? msg('SePay received payment but the order expired or was cancelled.')
+      : msg('SePay received payment but the order could not be confirmed.')
     : sync.isPending
-      ? 'Đang kiểm tra giao dịch trên SePay…'
+      ? msg('Checking SePay…')
       : sync.isError
-        ? 'Chưa kiểm tra được giao dịch.'
+        ? msg('Could not verify transaction.')
         : confirmed
-          ? 'SePay đã xác nhận thanh toán.'
+          ? msg('SePay confirmed payment.')
           : sync.isSuccess
-            ? 'SePay chưa xác nhận thanh toán cho đơn này.'
+            ? msg('SePay has not confirmed payment for this order.')
             : closed
-              ? 'Đơn đã hủy hoặc hết hạn.'
-              : 'Chờ xác nhận từ SePay.';
+              ? msg('Order cancelled or expired.')
+              : msg('Awaiting SePay confirmation.');
   return (
     <section
       id="sepay-sync"
       tabIndex={-1}
-      aria-label="Thanh toán SePay"
+      aria-label={msg('SePay payment')}
       className="space-y-3 rounded-lg border border-neutral-200 p-3 text-sm"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="text-xs font-semibold text-secondary">
-          SePay Sandbox
+          {msg('SePay Sandbox')}
         </span>
         <strong className="text-base tabular-nums">
           {formatAdminVND(payment.amount)}
@@ -133,7 +134,8 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         <span className="font-mono">{order.orderCode}</span>
         {sync.data && (
           <time dateTime={sync.data.checkedAt.toISOString()}>
-            Đã kiểm tra lúc {sync.data.checkedAt.toLocaleTimeString('vi-VN')}
+            {msg('Last checked')}{' '}
+            {sync.data.checkedAt.toLocaleTimeString(uiLocale)}
           </time>
         )}
       </div>
@@ -163,17 +165,21 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
             <p className="mt-1">
               {latePayment ? (
                 <>
-                  Không yêu cầu khách thanh toán lại.{' '}
-                  <strong>Kiểm tra giao dịch để xử lý hoàn tiền.</strong>
+                  {msg('Do not ask the customer to pay again.')}{' '}
+                  <strong>
+                    {msg('Check the transaction to arrange a refund.')}
+                  </strong>
                 </>
               ) : sync.isError ? (
-                'Kiểm tra trực tiếp trên SePay trước khi xử lý. Không yêu cầu khách thanh toán lại.'
+                msg('Check SePay directly before proceeding.')
               ) : confirmed ? (
-                'Tải lại để xem trạng thái đơn mới nhất.'
+                msg('Reload for the latest order status.')
               ) : closed ? (
-                'Kiểm tra xem SePay có nhận tiền sau khi đơn bị hủy hoặc hết hạn không.'
+                msg('Check if SePay received a late payment.')
               ) : (
-                'Chỉ cập nhật đơn khi SePay xác nhận thanh toán đúng mã đơn và số tiền.'
+                msg(
+                  'Only update when SePay confirms the matching order and amount.',
+                )
               )}
             </p>
           )}
@@ -191,10 +197,10 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
             className={sync.isPending ? 'animate-spin' : ''}
           />
           {sync.isPending
-            ? 'Đang kiểm tra…'
+            ? msg('Checking…')
             : closed || latePayment
-              ? 'Kiểm tra giao dịch'
-              : 'Kiểm tra và cập nhật thanh toán'}
+              ? msg('Check transaction')
+              : msg('Check and update payment')}
         </button>
       )}
     </section>

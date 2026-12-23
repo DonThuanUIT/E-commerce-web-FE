@@ -1,11 +1,32 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { SizeChartRow } from '../types/sizeChartType.ts';
 
 const measurementColumns = [
-  { label: 'Vòng Ngực', unit: 'cm', min: 'chestMin', max: 'chestMax' },
-  { label: 'Vòng Eo', unit: 'cm', min: 'waistMin', max: 'waistMax' },
-  { label: 'Vòng Hông', unit: 'cm', min: 'hipMin', max: 'hipMax' },
-  { label: 'Chiều Cao Gợi Ý', unit: 'cm', min: 'heightMin', max: 'heightMax' },
-  { label: 'Cân Nặng Gợi Ý', unit: 'kg', min: 'weightMin', max: 'weightMax' },
+  {
+    label: msg('Chest circumference'),
+    unit: 'cm',
+    min: 'chestMin',
+    max: 'chestMax',
+  },
+  {
+    label: msg('Waist circumference'),
+    unit: 'cm',
+    min: 'waistMin',
+    max: 'waistMax',
+  },
+  { label: msg('Hip circumference'), unit: 'cm', min: 'hipMin', max: 'hipMax' },
+  {
+    label: msg('Suggested height'),
+    unit: 'cm',
+    min: 'heightMin',
+    max: 'heightMax',
+  },
+  {
+    label: msg('Suggested weight'),
+    unit: 'kg',
+    min: 'weightMin',
+    max: 'weightMax',
+  },
 ] as const;
 
 /** Size chart content ready to print as a table. */
@@ -33,8 +54,8 @@ function formatRange(
   unit: string,
 ): string {
   if (min !== null && max !== null) return `${min} - ${max} ${unit}`;
-  if (min !== null) return `Từ ${min} ${unit}`;
-  if (max !== null) return `Đến ${max} ${unit}`;
+  if (min !== null) return msg('From {0} {1}', min, unit);
+  if (max !== null) return msg('Up to {0} {1}', max, unit);
   return '—';
 }
 

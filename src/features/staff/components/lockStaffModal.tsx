@@ -1,3 +1,5 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { X, Lock, Unlock, AlertTriangle, Loader2 } from 'lucide-react';
 import type { StaffMember } from '../types/staffType';
@@ -36,7 +38,9 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Failed to update account status',
+        err instanceof Error
+          ? err.message
+          : msg('Failed to update account status'),
       );
     }
   };
@@ -61,7 +65,9 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
             </div>
             <div>
               <h2 className="font-headline-sm text-on-surface uppercase">
-                {isActive ? 'Lock Operator Account' : 'Unlock Operator Account'}
+                {isActive
+                  ? msg('Lock Operator Account')
+                  : msg('Unlock Operator Account')}
               </h2>
               <p className="font-body-sm text-secondary font-mono">
                 {staff.fullName} ({staff.email})
@@ -88,34 +94,36 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
           <p className="font-body-sm text-on-surface leading-relaxed">
             {isActive ? (
               <>
-                Are you sure you want to{' '}
+                {msg('Are you sure you want to')}{' '}
                 <strong className="text-error font-semibold">
-                  revoke access
+                  {msg('revoke access')}
                 </strong>{' '}
-                for this operator? All active sessions and privileges will be
-                terminated immediately.
+                {msg(
+                  'for this operator? All active sessions and privileges will be terminated immediately.',
+                )}
               </>
             ) : (
               <>
-                Are you sure you want to{' '}
+                {msg('Are you sure you want to')}{' '}
                 <strong className="text-emerald-700 font-semibold">
-                  restore access
+                  {msg('restore access')}
                 </strong>{' '}
-                for this operator? The operator will be permitted to
-                authenticate and resume duties.
+                {msg(
+                  'for this operator? The operator will be permitted to authenticate and resume duties.',
+                )}
               </>
             )}
           </p>
 
           <div className="p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb] font-body-sm text-secondary space-y-1">
             <div>
-              • Role:{' '}
+              {msg('• Role:')}{' '}
               <span className="text-on-surface font-medium">
-                {staff.roleName || staff.roleCode}
+                {roleLabel(staff.roleCode, staff.roleName)}
               </span>
             </div>
             <div>
-              • Current Status:{' '}
+              {msg('• Current Status:')}{' '}
               <span
                 className={
                   isActive
@@ -123,7 +131,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
                     : 'text-error font-semibold'
                 }
               >
-                {isActive ? 'ACTIVE' : 'LOCKED'}
+                {isActive ? msg('Account active') : msg('LOCKED')}
               </span>
             </div>
           </div>
@@ -136,7 +144,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
             disabled={isLoading}
             className="px-4 py-2 font-label-md text-secondary hover:text-on-surface transition-colors cursor-pointer uppercase"
           >
-            Cancel
+            {msg('Cancel')}
           </button>
           <button
             type="button"
@@ -149,7 +157,9 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
             }`}
           >
             {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            <span>{isActive ? 'Confirm Lock' : 'Confirm Unlock'}</span>
+            <span>
+              {isActive ? msg('Confirm Lock') : msg('Confirm Unlock')}
+            </span>
           </button>
         </div>
       </div>

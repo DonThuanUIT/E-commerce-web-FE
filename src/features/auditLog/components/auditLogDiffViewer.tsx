@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Code2, Split, Copy, Check } from 'lucide-react';
 
@@ -35,11 +36,11 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#edeef0] pb-3">
         <div className="flex items-center gap-2">
           <span className="font-label-sm text-secondary uppercase tracking-wider">
-            FORENSIC DELTA VIEWER
+            {msg('FORENSIC DELTA VIEWER')}
           </span>
           <span className="text-secondary">•</span>
           <span className="font-label-sm text-secondary">
-            {allKeys.length} state fields analyzed
+            {allKeys.length} {msg('state fields analyzed')}
           </span>
         </div>
 
@@ -53,12 +54,12 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
             {copied ? (
               <>
                 <Check className="h-3 w-3 text-emerald-600" />
-                <span className="text-emerald-700">Copied</span>
+                <span className="text-emerald-700">{msg('Copied')}</span>
               </>
             ) : (
               <>
                 <Copy className="h-3 w-3" />
-                <span>Copy Raw JSON</span>
+                <span>{msg('Copy Raw JSON')}</span>
               </>
             )}
           </button>
@@ -75,7 +76,7 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
               }`}
             >
               <Split className="h-3 w-3" />
-              <span>Delta Compare</span>
+              <span>{msg('Delta Compare')}</span>
             </button>
             <button
               type="button"
@@ -87,7 +88,7 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
               }`}
             >
               <Code2 className="h-3 w-3" />
-              <span>Raw JSON</span>
+              <span>{msg('Raw JSON')}</span>
             </button>
           </div>
         </div>
@@ -97,7 +98,7 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
       {reason && (
         <div className="p-3 rounded-lg bg-surface-container-low border border-[#e5e7eb] text-[11px]">
           <span className="text-secondary uppercase font-label-sm block text-[10px] mb-0.5">
-            Docket Authorization Justification:
+            {msg('Docket Authorization Justification:')}
           </span>
           <span className="text-on-surface font-body-sm">{reason}</span>
         </div>
@@ -108,7 +109,9 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
         <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-low p-3 font-mono text-xs overflow-x-auto space-y-2">
           {allKeys.length === 0 ? (
             <p className="text-secondary italic text-[11px]">
-              No state mutations detected (payload is empty or unchanged)
+              {msg(
+                'No state mutations detected (payload is empty or unchanged)',
+              )}
             </p>
           ) : (
             allKeys.map((key) => {
@@ -163,7 +166,7 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
                     className="space-y-1.5 rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-3"
                   >
                     <div className="font-bold text-on-surface font-label-sm">
-                      FIELD: {key}
+                      {msg('FIELD:')} {key}
                     </div>
                     {/* Before line (-) */}
                     <div className="flex items-start gap-2 text-red-900 text-[11px] bg-red-100 border border-red-200 p-2 rounded-lg">
@@ -206,7 +209,7 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
           <div>
             <div className="font-label-sm font-bold text-secondary uppercase mb-1">
-              Before Mutation (Prior State)
+              {msg('Before Mutation (Prior State)')}
             </div>
             <pre className="rounded-lg border border-[#e5e7eb] bg-surface-container-low p-3 text-on-surface overflow-x-auto max-h-72 text-[11px]">
               {JSON.stringify(before, null, 2)}
@@ -214,7 +217,7 @@ export const AuditLogDiffViewer: React.FC<AuditLogDiffViewerProps> = ({
           </div>
           <div>
             <div className="font-label-sm font-bold text-secondary uppercase mb-1">
-              After Mutation (Post State)
+              {msg('After Mutation (Post State)')}
             </div>
             <pre className="rounded-lg border border-[#e5e7eb] bg-surface-container-low p-3 text-on-surface overflow-x-auto max-h-72 text-[11px]">
               {JSON.stringify(after, null, 2)}

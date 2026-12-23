@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type { PublicBanner } from '../types/bannerType';
@@ -15,7 +16,7 @@ export const bannerService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể tải danh sách banner',
+      response.data?.error?.message || msg('Could not load banners'),
     );
   },
 };

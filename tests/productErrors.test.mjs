@@ -1,3 +1,4 @@
+import './englishLocale.mjs';
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import axios from 'axios';

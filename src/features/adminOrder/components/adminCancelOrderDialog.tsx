@@ -1,13 +1,14 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { validateCancelReason } from '../../order/utils/orderValidation';
 import type { AdminOrderDetail } from '../types/adminOrderType';
 import { formatAdminVND } from '../utils/adminOrderFormatters';
 
 const SUGGESTED_REASONS = [
-  'Không liên hệ được khách hàng',
-  'Khách yêu cầu huỷ đơn',
-  'Sản phẩm hết hàng',
-  'Thông tin giao hàng không hợp lệ',
+  msg('Customer unreachable'),
+  msg('Customer requested cancellation'),
+  msg('Out of stock'),
+  msg('Invalid shipping details'),
 ];
 
 interface Props {
@@ -57,15 +58,18 @@ export function AdminCancelOrderDialog({
         id="cancel-order-title"
         className="text-base font-semibold break-words"
       >
-        Huỷ đơn #{order.orderCode}?
+        {msg('Cancel order #')}
+        {order.orderCode}?
       </h2>
       <p className="mt-2 text-secondary">
-        Hàng đang giữ sẽ được trả về kho. Đơn đã huỷ không khôi phục được.
+        {msg('Reserved stock will be released. This action cannot be undone.')}
       </p>
       {order.paymentStatus.code === 'PAID' && (
         <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-amber-900">
-          Khách đã thanh toán {formatAdminVND(order.pricing.grandTotal)}. Hệ
-          thống sẽ tạo yêu cầu hoàn tiền; tiền không tự chuyển về cho khách.
+          {msg('Customer paid')} {formatAdminVND(order.pricing.grandTotal)}
+          {msg(
+            '. A refund request will be created. Money is not returned automatically.',
+          )}
         </p>
       )}
 
@@ -73,7 +77,7 @@ export function AdminCancelOrderDialog({
         <fieldset disabled={isPending}>
           <div
             role="group"
-            aria-label="Lý do thường gặp"
+            aria-label={msg('Common reasons')}
             className="flex flex-wrap gap-2"
           >
             {SUGGESTED_REASONS.map((item) => (
@@ -96,7 +100,7 @@ export function AdminCancelOrderDialog({
             htmlFor="staff-cancel-reason"
             className="mt-4 block font-medium"
           >
-            Lý do huỷ
+            {msg('Cancellation reason')}
           </label>
           <textarea
             id="staff-cancel-reason"
@@ -113,7 +117,7 @@ export function AdminCancelOrderDialog({
             role={reasonError ? 'alert' : undefined}
             className={`mt-1 text-xs ${reasonError ? 'text-error' : 'text-secondary'}`}
           >
-            {reasonError ?? 'Khách có tài khoản sẽ thấy lý do này trong đơn.'}
+            {reasonError ?? msg('Registered customers will see this reason.')}
           </p>
 
           {serverError && (
@@ -128,13 +132,13 @@ export function AdminCancelOrderDialog({
               onClick={onClose}
               className="h-10 cursor-pointer rounded-lg border border-[#e5e7eb] px-4 font-medium hover:bg-surface-container"
             >
-              Giữ đơn
+              {msg('Keep order')}
             </button>
             <button
               type="submit"
               className="h-10 cursor-pointer rounded-lg bg-rose-600 px-4 font-medium text-white hover:bg-rose-700 disabled:opacity-60"
             >
-              {isPending ? 'Đang huỷ…' : 'Huỷ đơn'}
+              {isPending ? msg('Cancelling…') : msg('Cancel order')}
             </button>
           </div>
         </fieldset>

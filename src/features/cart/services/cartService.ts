@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
@@ -39,7 +40,7 @@ export const cartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể tải thông tin giỏ hàng',
+      response.data?.error?.message || msg('Could not load cart'),
     );
   },
 
@@ -56,9 +57,7 @@ export const cartService = {
       return persistGuestTokenIfReturned(response.data.data);
     }
 
-    throw new Error(
-      response.data?.error?.message || 'Không thể thêm sản phẩm vào giỏ hàng',
-    );
+    throw new Error(response.data?.error?.message || msg('Could not add item'));
   },
 
   async updateItemQuantity(
@@ -78,7 +77,7 @@ export const cartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể cập nhật số lượng sản phẩm',
+      response.data?.error?.message || msg('Could not update quantity'),
     );
   },
 
@@ -95,7 +94,7 @@ export const cartService = {
     }
 
     throw new Error(
-      response.data?.error?.message || 'Không thể xóa sản phẩm khỏi giỏ hàng',
+      response.data?.error?.message || msg('Could not remove item'),
     );
   },
 };

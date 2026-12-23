@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import type {
@@ -156,20 +157,22 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div>
             <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
-              {isEditing ? 'Modify Specification' : 'New Specification'}
+              {isEditing
+                ? msg('Modify Specification')
+                : msg('New Specification')}
             </p>
             <h2
               id="size-chart-modal-title"
               className="text-lg font-semibold text-gray-900"
             >
-              {isEditing ? 'Edit Size Chart' : 'Create Size Chart'}
+              {isEditing ? msg('Edit Size Chart') : msg('Create Size Chart')}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
-            aria-label="Close modal"
+            aria-label={msg('Close modal')}
           >
             <X className="h-5 w-5" />
           </button>
@@ -185,7 +188,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                 htmlFor="size-chart-name"
                 className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
               >
-                Size Chart Name
+                {msg('Size Chart Name')}
               </label>
               <input
                 id="size-chart-name"
@@ -195,7 +198,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                   setName(e.target.value);
                   setValidation((prev) => ({ ...prev, nameError: undefined }));
                 }}
-                placeholder="e.g. Polo Shirt (Uniqlo Standard)"
+                placeholder={msg('e.g. Polo Shirt (Uniqlo Standard)')}
                 className={`w-full max-w-md rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 focus:border-black focus:outline-none ${
                   validation.nameError ? 'border-rose-400' : 'border-gray-300'
                 }`}
@@ -211,11 +214,12 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
               <div className="mb-2 flex items-center justify-between">
                 <div>
                   <h3 className="text-xs font-semibold tracking-wider text-gray-700 uppercase">
-                    Measurement Ranges
+                    {msg('Measurement Ranges')}
                   </h3>
                   <p className="text-xs text-gray-500">
-                    Leave optional measurement bounds blank if not applicable to
-                    this garment type.
+                    {msg(
+                      'Leave optional measurement bounds blank if not applicable to this garment type.',
+                    )}
                   </p>
                 </div>
                 <button
@@ -224,7 +228,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                   className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Add Size Row</span>
+                  <span>{msg('Add Size Row')}</span>
                 </button>
               </div>
 
@@ -239,25 +243,25 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                   <thead className="bg-gray-50 font-mono text-[10px] tracking-wider text-gray-500 uppercase">
                     <tr>
                       <th className="border-b border-gray-200 px-3 py-2.5">
-                        Size
+                        {msg('Size')}
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Height (cm)
+                        {msg('Height (cm)')}
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Weight (kg)
+                        {msg('Weight (kg)')}
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Chest (cm)
+                        {msg('Chest (cm)')}
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Waist (cm)
+                        {msg('Waist (cm)')}
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-center">
-                        Hip (cm)
+                        {msg('Hip (cm)')}
                       </th>
                       <th className="border-b border-gray-200 px-3 py-2.5 text-right">
-                        Action
+                        {msg('Action')}
                       </th>
                     </tr>
                   </thead>
@@ -371,7 +375,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                               disabled={rows.length <= 1}
                               onClick={() => handleRemoveRow(index)}
                               className="rounded p-1 text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent cursor-pointer"
-                              aria-label="Remove size row"
+                              aria-label={msg('Remove size row')}
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -402,7 +406,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
               disabled={isSubmitting}
               className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50 cursor-pointer"
             >
-              Cancel
+              {msg('Cancel')}
             </button>
             <button
               type="submit"
@@ -410,10 +414,10 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
               className="rounded-lg bg-black px-5 py-2 text-xs font-semibold tracking-wider text-white uppercase hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting
-                ? 'Saving...'
+                ? msg('Saving...')
                 : isEditing
-                  ? 'Save Changes'
-                  : 'Create Size Chart'}
+                  ? msg('Save Changes')
+                  : msg('Create Size Chart')}
             </button>
           </div>
         </form>

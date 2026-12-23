@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import type { AxiosInstance } from 'axios';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
 import type { MeasurementKey } from '../utils/measurementFields.ts';
@@ -24,7 +25,7 @@ const BASE_PATH = '/v1/customer-measurements/recommendations';
 
 function unwrap(body: ApiResponse<SizeRecommendation> | undefined) {
   if (body?.success && body.data) return body.data;
-  throw new Error('Invalid size recommendation response');
+  throw new Error(msg('Invalid size recommendation response'));
 }
 
 /**

@@ -1,3 +1,6 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
+import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import { useQuery } from '@tanstack/react-query';
 import { getPayment, useSandboxConfig } from '../services/sepay';
 import { SepayPanel } from './SepayPanel';
@@ -23,11 +26,15 @@ interface LocationState {
 }
 
 function formatCountdown(remainingMs: number): string {
-  if (remainingMs <= 0) return 'Đã hết hạn giữ kho';
+  if (remainingMs <= 0) return msg('Reservation expired');
   const totalSeconds = Math.ceil(remainingMs / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')} phút ${String(seconds).padStart(2, '0')} giây`;
+  return msg(
+    '{0} min {1} sec',
+    String(minutes).padStart(2, '0'),
+    String(seconds).padStart(2, '0'),
+  );
 }
 
 /**
@@ -60,7 +67,7 @@ export const OrderSuccessView: React.FC = () => {
     queryKey: ['sepay-status', placedOrder?.order.id],
     enabled: sandbox && !!placedOrder,
     queryFn: () => {
-      if (!placedOrder) throw new Error('Missing order');
+      if (!placedOrder) throw new Error(msg('Missing order'));
       return getPayment(placedOrder);
     },
     retry: false,
@@ -83,11 +90,10 @@ export const OrderSuccessView: React.FC = () => {
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
         <ShoppingBag className="h-10 w-10 text-[#71717a]" />
         <h1 className="mt-4 text-xl font-semibold text-black">
-          Không tìm thấy thông tin đơn vừa đặt
+          {msg('Could not find this order.')}
         </h1>
         <p className="mt-2 text-xs text-[#71717a]">
-          Bạn có thể kiểm tra lại danh sách đơn hàng trong tài khoản hoặc tiếp
-          tục khám phá sản phẩm mới.
+          {msg('Check your orders or contact support.')}
         </p>
         <div className="mt-6 flex gap-3">
           {isAuthenticated && (
@@ -95,14 +101,14 @@ export const OrderSuccessView: React.FC = () => {
               to="/account/orders"
               className="rounded-md border border-[#eaeaea] bg-white px-5 py-2.5 text-xs font-semibold text-black uppercase hover:border-black"
             >
-              Đơn hàng của tôi
+              {msg('My orders')}
             </Link>
           )}
           <Link
             to="/products"
             className="rounded-md bg-black px-5 py-2.5 text-xs font-semibold text-white uppercase hover:bg-[#1f1f1f]"
           >
-            Mua sắm ngay
+            {msg('Shop now')}
           </Link>
         </div>
       </main>
@@ -141,21 +147,21 @@ export const OrderSuccessView: React.FC = () => {
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <p className="mt-4 text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-              XÁC NHẬN ĐẶT HÀNG THÀNH CÔNG
+              {msg('ORDER PLACED')}
             </p>
             <h1 className="mt-1 text-3xl font-medium tracking-tight text-black">
-              Cảm Ơn Bạn Đã Đặt Hàng!
+              {msg('Thank you for your order!')}
             </h1>
             <p className="mt-2 text-xs text-[#71717a]">
-              Đơn hàng{' '}
-              <strong className="text-black">#{order.orderCode}</strong> đang
-              chờ shop xác nhận.
+              {msg('Orders')}{' '}
+              <strong className="text-black">#{order.orderCode}</strong>{' '}
+              {msg('is awaiting confirmation.')}
             </p>
           </div>
 
           <div className="mt-6 flex items-center gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
             <PackageCheck className="h-4 w-4 shrink-0" />
-            <span>Hàng đã được giữ cho bạn. Bạn trả tiền khi nhận hàng.</span>
+            <span>{msg('Items reserved. Pay on delivery.')}</span>
           </div>
         </>
       ) : (
@@ -176,28 +182,28 @@ export const OrderSuccessView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaeaea] pb-4">
           <div>
             <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              Mã đơn hàng
+              {msg('Order number')}
             </p>
             <p className="text-sm font-bold text-black">#{order.orderCode}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800 uppercase">
               {cancelled
-                ? 'Đã hủy'
+                ? msg('Cancelled')
                 : paid
                   ? status.data?.orderStatus === 'CONFIRMED'
-                    ? 'Đã xác nhận'
-                    : status.data?.orderStatus
-                  : order.status.name}
+                    ? msg('Confirmed')
+                    : statusLabel({ code: status.data?.orderStatus })
+                  : statusLabel(order.status)}
             </span>
             <span
               className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${paid ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}
             >
               {paid
-                ? 'Đã thanh toán'
+                ? msg('Paid')
                 : config.data !== false && (!matched || status.isError)
-                  ? 'Chưa xác minh'
-                  : order.paymentStatus.name}
+                  ? msg('Unverified')
+                  : statusLabel(order.paymentStatus)}
             </span>
           </div>
         </div>
@@ -205,7 +211,7 @@ export const OrderSuccessView: React.FC = () => {
         <div className="grid grid-cols-1 gap-4 border-b border-[#eaeaea] py-4 text-xs sm:grid-cols-2">
           <div>
             <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              Ngày đặt hàng
+              {msg('Order date')}
             </p>
             <p className="mt-1 font-medium text-black">
               {formatDateTime(order.placedAt)}
@@ -214,7 +220,7 @@ export const OrderSuccessView: React.FC = () => {
           <div>
             <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
               <MapPin className="h-3 w-3" />
-              <span>Người nhận &amp; Địa chỉ giao hàng</span>
+              <span>{msg('Recipient & address')}</span>
             </p>
             <p className="mt-1 font-medium text-black">
               {order.recipient.name} • {order.recipient.phone}
@@ -238,7 +244,10 @@ export const OrderSuccessView: React.FC = () => {
                 <div>
                   <p className="font-semibold text-black">{item.productName}</p>
                   <p className="text-[11px] text-[#71717a]">
-                    {item.attributesSummary || item.sku} • SL: {item.quantity}
+                    {(item.attributesSummary &&
+                      variantLabel(item.attributesSummary)) ||
+                      item.sku}{' '}
+                    {msg('• Qty:')} {item.quantity}
                   </p>
                 </div>
               </div>
@@ -251,13 +260,16 @@ export const OrderSuccessView: React.FC = () => {
 
         {order.pricing.couponCode && (
           <div className="flex justify-between border-t border-[#eaeaea] pt-4 text-xs text-emerald-700">
-            <span>Giảm giá ({order.pricing.couponCode})</span>
+            <span>
+              {msg('Discount (')}
+              {order.pricing.couponCode})
+            </span>
             <span>-{formatVND(order.pricing.discountTotal)}</span>
           </div>
         )}
         <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
           <span className="text-xs font-semibold tracking-wider text-[#71717a] uppercase">
-            Tổng tiền thanh toán
+            {msg('Total due')}
           </span>
           <span className="text-xl font-bold text-black">
             {formatVND(order.pricing.grandTotal)}
@@ -273,7 +285,7 @@ export const OrderSuccessView: React.FC = () => {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
           >
             <Package className="h-4 w-4" />
-            <span>Xem chi tiết đơn hàng</span>
+            <span>{msg('View order details')}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         ) : (
@@ -282,7 +294,7 @@ export const OrderSuccessView: React.FC = () => {
             className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
           >
             <Package className="h-4 w-4" />
-            <span>Tra cứu vận đơn</span>
+            <span>{msg('Track shipment')}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         )}
@@ -291,7 +303,7 @@ export const OrderSuccessView: React.FC = () => {
           to="/products"
           className="inline-flex h-11 items-center justify-center rounded-md border border-[#eaeaea] bg-white px-6 text-xs font-semibold tracking-wider text-black uppercase hover:border-black"
         >
-          Tiếp tục mua sắm
+          {msg('Continue shopping')}
         </Link>
       </div>
     </main>

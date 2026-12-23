@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { PasswordChecklist } from './passwordChecklist';
@@ -27,7 +28,9 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
         />
         <button
           type="button"
-          aria-label={(visible ? 'Ẩn ' : 'Hiện ') + label.toLowerCase()}
+          aria-label={
+            (visible ? msg('Hide ') : msg('Show ')) + label.toLowerCase()
+          }
           className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-neutral-600"
           onClick={() => setVisible(!visible)}
         >
@@ -42,10 +45,13 @@ export function PasswordFields({ current = false }: { current?: boolean }) {
   return (
     <>
       {current && (
-        <PasswordInput name="currentPassword" label="Mật khẩu hiện tại" />
+        <PasswordInput name="currentPassword" label={msg('Current password')} />
       )}
-      <PasswordInput name="newPassword" label="Mật khẩu mới" />
-      <PasswordInput name="confirmPassword" label="Xác nhận mật khẩu mới" />
+      <PasswordInput name="newPassword" label={msg('New password')} />
+      <PasswordInput
+        name="confirmPassword"
+        label={msg('Confirm new password')}
+      />
     </>
   );
 }

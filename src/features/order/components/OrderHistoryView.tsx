@@ -1,3 +1,6 @@
+import { variantLabel } from '../../../shared/i18n/labels.ts';
+import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -21,14 +24,14 @@ import { CancelOrderModal, type CancelTargetOrder } from './CancelOrderModal';
 import { ProductImage } from '../../../shared/components/ProductImage';
 
 const STATUS_TABS = [
-  { code: 'ALL', label: 'Tất cả' },
-  { code: 'PENDING', label: 'Chờ xử lý' },
-  { code: 'CONFIRMED', label: 'Đã xác nhận' },
-  { code: 'PACKING', label: 'Đang đóng gói' },
-  { code: 'SHIPPING', label: 'Đang giao' },
-  { code: 'DELIVERED', label: 'Đã giao' },
-  { code: 'COMPLETED', label: 'Hoàn tất' },
-  { code: 'CANCELLED', label: 'Đã huỷ' },
+  { code: 'ALL', label: msg('All') },
+  { code: 'PENDING', label: msg('Pending') },
+  { code: 'CONFIRMED', label: msg('Confirmed') },
+  { code: 'PACKING', label: msg('Packing') },
+  { code: 'SHIPPING', label: msg('Out for delivery') },
+  { code: 'DELIVERED', label: msg('Delivered') },
+  { code: 'COMPLETED', label: msg('Completed') },
+  { code: 'CANCELLED', label: msg('Cancelled') },
 ];
 
 function getStatusBadgeClass(code: string): string {
@@ -104,12 +107,12 @@ export const OrderHistoryView: React.FC = () => {
         orderId: cancelTarget.id,
         payload: { reason },
       });
-      setToastMessage(`Đã huỷ đơn hàng #${cancelTarget.orderCode} thành công.`);
+      setToastMessage(msg('Order #{0} cancelled.', cancelTarget.orderCode));
       setCancelTarget(null);
       setTimeout(() => setToastMessage(null), 4000);
     } catch (err) {
       setCancelError(
-        err instanceof Error ? err.message : 'Không thể huỷ đơn hàng.',
+        err instanceof Error ? err.message : msg('Could not cancel order.'),
       );
     }
   };
@@ -130,7 +133,7 @@ export const OrderHistoryView: React.FC = () => {
         <p className="text-sm font-medium text-rose-800">
           {error instanceof Error
             ? error.message
-            : 'Không thể tải danh sách đơn hàng.'}
+            : msg('Could not load orders.')}
         </p>
         <button
           type="button"
@@ -138,7 +141,7 @@ export const OrderHistoryView: React.FC = () => {
           className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>Thử lại</span>
+          <span>{msg('Retry')}</span>
         </button>
       </div>
     );
@@ -150,14 +153,14 @@ export const OrderHistoryView: React.FC = () => {
       <div className="flex flex-col gap-4 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[10px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            LỊCH SỬ MUA SẮM
+            {msg('PURCHASE HISTORY')}
           </p>
           <div className="mt-1 flex items-center gap-3">
             <h1 className="text-2xl font-medium tracking-tight text-black">
-              Đơn Hàng Của Tôi
+              {msg('My orders')}
             </h1>
             <span className="rounded bg-[#fafafa] px-2.5 py-0.5 text-xs font-semibold text-[#333333]">
-              {orders.length} đơn
+              {orders.length} {msg('orders')}
             </span>
           </div>
         </div>
@@ -165,7 +168,7 @@ export const OrderHistoryView: React.FC = () => {
         <div className="flex items-center gap-4">
           <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] px-4 py-2 text-right">
             <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              Tổng giá trị đơn hợp lệ
+              {msg('Eligible order value')}
             </p>
             <p className="text-sm font-bold text-black">
               {formatVND(totalSpent)}
@@ -176,7 +179,7 @@ export const OrderHistoryView: React.FC = () => {
             className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3.5 text-xs font-medium text-[#333333] hover:border-black"
           >
             <Truck className="h-3.5 w-3.5" />
-            <span>Tra cứu vận đơn</span>
+            <span>{msg('Track shipment')}</span>
           </Link>
         </div>
       </div>
@@ -212,7 +215,7 @@ export const OrderHistoryView: React.FC = () => {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm mã đơn hoặc tên SP..."
+            placeholder={msg('Search order or product...')}
             className="h-9 w-full rounded-md border border-[#eaeaea] bg-[#fafafa] pr-3 pl-9 text-xs text-[#333333] focus:border-black focus:bg-white focus:outline-none"
           />
         </div>
@@ -224,20 +227,20 @@ export const OrderHistoryView: React.FC = () => {
           <Package className="h-9 w-9 text-[#71717a]" />
           <h2 className="mt-3 text-base font-semibold text-black">
             {orders.length === 0
-              ? 'Bạn chưa có đơn hàng nào'
-              : 'Không tìm thấy đơn hàng phù hợp'}
+              ? msg('No orders yet')
+              : msg('No matching orders')}
           </h2>
           <p className="mt-1 text-xs text-[#71717a]">
             {orders.length === 0
-              ? 'Hãy bắt đầu mua sắm để theo dõi tiến trình xử lý và vận chuyển đơn hàng tại đây.'
-              : 'Thử chọn trạng thái khác hoặc xóa từ khóa tìm kiếm.'}
+              ? msg('Start shopping to track your orders here.')
+              : msg('Change status or search terms.')}
           </p>
           {orders.length === 0 && (
             <Link
               to="/products"
               className="mt-5 rounded-md bg-black px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
             >
-              Khám phá sản phẩm
+              {msg('Explore products')}
             </Link>
           )}
         </div>
@@ -259,7 +262,7 @@ export const OrderHistoryView: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-6">
                     <div>
                       <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                        Mã đơn hàng
+                        {msg('Order number')}
                       </p>
                       <p className="text-sm font-bold text-black">
                         #{order.orderCode}
@@ -267,7 +270,7 @@ export const OrderHistoryView: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                        Ngày đặt
+                        {msg('Order date')}
                       </p>
                       <p className="text-xs font-medium text-[#333333]">
                         {formatDateTime(order.placedAt)}
@@ -275,7 +278,7 @@ export const OrderHistoryView: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                        Tổng cộng
+                        {msg('Total')}
                       </p>
                       <p className="text-sm font-bold text-black">
                         {formatVND(order.grandTotal)}
@@ -287,12 +290,12 @@ export const OrderHistoryView: React.FC = () => {
                     <span
                       className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${getStatusBadgeClass(statusCode)}`}
                     >
-                      {order.status?.name || statusCode}
+                      {statusLabel(order.status)}
                     </span>
                     <span
                       className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${getStatusBadgeClass(paymentCode)}`}
                     >
-                      {order.paymentStatus?.name || paymentCode}
+                      {statusLabel(order.paymentStatus)}
                     </span>
                   </div>
                 </div>
@@ -310,20 +313,22 @@ export const OrderHistoryView: React.FC = () => {
                           {order.firstItem.productName}
                         </p>
                         <p className="mt-0.5 text-[11px] text-[#71717a]">
-                          {order.firstItem.attributesSummary ||
+                          {(order.firstItem.attributesSummary &&
+                            variantLabel(order.firstItem.attributesSummary)) ||
                             order.firstItem.sku}{' '}
-                          • SL: {order.firstItem.quantity}
+                          {msg('• Qty:')} {order.firstItem.quantity}
                         </p>
                         {order.totalItems > 1 && (
                           <p className="mt-0.5 text-[11px] font-medium text-[#333333]">
-                            và tổng cộng {order.totalItems} sản phẩm trong đơn
+                            {msg('and a total of')} {order.totalItems}{' '}
+                            {msg('items in this order')}
                           </p>
                         )}
                       </div>
                     </div>
                   ) : (
                     <p className="text-xs text-[#71717a]">
-                      Tổng {order.totalItems} sản phẩm
+                      {msg('Total')} {order.totalItems} {msg('products')}
                     </p>
                   )}
 
@@ -338,7 +343,7 @@ export const OrderHistoryView: React.FC = () => {
                         className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-xs font-medium text-rose-700 hover:bg-rose-100"
                       >
                         <XCircle className="h-3.5 w-3.5" />
-                        <span>Huỷ đơn</span>
+                        <span>{msg('Cancel order')}</span>
                       </button>
                     )}
 
@@ -348,7 +353,7 @@ export const OrderHistoryView: React.FC = () => {
                         className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black hover:border-black"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Yêu cầu đổi/trả</span>
+                        <span>{msg('Request return')}</span>
                       </Link>
                     )}
 
@@ -356,7 +361,7 @@ export const OrderHistoryView: React.FC = () => {
                       to={`/account/orders/${order.id}`}
                       className="inline-flex h-9 items-center gap-1.5 rounded-md bg-black px-4 text-xs font-medium text-white hover:bg-[#1f1f1f]"
                     >
-                      <span>Xem chi tiết</span>
+                      <span>{msg('View details')}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>

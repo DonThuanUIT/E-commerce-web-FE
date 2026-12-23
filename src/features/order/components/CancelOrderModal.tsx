@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import type { OrderSummary } from '../types/orderType';
@@ -15,10 +16,10 @@ interface CancelOrderModalProps {
 }
 
 const SUGGESTED_REASONS = [
-  'Đặt nhầm kích cỡ / màu sắc sản phẩm',
-  'Muốn thay đổi địa chỉ nhận hàng',
-  'Thay đổi nhu cầu mua sắm',
-  'Tìm thấy lựa chọn phù hợp hơn',
+  msg('Wrong size or color'),
+  msg('Change delivery address'),
+  msg('No longer needed'),
+  msg('Found a better option'),
 ];
 
 export type CancelTargetOrder = Pick<
@@ -68,10 +69,11 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
         <div className="flex items-start justify-between border-b border-[#eaeaea] pb-4">
           <div>
             <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              Xác nhận thao tác
+              {msg('Confirm action')}
             </p>
             <h3 className="mt-0.5 text-lg font-semibold text-black">
-              Huỷ đơn hàng #{orderCode}
+              {msg('Cancel order #')}
+              {orderCode}
             </h3>
           </div>
           <button
@@ -88,8 +90,9 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
             <div className="flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                Đơn hàng này đã thanh toán. Khi xác nhận huỷ, hệ thống sẽ tự
-                động giải phóng tồn kho và tạo yêu cầu hoàn tiền cho bạn.
+                {msg(
+                  'This order is paid. Cancelling will release stock and create a refund request.',
+                )}
               </span>
             </div>
           )}
@@ -102,7 +105,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
 
           <div className="space-y-2">
             <p className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-              Chọn nhanh lý do phổ biến:
+              {msg('Common reasons:')}
             </p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTED_REASONS.map((item) => (
@@ -130,14 +133,14 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               htmlFor="cancel-order-reason"
               className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
             >
-              Lý do huỷ đơn *
+              {msg('Cancellation reason *')}
             </label>
             <textarea
               id="cancel-order-reason"
               rows={3}
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Nhập lý do huỷ đơn hàng (tối đa 500 ký tự)..."
+              placeholder={msg('Enter a reason (up to 500 characters)...')}
               className={`w-full rounded-md border p-3 text-xs text-[#333333] focus:outline-none ${
                 validationError
                   ? 'border-[#ef4444]'
@@ -156,14 +159,16 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               onClick={onClose}
               className="h-10 cursor-pointer rounded-md border border-[#eaeaea] bg-white px-4 text-xs font-medium text-[#333333] hover:border-black"
             >
-              Đóng
+              {msg('Close')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="h-10 cursor-pointer rounded-md bg-rose-600 px-5 text-xs font-semibold text-white uppercase transition hover:bg-rose-700 disabled:opacity-60"
             >
-              {isSubmitting ? 'Đang huỷ...' : 'Xác nhận huỷ đơn'}
+              {isSubmitting
+                ? msg('Cancelling...')
+                : msg('Confirm cancellation')}
             </button>
           </div>
         </form>

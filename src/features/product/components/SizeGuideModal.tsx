@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect } from 'react';
 import { X, Ruler, Info, CheckCircle2 } from 'lucide-react';
 import { buildSizeChartTable, usePublicSizeChart } from '../../sizeChart';
@@ -65,10 +66,10 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold tracking-tight text-neutral-900 uppercase">
-                Bảng Quy Đổi Kích Cỡ & Chọn Size
+                {msg('Size conversion & selection')}
               </h3>
               <p className="text-xs text-neutral-500">
-                Hướng dẫn đo chuẩn Atelier Maison • {productName}
+                {msg('Atelier measuring guide')} {productName}
               </p>
             </div>
           </div>
@@ -88,10 +89,10 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
-                Thông Số Kích Cỡ (Đơn Vị: CM / KG)
+                {msg('Size chart (cm)')}
               </span>
               <span className="text-[11px] font-medium text-neutral-400">
-                Độ co giãn 4 chiều
+                {msg('Four-way stretch')}
               </span>
             </div>
 
@@ -102,37 +103,34 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
             <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-neutral-900 uppercase">
               <Info className="h-3.5 w-3.5 text-neutral-700" />
-              <span>Cách Lấy Số Đo Cơ Thể Chuẩn Xác</span>
+              <span>{msg('How to measure')}</span>
             </h4>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
                 <span className="text-[11px] font-bold text-neutral-800">
-                  1. Vòng ngực (Chest)
+                  {msg('1. Chest')}
                 </span>
                 <p className="text-[11px] leading-relaxed text-neutral-600">
-                  Dùng thước dây vòng quanh phần nở nhất của ngực, giữ thước dây
-                  thẳng song song với mặt sàn.
+                  {msg('Measure around the fullest part of your chest.')}
                 </p>
               </div>
 
               <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
                 <span className="text-[11px] font-bold text-neutral-800">
-                  2. Vòng eo (Waist)
+                  {msg('2. Waist')}
                 </span>
                 <p className="text-[11px] leading-relaxed text-neutral-600">
-                  Đo quanh phần hẹp nhất của eo tự nhiên (khoảng trên rốn
-                  2-3cm), thả lỏng cơ thể khi đo.
+                  {msg('Measure around the narrowest part of your waist.')}
                 </p>
               </div>
 
               <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
                 <span className="text-[11px] font-bold text-neutral-800">
-                  3. Chiều dài lưng (Length)
+                  {msg('3. Back length')}
                 </span>
                 <p className="text-[11px] leading-relaxed text-neutral-600">
-                  Đo từ điểm cao nhất của đường nối vai - cổ áo thẳng đứng xuống
-                  đến mép gấu áo mong muốn.
+                  {msg('Measure from the top of the shoulder seam to the hem.')}
                 </p>
               </div>
             </div>
@@ -143,14 +141,9 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900" />
             <div className="space-y-1">
               <span className="font-semibold text-neutral-900">
-                Gợi ý phom dáng (Fit Recommendation):
+                {msg('Fit recommendation')}
               </span>
-              <p className="text-neutral-600">
-                Mẫu áo Polo được thiết kế theo phom dáng **Tailored Slim-Fit**
-                hiện đại, ôm nhẹ phần ngực và vai để tôn dáng. Nếu bạn phân vân
-                giữa 2 kích cỡ hoặc muốn mặc rộng rãi thoải mái (Regular Fit),
-                chúng tôi khuyến nghị bạn nên chọn lớn hơn 1 size.
-              </p>
+              <p className="text-neutral-600">{msg('Polo shirt fit guide')}</p>
             </div>
           </div>
         </div>
@@ -162,7 +155,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
             onClick={onClose}
             className="cursor-pointer rounded-lg bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800"
           >
-            Đã hiểu, quay lại chọn size
+            {msg('Back to size selection')}
           </button>
         </div>
       </div>
@@ -185,7 +178,7 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
   if (!sizeChartId || chart.data?.rows.length === 0) {
     return (
       <p className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600">
-        Sản phẩm này chưa có bảng size.
+        {msg('No size chart available.')}
       </p>
     );
   }
@@ -237,14 +230,14 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
         role="alert"
         className="rounded-xl border border-neutral-200 px-4 py-6 text-center text-xs text-neutral-600"
       >
-        <p>Không tải được bảng size.</p>
+        <p>{msg('Could not load size chart.')}</p>
         <button
           type="button"
           disabled={chart.isFetching}
           onClick={() => void chart.refetch()}
           className="mt-2 min-h-11 cursor-pointer px-3 font-semibold text-neutral-900 underline underline-offset-2 disabled:opacity-60"
         >
-          {chart.isFetching ? 'Đang tải…' : 'Thử lại'}
+          {chart.isFetching ? msg('Loading…') : msg('Retry')}
         </button>
       </div>
     );
@@ -255,7 +248,7 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
       role="status"
       className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600"
     >
-      Đang tải bảng size…
+      {msg('Loading size chart…')}
     </p>
   );
 }

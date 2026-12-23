@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../../shared/i18n/languagePicker';
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
   AlertTriangle,
@@ -68,27 +70,27 @@ export function SystemSettingsManagement({
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-neutral-900">
             <Settings className="h-6 w-6 text-neutral-800" />
-            <span>Cấu hình hệ thống</span>
+            <span>{msg('System settings')}</span>
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Phí giao hàng, hạn đổi trả và thanh toán trực tuyến. Thay đổi được
-            áp dụng ngay cho các đơn hàng đặt sau khi lưu.
+            {msg('Shipping fees, return window and payments')}
           </p>
         </div>
         {saved?.updatedAt && (
           <p className="inline-flex items-center gap-1.5 text-xs text-neutral-500">
             <Clock className="h-3.5 w-3.5" />
-            Cập nhật lần cuối {formatDateTime(saved.updatedAt)}
+            {msg('Last updated')} {formatDateTime(saved.updatedAt)}
           </p>
         )}
       </header>
+      <LanguagePicker settings />
 
       {!canWrite && (
         <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           <Lock className="h-4 w-4 shrink-0" />
           <span>
-            Bạn chỉ có quyền xem. Cần quyền <code>settings:write</code> để thay
-            đổi cấu hình.
+            {msg('Read only. You need')} <code>settings:write</code>{' '}
+            {msg('to change settings.')}
           </span>
         </div>
       )}
@@ -108,7 +110,7 @@ export function SystemSettingsManagement({
             onClick={() => setFeedback(null)}
             className="text-xs font-medium underline underline-offset-2"
           >
-            Đóng
+            {msg('Close')}
           </button>
         </div>
       )}
@@ -121,14 +123,14 @@ export function SystemSettingsManagement({
           <p className="text-sm text-neutral-700">
             {settingsQuery.error instanceof Error
               ? settingsQuery.error.message
-              : 'Không thể tải cấu hình hệ thống.'}
+              : msg('Could not load settings.')}
           </p>
           <button
             type="button"
             onClick={() => void settingsQuery.refetch()}
             className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
           >
-            Thử lại
+            {msg('Retry')}
           </button>
         </div>
       ) : (
@@ -216,7 +218,7 @@ function SystemSettingsForm({
     if (Object.keys(validation).length > 0) {
       onFeedback({
         type: 'error',
-        message: 'Vui lòng kiểm tra lại các giá trị chưa hợp lệ.',
+        message: msg('Check the values entered.'),
       });
       return;
     }
@@ -225,8 +227,7 @@ function SystemSettingsForm({
       onSuccess: () =>
         onFeedback({
           type: 'success',
-          message:
-            'Đã lưu cấu hình. Các đơn hàng mới sẽ áp dụng giá trị vừa cập nhật.',
+          message: msg('Settings saved. Existing orders are unchanged.'),
         }),
       onError: (error) => {
         if (error instanceof ApiRequestError && error.fieldErrors.length > 0) {
@@ -237,7 +238,7 @@ function SystemSettingsForm({
           message:
             error instanceof Error
               ? error.message
-              : 'Không thể lưu cấu hình hệ thống.',
+              : msg('Could not save settings.'),
         });
       },
     });
@@ -252,14 +253,14 @@ function SystemSettingsForm({
       <div className="space-y-6 xl:col-span-2">
         <SettingsSection
           icon={<Truck className="h-5 w-5" />}
-          title="Vận chuyển"
-          description="Phí giao hàng tiêu chuẩn tính cho mỗi đơn hàng mới."
+          title={msg('Shipping')}
+          description={msg('Standard domestic shipping fee.')}
         >
           <NumberField
             id="defaultShippingFee"
-            label="Phí giao hàng mặc định"
+            label={msg('Default shipping fee')}
             unit="VND"
-            hint="Nhập 0 để miễn phí giao hàng cho mọi đơn."
+            hint={msg('Enter 0 for free shipping on all orders.')}
             value={values.defaultShippingFee}
             error={errors.defaultShippingFee}
             disabled={disabled}
@@ -268,9 +269,11 @@ function SystemSettingsForm({
           />
           <NumberField
             id="freeShippingThreshold"
-            label="Miễn phí giao hàng cho đơn từ"
+            label={msg('Free shipping from')}
             unit="VND"
-            hint="Tính trên tạm tính trước giảm giá. Nhập 0 để tắt."
+            hint={msg(
+              'Based on subtotal before discounts. Enter 0 to disable.',
+            )}
             value={values.freeShippingThreshold}
             error={errors.freeShippingThreshold}
             disabled={disabled}
@@ -281,14 +284,16 @@ function SystemSettingsForm({
 
         <SettingsSection
           icon={<RotateCcw className="h-5 w-5" />}
-          title="Đổi trả"
-          description="Thời hạn khách được gửi yêu cầu đổi/trả, tính từ lúc giao hàng thành công."
+          title={msg('Returns')}
+          description={msg('Time allowed for return requests.')}
         >
           <NumberField
             id="returnWindowDays"
-            label="Hạn đổi trả"
-            unit="ngày"
-            hint="Hết hạn, đơn đã giao tự động chuyển sang Hoàn tất."
+            label={msg('Return window')}
+            unit={msg('days')}
+            hint={msg(
+              'Delivered orders automatically complete when the window ends.',
+            )}
             value={values.returnWindowDays}
             error={errors.returnWindowDays}
             disabled={disabled}
@@ -299,8 +304,8 @@ function SystemSettingsForm({
 
         <SettingsSection
           icon={<CreditCard className="h-5 w-5" />}
-          title="Cổng thanh toán"
-          description="Thanh toán trực tuyến bằng mã QR và thời gian giữ hàng chờ thanh toán."
+          title={msg('Payment gateway')}
+          description={msg('Online QR payment')}
         >
           <div className="sm:col-span-2">
             <div className="flex items-start justify-between gap-4 rounded-lg border border-neutral-200 p-4">
@@ -311,11 +316,16 @@ function SystemSettingsForm({
                     id="qrPaymentEnabled-label"
                     className="text-sm font-medium text-neutral-900"
                   >
-                    Thanh toán QR ({gateway.provider})
+                    {msg('QR payment (')}
+                    {gateway.provider === 'SEPAY_SANDBOX'
+                      ? msg('SePay Sandbox')
+                      : gateway.provider}
+                    )
                   </p>
                   <p className="mt-0.5 text-xs text-neutral-500">
-                    Khi tắt, khách không thể tạo phiên thanh toán QR mới. Các
-                    giao dịch đã bắt đầu vẫn được ghi nhận.
+                    {msg(
+                      'When disabled, customers cannot start new QR payments.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -348,9 +358,11 @@ function SystemSettingsForm({
           </div>
           <NumberField
             id="orderReservationMinutes"
-            label="Thời gian giữ hàng chờ thanh toán"
-            unit="phút"
-            hint="Chỉ áp dụng cho đơn đã tạo mã QR: quá hạn mà chưa thanh toán, đơn bị huỷ và tồn kho được nhả."
+            label={msg('Payment reservation time')}
+            unit={msg('minutes')}
+            hint={msg(
+              'Applies only to orders with QR codes. Unpaid orders expire and stock is released.',
+            )}
             value={values.orderReservationMinutes}
             error={errors.orderReservationMinutes}
             disabled={disabled}
@@ -363,10 +375,10 @@ function SystemSettingsForm({
       <aside className="space-y-6">
         <section className="rounded-xl border border-neutral-200 bg-white p-5">
           <h2 className="text-sm font-semibold text-neutral-900">
-            Xem trước phí giao hàng
+            {msg('Shipping preview')}
           </h2>
           <p className="mt-1 text-xs text-neutral-500">
-            Áp dụng cho đơn mới theo giá trị đang nhập.
+            {msg('New orders using the values entered.')}
           </p>
           <ul className="mt-4 divide-y divide-neutral-100 text-sm">
             {PREVIEW_SUBTOTALS.map((subtotal) => {
@@ -377,12 +389,12 @@ function SystemSettingsForm({
                   className="flex items-center justify-between py-2"
                 >
                   <span className="text-neutral-600">
-                    Đơn {formatVND(subtotal)}
+                    {msg('Order')} {formatVND(subtotal)}
                   </span>
                   <span
                     className={`font-medium ${fee === 0 ? 'text-emerald-700' : 'text-neutral-900'}`}
                   >
-                    {fee === 0 ? 'Miễn phí' : formatVND(fee)}
+                    {fee === 0 ? msg('Free') : formatVND(fee)}
                   </span>
                 </li>
               );
@@ -392,17 +404,15 @@ function SystemSettingsForm({
 
         <section className="rounded-xl border border-neutral-200 bg-neutral-50 p-5 text-xs text-neutral-600">
           <p className="flex items-center gap-2 font-semibold text-neutral-800">
-            <ShieldCheck className="h-4 w-4" /> Lưu ý khi thay đổi
+            <ShieldCheck className="h-4 w-4" />{' '}
+            {msg('Before changing settings')}
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>
-              Đơn đã đặt giữ nguyên phí giao hàng và thời hạn giữ hàng cũ.
+              {msg('Existing orders keep their fees and reservation times.')}
             </li>
-            <li>Mỗi lần lưu được ghi vào Nhật ký hoạt động (trước/sau).</li>
-            <li>
-              Thông tin xác thực cổng thanh toán được cấu hình trên máy chủ,
-              không hiển thị tại đây.
-            </li>
+            <li>{msg('Changes are recorded in the audit log.')}</li>
+            <li>{msg('Gateway credentials are managed on the server.')}</li>
           </ul>
         </section>
 
@@ -415,7 +425,7 @@ function SystemSettingsForm({
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg whitespace-nowrap border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Undo2 className="h-4 w-4" />
-              Hoàn tác
+              {msg('Undo')}
             </button>
             <button
               type="submit"
@@ -423,7 +433,7 @@ function SystemSettingsForm({
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg whitespace-nowrap bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Save className="h-4 w-4" />
-              {updateMutation.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
+              {updateMutation.isPending ? msg('Saving…') : msg('Save changes')}
             </button>
           </div>
         )}
@@ -556,20 +566,19 @@ function GatewayStatus({
     return (
       <p className="mt-2 flex items-center gap-1.5 text-xs text-amber-700">
         <AlertTriangle className="h-3.5 w-3.5" />
-        Máy chủ chưa cấu hình thông tin xác thực cổng thanh toán nên khách chưa
-        thể thanh toán QR, kể cả khi bật.
+        {msg('Gateway credentials missing on server.')}
       </p>
     );
   }
   return qrEnabled ? (
     <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700">
       <CheckCircle2 className="h-3.5 w-3.5" />
-      Cổng thanh toán đã sẵn sàng, khách sẽ thấy lựa chọn thanh toán QR.
+      {msg('Gateway ready. QR payment available to customers.')}
     </p>
   ) : (
     <p className="mt-2 flex items-center gap-1.5 text-xs text-neutral-500">
       <Lock className="h-3.5 w-3.5" />
-      Cổng thanh toán đã cấu hình nhưng đang tắt với khách hàng.
+      {msg('Gateway configured but disabled for customers.')}
     </p>
   );
 }
@@ -647,7 +656,7 @@ function serverFieldErrors(error: ApiRequestError): SystemSettingsFormErrors {
  * @returns {string} Localised date and time.
  */
 function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('vi-VN', {
+  return new Date(iso).toLocaleString(uiLocale, {
     dateStyle: 'short',
     timeStyle: 'short',
   });

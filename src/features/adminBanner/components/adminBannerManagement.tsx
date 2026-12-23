@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Image as ImageIcon, Plus, RotateCcw, Search } from 'lucide-react';
 import {
@@ -39,7 +40,7 @@ function getApiErrorMessage(err: unknown): string {
       return axiosLike.message;
     }
   }
-  return 'Đã xảy ra lỗi khi lưu thông tin banner.';
+  return msg('Could not save banner.');
 }
 
 export function AdminBannerManagement({
@@ -129,7 +130,7 @@ export function AdminBannerManagement({
             closeModal();
             setFeedback({
               type: 'success',
-              message: `Đã cập nhật banner "${payload.title}".`,
+              message: msg('Updated banner "{0}".', payload.title),
             });
           },
         },
@@ -143,7 +144,7 @@ export function AdminBannerManagement({
         setPage(0);
         setFeedback({
           type: 'success',
-          message: `Đã tạo banner "${payload.title}" thành công.`,
+          message: msg('Created banner "{0}".', payload.title),
         });
       },
     });
@@ -159,8 +160,11 @@ export function AdminBannerManagement({
         setFeedback({
           type: 'success',
           message: banner.active
-            ? `Đã tắt banner "${banner.title}". Trang chủ sẽ ngừng hiển thị banner này ngay lập tức.`
-            : `Đã bật lại banner "${banner.title}".`,
+            ? msg(
+                'Disabled "{0}". It will disappear from the homepage immediately.',
+                banner.title,
+              )
+            : msg('Enabled banner "{0}".', banner.title),
         });
       },
       onError: (err) => {
@@ -184,11 +188,10 @@ export function AdminBannerManagement({
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight text-neutral-900">
             <ImageIcon className="h-6 w-6 text-neutral-800" />
-            <span>Quản lý Banner Trang chủ</span>
+            <span>{msg('Homepage banners')}</span>
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Tạo, chỉnh sửa, lên lịch và bật/tắt banner khuyến mãi hiển thị tại
-            trang chủ cửa hàng.
+            {msg('Create, edit, schedule and manage homepage promotions.')}
           </p>
         </div>
 
@@ -200,42 +203,46 @@ export function AdminBannerManagement({
             className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-neutral-800"
           >
             <Plus className="h-4 w-4" />
-            <span>Tạo banner mới</span>
+            <span>{msg('New banner')}</span>
           </button>
         )}
       </header>
 
       {/* Summary metrics */}
       <section
-        aria-label="Thống kê banner"
+        aria-label={msg('Banner statistics')}
         className="grid grid-cols-2 gap-3 sm:grid-cols-5"
       >
         <div className="rounded-xl border border-neutral-200 bg-white p-4">
-          <p className="text-xs font-medium text-neutral-500">Tổng banner</p>
+          <p className="text-xs font-medium text-neutral-500">
+            {msg('Total banners')}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-neutral-900">
             {stats?.total ?? '--'}
           </p>
         </div>
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-          <p className="text-xs font-medium text-emerald-700">Đang hiển thị</p>
+          <p className="text-xs font-medium text-emerald-700">
+            {msg('Visible')}
+          </p>
           <p className="mt-1 text-2xl font-semibold text-emerald-900">
             {stats?.active ?? '--'}
           </p>
         </div>
         <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-4">
-          <p className="text-xs font-medium text-sky-700">Đã lên lịch</p>
+          <p className="text-xs font-medium text-sky-700">{msg('Scheduled')}</p>
           <p className="mt-1 text-2xl font-semibold text-sky-900">
             {stats?.scheduled ?? '--'}
           </p>
         </div>
         <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
-          <p className="text-xs font-medium text-amber-700">Hết hạn</p>
+          <p className="text-xs font-medium text-amber-700">{msg('Expired')}</p>
           <p className="mt-1 text-2xl font-semibold text-amber-900">
             {stats?.expired ?? '--'}
           </p>
         </div>
         <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
-          <p className="text-xs font-medium text-rose-700">Đã tắt</p>
+          <p className="text-xs font-medium text-rose-700">{msg('Disabled')}</p>
           <p className="mt-1 text-2xl font-semibold text-rose-900">
             {stats?.disabled ?? '--'}
           </p>
@@ -257,7 +264,7 @@ export function AdminBannerManagement({
             onClick={() => setFeedback(null)}
             className="text-xs font-medium underline underline-offset-2"
           >
-            Đóng
+            {msg('Close')}
           </button>
         </div>
       )}
@@ -294,7 +301,7 @@ export function AdminBannerManagement({
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Tìm theo tiêu đề, liên kết..."
+              placeholder={msg('Search titles or links...')}
               className="w-60 rounded-lg border border-neutral-300 py-1.5 pr-3 pl-9 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
             />
           </div>
@@ -302,7 +309,7 @@ export function AdminBannerManagement({
             type="submit"
             className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-100"
           >
-            Tìm kiếm
+            {msg('Search')}
           </button>
           {(statusFilter !== 'ALL' || appliedKeyword || searchInput) && (
             <button
@@ -311,7 +318,7 @@ export function AdminBannerManagement({
               className="inline-flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span>Đặt lại</span>
+              <span>{msg('Reset')}</span>
             </button>
           )}
         </form>

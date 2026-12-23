@@ -69,7 +69,7 @@ test('calculate posts the entered measurements', async () => {
 
 test('an empty success response is rejected', async () => {
   const service = createService(async (config) => ok(config, null));
-  await assert.rejects(service.fromSaved('p1'), /Invalid size recommendation/);
+  await assert.rejects(service.fromSaved('p1'), /Gợi ý kích cỡ không hợp lệ/);
 });
 
 test('only the calculate request leaves out the stored token', async () => {
@@ -124,7 +124,7 @@ test('errors are explained without exposing the server message', () => {
     });
   assert.match(
     getSizeRecommendationErrorMessage(apiError(404, 'SIZE_CHART_NOT_FOUND')),
-    /chưa có bảng size/,
+    /chưa có bảng kích cỡ/,
   );
   assert.match(
     getSizeRecommendationErrorMessage(apiError(400, 'VALIDATION_ERROR')),

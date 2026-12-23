@@ -1,3 +1,6 @@
+import { variantLabel, attributeLabel } from '../../../shared/i18n/labels.ts';
+import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -135,14 +138,14 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
     <div className="mt-3 rounded-md border border-[#d4d4d8] bg-[#fafafa] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-semibold text-black">
-          Chọn biến thể mới cùng sản phẩm để đổi
+          {msg('Choose another variant of the same product')}
         </p>
         <button
           type="button"
           onClick={onClose}
           className="text-xs font-medium text-[#71717a] underline hover:text-black"
         >
-          Thu gọn
+          {msg('Collapse')}
         </button>
       </div>
 
@@ -155,19 +158,18 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
             setSearchKeyword(e.target.value);
             setSelectedSlug(null);
           }}
-          placeholder="Tìm tên sản phẩm trong catalog..."
+          placeholder={msg('Search catalog...')}
           className="h-9 w-full rounded border border-[#eaeaea] bg-white pr-3 pl-8 text-xs text-black focus:border-black focus:outline-none"
         />
       </div>
 
       {loadingProducts ? (
         <p className="mt-3 text-xs text-[#71717a]">
-          Đang tải danh sách sản phẩm...
+          {msg('Loading products...')}
         </p>
       ) : matchingProducts.length === 0 ? (
         <p className="mt-3 text-xs text-[#71717a]">
-          Không tìm thấy sản phẩm khớp từ khoá. Bạn vẫn có thể dán trực tiếp
-          UUID biến thể ở ô bên dưới.
+          {msg('No matching products.')}
         </p>
       ) : (
         <div className="mt-3 space-y-3">
@@ -192,14 +194,16 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
           </div>
 
           {loadingDetail && (
-            <p className="text-xs text-[#71717a]">Đang tải các biến thể...</p>
+            <p className="text-xs text-[#71717a]">
+              {msg('Loading variants...')}
+            </p>
           )}
 
           {productDetail && (
             <div className="grid gap-2 sm:grid-cols-2">
               {availableVariants.length === 0 ? (
                 <p className="col-span-full text-xs text-[#71717a]">
-                  Không còn biến thể nào khác đang còn tồn kho cho sản phẩm này.
+                  {msg('No alternative variants available.')}
                 </p>
               ) : (
                 availableVariants.map((variant) => {
@@ -207,7 +211,10 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                     selectedVariantId.toLowerCase() ===
                     variant.id.toLowerCase();
                   const attrText = variant.attributes
-                    .map((a) => `${a.attributeName}: ${a.value}`)
+                    .map(
+                      (a) =>
+                        `${attributeLabel(a.attributeName)}: ${attributeLabel(a.value)}`,
+                    )
                     .join(' / ');
                   const diff = variant.price - orderItem.unitPrice;
 
@@ -229,16 +236,16 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                           {variant.sku}
                         </p>
                         <p className="truncate text-[11px] text-[#52525b]">
-                          {attrText || 'Biến thể tiêu chuẩn'} • Tồn:{' '}
-                          {variant.availableStock}
+                          {attrText || msg('Standard variant')}{' '}
+                          {msg('• Stock:')} {variant.availableStock}
                         </p>
                         <p className="mt-0.5 text-[11px] text-[#71717a]">
                           {formatVND(variant.price)}
                           {diff > 0
-                            ? ` (+${formatVND(diff)} phụ thu)`
+                            ? msg(' (+{0} surcharge)', formatVND(diff))
                             : diff < 0
-                              ? ` (Hoàn ${formatVND(Math.abs(diff))})`
-                              : ' (Ngang giá)'}
+                              ? msg(' (Refund {0})', formatVND(Math.abs(diff)))
+                              : msg(' (Even exchange)')}
                         </p>
                       </div>
                       {isChosen && (
@@ -369,7 +376,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       imageFiles.length + imageUrls.length + files.length >
       RETURN_IMAGE_LIMIT
     ) {
-      setImageFileError(`Chỉ được đính kèm tối đa ${RETURN_IMAGE_LIMIT} ảnh.`);
+      setImageFileError(msg('Attach up to {0} photos.', RETURN_IMAGE_LIMIT));
       return;
     }
     if (
@@ -377,7 +384,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         (file) => !RETURN_IMAGE_TYPES.includes(file.type) || file.size === 0,
       )
     ) {
-      setImageFileError('Vui lòng chọn ảnh JPEG, PNG hoặc WebP.');
+      setImageFileError(msg('Choose JPEG, PNG or WebP.'));
       return;
     }
     const bytes = [...imageFiles, ...files].reduce(
@@ -385,9 +392,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       0,
     );
     if (bytes > RETURN_IMAGE_BYTES_LIMIT) {
-      setImageFileError(
-        'Tổng dung lượng ảnh chọn từ thiết bị không được vượt quá 2 MB.',
-      );
+      setImageFileError(msg('Local images cannot exceed 2 MB in total.'));
       return;
     }
 
@@ -410,11 +415,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                       url: reader.result,
                     });
                   } else {
-                    reject(new Error('Định dạng ảnh không được hỗ trợ.'));
+                    reject(new Error(msg('Unsupported image type.')));
                   }
                 };
                 reader.onerror = reader.onabort = () =>
-                  reject(new Error('Không thể đọc ảnh.'));
+                  reject(new Error(msg('Cannot read image.')));
                 reader.readAsDataURL(file);
               },
             ),
@@ -426,7 +431,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         imageUrls: undefined,
       }));
     } catch {
-      setImageFileError('Không thể đọc ảnh đã chọn. Vui lòng thử lại.');
+      setImageFileError(msg('Could not read selected image. Retry.'));
     } finally {
       setReadingImages(false);
     }
@@ -490,14 +495,17 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       navigate('/account/returns', {
         state: {
           createdReturnId: created.id,
-          createdMessage: `Đã gửi yêu cầu đổi trả cho đơn hàng ${order.orderCode} thành công.`,
+          createdMessage: msg(
+            'Return request submitted for order {0}.',
+            order.orderCode,
+          ),
         },
       });
     } catch (err) {
       setSubmitError(
         err instanceof Error
           ? err.message
-          : 'Không thể gửi yêu cầu đổi trả. Vui lòng kiểm tra lại thông tin.',
+          : msg('Could not submit return request.'),
       );
     }
   };
@@ -510,12 +518,13 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <div>
               <p className="font-semibold">
-                Đơn hàng đang ở trạng thái &quot;{order.status.name}&quot;
+                {msg('Order status: “')}
+                {statusLabel(order.status)}&quot;
               </p>
               <p className="mt-1">
-                Hệ thống chỉ cho phép tạo yêu cầu đổi trả khi đơn hàng ở trạng
-                thái Đã giao (DELIVERED) và còn trong thời hạn đổi trả (không áp
-                dụng cho đơn đã Hoàn tất / COMPLETED).
+                {msg(
+                  'Only delivered orders within the return period are eligible. Completed orders are excluded.',
+                )}
               </p>
             </div>
           </div>
@@ -530,7 +539,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         {/* Section 1: Return Type */}
         <section className="rounded-md border border-[#eaeaea] bg-white p-5">
           <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            1. Chọn hình thức xử lý
+            {msg('1. Choose an option')}
           </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <button
@@ -542,13 +551,13 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   : 'border-[#eaeaea] bg-white text-black hover:border-black'
               }`}
             >
-              <p className="text-sm font-medium">Trả hàng &amp; Hoàn tiền</p>
+              <p className="text-sm font-medium">{msg('Return & refund')}</p>
               <p
                 className={`mt-1 text-xs ${
                   type === 'REFUND' ? 'text-white/75' : 'text-[#71717a]'
                 }`}
               >
-                Gửi trả sản phẩm và nhận tiền hoàn qua chuyển khoản ngân hàng.
+                {msg('Return items for a refund.')}
               </p>
             </button>
 
@@ -566,13 +575,15 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   : 'border-[#eaeaea] bg-white text-black hover:border-black'
               }`}
             >
-              <p className="text-sm font-medium">Đổi Size / Đổi biến thể</p>
+              <p className="text-sm font-medium">
+                {msg('Exchange size or variant')}
+              </p>
               <p
                 className={`mt-1 text-xs ${
                   type === 'EXCHANGE' ? 'text-white/75' : 'text-[#71717a]'
                 }`}
               >
-                Đổi sang size hoặc màu khác của cùng sản phẩm.
+                {msg('Exchange for another size or color.')}
               </p>
             </button>
           </div>
@@ -582,10 +593,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         <section className="rounded-md border border-[#eaeaea] bg-white p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-              2. Chọn sản phẩm cần đổi trả
+              {msg('2. Select items')}
             </h2>
             <span className="text-xs text-[#71717a]">
-              {selectedItems.length}/{order.items.length} sản phẩm đã chọn
+              {selectedItems.length}/{order.items.length}{' '}
+              {msg('items selected')}
             </span>
           </div>
 
@@ -627,11 +639,12 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                         <p className="mt-0.5 text-xs text-[#71717a]">
                           SKU: {item.sku}
                           {item.attributesSummary
-                            ? ` • ${item.attributesSummary}`
+                            ? ` • ${variantLabel(item.attributesSummary)}`
                             : ''}
                         </p>
                         <p className="mt-1 text-xs font-medium text-black">
-                          {formatVND(item.unitPrice)} × Đã mua: {item.quantity}
+                          {formatVND(item.unitPrice)} {msg('× Purchased:')}{' '}
+                          {item.quantity}
                         </p>
                       </div>
                     </label>
@@ -640,7 +653,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                       <div className="flex flex-wrap items-center gap-3 pl-7 sm:pl-0">
                         <div>
                           <label className="mb-1 block text-[11px] text-[#71717a]">
-                            Số lượng
+                            {msg('Quantity')}
                           </label>
                           <div className="inline-flex h-8 items-center rounded border border-[#eaeaea]">
                             <button
@@ -650,7 +663,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                                   quantity: Math.max(1, draft.quantity - 1),
                                 })
                               }
-                              aria-label="Giảm số lượng"
+                              aria-label={msg('Decrease quantity')}
                               className="flex h-full w-8 items-center justify-center text-black hover:bg-[#fafafa]"
                             >
                               <Minus className="h-3 w-3" />
@@ -668,7 +681,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                                   ),
                                 })
                               }
-                              aria-label="Tăng số lượng"
+                              aria-label={msg('Increase quantity')}
                               className="flex h-full w-8 items-center justify-center text-black hover:bg-[#fafafa]"
                             >
                               <Plus className="h-3 w-3" />
@@ -681,7 +694,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                             htmlFor={`cond-${item.id}`}
                             className="mb-1 block text-[11px] text-[#71717a]"
                           >
-                            Tình trạng
+                            {msg('Condition')}
                           </label>
                           <select
                             id={`cond-${item.id}`}
@@ -712,7 +725,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                           htmlFor={`exch-${item.id}`}
                           className="text-xs font-medium text-black"
                         >
-                          Biến thể mới muốn đổi *
+                          {msg('Replacement variant *')}
                         </label>
                         <button
                           type="button"
@@ -724,14 +737,14 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                           className="text-xs font-medium text-black underline underline-offset-4 hover:text-[#52525b]"
                         >
                           {activeExchangeItemId === item.id
-                            ? 'Ẩn danh sách chọn nhanh'
-                            : 'Chọn từ danh mục sản phẩm'}
+                            ? msg('Hide quick selection')
+                            : msg('Choose from catalog')}
                         </button>
                       </div>
 
                       {draft.exchangeVariantLabel && (
                         <p className="mt-1.5 text-xs text-emerald-700">
-                          Đã chọn: {draft.exchangeVariantLabel}
+                          {msg('Selected:')} {draft.exchangeVariantLabel}
                         </p>
                       )}
 
@@ -746,7 +759,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                             exchangeUnitPrice: null,
                           })
                         }
-                        placeholder="Nhập UUID biến thể hoặc bấm 'Chọn từ danh mục sản phẩm' ở trên"
+                        placeholder={msg(
+                          'Enter variant UUID or choose from catalog',
+                        )}
                         className="mt-2 h-9 w-full rounded border border-[#eaeaea] bg-white px-3 text-xs text-black focus:border-black focus:outline-none"
                       />
 
@@ -762,7 +777,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                           selectedVariantId={draft.exchangeVariantId}
                           onSelectVariant={(variant, productName) => {
                             const attrs = variant.attributes
-                              .map((a) => a.value)
+                              .map((a) => attributeLabel(a.value))
                               .join(' / ');
                             updateItemDraft(item.id, {
                               exchangeVariantId: variant.id,
@@ -785,7 +800,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         {/* Section 3: Reason & Proof Images */}
         <section className="rounded-md border border-[#eaeaea] bg-white p-5 space-y-4">
           <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            3. Lý do &amp; Hình ảnh bằng chứng
+            {msg('3. Reason & evidence')}
           </h2>
 
           <div>
@@ -793,7 +808,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               htmlFor="return-reason"
               className="mb-1.5 block text-xs font-medium text-black"
             >
-              Nhóm lý do đổi trả *
+              {msg('Reason *')}
             </label>
             <select
               id="return-reason"
@@ -819,14 +834,14 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               htmlFor="return-note"
               className="mb-1.5 block text-xs font-medium text-black"
             >
-              Mô tả chi tiết tình trạng (không bắt buộc)
+              {msg('Condition details (optional)')}
             </label>
             <textarea
               id="return-note"
               rows={3}
               value={customerNote}
               onChange={(e) => setCustomerNote(e.target.value)}
-              placeholder="Ví dụ: Sản phẩm bị bung chỉ ở vai áo, hoặc muốn đổi sang size L..."
+              placeholder={msg('e.g. Loose stitching on sleeve')}
               className="w-full rounded-md border border-[#eaeaea] p-3 text-xs text-black focus:border-black focus:outline-none"
             />
           </div>
@@ -834,7 +849,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           <div>
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-xs font-medium text-black">
-                Ảnh bằng chứng *
+                {msg('Evidence photos *')}
               </span>
               <button
                 type="button"
@@ -845,13 +860,13 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                 }
                 className="inline-flex items-center gap-1 text-xs font-medium text-black underline underline-offset-4 hover:text-[#52525b]"
               >
-                Thêm đường dẫn ảnh
+                {msg('Add image link')}
               </button>
             </div>
 
             <label className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-[#eaeaea] p-3 text-xs font-medium text-black">
               <ImagePlus className="h-4 w-4" aria-hidden="true" />
-              Chọn ảnh từ thư viện
+              {msg('Choose photos')}
               <input
                 type="file"
                 accept={RETURN_IMAGE_TYPES.join(',')}
@@ -866,11 +881,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               />
             </label>
             <p className="my-2 text-xs text-[#71717a]">
-              JPEG, PNG hoặc WebP · Tối đa 6 ảnh, tổng dung lượng tệp 2 MB.
+              {msg('JPEG, PNG or WebP · Up to 6 photos, 2 MB total.')}
             </p>
             {readingImages && (
               <p role="status" className="text-xs">
-                Đang đọc ảnh…
+                {msg('Reading images…')}
               </p>
             )}
             {imageFileError && (
@@ -892,7 +907,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                     </span>
                     <button
                       type="button"
-                      aria-label={`Xóa ảnh ${file.name}`}
+                      aria-label={msg('Remove photo {0}', file.name)}
                       disabled={readingImages || createMutation.isPending}
                       className="w-fit text-rose-700 underline"
                       onClick={() => {
@@ -902,7 +917,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                         setImageFileError('');
                       }}
                     >
-                      Xóa
+                      {msg('Remove')}
                     </button>
                   </li>
                 ))}
@@ -913,7 +928,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                 <div key={idx} className="flex items-center gap-2">
                   <input
                     type="url"
-                    aria-label={`Đường dẫn ảnh ${idx + 1}`}
+                    aria-label={msg('Image URL {0}', idx + 1)}
                     value={url}
                     onChange={(e) => handleImageChange(idx, e.target.value)}
                     placeholder="https://images.unsplash.com/..."
@@ -922,7 +937,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   <button
                     type="button"
                     onClick={() => handleRemoveImageField(idx)}
-                    aria-label="Xoá ảnh"
+                    aria-label={msg('Remove image')}
                     className="flex h-10 w-10 items-center justify-center rounded-md border border-[#eaeaea] text-[#71717a] hover:border-rose-300 hover:text-rose-700"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -947,7 +962,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                     <img
                       key={`${url}-${idx}`}
                       src={url}
-                      alt={`Preview ${idx + 1}`}
+                      alt={msg('Preview {0}', idx + 1)}
                       className="h-16 w-16 rounded border border-[#eaeaea] object-cover"
                     />
                   ))}
@@ -967,8 +982,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                 onChange={(e) => setManualRefundDiffRequired(e.target.checked)}
                 className="h-4 w-4 accent-black"
               />
-              Biến thể đổi nhập thủ công có giá thấp hơn sản phẩm gốc (cần nhập
-              tài khoản nhận tiền hoàn chênh lệch)
+              {msg(
+                'Manually entered replacement costs less. Enter bank details for the difference.',
+              )}
             </label>
           )}
 
@@ -976,11 +992,10 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           <section className="rounded-md border border-[#eaeaea] bg-white p-5 space-y-4">
             <div>
               <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                4. Thông tin tài khoản nhận tiền hoàn *
+                {msg('4. Refund bank details')}
               </h2>
               <p className="mt-1 text-xs text-[#71717a]">
-                ATELIER sẽ chuyển khoản hoàn tiền vào tài khoản dưới đây sau khi
-                kho xác nhận hàng trả về.
+                {msg('ATELIER will send refunds by bank transfer.')}
               </p>
             </div>
 
@@ -990,7 +1005,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   htmlFor="bank-name"
                   className="mb-1.5 block text-xs font-medium text-black"
                 >
-                  Ngân hàng *
+                  {msg('Bank *')}
                 </label>
                 <input
                   id="bank-name"
@@ -1012,14 +1027,14 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   htmlFor="bank-account"
                   className="mb-1.5 block text-xs font-medium text-black"
                 >
-                  Số tài khoản *
+                  {msg('Account number *')}
                 </label>
                 <input
                   id="bank-account"
                   type="text"
                   value={bankAccountNumber}
                   onChange={(e) => setBankAccountNumber(e.target.value)}
-                  placeholder="Nhập chính xác số tài khoản"
+                  placeholder={msg('Enter your exact account number')}
                   className="h-10 w-full rounded-md border border-[#eaeaea] px-3 text-xs text-black focus:border-black focus:outline-none"
                 />
                 {validationErrors.bankAccountNumber && (
@@ -1035,7 +1050,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                 htmlFor="bank-holder"
                 className="mb-1.5 block text-xs font-medium text-black"
               >
-                Tên chủ tài khoản *
+                {msg('Account holder *')}
               </label>
               <input
                 id="bank-holder"
@@ -1059,40 +1074,42 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       <aside className="lg:col-span-4">
         <div className="sticky top-24 space-y-4 rounded-md border border-[#eaeaea] bg-[#fafafa] p-5">
           <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            TÓM TẮT YÊU CẦU
+            {msg('REQUEST SUMMARY')}
           </p>
 
           <div className="space-y-2 border-b border-[#eaeaea] pb-4 text-xs">
             <div className="flex justify-between">
-              <span className="text-[#71717a]">Mã đơn hàng</span>
+              <span className="text-[#71717a]">{msg('Order number')}</span>
               <span className="font-semibold text-black">
                 {order.orderCode}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717a]">Ngày đặt</span>
+              <span className="text-[#71717a]">{msg('Order date')}</span>
               <span className="text-black">
                 {formatDateTime(order.placedAt)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717a]">Hình thức</span>
+              <span className="text-[#71717a]">{msg('Method')}</span>
               <span className="font-medium text-black">
-                {type === 'EXCHANGE' ? 'Đổi hàng' : 'Hoàn tiền'}
+                {type === 'EXCHANGE' ? msg('Exchange') : msg('Refund')}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717a]">Sản phẩm đã chọn</span>
+              <span className="text-[#71717a]">{msg('Selected products')}</span>
               <span className="font-medium text-black">
                 {selectedItems.reduce((sum, i) => sum + i.draft.quantity, 0)}{' '}
-                món
+                {msg('items')}
               </span>
             </div>
           </div>
 
           {type === 'REFUND' ? (
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-black">Hoàn tiền dự kiến</span>
+              <span className="font-medium text-black">
+                {msg('Estimated refund')}
+              </span>
               <span className="font-semibold text-emerald-700">
                 {formatVND(estimatedRefundAmount)}
               </span>
@@ -1102,7 +1119,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               {exchangeEstimate.refundAmount > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-black">
-                    Hoàn chênh lệch
+                    {msg('Refund difference')}
                   </span>
                   <span className="font-semibold text-emerald-700">
                     {formatVND(exchangeEstimate.refundAmount)}
@@ -1111,7 +1128,9 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               )}
               {exchangeEstimate.surchargeAmount > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-black">Phụ thu (COD)</span>
+                  <span className="font-medium text-black">
+                    {msg('Surcharge on delivery')}
+                  </span>
                   <span className="font-semibold text-black">
                     {formatVND(exchangeEstimate.surchargeAmount)}
                   </span>
@@ -1120,17 +1139,20 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               {exchangeEstimate.refundAmount === 0 &&
                 exchangeEstimate.surchargeAmount === 0 && (
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-black">Chênh lệch</span>
+                    <span className="font-medium text-black">
+                      {msg('Difference')}
+                    </span>
                     <span className="font-semibold text-black">
-                      Đổi ngang giá
+                      {msg('Even exchange')}
                     </span>
                   </div>
                 )}
             </div>
           ) : (
             <p className="text-xs text-[#71717a]">
-              Chênh lệch giá (hoàn thêm hoặc thu COD) sẽ được tính tự động dựa
-              trên giá biến thể mới khi gửi yêu cầu.
+              {msg(
+                'The refund or surcharge will be calculated from replacement prices at submission.',
+              )}
             </p>
           )}
 
@@ -1145,14 +1167,14 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               <Loader2 className="h-4 w-4 animate-spin" />
             )}
             {createMutation.isPending
-              ? 'Đang gửi yêu cầu...'
-              : 'Gửi yêu cầu đổi trả'}
+              ? msg('Submitting...')
+              : msg('Submit return')}
           </button>
 
           <p className="text-[11px] leading-relaxed text-[#71717a]">
-            Điều kiện áp dụng: đơn hàng ở trạng thái Đã giao (DELIVERED) trong
-            thời hạn đổi trả (chưa tự động hoàn tất) và sản phẩm chưa vượt quá
-            số lượng đã mua.
+            {msg(
+              'Only delivered orders within the return period qualify. Do not exceed purchased quantities.',
+            )}
           </p>
         </div>
       </aside>
@@ -1197,15 +1219,14 @@ export const CreateReturnForm: React.FC = () => {
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#71717a] hover:text-black"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Quay lại
+          {msg('Back')}
         </Link>
 
         <h1 className="mt-3 text-2xl font-medium tracking-tight text-black">
-          Tạo Yêu Cầu Đổi Trả &amp; Hoàn Tiền
+          {msg('Request return or refund')}
         </h1>
         <p className="mt-1 text-xs text-[#71717a]">
-          Điền thông tin sản phẩm, ảnh chụp thực tế và tài khoản nhận hoàn tiền
-          (nếu có).
+          {msg('Provide product details, photos and a reason.')}
         </p>
       </div>
 
@@ -1216,21 +1237,23 @@ export const CreateReturnForm: React.FC = () => {
             htmlFor="return-order-select"
             className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#71717a] uppercase"
           >
-            Chọn đơn hàng đủ điều kiện đổi trả
+            {msg('Select an eligible order')}
           </label>
 
           {loadingOrders ? (
             <div className="h-10 animate-pulse rounded bg-[#fafafa]" />
           ) : eligibleOrders.length === 0 ? (
             <div className="rounded border border-[#eaeaea] bg-[#fafafa] p-4 text-xs text-[#52525b]">
-              Hiện tại bạn chưa có đơn hàng nào ở trạng thái{' '}
-              <span className="font-semibold text-black">Đã giao</span> còn
-              trong thời hạn để tạo yêu cầu đổi trả.{' '}
+              {msg('You have no orders marked')}{' '}
+              <span className="font-semibold text-black">
+                {msg('Delivered')}
+              </span>{' '}
+              {msg('within the return period.')}{' '}
               <Link
                 to="/account/orders"
                 className="font-medium text-black underline underline-offset-4"
               >
-                Kiểm tra lịch sử đơn hàng
+                {msg('Check order history')}
               </Link>
               .
             </div>
@@ -1244,7 +1267,7 @@ export const CreateReturnForm: React.FC = () => {
               {eligibleOrders.map((ord) => (
                 <option key={ord.id} value={ord.id}>
                   {ord.orderCode} • {formatDateTime(ord.placedAt)} •{' '}
-                  {formatVND(ord.grandTotal)} ({ord.status.name})
+                  {formatVND(ord.grandTotal)} ({statusLabel(ord.status)})
                 </option>
               ))}
             </select>
@@ -1261,7 +1284,7 @@ export const CreateReturnForm: React.FC = () => {
         <div className="rounded-md border border-rose-200 bg-rose-50 p-5 text-xs text-rose-800">
           {orderDetailErrorObj instanceof Error
             ? orderDetailErrorObj.message
-            : 'Không thể tải chi tiết đơn hàng.'}
+            : msg('Could not load order details.')}
         </div>
       )}
 

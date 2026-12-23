@@ -1,3 +1,5 @@
+import { roleLabel } from '../../../shared/i18n/labels.ts';
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import {
   ShieldCheck,
@@ -40,10 +42,10 @@ export const StaffTable: React.FC<StaffTableProps> = ({
     return (
       <div className="rounded-lg border border-error bg-error-container p-12 text-center shadow-sm">
         <p className="font-headline-sm text-on-error-container">
-          Unable to load staff directory
+          {msg('Unable to load staff directory')}
         </p>
         <p className="mt-1 font-body-sm text-on-error-container/80">
-          {error?.message || 'Server connection error'}
+          {error?.message || msg('Server connection error')}
         </p>
       </div>
     );
@@ -53,7 +55,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
       <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-12 text-center shadow-sm">
         <Loader2 className="mx-auto h-8 w-8 animate-spin text-secondary" />
         <p className="mt-2 font-label-sm uppercase tracking-wider text-secondary">
-          Loading staff directory...
+          {msg('Loading staff directory...')}
         </p>
       </div>
     );
@@ -66,10 +68,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
           <ShieldCheck className="h-6 w-6" />
         </div>
         <h3 className="mt-3 font-headline-sm text-on-surface">
-          No matching personnel found
+          {msg('No matching personnel found')}
         </h3>
         <p className="mt-1 font-body-sm text-secondary">
-          Try adjusting your search filters or onboarding a new operator.
+          {msg(
+            'Try adjusting your search filters or onboarding a new operator.',
+          )}
         </p>
       </div>
     );
@@ -81,13 +85,19 @@ export const StaffTable: React.FC<StaffTableProps> = ({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface-container text-secondary font-label-sm uppercase tracking-wider">
-              <th className="py-3 px-space-md font-medium">Staff Member</th>
+              <th className="py-3 px-space-md font-medium">
+                {msg('Staff Member')}
+              </th>
               <th className="py-3 px-space-md font-medium">Email</th>
-              <th className="py-3 px-space-md font-medium">Assigned Role</th>
-              <th className="py-3 px-space-md font-medium">Created</th>
-              <th className="py-3 px-space-md font-medium">Account Status</th>
+              <th className="py-3 px-space-md font-medium">
+                {msg('Assigned Role')}
+              </th>
+              <th className="py-3 px-space-md font-medium">{msg('Created')}</th>
+              <th className="py-3 px-space-md font-medium">
+                {msg('Account Status')}
+              </th>
               <th className="py-3 px-space-md font-medium text-right">
-                Actions
+                {msg('Actions')}
               </th>
             </tr>
           </thead>
@@ -121,12 +131,13 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           </span>
                           {isSelf && (
                             <span className="px-1.5 py-0.2 rounded text-[9px] font-label-sm bg-primary text-on-primary">
-                              YOU
+                              {msg('YOU')}
                             </span>
                           )}
                         </div>
                         <span className="font-label-sm text-secondary">
-                          STAFF_ID #{staff.id.slice(0, 8)}
+                          {msg('STAFF_ID #')}
+                          {staff.id.slice(0, 8)}
                         </span>
                       </div>
                     </div>
@@ -142,14 +153,14 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                   {/* Assigned Role */}
                   <td className="py-space-md px-space-md">
                     <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-primary text-on-primary font-label-sm uppercase tracking-wider">
-                      {staff.roleName || staff.roleCode}
+                      {roleLabel(staff.roleCode, staff.roleName)}
                     </span>
                   </td>
 
                   {/* Created */}
                   <td className="py-space-md px-space-md">
                     <span className="font-body-sm text-secondary font-mono">
-                      {new Date(staff.createdAt).toLocaleDateString('vi-VN')}
+                      {new Date(staff.createdAt).toLocaleDateString(uiLocale)}
                     </span>
                   </td>
 
@@ -158,12 +169,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                     {isActive ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-label-sm font-semibold uppercase">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-                        <span>ACTIVE</span>
+                        <span>{msg('Account active')}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-label-sm font-semibold uppercase">
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
-                        <span>LOCKED</span>
+                        <span>{msg('LOCKED')}</span>
                       </span>
                     )}
                   </td>
@@ -174,7 +185,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                       perform="staff:write"
                       fallback={
                         <span className="text-secondary text-xs font-mono">
-                          View Only
+                          {msg('View Only')}
                         </span>
                       }
                     >
@@ -184,7 +195,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           type="button"
                           onClick={() => onResendInvite(staff)}
                           disabled={isResending || !isActive}
-                          title="Resend activation email"
+                          title={msg('Resend activation email')}
                           className="p-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors disabled:opacity-30 cursor-pointer"
                         >
                           {isResending ? (
@@ -201,12 +212,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           disabled={isSelf}
                           title={
                             isSelf
-                              ? 'Cannot modify own role'
-                              : 'Edit operator role'
+                              ? msg('Cannot modify own role')
+                              : msg('Edit operator role')
                           }
                           className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high rounded-lg font-label-sm text-on-surface transition-colors disabled:opacity-40 cursor-pointer"
                         >
-                          Edit Permissions
+                          {msg('Edit Permissions')}
                         </button>
 
                         {/* Lock/Unlock Button */}
@@ -216,10 +227,10 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           disabled={isSelf}
                           title={
                             isSelf
-                              ? 'Cannot lock own account'
+                              ? msg('Cannot lock own account')
                               : isActive
-                                ? 'Lock operator account'
-                                : 'Unlock account'
+                                ? msg('Lock operator account')
+                                : msg('Unlock account')
                           }
                           className={`px-2 py-1 rounded-lg font-label-sm transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1 ${
                             isActive
@@ -230,12 +241,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                           {isActive ? (
                             <>
                               <Lock className="h-3.5 w-3.5" />
-                              <span>Revoke</span>
+                              <span>{msg('Revoke')}</span>
                             </>
                           ) : (
                             <>
                               <Unlock className="h-3.5 w-3.5" />
-                              <span>Unlock</span>
+                              <span>{msg('Unlock')}</span>
                             </>
                           )}
                         </button>
@@ -252,12 +263,12 @@ export const StaffTable: React.FC<StaffTableProps> = ({
         <div className="p-space-md bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-sm text-secondary font-label-sm border-t border-[#e5e7eb]">
           <div className="flex items-center gap-space-md">
             <span>
-              SHOWING {data.items.length} OF {data.totalElements} RECORDED
-              AGENTS
+              {msg('SHOWING')} {data.items.length} {msg('OF')}{' '}
+              {data.totalElements} {msg('RECORDED AGENTS')}
             </span>
             <span className="hidden md:inline">|</span>
             <span className="hidden md:inline font-mono">
-              AUDIT HASH: SHA-256:d87b12e09...
+              {msg('AUDIT HASH: SHA-256:d87b12e09...')}
             </span>
           </div>
 
@@ -269,7 +280,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
               className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1"
             >
               <ChevronLeft className="h-3 w-3" />
-              <span>Previous</span>
+              <span>{msg('Previous')}</span>
             </button>
             <span className="px-2.5 py-1 bg-surface-container-lowest text-on-surface font-semibold rounded-lg shadow-2xs">
               {data.page + 1} / {Math.max(1, data.totalPages)}
@@ -280,7 +291,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
               disabled={data.last}
               className="px-2.5 py-1 bg-surface-container hover:bg-surface-container-high text-on-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1"
             >
-              <span>Next</span>
+              <span>{msg('Next')}</span>
               <ChevronRight className="h-3 w-3" />
             </button>
           </div>

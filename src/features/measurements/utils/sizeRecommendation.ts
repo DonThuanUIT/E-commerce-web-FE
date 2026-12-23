@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type {
   FitAssessment,
@@ -6,9 +7,9 @@ import type {
 } from '../services/sizeRecommendationService.ts';
 
 const fitLabels: Record<FitAssessment, string | null> = {
-  PERFECT: 'Vừa vặn',
-  TIGHT: 'Hơi ôm',
-  LOOSE: 'Hơi rộng',
+  PERFECT: msg('True to size'),
+  TIGHT: msg('Slightly tight'),
+  LOOSE: msg('Slightly loose'),
   NOT_SPECIFIED: null,
 };
 
@@ -42,9 +43,9 @@ export function describeFit(
   result: SizeRecommendation,
 ): { area: string; label: string }[] {
   return [
-    { area: 'Ngực', label: fitLabels[result.chestFit] },
-    { area: 'Eo', label: fitLabels[result.waistFit] },
-    { area: 'Hông', label: fitLabels[result.hipFit] },
+    { area: msg('Chest'), label: fitLabels[result.chestFit] },
+    { area: msg('Waistline'), label: fitLabels[result.waistFit] },
+    { area: msg('Hips'), label: fitLabels[result.hipFit] },
   ].flatMap(({ area, label }) => (label ? [{ area, label }] : []));
 }
 
@@ -72,9 +73,8 @@ export function findProductSize(
 export function getSizeRecommendationErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     if (error.code === 'SIZE_CHART_NOT_FOUND')
-      return 'Sản phẩm này chưa có bảng size nên chưa thể gợi ý.';
-    if (error.status === 400)
-      return 'Số đo chưa hợp lệ. Vui lòng kiểm tra lại.';
+      return msg('No size chart for this product.');
+    if (error.status === 400) return msg('Check your measurements.');
   }
-  return 'Chưa lấy được gợi ý size. Vui lòng thử lại.';
+  return msg('Could not recommend a size. Try again.');
 }

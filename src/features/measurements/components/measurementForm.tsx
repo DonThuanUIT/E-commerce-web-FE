@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MeasurementGuide } from './measurementGuide';
@@ -32,25 +33,28 @@ export function MeasurementForm() {
     <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-8">
       <div className="flex items-center gap-3">
         <Ruler aria-hidden size={22} />
-        <h1 className="text-2xl font-semibold tracking-tight">Số đo cơ thể</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {msg('Body measurements')}
+        </h1>
       </div>
       <p className="mt-2 text-sm text-zinc-600">
-        Nhập đủ 5 số đo và làm tròn đến số nguyên gần nhất. Ví dụ, nếu bạn nặng
-        60,5 kg, hãy nhập 61.
+        {msg(
+          'Enter all 5 measurements, rounded to the nearest whole number. For 60.5 kg, enter 61.',
+        )}
       </p>
       {measurements.isPending ? (
         <p role="status" className="mt-6 text-sm">
-          Đang tải số đo…
+          {msg('Loading measurements…')}
         </p>
       ) : measurements.isError ? (
         <p role="alert" className="mt-6 text-sm">
-          Không tải được số đo.{' '}
+          {msg('Could not load measurements.')}{' '}
           <button
             type="button"
             className="underline"
             onClick={() => void measurements.refetch()}
           >
-            Thử lại
+            {msg('Retry')}
           </button>
         </p>
       ) : (
@@ -82,7 +86,7 @@ export function MeasurementForm() {
               aria-controls="measure-guide"
               onClick={() => setExpanded(!expanded)}
             >
-              Hướng dẫn cách đo{' '}
+              {msg('Measuring guide')}{' '}
               <ChevronDown size={18} className={expanded ? 'rotate-180' : ''} />
             </button>
             <MeasurementGuide active={active} expanded={expanded} />
@@ -90,7 +94,7 @@ export function MeasurementForm() {
               <div
                 className="mt-2 flex flex-wrap justify-center gap-1 md:hidden"
                 role="group"
-                aria-label="Chọn số đo để xem hướng dẫn"
+                aria-label={msg('Choose a measurement for instructions')}
               >
                 {measurementFields.map(([key, label]) => (
                   <button
@@ -148,19 +152,20 @@ export function MeasurementForm() {
                 disabled={save.isPending}
                 className="min-h-12 w-full cursor-pointer rounded-lg bg-black px-8 py-3 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
               >
-                {save.isPending ? 'Đang lưu…' : 'Lưu số đo'}
+                {save.isPending ? msg('Saving…') : msg('Save measurements')}
               </button>
               {save.isSuccess && (
                 <p
                   role="status"
                   className="flex items-center gap-2 text-sm text-emerald-800"
                 >
-                  <CheckCircle2 size={16} /> Đã lưu số đo vào tài khoản.
+                  <CheckCircle2 size={16} />{' '}
+                  {msg('Measurements saved to your account.')}
                 </p>
               )}
               {save.isError && (
                 <p role="alert" className="text-sm text-rose-700">
-                  Chưa lưu được số đo. Vui lòng thử lại.
+                  {msg('Could not save measurements. Try again.')}
                 </p>
               )}
             </div>

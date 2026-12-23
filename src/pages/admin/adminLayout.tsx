@@ -1,3 +1,6 @@
+import { roleLabel } from '../../shared/i18n/labels.ts';
+import { LanguagePicker } from '../../shared/i18n/languagePicker';
+import { msg } from '../../shared/i18n/language.ts';
 import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -61,7 +64,7 @@ function AdminNavigation({
     <dialog
       ref={drawer}
       id="admin-menu"
-      aria-label="Điều hướng quản trị"
+      aria-label={msg('Admin navigation')}
       className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(88vw,320px)] overflow-y-auto overscroll-contain bg-[#111827] p-0 backdrop:bg-black/50 motion-safe:transition-transform motion-safe:duration-200 starting:-translate-x-full"
       onClick={(event) => {
         if (
@@ -106,21 +109,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     ready: boolean;
   }> = [
     {
-      name: 'Overview',
+      name: msg('Overview'),
       href: '/admin/overview',
       icon: LayoutDashboard,
       permission: 'report:read',
       ready: true, // Implemented in US-41
     },
     {
-      name: 'Catalog & Products',
+      name: msg('Catalog & Products'),
       href: '/admin/products',
       icon: Package,
       permission: ['product:read', 'product:write'],
       ready: true, // Create/publish implemented in US-31
     },
     {
-      name: 'Categories',
+      name: msg('Categories'),
       href: '/admin/categories',
       icon: FolderTree,
       permission: [
@@ -132,77 +135,77 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       ready: true, // Implemented in US-30
     },
     {
-      name: 'Size Charts',
+      name: msg('Size Charts'),
       href: '/admin/size-charts',
       icon: Ruler,
       permission: 'product:read',
       ready: true, // Implemented in US-32
     },
     {
-      name: 'Inventory Management',
+      name: msg('Inventory Management'),
       href: '/admin/inventory',
       icon: Boxes,
       permission: ['inventory:read', 'inventory:write'],
       ready: true,
     },
     {
-      name: 'Orders & Shipments',
+      name: msg('Orders & Shipments'),
       href: '/admin/orders',
       icon: Truck,
       permission: ['order:read', 'order:write', 'shipment:read'],
       ready: true, // Implemented in US-47
     },
     {
-      name: 'Returns & Refunds',
+      name: msg('Returns & Refunds'),
       href: '/admin/returns',
       icon: RotateCcw,
       permission: ['return:read', 'return:write'],
       ready: true, // Implemented in US-25
     },
     {
-      name: 'Customer Support',
+      name: msg('Customer Support'),
       href: '/admin/support',
       icon: MessageSquare,
       permission: ['support:read', 'support:write'],
       ready: true, // Implemented in US-28
     },
     {
-      name: 'Customers',
+      name: msg('Customers'),
       href: '/admin/customers',
       icon: UserCheck,
       permission: 'customer:read',
       ready: true, // Implemented in US-38
     },
     {
-      name: 'Marketing & Coupons',
+      name: msg('Marketing & Coupons'),
       href: '/admin/marketing',
       icon: Tag,
       permission: 'coupon:write',
       ready: true,
     },
     {
-      name: 'Homepage Banners',
+      name: msg('Homepage Banners'),
       href: '/admin/banners',
       icon: ImageIcon,
       permission: ['banner:read', 'banner:write'],
       ready: true, // Implemented in US-48
     },
     {
-      name: 'Staff & Roles',
+      name: msg('Staff & Roles'),
       href: '/admin/staff',
       icon: Users,
       permission: 'staff:read',
       ready: true, // Implemented in US-39
     },
     {
-      name: 'Audit Logs',
+      name: msg('Audit Logs'),
       href: '/admin/audit-logs',
       icon: History,
       permission: 'audit:read',
       ready: true, // Implemented in US-42
     },
     {
-      name: 'System Settings',
+      name: msg('System Settings'),
       href: '/admin/settings',
       icon: Settings,
       permission: ['settings:read', 'settings:write'],
@@ -230,7 +233,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   ATELIER
                 </span>
                 <span className="font-label-sm text-[#9ca3af] tracking-wider uppercase mt-1">
-                  OS / ADMIN
+                  {msg('OS / ADMIN')}
                 </span>
               </div>
 
@@ -238,7 +241,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               <button
                 type="button"
                 className="grid size-11 place-items-center rounded-lg text-white md:hidden"
-                aria-label="Đóng menu quản trị"
+                aria-label={msg('Close admin menu')}
                 onClick={() => drawer.current?.close()}
               >
                 <X size={20} />
@@ -251,7 +254,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             {/* Section: OPERATIONS */}
             <div className="px-space-md py-space-sm">
               <span className="font-label-sm text-[#6b7280] uppercase tracking-wider block mb-space-xs">
-                Operations
+                {msg('Operations')}
               </span>
               {/* Navigation Items */}
               <nav className="flex flex-col gap-1">
@@ -286,11 +289,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                       {item.ready ? (
                         <span
                           className="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0"
-                          title="Active Module"
+                          title={msg('Active Module')}
                         />
                       ) : (
                         <span className="text-[10px] font-label-sm px-1.5 py-0.5 rounded bg-[#374151] text-[#9ca3af] shrink-0">
-                          Planned
+                          {msg('Planned')}
                         </span>
                       )}
                     </NavLink>
@@ -308,7 +311,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               className="flex items-center gap-2 px-space-sm py-1.5 rounded-lg font-body-sm text-[#9ca3af] hover:text-white hover:bg-[#1f2937] transition-colors"
             >
               <Store className="h-4 w-4 text-[#9ca3af]" />
-              <span>Storefront Front-Desk</span>
+              <span>{msg('Storefront Front-Desk')}</span>
             </NavLink>
 
             {/* Current Staff Card */}
@@ -319,12 +322,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                 </div>
                 <div className="truncate text-left">
                   <span className="font-label-sm text-white block truncate">
-                    {staff?.fullName || 'Atelier Global'}
+                    {staff?.fullName || msg('Atelier Global')}
                   </span>
                   <span className="font-body-sm text-[#9ca3af] text-[10px] block truncate">
-                    {staff?.role?.name ||
-                      staff?.roleCode ||
-                      'Staff Role Active'}
+                    {roleLabel(
+                      staff?.role?.code ?? staff?.roleCode,
+                      staff?.role?.name,
+                    )}
                   </span>
                 </div>
               </div>
@@ -335,7 +339,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
                   await logout();
                   navigate('/admin/login', { replace: true });
                 }}
-                title="Sign Out"
+                title={msg('Sign Out')}
                 className="p-1 rounded-lg text-[#9ca3af] hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="h-4 w-4" />
@@ -350,7 +354,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           <header className="sticky top-0 z-40 h-16 bg-[#ffffff] border-b border-[#e5e7eb] px-4 sm:px-8 flex items-center justify-between">
             <button
               type="button"
-              aria-label="Mở menu quản trị"
+              aria-label={msg('Open admin menu')}
               aria-haspopup="dialog"
               aria-controls="admin-menu"
               className="-ml-2 mr-2 grid size-11 shrink-0 place-items-center rounded-lg border border-outline-variant md:hidden"
@@ -358,35 +362,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
             >
               <Menu size={20} />
             </button>
-            <div className="flex min-w-0 items-center gap-3 w-72 md:w-96">
-              <div className="relative w-full flex items-center">
-                <input
-                  className="w-full h-[38px] pl-3 pr-3 md:pr-14 bg-surface-container-lowest border border-[#e5e7eb] rounded-lg font-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary transition-colors"
-                  placeholder="Search operators, audit logs, permissions..."
-                  type="text"
-                />
-                <div className="absolute right-2.5 hidden md:flex items-center gap-0.5 px-1.5 py-0.5 bg-surface-container border border-outline-variant rounded text-[10px] font-label-sm text-on-surface-variant">
-                  <span>⌘</span>
-                  <span>K</span>
-                </div>
-              </div>
-            </div>
-
+            <LanguagePicker />
             <div className="flex items-center gap-space-md">
-              <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant text-secondary text-[11px] font-label-sm">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                <span>STRICT_PKI ENFORCED</span>
-              </div>
-
-              <div className="hidden md:block h-6 w-px bg-outline-variant" />
-
               <div className="flex items-center gap-space-sm pl-1">
                 <div className="hidden md:flex flex-col text-right">
                   <span className="font-label-md text-on-surface leading-tight font-medium">
-                    {staff?.fullName || 'Alexander Vance'}
+                    {staff?.fullName || msg('Alexander Vance')}
                   </span>
                   <span className="font-label-sm text-on-surface-variant leading-tight text-xs">
-                    {staff?.role?.name || staff?.roleCode || 'Lead Operations'}
+                    {roleLabel(
+                      staff?.role?.code ?? staff?.roleCode,
+                      staff?.role?.name,
+                    )}
                   </span>
                 </div>
                 <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-label-sm font-medium">

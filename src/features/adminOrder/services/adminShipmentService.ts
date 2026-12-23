@@ -1,3 +1,4 @@
+import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios.ts';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import type { ApiResponse } from '../../../shared/types/apiType.ts';
@@ -31,8 +32,7 @@ export const adminShipmentService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message ||
-        'Không thể tải danh sách đơn vị vận chuyển.',
+      response.data?.error?.message || msg('Could not load carriers.'),
     );
   },
 
@@ -49,7 +49,7 @@ export const adminShipmentService = {
         return response.data.data ?? null;
       }
       throw new Error(
-        response.data?.error?.message || 'Không thể tải thông tin vận đơn.',
+        response.data?.error?.message || msg('Could not load shipment.'),
       );
     } catch (error) {
       if (isShipmentNotFoundError(error)) {
@@ -75,7 +75,8 @@ export const adminShipmentService = {
         return response.data.data ?? null;
       }
       throw new Error(
-        response.data?.error?.message || 'Không thể tải lịch trình vận đơn.',
+        response.data?.error?.message ||
+          msg('Could not load tracking history.'),
       );
     } catch (error) {
       if (isShipmentNotFoundError(error)) {
@@ -97,7 +98,7 @@ export const adminShipmentService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể tạo vận đơn cho đơn hàng.',
+      response.data?.error?.message || msg('Could not create shipment.'),
     );
   },
 
@@ -112,7 +113,7 @@ export const adminShipmentService = {
       return response.data.data;
     }
     throw new Error(
-      response.data?.error?.message || 'Không thể cập nhật hành trình vận đơn.',
+      response.data?.error?.message || msg('Could not update tracking.'),
     );
   },
 };
