@@ -4,20 +4,25 @@ import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
-  Check,
   Heart,
   Minus,
   Plus,
+  RotateCcw,
   Ruler,
   ShoppingBag,
-  Sparkles,
   Truck,
-  ShieldCheck,
 } from 'lucide-react';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
 import { useCart } from '../../cart';
 import { SizeRecommendationModal } from '../../measurements';
+import { describeShippingFee, useStoreSettings } from '../../systemSettings';
 import { useProductWishlistStatus } from '../../wishlist';
+import {
+  colorOf,
+  matchVariants,
+  sizeOf,
+  variantLabel,
+} from '../utils/variantSelection';
 import { SizeGuideModal } from './SizeGuideModal';
 
 interface VariantSelectorProps {
@@ -49,9 +54,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const colorOptions = useMemo(() => {
     const map = new Map<string, { value: string; colorHex: string | null }>();
     product.variants.forEach((v) => {
-      const colorAttr = v.attributes.find(
-        (a) => a.attributeName === 'Màu sắc' || a.attributeName === 'Color',
-      );
+      const colorAttr = colorOf(v);
       if (colorAttr && !map.has(colorAttr.value)) {
         map.set(colorAttr.value, {
           value: colorAttr.value,
@@ -65,9 +68,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const sizeOptions = useMemo(() => {
     const set = new Set<string>();
     product.variants.forEach((v) => {
-      const sizeAttr = v.attributes.find(
-        (a) => a.attributeName === 'Kích cỡ' || a.attributeName === 'Size',
-      );
+      const sizeAttr = sizeOf(v);
       if (sizeAttr) set.add(sizeAttr.value);
     });
     return Array.from(set);
@@ -79,22 +80,19 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     product.variants[0];
 
   const initialColor =
-    defaultVariant?.attributes.find(
-      (a) => a.attributeName === 'Màu sắc' || a.attributeName === 'Color',
-    )?.value ||
+    (defaultVariant && colorOf(defaultVariant)?.value) ||
     colorOptions[0]?.value ||
     '';
 
   const initialSize =
-    defaultVariant?.attributes.find(
-      (a) => a.attributeName === 'Kích cỡ' || a.attributeName === 'Size',
-    )?.value ||
-    sizeOptions[0] ||
-    '';
+    (defaultVariant && sizeOf(defaultVariant)?.value) || sizeOptions[0] || '';
 
   const navigate = useNavigate();
   const [selectedColor, setSelectedColor] = useState<string>(initialColor);
   const [selectedSize, setSelectedSize] = useState<string>(initialSize);
+  const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+    null,
+  );
   const [quantity, setQuantity] = useState<number>(1);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isSizeRecommendationOpen, setIsSizeRecommendationOpen] =
@@ -106,6 +104,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const [wishlistFeedback, setWishlistFeedback] = useState<string | null>(null);
 
   const { addItem, isAdding } = useCart();
+  const { data: storeSettings } = useStoreSettings();
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
 
@@ -129,44 +128,25 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     }
   };
 
-  /**
-   * Tells whether a size can be bought in the selected color.
-   * @param {string} size - One of the product's size options.
-   * @returns {boolean} True when a matching variant has available stock.
-   */
-  const isSizeInStock = (size: string): boolean =>
-    product.variants.some(
-      (v) =>
-        v.availableStock > 0 &&
-        (colorOptions.length === 0 ||
-          v.attributes.some(
-            (a) =>
-              (a.attributeName === 'Màu sắc' || a.attributeName === 'Color') &&
-              a.value === selectedColor,
-          )) &&
-        v.attributes.some(
-          (a) =>
-            (a.attributeName === 'Kích cỡ' || a.attributeName === 'Size') &&
-            a.value === size,
-        ),
+  /** Stock of a size in the selected color; the best-stocked variant when there are several. */
+  const stockOfSize = (size: string): number =>
+    Math.max(
+      0,
+      ...matchVariants(product.variants, selectedColor, size)
+        .filter((v) => sizeOf(v))
+        .map((v) => v.availableStock),
     );
 
   // 2. Identify the active variant matching selected color & size
-  const activeVariant = useMemo(() => {
-    return product.variants.find((v) => {
-      const matchColor = v.attributes.some(
-        (a) =>
-          (a.attributeName === 'Màu sắc' || a.attributeName === 'Color') &&
-          a.value === selectedColor,
-      );
-      const matchSize = v.attributes.some(
-        (a) =>
-          (a.attributeName === 'Kích cỡ' || a.attributeName === 'Size') &&
-          a.value === selectedSize,
-      );
-      return matchColor && matchSize;
-    });
-  }, [product.variants, selectedColor, selectedSize]);
+  const matchingVariants = matchVariants(
+    product.variants,
+    selectedColor,
+    selectedSize,
+  );
+  const activeVariant =
+    matchingVariants.find((v) => v.id === selectedVariantId) ??
+    matchingVariants.find((v) => v.availableStock > 0) ??
+    matchingVariants[0];
 
   // Pricing calculations
   const currentPrice = activeVariant ? activeVariant.price : product.basePrice;
@@ -176,6 +156,14 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     ? Math.min(99, Math.max(1, activeVariant.availableStock))
     : 1;
   const clampedQuantity = Math.min(quantity, maxSelectableQuantity);
+
+  const selectionLabel = [
+    attributeLabel(selectedColor),
+    selectedSize && `Size ${selectedSize}`,
+    activeVariant && matchingVariants.length > 1 && variantLabel(activeVariant),
+  ]
+    .filter(Boolean)
+    .join(' - ');
 
   // Handle Add to Cart / Buy Now
   const handleAddToCart = async (redirectToCheckout = false) => {
@@ -197,11 +185,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       setAddFeedback({
         type: 'success',
         message: msg(
-          'Added {0} × "{1}" ({2} - Size {3}) to cart.',
+          'Added {0} × "{1}"{2} to cart.',
           clampedQuantity,
           product.name,
-          attributeLabel(selectedColor),
-          selectedSize,
+          selectionLabel ? ' (' + selectionLabel + ')' : '',
         ),
       });
     } catch (err) {
@@ -220,12 +207,12 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       {/* 1. Header Information: Collection & Title */}
       <div className="space-y-2 border-b border-neutral-200 pb-5">
         <div className="flex items-center justify-between text-xs tracking-wider text-neutral-500 uppercase">
-          <span>
-            {product.category.name} {msg('— AUTUMN / WINTER CAPSULE')}
-          </span>
-          <span className="rounded bg-neutral-100 px-2 py-0.5 text-[11px] font-mono font-medium text-neutral-700">
-            SKU: {activeVariant?.sku || 'ATELIER-01'}
-          </span>
+          <span>{product.category.name}</span>
+          {activeVariant && (
+            <span className="rounded bg-neutral-100 px-2 py-0.5 text-[11px] font-mono font-medium text-neutral-700">
+              SKU: {activeVariant.sku}
+            </span>
+          )}
         </div>
 
         <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">
@@ -234,20 +221,20 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
         {/* Rating & Social Proof */}
         <div className="flex items-center gap-3 text-xs text-neutral-600">
-          <div className="flex items-center gap-1 font-semibold text-neutral-900">
-            <span className="text-amber-500">★</span>
-            <span>{product.avgRating.toFixed(1)}</span>
-          </div>
-          <span>•</span>
+          {product.reviewCount > 0 && (
+            <div className="flex items-center gap-1 font-semibold text-neutral-900">
+              <span className="text-amber-500">★</span>
+              <span>{product.avgRating.toFixed(1)}</span>
+            </div>
+          )}
           <Link to="#reviews" className="underline underline-offset-2">
-            {product.reviewCount} {msg('reviews')}
+            {product.reviewCount > 0
+              ? msg('{0} reviews', product.reviewCount)
+              : msg('No reviews yet')}
           </Link>
-          <span>•</span>
-          <span className="flex items-center gap-1 text-emerald-700">
-            <Sparkles className="h-3 w-3" />
-            {product.soldCount}
-            {msg('+ Pieces Acquired')}
-          </span>
+          {product.soldCount > 0 && (
+            <span>{msg('{0} sold', product.soldCount)}</span>
+          )}
         </div>
 
         {/* Price Display */}
@@ -342,26 +329,9 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
           <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
             {sizeOptions.map((size) => {
-              // Find variant matching current selected color & this size
-              const variantForSize = product.variants.find((v) => {
-                const matchC = v.attributes.some(
-                  (a) =>
-                    (a.attributeName === 'Màu sắc' ||
-                      a.attributeName === 'Color') &&
-                    a.value === selectedColor,
-                );
-                const matchS = v.attributes.some(
-                  (a) =>
-                    (a.attributeName === 'Kích cỡ' ||
-                      a.attributeName === 'Size') &&
-                    a.value === size,
-                );
-                return matchC && matchS;
-              });
-
               const isSelected = selectedSize === size;
-              const stock = variantForSize ? variantForSize.availableStock : 0;
-              const isSizeOutOfStock = !variantForSize || stock <= 0;
+              const stock = stockOfSize(size);
+              const isSizeOutOfStock = stock <= 0;
               const isLowStock = stock > 0 && stock <= 5;
 
               return (
@@ -406,16 +376,39 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               );
             })}
           </div>
-
-          {/* Fit Recommendation Note */}
-          <div className="flex items-center gap-2 rounded-md bg-neutral-50 px-3 py-2 text-xs text-neutral-600">
-            <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>
-              <strong>{msg('True to Size Fit:')}</strong>{' '}
-              {msg('Model is 178cm wearing size M with tailored silhouette.')}
-            </span>
-          </div>
         </div>
+      )}
+
+      {/* Variants that color and size do not tell apart */}
+      {matchingVariants.length > 1 && (
+        <fieldset className="space-y-3">
+          <legend className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
+            {msg('Variant')}
+          </legend>
+          <div className="flex flex-wrap gap-2.5">
+            {matchingVariants.map((v) => {
+              const isSelected = v.id === activeVariant?.id;
+              const isSoldOut = v.availableStock <= 0;
+              return (
+                <button
+                  key={v.id}
+                  type="button"
+                  disabled={isSoldOut}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedVariantId(v.id)}
+                  className={`min-h-11 cursor-pointer rounded-md border px-3.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-neutral-100 disabled:text-neutral-500 ${
+                    isSelected
+                      ? 'border-neutral-900 bg-neutral-900 text-white'
+                      : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-900'
+                  }`}
+                >
+                  {variantLabel(v)}
+                  {isSoldOut && ' (' + msg('Sold Out') + ')'}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       )}
 
       {/* Stock Status Notification for Active Variant */}
@@ -565,36 +558,22 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         )}
       </div>
 
-      {/* 5. Trust Value Proposition Cards (Insured courier & Warranty) */}
-      <div className="space-y-2.5 pt-2">
-        <div className="flex items-start gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-700">
-          <Truck className="h-4 w-4 shrink-0 text-neutral-900" />
-          <div>
-            <p className="font-semibold text-neutral-900">
-              {msg('EXPEDITED INSURED COURIER')}
-            </p>
-            <p className="text-neutral-600">
-              {msg(
-                'Complimentary domestic delivery within 2-4 business days with signature inspection upon delivery.',
-              )}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-xs text-neutral-700">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-neutral-900" />
-          <div>
-            <p className="font-semibold text-neutral-900">
-              {msg('ATELIER GUARANTEE & SERVICE')}
-            </p>
-            <p className="text-neutral-600">
-              {msg(
-                'Complimentary 15-day return window for manufacturing defects with lifetime seam finishing advisory.',
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* 5. Shipping and return policy from the store settings */}
+      {storeSettings && (
+        <ul className="space-y-2.5 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-sm text-neutral-700">
+          <li className="flex items-start gap-3">
+            <Truck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {describeShippingFee(storeSettings)}
+          </li>
+          <li className="flex items-start gap-3">
+            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {msg(
+              'Returns accepted within {0} days of delivery.',
+              storeSettings.returnWindowDays,
+            )}
+          </li>
+        </ul>
+      )}
 
       {/* 6. Size & Fit Guide Modal (US-09 / US-32) */}
       <SizeGuideModal
@@ -610,7 +589,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           productId={product.id}
           productName={product.name}
           sizes={sizeOptions}
-          isSizeInStock={isSizeInStock}
+          isSizeInStock={(size) => stockOfSize(size) > 0}
           onApply={(size) => {
             setSelectedSize(size);
             setIsSizeRecommendationOpen(false);

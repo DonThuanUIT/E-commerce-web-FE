@@ -21,9 +21,7 @@ import { useCancelOrder, useMyOrders } from '../hooks/useOrders';
 import type { OrderSummary } from '../types/orderType';
 import { canRequestOrderReturn } from '../utils/orderValidation';
 import { CancelOrderModal, type CancelTargetOrder } from './CancelOrderModal';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 const STATUS_TABS = [
   { code: 'ALL', label: msg('All') },
@@ -305,14 +303,9 @@ export const OrderHistoryView: React.FC = () => {
                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   {order.firstItem ? (
                     <div className="flex items-center gap-3.5">
-                      <img
-                        src={order.firstItem.imageUrl || FALLBACK_IMAGE}
+                      <ProductImage
+                        src={order.firstItem.imageUrl}
                         alt={order.firstItem.productName}
-                        onError={(e) => {
-                          if (e.currentTarget.src !== FALLBACK_IMAGE) {
-                            e.currentTarget.src = FALLBACK_IMAGE;
-                          }
-                        }}
                         className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
                       />
                       <div>

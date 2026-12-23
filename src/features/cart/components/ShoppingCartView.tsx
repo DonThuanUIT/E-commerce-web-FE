@@ -23,9 +23,7 @@ import {
 } from '../../systemSettings';
 import { useCart } from '../hooks/useCart';
 import type { CartItem } from '../types/cartType';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=600&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 /**
  * Shopping Cart view matching Stitch screen_3_shopping_cart ([UI-06]) for US-12 and US-13.
@@ -237,14 +235,9 @@ export const ShoppingCartView: React.FC = () => {
                         to={`/products/${item.variant.productSlug}`}
                         className="h-24 w-20 shrink-0 overflow-hidden bg-[#f3f3f3]"
                       >
-                        <img
-                          src={item.variant.imageUrl || FALLBACK_IMAGE}
+                        <ProductImage
+                          src={item.variant.imageUrl}
                           alt={item.variant.productName}
-                          onError={(e) => {
-                            if (e.currentTarget.src !== FALLBACK_IMAGE) {
-                              e.currentTarget.src = FALLBACK_IMAGE;
-                            }
-                          }}
                           className="h-full w-full object-cover"
                         />
                       </Link>

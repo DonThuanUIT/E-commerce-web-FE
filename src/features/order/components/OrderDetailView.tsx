@@ -23,9 +23,7 @@ import {
 import { canRequestOrderReturn } from '../utils/orderValidation';
 import { CancelOrderModal } from './CancelOrderModal';
 import { ShipmentTimelinePanel } from './ShipmentTimelinePanel';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 /**
  * Customer Order Detail View implementing US-21 and inline US-23 cancellation.
@@ -337,14 +335,9 @@ export const OrderDetailView: React.FC = () => {
             <div key={item.id} className="min-w-0 space-y-3 p-4 text-xs">
               <div className="flex items-center justify-between gap-4 text-xs">
                 <div className="flex items-center gap-3.5">
-                  <img
-                    src={item.imageUrl || FALLBACK_IMAGE}
+                  <ProductImage
+                    src={item.imageUrl}
                     alt={item.productName}
-                    onError={(e) => {
-                      if (e.currentTarget.src !== FALLBACK_IMAGE) {
-                        e.currentTarget.src = FALLBACK_IMAGE;
-                      }
-                    }}
                     className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
                   />
                   <div>

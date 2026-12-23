@@ -32,9 +32,7 @@ import {
   validatePlaceOrderPayload,
   type CheckoutFieldErrors,
 } from '../utils/orderValidation';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 function formatFullAddress(addr: CustomerAddress): string {
   return [addr.addressLine, addr.ward, addr.district, addr.province]
@@ -560,14 +558,9 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   className="flex items-center justify-between gap-3 border-b border-[#f3f3f3] pb-3 last:border-b-0 last:pb-0"
                 >
                   <div className="flex items-center gap-3">
-                    <img
-                      src={item.variant.imageUrl || FALLBACK_IMAGE}
+                    <ProductImage
+                      src={item.variant.imageUrl}
                       alt={item.variant.productName}
-                      onError={(e) => {
-                        if (e.currentTarget.src !== FALLBACK_IMAGE) {
-                          e.currentTarget.src = FALLBACK_IMAGE;
-                        }
-                      }}
                       className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
                     />
                     <div className="min-w-0">
@@ -575,7 +568,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                         {item.variant.productName}
                       </p>
                       <p className="text-[11px] text-[#71717a]">
-                        {optionsLabel} {msg('• Qty:')} {item.quantity}
+                        {optionsLabel || item.variant.sku} {msg('• Qty:')}{' '}
+                        {item.quantity}
                       </p>
                     </div>
                   </div>

@@ -18,9 +18,7 @@ import {
 } from '../types/returnType';
 import { useStoreSettings } from '../../systemSettings';
 import { HTTP_URL_REGEX, isReturnEvidenceUrl } from '../utils/returnValidation';
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 interface ReturnLocationState {
   createdReturnId?: string;
@@ -448,8 +446,8 @@ export const ReturnListView: React.FC = () => {
                     {detail.items.map((item) => (
                       <div key={item.id} className="space-y-2 p-4">
                         <div className="flex gap-3">
-                          <img
-                            src={item.imageUrl || FALLBACK_IMAGE}
+                          <ProductImage
+                            src={item.imageUrl}
                             alt={item.productName}
                             className="h-14 w-12 shrink-0 rounded bg-[#fafafa] object-cover"
                           />

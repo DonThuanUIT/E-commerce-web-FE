@@ -19,13 +19,11 @@ import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import type { PlacedOrder } from '../types/orderType';
 import { placedOrderStorage } from '../utils/placedOrderStorage';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 interface LocationState {
   placedOrder?: PlacedOrder;
 }
-
-const FALLBACK_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=400&q=80';
 
 function formatCountdown(remainingMs: number): string {
   if (remainingMs <= 0) return msg('Reservation expired');
@@ -238,14 +236,9 @@ export const OrderSuccessView: React.FC = () => {
               className="flex items-center justify-between gap-4 py-3 text-xs"
             >
               <div className="flex items-center gap-3">
-                <img
-                  src={item.imageUrl || FALLBACK_IMAGE}
+                <ProductImage
+                  src={item.imageUrl}
                   alt={item.productName}
-                  onError={(e) => {
-                    if (e.currentTarget.src !== FALLBACK_IMAGE) {
-                      e.currentTarget.src = FALLBACK_IMAGE;
-                    }
-                  }}
                   className="h-16 w-12 bg-[#f3f3f3] object-cover"
                 />
                 <div>

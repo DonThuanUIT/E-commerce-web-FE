@@ -18,7 +18,7 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
   showReviews,
 }) => {
   const [openSection, setOpenSection] = useState<string | null>(() =>
-    showReviews ? 'reviews' : 'design',
+    showReviews ? 'reviews' : 'description',
   );
 
   const reviews = React.useRef<HTMLDivElement>(null);
@@ -32,79 +32,55 @@ export const ProductAccordion: React.FC<ProductAccordionProps> = ({
 
   return (
     <div className="divide-y divide-neutral-200 border-t border-b border-neutral-200">
-      {/* 1. Design & Silhouette */}
-      <div>
-        <button
-          type="button"
-          onClick={() => toggleSection('design')}
-          className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
-        >
-          <span>{msg('Design & Silhouette')}</span>
-          {openSection === 'design' ? (
-            <ChevronUp className="h-4 w-4 text-neutral-500" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-neutral-500" />
+      {/* 1. Description */}
+      {product.description && (
+        <div>
+          <button
+            type="button"
+            aria-expanded={openSection === 'description'}
+            onClick={() => toggleSection('description')}
+            className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
+          >
+            <span>{msg('Description')}</span>
+            {openSection === 'description' ? (
+              <ChevronUp className="h-4 w-4 text-neutral-500" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-neutral-500" />
+            )}
+          </button>
+
+          {openSection === 'description' && (
+            <p className="pb-5 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-neutral-700">
+              {product.description}
+            </p>
           )}
-        </button>
+        </div>
+      )}
 
-        {openSection === 'design' && (
-          <div className="space-y-3 pb-5 text-xs leading-relaxed text-neutral-600">
-            <p>
-              {product.description ||
-                msg(
-                  'Engineered according to modern tailoring standards, combining sharp proportions with all-day comfort.',
-                )}
+      {/* 2. Material */}
+      {product.material && (
+        <div>
+          <button
+            type="button"
+            aria-expanded={openSection === 'material'}
+            onClick={() => toggleSection('material')}
+            className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
+          >
+            <span>{msg('Material')}</span>
+            {openSection === 'material' ? (
+              <ChevronUp className="h-4 w-4 text-neutral-500" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-neutral-500" />
+            )}
+          </button>
+
+          {openSection === 'material' && (
+            <p className="pb-5 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-neutral-700">
+              {product.material}
             </p>
-            <ul className="list-inside list-disc space-y-1 text-neutral-700">
-              <li>
-                {msg('Ribbed collar and cuffs with shape-retention finishing')}
-              </li>
-              <li>
-                {msg(
-                  'Reinforced double-stitch seams matching export luxury standards',
-                )}
-              </li>
-              <li>
-                {msg(
-                  'Versatile styling for business casual, travel, and leisure wear',
-                )}
-              </li>
-            </ul>
-          </div>
-        )}
-      </div>
-
-      {/* 2. Materials & Composition */}
-      <div>
-        <button
-          type="button"
-          onClick={() => toggleSection('materials')}
-          className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold tracking-wide text-neutral-900 uppercase"
-        >
-          <span>{msg('Materials & Composition')}</span>
-          {openSection === 'materials' ? (
-            <ChevronUp className="h-4 w-4 text-neutral-500" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-neutral-500" />
           )}
-        </button>
-
-        {openSection === 'materials' && (
-          <div className="space-y-2 pb-5 text-xs leading-relaxed text-neutral-600">
-            <p>
-              <strong>{msg('Fabric Composition:')}</strong>{' '}
-              {product.material ||
-                msg('100% Long-staple cotton blended with elastane')}
-            </p>
-            <p>
-              <strong>{msg('Care Instructions:')}</strong>{' '}
-              {msg(
-                'Machine wash cold on delicate cycle (under 30°C). Do not bleach. Cool iron if needed.',
-              )}
-            </p>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 3. Customer Reviews */}
       <div ref={reviews} id="reviews" className="scroll-mt-28">

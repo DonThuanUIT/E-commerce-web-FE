@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { useCart } from '../../features/cart/hooks/useCart';
+import { useStoreSettings } from '../../features/systemSettings/hooks/useSystemSettings';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
 
 interface StorefrontLayoutProps {
@@ -42,6 +43,7 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
   const customer = customerTokenStorage.getCustomerProfile();
   const { data: categoryTree = [] } = useCategoryTree();
   const { itemCount: cartItemCount } = useCart();
+  const { data: storeSettings } = useStoreSettings();
 
   const headerNavLinks = [
     { label: msg('All products'), to: '/products' },
@@ -411,7 +413,14 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                 {msg('POLICIES & PRIVACY')}
               </p>
               <ul className="space-y-2 text-xs text-[#71717a]">
-                <li>{msg('14-day return policy')}</li>
+                <li>
+                  {storeSettings
+                    ? msg(
+                        '{0}-day return policy',
+                        storeSettings.returnWindowDays,
+                      )
+                    : msg('Return policy')}
+                </li>
                 <li>{msg('Terms of service')}</li>
                 <li>{msg('Customer privacy')}</li>
               </ul>

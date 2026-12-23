@@ -1,4 +1,21 @@
 export const vietnamese = {
+  'No image available': 'Chưa có ảnh',
+  'More in this category': 'Sản phẩm cùng danh mục',
+  '{0} - Image {1}': '{0} - Ảnh {1}',
+  'Image {0}': 'Ảnh {0}',
+  Description: 'Mô tả',
+  'Return policy': 'Chính sách đổi trả',
+  '{0}-day return policy': 'Chính sách đổi trả trong {0} ngày',
+  'Added {0} × "{1}"{2} to cart.':
+    'Đã thêm {0} sản phẩm "{1}"{2} vào giỏ hàng.',
+  '{0} reviews': '{0} đánh giá',
+  'No reviews yet': 'Chưa có đánh giá',
+  '{0} sold': 'Đã bán {0}',
+  'Returns accepted within {0} days of delivery.':
+    'Đổi trả trong {0} ngày kể từ khi nhận hàng.',
+  'Free shipping.': 'Miễn phí giao hàng.',
+  'Shipping fee: {0}.': 'Phí giao hàng {0}.',
+  '{0} Free shipping on orders of {1} or more.': '{0} Miễn phí cho đơn từ {1}.',
   'Account active': 'Đang hoạt động',
   'Cash on delivery (COD)': 'Thanh toán khi nhận hàng (COD)',
   Validity: 'Thời hạn',

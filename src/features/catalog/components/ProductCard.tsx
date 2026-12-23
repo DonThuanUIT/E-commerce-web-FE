@@ -1,26 +1,21 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Star } from 'lucide-react';
 import { useProductWishlistStatus } from '../../wishlist';
 import { formatVND } from '../../../shared/utils/formatters';
 import type { ProductSummary } from '../types/catalogType';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
 interface ProductCardProps {
   product: ProductSummary;
 }
-
-const FALLBACK_CARD_IMAGE =
-  'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=800&q=80';
 
 /**
  * Editorial monochrome product card matching Stitch [UI-03].
  */
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const navigate = useNavigate();
-  const [imgSrc, setImgSrc] = useState<string>(
-    product.primaryImageUrl || FALLBACK_CARD_IMAGE,
-  );
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
 
@@ -54,15 +49,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             to={`/products/${product.slug}`}
             className="relative block aspect-3/4 overflow-hidden bg-[#f3f3f3]"
           >
-            <img
-              src={imgSrc}
+            <ProductImage
+              src={product.primaryImageUrl}
               alt={product.name}
               loading="lazy"
-              onError={() => {
-                if (imgSrc !== FALLBACK_CARD_IMAGE) {
-                  setImgSrc(FALLBACK_CARD_IMAGE);
-                }
-              }}
               className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
             />
 

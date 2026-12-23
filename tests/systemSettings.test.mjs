@@ -9,6 +9,7 @@ import {
 import {
   amountUntilFreeShipping,
   calculateShippingFee,
+  describeShippingFee,
   hasSystemSettingsChanges,
   toSystemSettingsFormValues,
   toUpdateSystemSettingsPayload,
@@ -51,6 +52,20 @@ test('calculateShippingFee mirrors the server: flat fee below the threshold, fre
   assert.equal(
     calculateShippingFee(1000, { ...policy, defaultShippingFee: 0 }),
     0,
+  );
+});
+
+test('describeShippingFee states only the fee and threshold that apply', () => {
+  const describe = (defaultShippingFee, freeShippingThreshold) =>
+    describeShippingFee({ defaultShippingFee, freeShippingThreshold }).replace(
+      /\u00a0/g,
+      ' ',
+    );
+  assert.equal(describe(0, 500000), 'Miễn phí giao hàng.');
+  assert.equal(describe(30000, 0), 'Phí giao hàng 30.000 ₫.');
+  assert.equal(
+    describe(30000, 500000),
+    'Phí giao hàng 30.000 ₫. Miễn phí cho đơn từ 500.000 ₫.',
   );
 });
 
