@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
+import { RelatedProducts } from '../../../features/catalog';
 import { useProductDetail } from '../../../features/product/hooks/useProductDetail';
 import { ImageGallery } from '../../../features/product/components/ImageGallery';
 import { VariantSelector } from '../../../features/product/components/VariantSelector';
 import { ProductAccordion } from '../../../features/product/components/ProductAccordion';
 import { StorefrontLayout } from '../../../shared/layouts/StorefrontLayout';
-import { Sparkles, ArrowLeft, RefreshCw } from 'lucide-react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 
 /**
  * Product Detail Page implementing User Story [US-09].
@@ -25,6 +26,12 @@ export const ProductDetailPage: React.FC = () => {
     error,
     refetch,
   } = useProductDetail(targetSlug);
+
+  // Related products link to this same page, so the browser keeps the old scroll position.
+  const showReviews = location.hash === '#reviews';
+  useEffect(() => {
+    if (!showReviews) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [targetSlug, showReviews]);
 
   // 1. Loading State (Skeleton)
   if (isLoading) {
@@ -109,8 +116,11 @@ export const ProductDetailPage: React.FC = () => {
             </span>
           </nav>
 
-          {/* 2-Column Luxury Split Layout */}
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+          {/* 2-Column Luxury Split Layout; keyed so another product starts with its own selection */}
+          <div
+            key={product.id}
+            className="grid grid-cols-1 gap-12 lg:grid-cols-12"
+          >
             {/* Left Column: Image Gallery (cols 7) */}
             <div className="lg:col-span-7">
               <ImageGallery
@@ -126,112 +136,13 @@ export const ProductDetailPage: React.FC = () => {
                 <ProductAccordion
                   key={location.key}
                   product={product}
-                  showReviews={location.hash === '#reviews'}
+                  showReviews={showReviews}
                 />
               </div>
             </div>
           </div>
 
-          {/* Complete The Look Section (from Figma) */}
-          <section className="mt-20 border-t border-neutral-200 pt-12">
-            <div className="flex items-center justify-between pb-6">
-              <div>
-                <span className="text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                  Curated Lookbook Recommendations
-                </span>
-                <h3 className="text-xl font-bold tracking-tight text-neutral-900">
-                  Complete The Look
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="rounded-md border border-neutral-300 px-4 py-2 text-xs font-medium text-neutral-800 hover:border-neutral-900"
-              >
-                Explore Full Capsule
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {[
-                {
-                  title: 'Pleated Tailored Trousers',
-                  category: 'TROUSERS',
-                  price: '450.000 ₫',
-                  image:
-                    'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=500&q=80',
-                },
-                {
-                  title: 'Classic Oxford Leather Shoes',
-                  category: 'FOOTWEAR',
-                  price: '890.000 ₫',
-                  image:
-                    'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=500&q=80',
-                },
-                {
-                  title: 'Minimalist Leather Briefcase',
-                  category: 'ACCESSORIES',
-                  price: '650.000 ₫',
-                  image:
-                    'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=500&q=80',
-                },
-                {
-                  title: 'Bespoke Wool Blazer',
-                  category: 'OUTERWEAR',
-                  price: '1.200.000 ₫',
-                  image:
-                    'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80',
-                },
-              ].map((item, idx) => (
-                <div key={idx} className="group cursor-pointer space-y-2">
-                  <div className="aspect-3/4 overflow-hidden rounded-md bg-neutral-100">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="space-y-0.5 text-xs">
-                    <p className="text-[10px] tracking-wider text-neutral-400 uppercase">
-                      {item.category}
-                    </p>
-                    <p className="font-medium text-neutral-800">{item.title}</p>
-                    <p className="font-semibold text-neutral-900">
-                      {item.price}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* AI Styling Concierge Banner (from Figma) */}
-          <section className="mt-16 rounded-xl border border-neutral-200 bg-neutral-50 p-6 sm:p-8">
-            <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-              <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-neutral-900 text-white">
-                  <Sparkles className="h-6 w-6" />
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold tracking-wider text-neutral-500 uppercase">
-                    ATELIER AI STYLING CONCIERGE
-                  </span>
-                  <h4 className="text-lg font-bold text-neutral-900">
-                    Require sizing advisory or styling direction?
-                  </h4>
-                  <p className="max-w-xl text-xs text-neutral-600">
-                    Our Atelier AI Concierge analyzes silhouette measurements to
-                    recommend the ideal bespoke fit for your occasion.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="rounded-md bg-neutral-900 px-5 py-3 text-xs font-semibold text-white transition-all hover:bg-neutral-800"
-              >
-                Consult AI Concierge
-              </button>
-            </div>
-          </section>
+          <RelatedProducts product={product} />
         </main>
       </div>
     </StorefrontLayout>
