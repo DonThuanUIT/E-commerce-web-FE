@@ -1,16 +1,64 @@
-import { Link } from 'react-router-dom';
-import { PackageSearch, Plus } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Plus, Search } from 'lucide-react';
 import { Can } from '../../staffAuth/components/can';
+import { useAdminProducts } from '../hooks/useProductAdmin';
 import { productAdminPaths } from '../productAdminPaths';
+import type { ProductAdminSummary } from '../types/productAdmin';
+import { ProductSizeChartDialog } from './productSizeChartDialog';
+import { ProductTable } from './productTable';
+
+const PAGE_SIZE = 20;
 
 /**
- * Displays the admin catalog entry and links staff holding product:write
- * to the standalone creation page.
- * Listing is explicitly unavailable until the backend supports admin product
- * reads; this page does not infer an empty catalog or request public products.
- * @returns {React.JSX.Element} Catalog heading, creation action and listing notice.
+ * Lists products of every status for staff, who can search them and change the
+ * size chart of each one. Search and page live in the URL; staff holding
+ * product:write also get a link to the standalone creation page.
+ * @returns {React.JSX.Element} Catalog heading, search, product table and dialog.
  */
 export function ProductManagement() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const keyword = searchParams.get('keyword') ?? '';
+  const requestedPage = Number(searchParams.get('page') ?? 0);
+  const page =
+    Number.isSafeInteger(requestedPage) && requestedPage > 0
+      ? requestedPage
+      : 0;
+  const products = useAdminProducts({
+    keyword: keyword || undefined,
+    page,
+    size: PAGE_SIZE,
+  });
+  const [editing, setEditing] = useState<ProductAdminSummary | null>(null);
+  const [notice, setNotice] = useState('');
+  const data = products.data;
+
+  /**
+   * Applies a new search from the first page.
+   * @param {FormEvent<HTMLFormElement>} event - Search form submission.
+   * @returns {void} Updates the URL, which loads the matching page.
+   */
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = new FormData(event.currentTarget).get('keyword');
+    const next = typeof value === 'string' ? value.trim() : '';
+    setNotice('');
+    setSearchParams(next ? { keyword: next } : {});
+  }
+
+  /**
+   * Moves to another page of the current search.
+   * @param {number} next - Zero-based page index.
+   * @returns {void} Updates the URL and keeps the search.
+   */
+  function goToPage(next: number) {
+    setNotice('');
+    setSearchParams({
+      ...(keyword && { keyword }),
+      ...(next > 0 && { page: String(next) }),
+    });
+  }
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
       <div className="flex flex-col justify-between gap-space-md pb-space-md lg:flex-row lg:items-end">
@@ -37,38 +85,128 @@ export function ProductManagement() {
         </Can>
       </div>
 
+      {notice && (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 font-body text-sm text-emerald-800"
+        >
+          {notice}
+        </p>
+      )}
+
       <section
         aria-labelledby="product-list-heading"
+        aria-busy={products.isFetching}
         className="overflow-hidden rounded-lg border border-[#e5e7eb] bg-surface-container-lowest shadow-sm"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e7eb] px-4 py-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-3 border-b border-[#e5e7eb] px-4 py-4 sm:flex-row sm:items-center sm:px-6">
           <h2
             id="product-list-heading"
             className="font-label-md uppercase tracking-wider text-on-surface"
           >
-            Product catalog
+            Product catalog{data && ` (${data.totalElements})`}
           </h2>
-          <span className="rounded-lg border border-outline-variant bg-surface-container px-2.5 py-1 font-label-sm text-secondary">
-            Listing unavailable
-          </span>
+          <form role="search" onSubmit={search} className="flex gap-2">
+            <input
+              key={keyword}
+              type="search"
+              name="keyword"
+              defaultValue={keyword}
+              maxLength={100}
+              aria-label="Search products"
+              placeholder="Name, slug or SKU"
+              className="w-full min-w-0 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body text-sm text-on-surface focus:ring-1 focus:ring-primary focus:outline-none sm:w-64"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="cursor-pointer rounded-lg border border-outline-variant px-3 text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <Search aria-hidden="true" className="h-4 w-4" />
+            </button>
+          </form>
         </div>
 
-        <div className="flex min-h-80 flex-col items-center justify-center px-4 py-12 text-center sm:px-8">
-          <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-lg border border-[#e5e7eb] bg-surface-container-low">
-            <PackageSearch
-              aria-hidden="true"
-              className="h-6 w-6 text-secondary"
-            />
+        {products.isError && (
+          <div
+            role="alert"
+            className="space-y-2 px-4 py-6 text-center font-body text-sm text-error"
+          >
+            <p>Products could not be loaded.</p>
+            <button
+              type="button"
+              disabled={products.isFetching}
+              onClick={() => void products.refetch()}
+              className="cursor-pointer underline underline-offset-4 disabled:opacity-50"
+            >
+              {products.isFetching ? 'Retrying…' : 'Retry'}
+            </button>
           </div>
-          <h3 className="font-headline-sm text-on-surface">
-            Product listing is not available yet
-          </h3>
-          <p className="mt-3 max-w-md font-body-sm leading-relaxed text-secondary">
-            The admin catalog API does not support listing draft products yet.
-            Existing products cannot be displayed here at this time.
+        )}
+        {products.isPending && (
+          <p
+            role="status"
+            className="px-4 py-12 text-center font-body text-sm text-secondary"
+          >
+            Loading products…
           </p>
-        </div>
+        )}
+        {data && data.items.length > 0 && (
+          <ProductTable
+            products={data.items}
+            onEditSizeChart={(product) => {
+              setNotice('');
+              setEditing(product);
+            }}
+          />
+        )}
+        {data && data.items.length === 0 && (
+          <p className="px-4 py-12 text-center font-body text-sm text-secondary">
+            {keyword
+              ? `No products match “${keyword}”.`
+              : 'No products on this page.'}
+          </p>
+        )}
+        {data && (data.totalPages > 1 || page > 0) && (
+          <nav
+            aria-label="Product pages"
+            className="flex items-center justify-between border-t border-[#e5e7eb] px-4 py-3 font-body text-xs text-secondary sm:px-6"
+          >
+            <span>
+              Page {data.page + 1} of {Math.max(data.totalPages, 1)}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={data.first || products.isPlaceholderData}
+                onClick={() => goToPage(data.page - 1)}
+                className="cursor-pointer rounded-lg border border-outline-variant px-3 py-1.5 disabled:cursor-default disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={data.last || products.isPlaceholderData}
+                onClick={() => goToPage(data.page + 1)}
+                className="cursor-pointer rounded-lg border border-outline-variant px-3 py-1.5 disabled:cursor-default disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </nav>
+        )}
       </section>
+
+      {editing && (
+        <ProductSizeChartDialog
+          product={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setNotice(`Size chart updated for ${editing.name}.`);
+            setEditing(null);
+          }}
+        />
+      )}
     </div>
   );
 }

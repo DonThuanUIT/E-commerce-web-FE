@@ -128,6 +128,60 @@ test('publishProduct posts without a body and unwraps ACTIVE detail', async () =
   assert.deepEqual(await productAdminService.publishProduct(productId), active);
 });
 
+test('listProducts sends search and paging and unwraps the page', async () => {
+  const params = { keyword: 'polo', page: 1, size: 20 };
+  const page = {
+    items: [
+      {
+        id: productId,
+        name: 'Áo polo',
+        slug: 'ao-polo',
+        status: 2,
+        sizeChartId: null,
+        sizeChartName: null,
+      },
+    ],
+    page: 1,
+    size: 20,
+    totalElements: 21,
+    totalPages: 2,
+    first: false,
+    last: true,
+  };
+  const { signal } = new AbortController();
+  staffAxios.defaults.adapter = async (config) => {
+    assert.equal(config.method, 'get');
+    assert.equal(config.url, '/v1/admin/products');
+    assert.deepEqual(config.params, params);
+    assert.equal(config.signal, signal);
+    return response(config, { success: true, data: page, error: null });
+  };
+  assert.deepEqual(
+    await productAdminService.listProducts(params, signal),
+    page,
+  );
+});
+
+test('updateSizeChart sends the chart, and an explicit null to clear it', async () => {
+  for (const sizeChartId of ['aa72d384-41b0-494b-8f66-8ba70cb39117', null]) {
+    staffAxios.defaults.adapter = async (config) => {
+      assert.equal(config.method, 'put');
+      assert.equal(config.url, `/v1/admin/products/${productId}/size-chart`);
+      assert.deepEqual(JSON.parse(config.data), { sizeChartId });
+      return response(config, {
+        success: true,
+        data: { ...draft, sizeChartId },
+        error: null,
+      });
+    };
+    const saved = await productAdminService.updateSizeChart(
+      productId,
+      sizeChartId,
+    );
+    assert.equal(saved.sizeChartId, sizeChartId);
+  }
+});
+
 test('getAdminCategoryTree retains nested inactive categories and accepts empty trees', async () => {
   const child = {
     id: 'child-category',
@@ -156,6 +210,8 @@ const operations = [
   ['create', () => productAdminService.createProduct(command)],
   ['publish', () => productAdminService.publishProduct(productId)],
   ['categories', () => categoryService.getAdminCategoryTree()],
+  ['list', () => productAdminService.listProducts({ page: 0, size: 20 })],
+  ['size chart', () => productAdminService.updateSizeChart(productId, null)],
 ];
 
 for (const [name, operation] of operations) {

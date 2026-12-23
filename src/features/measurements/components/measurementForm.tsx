@@ -7,17 +7,13 @@ import {
   getMeasurements,
   saveMeasurements,
 } from '../services/measurementService';
-
-const fields = [
-  ['heightCm', 'Chiều cao', 'cm', 100, 250],
-  ['weightKg', 'Cân nặng', 'kg', 30, 200],
-  ['chest', 'Vòng ngực', 'cm', 50, 150],
-  ['waist', 'Vòng eo', 'cm', 40, 150],
-  ['hip', 'Vòng hông', 'cm', 50, 150],
-] as const;
+import {
+  measurementFields,
+  type MeasurementKey,
+} from '../utils/measurementFields';
 
 export function MeasurementForm() {
-  const [active, setActive] = useState<(typeof fields)[number][0]>('chest');
+  const [active, setActive] = useState<MeasurementKey>('chest');
   const [expanded, setExpanded] = useState(false);
   const customerId = customerTokenStorage.getCustomerProfile()?.id;
   const measurements = useQuery({
@@ -95,7 +91,7 @@ export function MeasurementForm() {
                 role="group"
                 aria-label="Chọn số đo để xem hướng dẫn"
               >
-                {fields.map(([key, label]) => (
+                {measurementFields.map(([key, label]) => (
                   <button
                     type="button"
                     key={key}
@@ -114,7 +110,7 @@ export function MeasurementForm() {
               disabled={save.isPending}
               className="grid min-w-0 grid-cols-2 gap-4"
             >
-              {fields.map(([key, label, unit, min, max]) => (
+              {measurementFields.map(([key, label, unit, min, max]) => (
                 <label
                   key={key}
                   className="min-w-0 text-sm font-medium last:col-span-2"

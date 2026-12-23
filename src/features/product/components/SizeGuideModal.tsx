@@ -1,66 +1,31 @@
 import React, { useEffect } from 'react';
 import { X, Ruler, Info, CheckCircle2 } from 'lucide-react';
+import { buildSizeChartTable, usePublicSizeChart } from '../../sizeChart';
 
+/** Product shown in the size guide and the dialog's visibility. */
 interface SizeGuideModalProps {
   isOpen: boolean;
+  /** Runs on Escape, the backdrop or either close button. */
   onClose: () => void;
   productName: string;
+  /** Size chart assigned to the product, or null when it has none. */
+  sizeChartId: string | null;
 }
-
-interface SizeRow {
-  size: string;
-  chest: string;
-  waist: string;
-  height: string;
-  weight: string;
-  fitAdvice: string;
-}
-
-const SIZE_CHART_DATA: SizeRow[] = [
-  {
-    size: 'S',
-    chest: '88 - 92 cm',
-    waist: '74 - 78 cm',
-    height: '160 - 168 cm',
-    weight: '50 - 60 kg',
-    fitAdvice: 'Phù hợp người dáng thanh mảnh hoặc thích mặc ôm sát',
-  },
-  {
-    size: 'M',
-    chest: '93 - 96 cm',
-    waist: '79 - 83 cm',
-    height: '168 - 174 cm',
-    weight: '60 - 68 kg',
-    fitAdvice: 'Kích cỡ tiêu chuẩn, chuẩn phom may đo Atelier',
-  },
-  {
-    size: 'L',
-    chest: '97 - 102 cm',
-    waist: '84 - 88 cm',
-    height: '173 - 178 cm',
-    weight: '68 - 76 kg',
-    fitAdvice: 'Thoải mái phần ngực và bắp tay, tôn dáng vai',
-  },
-  {
-    size: 'XL',
-    chest: '103 - 108 cm',
-    waist: '89 - 94 cm',
-    height: '176 - 185 cm',
-    weight: '76 - 85 kg',
-    fitAdvice: 'Dành cho phom người vạm vỡ hoặc thích mặc rộng rãi',
-  },
-];
 
 /**
  * Size & Fit Guide Modal component.
  *
- * Provides a comprehensive tailoring size conversion chart,
- * anatomical measurement guide, and fit advice in Atelier Luxury style.
+ * Shows the size chart assigned to the product, how to take measurements and
+ * fit advice. The chart is requested when the modal first opens.
+ *
+ * @param {SizeGuideModalProps} props - Product, its size chart and visibility.
+ * @returns {React.JSX.Element | null} Modal, or null while closed.
  */
 export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
   isOpen,
   onClose,
   productName,
+  sizeChartId,
 }) => {
   // Support closing with Escape key
   useEffect(() => {
@@ -130,51 +95,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-neutral-200">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-700">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold uppercase">Size</th>
-                    <th className="px-4 py-3 font-semibold uppercase">
-                      Vòng Ngực
-                    </th>
-                    <th className="px-4 py-3 font-semibold uppercase">
-                      Vòng Eo
-                    </th>
-                    <th className="px-4 py-3 font-semibold uppercase">
-                      Chiều Cao Gợi Ý
-                    </th>
-                    <th className="px-4 py-3 font-semibold uppercase">
-                      Cân Nặng Gợi Ý
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {SIZE_CHART_DATA.map((row) => (
-                    <tr
-                      key={row.size}
-                      className="transition-colors hover:bg-neutral-50/80"
-                    >
-                      <td className="px-4 py-3 font-bold text-neutral-900">
-                        {row.size}
-                      </td>
-                      <td className="px-4 py-3 text-neutral-600">
-                        {row.chest}
-                      </td>
-                      <td className="px-4 py-3 text-neutral-600">
-                        {row.waist}
-                      </td>
-                      <td className="px-4 py-3 text-neutral-600">
-                        {row.height}
-                      </td>
-                      <td className="px-4 py-3 text-neutral-600">
-                        {row.weight}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <SizeChartSection sizeChartId={sizeChartId} />
           </div>
 
           {/* Section 2: How to Measure */}
@@ -248,3 +169,93 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
     </div>
   );
 };
+
+/**
+ * Loads and prints one product's size chart.
+ *
+ * Mount it only while the guide is open; mounting starts the request.
+ *
+ * @param {{ sizeChartId: string | null }} props - Chart assigned to the product.
+ * @returns {React.JSX.Element} Table, or a loading, error or "no chart" message.
+ * A chart without rows counts as no chart.
+ */
+function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
+  const chart = usePublicSizeChart(sizeChartId);
+
+  if (!sizeChartId || chart.data?.rows.length === 0) {
+    return (
+      <p className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600">
+        Sản phẩm này chưa có bảng size.
+      </p>
+    );
+  }
+
+  if (chart.data) {
+    const { columns, rows } = buildSizeChartTable(chart.data.rows);
+    return (
+      <div className="overflow-x-auto rounded-xl border border-neutral-200">
+        <table className="w-full text-left text-xs">
+          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-700">
+            <tr>
+              {['Size', ...columns].map((label) => (
+                <th
+                  key={label}
+                  scope="col"
+                  className="px-4 py-3 font-semibold uppercase"
+                >
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-neutral-100">
+            {rows.map(({ size, cells }) => (
+              <tr
+                key={size}
+                className="transition-colors hover:bg-neutral-50/80"
+              >
+                <td className="px-4 py-3 font-bold text-neutral-900">{size}</td>
+                {cells.map((cell, index) => (
+                  <td
+                    key={columns[index]}
+                    className="px-4 py-3 text-neutral-600"
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  if (chart.isError) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-neutral-200 px-4 py-6 text-center text-xs text-neutral-600"
+      >
+        <p>Không tải được bảng size.</p>
+        <button
+          type="button"
+          disabled={chart.isFetching}
+          onClick={() => void chart.refetch()}
+          className="mt-2 min-h-11 cursor-pointer px-3 font-semibold text-neutral-900 underline underline-offset-2 disabled:opacity-60"
+        >
+          {chart.isFetching ? 'Đang tải…' : 'Thử lại'}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <p
+      role="status"
+      className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600"
+    >
+      Đang tải bảng size…
+    </p>
+  );
+}

@@ -1,12 +1,35 @@
 import { staffAxios } from '../../staffAuth/services/staffAxios.ts';
-import type { ApiResponse } from '../../../shared/types/apiType';
+import type { ApiResponse, PageResponse } from '../../../shared/types/apiType';
 import type {
   CreateProductCommand,
   ProductAdminDetail,
+  ProductAdminQueryParams,
+  ProductAdminSummary,
 } from '../types/productAdmin';
 
-/** Admin writes sent with the staff session, including its one-time token refresh. */
+/** Admin reads and writes sent with the staff session, including its one-time token refresh. */
 export const productAdminService = {
+  /**
+   * Lists non-deleted products of every status, newest first.
+   * @param {ProductAdminQueryParams} params - Search and pagination.
+   * @param {AbortSignal} [signal] - Cancels an obsolete request.
+   * @returns {Promise<PageResponse<ProductAdminSummary>>} Page, possibly empty.
+   * @throws {ApiRequestError} Normalized HTTP, network or server-envelope failure.
+   * @throws {Error} Successful response with missing data or an invalid envelope.
+   */
+  async listProducts(
+    params: ProductAdminQueryParams,
+    signal?: AbortSignal,
+  ): Promise<PageResponse<ProductAdminSummary>> {
+    const response = await staffAxios.get<
+      ApiResponse<PageResponse<ProductAdminSummary>>
+    >('/v1/admin/products', { params, signal });
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error('Failed to load products');
+  },
+
   /**
    * Creates a DRAFT product with its gallery and active variants.
    * @param {CreateProductCommand} command - Validated payload, sent unchanged.
@@ -42,5 +65,28 @@ export const productAdminService = {
       return response.data.data;
     }
     throw new Error('Failed to publish product');
+  },
+
+  /**
+   * Assigns, replaces or clears the size chart of a product of any status.
+   * @param {string} id - Product UUID.
+   * @param {string | null} sizeChartId - Existing chart UUID, or null to clear it.
+   * @returns {Promise<ProductAdminDetail>} Saved detail from the 200 envelope.
+   * @throws {ApiRequestError} Normalized failure, including `PRODUCT_NOT_FOUND`
+   * and `SIZE_CHART_NOT_FOUND`.
+   * @throws {Error} Successful response with missing data or an invalid envelope.
+   */
+  async updateSizeChart(
+    id: string,
+    sizeChartId: string | null,
+  ): Promise<ProductAdminDetail> {
+    const response = await staffAxios.put<ApiResponse<ProductAdminDetail>>(
+      `/v1/admin/products/${encodeURIComponent(id)}/size-chart`,
+      { sizeChartId },
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error('Failed to update the size chart');
   },
 };

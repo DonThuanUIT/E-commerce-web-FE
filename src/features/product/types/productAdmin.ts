@@ -101,3 +101,22 @@ export interface ProductAdminDetail {
   /** Persisted SKUs and their resolved attribute values. */
   variants: ProductAdminVariantDetail[];
 }
+
+/** Product row in the staff catalog, whatever its status. */
+export interface ProductAdminSummary extends Pick<
+  ProductAdminDetail,
+  'id' | 'name' | 'slug' | 'status' | 'sizeChartId'
+> {
+  /** Name of the assigned size chart, or null when there is none. */
+  sizeChartName: string | null;
+}
+
+/** Staff catalog search; every value affects the response and the cache key. */
+export interface ProductAdminQueryParams {
+  /** Part of a name, slug or variant SKU; omitted to list every product. */
+  keyword?: string;
+  /** Zero-based page index. */
+  page: number;
+  /** Page capacity, from 1 to 100. */
+  size: number;
+}

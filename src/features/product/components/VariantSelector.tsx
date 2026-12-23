@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
 import { useCart } from '../../cart';
+import { SizeRecommendationModal } from '../../measurements';
 import { useProductWishlistStatus } from '../../wishlist';
 import { SizeGuideModal } from './SizeGuideModal';
 
@@ -94,6 +95,8 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const [selectedSize, setSelectedSize] = useState<string>(initialSize);
   const [quantity, setQuantity] = useState<number>(1);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isSizeRecommendationOpen, setIsSizeRecommendationOpen] =
+    useState(false);
   const [addFeedback, setAddFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -127,6 +130,28 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       setTimeout(() => setWishlistFeedback(null), 3000);
     }
   };
+
+  /**
+   * Tells whether a size can be bought in the selected color.
+   * @param {string} size - One of the product's size options.
+   * @returns {boolean} True when a matching variant has available stock.
+   */
+  const isSizeInStock = (size: string): boolean =>
+    product.variants.some(
+      (v) =>
+        v.availableStock > 0 &&
+        (colorOptions.length === 0 ||
+          v.attributes.some(
+            (a) =>
+              (a.attributeName === 'Màu sắc' || a.attributeName === 'Color') &&
+              a.value === selectedColor,
+          )) &&
+        v.attributes.some(
+          (a) =>
+            (a.attributeName === 'Kích cỡ' || a.attributeName === 'Size') &&
+            a.value === size,
+        ),
+    );
 
   // 2. Identify the active variant matching selected color & size
   const activeVariant = useMemo(() => {
@@ -298,6 +323,15 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               <span>Size & Fit Guide</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsSizeRecommendationOpen(true)}
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100"
+          >
+            <Ruler aria-hidden className="h-4 w-4" />
+            Gợi ý chọn size
+          </button>
 
           <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
             {sizeOptions.map((size) => {
@@ -550,7 +584,23 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
         productName={product.name}
+        sizeChartId={product.sizeChartId}
       />
+
+      {/* 7. Size recommendation from body measurements (US-10) */}
+      {isSizeRecommendationOpen && (
+        <SizeRecommendationModal
+          productId={product.id}
+          productName={product.name}
+          sizes={sizeOptions}
+          isSizeInStock={isSizeInStock}
+          onApply={(size) => {
+            setSelectedSize(size);
+            setIsSizeRecommendationOpen(false);
+          }}
+          onClose={() => setIsSizeRecommendationOpen(false)}
+        />
+      )}
     </div>
   );
 };

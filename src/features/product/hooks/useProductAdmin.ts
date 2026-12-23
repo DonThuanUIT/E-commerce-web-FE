@@ -1,7 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { categoryService } from '../services/categoryService.ts';
 import { productAdminService } from '../services/productAdminService.ts';
-import type { CreateProductCommand } from '../types/productAdmin';
+import type {
+  CreateProductCommand,
+  ProductAdminQueryParams,
+} from '../types/productAdmin';
 import { categoryKeys, productAdminKeys, productKeys } from './productKeys.ts';
 
 /**
@@ -15,6 +23,20 @@ export function useCategoryTree(enabled = true) {
     queryKey: categoryKeys.adminTree(),
     queryFn: ({ signal }) => categoryService.getAdminCategoryTree(signal),
     enabled,
+  });
+}
+
+/**
+ * Loads one page of the staff catalog, keeping the previous page visible meanwhile.
+ * @param {ProductAdminQueryParams} params - Search and pagination.
+ * @returns {UseQueryResult<PageResponse<ProductAdminSummary>, Error>} Page data,
+ * pending/error state and refetch controls. Obsolete requests are cancelled.
+ */
+export function useAdminProducts(params: ProductAdminQueryParams) {
+  return useQuery({
+    queryKey: productAdminKeys.list(params),
+    queryFn: ({ signal }) => productAdminService.listProducts(params, signal),
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -49,6 +71,39 @@ export function usePublishProduct() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => productAdminService.publishProduct(id),
+    retry: false,
+    onSuccess: async (product) => {
+      queryClient.setQueryData(productAdminKeys.detail(product.id), product);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: productAdminKeys.lists() }),
+        queryClient.invalidateQueries({
+          queryKey: productKeys.detail(product.slug),
+        }),
+      ]);
+    },
+  });
+}
+
+/** Product and chart sent by the size chart mutation. */
+interface UpdateProductSizeChartInput {
+  /** Product UUID. */
+  id: string;
+  /** Existing chart UUID, or null to clear the assignment. */
+  sizeChartId: string | null;
+}
+
+/**
+ * Sets or clears a product's size chart, then refreshes the staff list and the
+ * public detail that feeds the storefront size guide.
+ * @returns {UseMutationResult<ProductAdminDetail, Error, UpdateProductSizeChartInput>}
+ * Mutation data, isPending, error and controls. Writes are never retried; failures
+ * leave cached data untouched.
+ */
+export function useUpdateProductSizeChart() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, sizeChartId }: UpdateProductSizeChartInput) =>
+      productAdminService.updateSizeChart(id, sizeChartId),
     retry: false,
     onSuccess: async (product) => {
       queryClient.setQueryData(productAdminKeys.detail(product.id), product);

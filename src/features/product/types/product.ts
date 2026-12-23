@@ -76,6 +76,8 @@ export interface ProductDetail {
   soldCount: number;
   basePrice: number;
   category: ProductCategoryDetail;
+  /** Size chart shown in the size guide, or null when staff assigned none. */
+  sizeChartId: string | null;
   images: ProductImageDetail[];
   variants: ProductVariantDetail[];
   reviews: ProductReviewDetail[];

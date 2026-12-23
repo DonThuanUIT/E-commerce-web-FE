@@ -28,6 +28,16 @@ const productErrorMessages: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Picks the code used for feedback, letting auth statuses win over business codes.
+ * @param {ApiRequestError} error - Normalized request failure.
+ * @returns {string} Error code to look up in the message tables.
+ */
+function getFailureCode(error: ApiRequestError): string {
+  if (error.status === 401) return 'UNAUTHORIZED';
+  return error.status === 403 ? 'FORBIDDEN' : error.code;
+}
+
+/**
  * Maps product write errors to English copy while retaining exact field paths.
  * SKU/attribute errors without a server-provided index belong to the variants
  * section. Unknown messages use an operation-specific fallback without diagnostics.
@@ -46,12 +56,7 @@ export function getProductFormFailure(
   const fieldErrors = Object.fromEntries(
     error.fieldErrors.map(({ field, message }) => [field, message]),
   );
-  const code =
-    error.status === 401
-      ? 'UNAUTHORIZED'
-      : error.status === 403
-        ? 'FORBIDDEN'
-        : error.code;
+  const code = getFailureCode(error);
   const message = Object.hasOwn(productErrorMessages, code)
     ? productErrorMessages[code]
     : fallback;
@@ -71,4 +76,26 @@ export function getProductFormFailure(
     fieldErrors.variants ??= message;
 
   return { message, fieldErrors };
+}
+
+/** Copy that differs when staff change the size chart of an existing product. */
+const sizeChartErrorMessages: Readonly<Record<string, string>> = {
+  ...productErrorMessages,
+  SIZE_CHART_NOT_FOUND:
+    'The selected size chart no longer exists. Choose another one.',
+  PRODUCT_NOT_FOUND: 'This product no longer exists.',
+  UNAUTHORIZED: 'Sign in with a staff account to change size charts.',
+  FORBIDDEN: 'Your staff account does not have permission to change products.',
+};
+
+/**
+ * Explains a failed size chart update in English without server diagnostics.
+ * @param {unknown} error - Rejected size chart request.
+ * @returns {string} Message shown in the size chart dialog.
+ */
+export function getSizeChartUpdateMessage(error: unknown): string {
+  const code = error instanceof ApiRequestError ? getFailureCode(error) : '';
+  return Object.hasOwn(sizeChartErrorMessages, code)
+    ? sizeChartErrorMessages[code]
+    : 'Unable to update the size chart. Please try again.';
 }
