@@ -12,7 +12,7 @@ const ACTION =
   'flex min-h-12 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold';
 
 /** Explains a result code of the backend's OAuth callback and what to do next. */
-function failureMessage(code: string | null): string {
+function failureMessage(code: string | null, linking: boolean): string {
   switch (code) {
     case 'EMAIL_VERIFICATION_REQUIRED':
       return msg(
@@ -20,7 +20,7 @@ function failureMessage(code: string | null): string {
       );
     case 'OAUTH_ACCOUNT_LINK_REQUIRED':
       return msg(
-        'This email already has an account. Sign in the way you did before.',
+        'This email already has an account. Sign in the way you did before, then link Google or Facebook in your profile.',
       );
     case 'OAUTH_EMAIL_REQUIRED':
       return msg('Allow access to your email address to continue.');
@@ -29,8 +29,14 @@ function failureMessage(code: string | null): string {
         'This Google or Facebook account belongs to another customer.',
       );
     case 'UNAUTHORIZED':
-      return msg('This account cannot sign in. Contact support for help.');
+      return linking
+        ? msg('Your session has ended. Sign in again, then link the account.')
+        : msg('This account cannot sign in. Contact support for help.');
     default:
+      if (linking)
+        return msg(
+          'Linking was not completed within 2 minutes. Please try again.',
+        );
       return msg('The sign-in was not completed. Please try again.');
   }
 }
@@ -64,6 +70,7 @@ export function OAuthCallback() {
 
   const failed = outcome?.status === 'failed' ? outcome : null;
   const needsVerification = failed?.code === 'EMAIL_VERIFICATION_REQUIRED';
+  const linking = failed?.linking ?? false;
   const loginPath =
     failed && failed.redirect !== '/'
       ? `/auth/login?redirect=${encodeURIComponent(failed.redirect)}`
@@ -94,20 +101,22 @@ export function OAuthCallback() {
               ? msg('Signing you in')
               : needsVerification
                 ? msg('Verify your email')
-                : msg('Could not sign in')}
+                : linking
+                  ? msg('Could not link the account')
+                  : msg('Could not sign in')}
           </h1>
           {failed ? (
             <>
               <p role="alert" className="my-6 text-base leading-7">
-                {failureMessage(failed.code)}
+                {failureMessage(failed.code, linking)}
               </p>
               <div className="space-y-3">
                 <Link
                   replace
-                  to={loginPath}
+                  to={linking ? failed.redirect : loginPath}
                   className={`${ACTION} bg-black text-white hover:bg-neutral-800`}
                 >
-                  {msg('Back to sign in')}
+                  {linking ? msg('Back to my profile') : msg('Back to sign in')}
                 </Link>
                 {needsVerification && (
                   <Link

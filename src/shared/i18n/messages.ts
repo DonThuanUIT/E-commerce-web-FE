@@ -1183,8 +1183,28 @@ export const vietnamese = {
   'Verify your email': 'Xác minh email của bạn',
   'We sent a verification link to your email. Open it, then sign in again.':
     'Chúng tôi đã gửi liên kết xác minh đến email của bạn. Hãy mở liên kết rồi đăng nhập lại.',
-  'This email already has an account. Sign in the way you did before.':
-    'Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn đã dùng trước đây.',
+  'This email already has an account. Sign in the way you did before, then link Google or Facebook in your profile.':
+    'Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn đã dùng trước đây, rồi liên kết Google hoặc Facebook trong hồ sơ.',
+  'Could not link the account': 'Chưa liên kết được tài khoản',
+  'Your session has ended. Sign in again, then link the account.':
+    'Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại rồi liên kết tài khoản.',
+  'Linking was not completed within 2 minutes. Please try again.':
+    'Chưa hoàn tất liên kết trong 2 phút. Vui lòng thử lại.',
+  'Back to my profile': 'Quay lại hồ sơ',
+  'Linked accounts': 'Tài khoản liên kết',
+  'Sign in faster with an account you already have.':
+    'Đăng nhập nhanh hơn bằng tài khoản bạn đã có.',
+  Linked: 'Đã liên kết',
+  'Not linked': 'Chưa liên kết',
+  'Link {0}': 'Liên kết {0}',
+  Unlink: 'Gỡ liên kết',
+  'Unlink {0}': 'Gỡ liên kết {0}',
+  'Unlink {0}? You can no longer sign in with it.':
+    'Gỡ liên kết {0}? Bạn sẽ không đăng nhập được bằng tài khoản này nữa.',
+  'This is your only way to sign in, so it cannot be unlinked.':
+    'Đây là cách đăng nhập duy nhất của bạn nên không thể gỡ.',
+  'Could not update linked accounts. Try again.':
+    'Chưa cập nhật được tài khoản liên kết. Vui lòng thử lại.',
   'Allow access to your email address to continue.':
     'Hãy cho phép chia sẻ địa chỉ email để tiếp tục.',
   'This Google or Facebook account belongs to another customer.':
