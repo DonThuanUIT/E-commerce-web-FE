@@ -2,14 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { getPayment, useSandboxConfig } from '../services/sepay';
 import { SepayPanel } from './SepayPanel';
 import { matchesOrder, shouldPollPayment } from '../utils/sepayStatus';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle2,
-  Clock,
   MapPin,
   Package,
+  PackageCheck,
   ShoppingBag,
 } from 'lucide-react';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
@@ -42,6 +42,11 @@ export const OrderSuccessView: React.FC = () => {
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
+
+  // Checkout submits from the bottom of a long form. Show the confirmation first.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
 
   useEffect(() => {
     if (!placedOrder?.reservationExpiresAt) return;
@@ -145,22 +150,14 @@ export const OrderSuccessView: React.FC = () => {
             </h1>
             <p className="mt-2 text-xs text-[#71717a]">
               Đơn hàng{' '}
-              <strong className="text-black">#{order.orderCode}</strong> đã được
-              tạo và giữ chỗ tồn kho thành công.
+              <strong className="text-black">#{order.orderCode}</strong> đang
+              chờ shop xác nhận.
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 sm:flex-row">
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-4 w-4 shrink-0" />
-              <span>
-                Thời gian giữ chỗ tồn kho đến:{' '}
-                <strong>{formatDateTime(reservationExpiresAt)}</strong>
-              </span>
-            </div>
-            <span className="rounded bg-white px-2.5 py-1 font-semibold text-amber-950">
-              Còn lại: {formatCountdown(remainingMs)}
-            </span>
+          <div className="mt-6 flex items-center gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
+            <PackageCheck className="h-4 w-4 shrink-0" />
+            <span>Hàng đã được giữ cho bạn. Bạn trả tiền khi nhận hàng.</span>
           </div>
         </>
       ) : (

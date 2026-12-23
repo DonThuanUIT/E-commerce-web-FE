@@ -299,8 +299,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 </p>
               )}
               <p className="text-[11px] text-[#71717a]">
-                Đặt hàng không cần đăng nhập. Hệ thống sẽ giữ chỗ tồn kho tạm
-                thời ngay sau khi xác nhận.
+                Đặt hàng không cần đăng nhập. Hàng được giữ cho bạn ngay sau khi
+                đặt.
               </p>
             </div>
           )}

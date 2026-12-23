@@ -1,4 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
+import NotFoundPage from '../pages/not-found/page';
+import { RouteError } from './routeError';
 import { measurementRoutes } from './measurementRoutes';
 import { addressRoutes } from './addressRoutes';
 import { auditLogRoutes } from './auditLogRoutes';
@@ -18,18 +20,24 @@ import { wishlistRoutes } from './wishlistRoutes';
  * Shared browser-history router composing all application routes.
  */
 export const router = createBrowserRouter([
-  ...homeRoutes,
-  ...authRoutes,
-  ...addressRoutes,
-  ...measurementRoutes,
-  ...productRoutes,
-  ...productAdminRoutes,
-  ...cartRoutes,
-  ...checkoutRoutes,
-  ...orderRoutes,
-  ...returnRoutes,
-  ...supportRoutes,
-  ...wishlistRoutes,
-  ...staffRoutes,
-  ...auditLogRoutes,
+  {
+    ErrorBoundary: RouteError,
+    children: [
+      ...homeRoutes,
+      ...authRoutes,
+      ...addressRoutes,
+      ...measurementRoutes,
+      ...productRoutes,
+      ...productAdminRoutes,
+      ...cartRoutes,
+      ...checkoutRoutes,
+      ...orderRoutes,
+      ...returnRoutes,
+      ...supportRoutes,
+      ...wishlistRoutes,
+      ...staffRoutes,
+      ...auditLogRoutes,
+      { path: '*', Component: NotFoundPage },
+    ],
+  },
 ]);

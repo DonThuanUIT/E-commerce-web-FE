@@ -1,6 +1,7 @@
 import { RouteLoading } from './routeLoading';
 import React from 'react';
 import type { RouteObject } from 'react-router-dom';
+import AdminIndexPage from '../pages/admin/index/page';
 import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
 import { AdminCustomersPage } from '../pages/admin/customers/page';
 import { AdminOrdersPage } from '../pages/admin/orders/page';
@@ -21,6 +22,7 @@ import { AdminSettingsPage } from '../pages/admin/settings/page';
  * Route definitions for Staff Management, Authentication, Password Setup, and Admin Operations.
  */
 export const staffRoutes: RouteObject[] = [
+  { path: '/admin', Component: AdminIndexPage },
   {
     path: '/admin/login',
     element: React.createElement(StaffAdminLoginPage),

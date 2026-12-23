@@ -350,7 +350,7 @@ function SystemSettingsForm({
             id="orderReservationMinutes"
             label="Thời gian giữ hàng chờ thanh toán"
             unit="phút"
-            hint="Quá hạn mà chưa thanh toán, đơn bị huỷ và tồn kho được nhả."
+            hint="Chỉ áp dụng cho đơn đã tạo mã QR: quá hạn mà chưa thanh toán, đơn bị huỷ và tồn kho được nhả."
             value={values.orderReservationMinutes}
             error={errors.orderReservationMinutes}
             disabled={disabled}

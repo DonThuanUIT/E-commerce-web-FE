@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useLayoutEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Clock,
   CheckCircle2,
@@ -35,7 +35,7 @@ const phases = {
     color: 'bg-emerald-50 text-emerald-800',
   },
   expired: {
-    title: 'Đã hết hạn thanh toán',
+    title: 'Đã hết hạn thanh toán online',
     icon: Hourglass,
     color: 'bg-neutral-100 text-neutral-700',
   },
@@ -63,10 +63,6 @@ export function SepayPanel({
     retry: false,
   });
   const [opened, setOpened] = useState(false);
-  // Checkout submits from the bottom of a long form. Show the invoice first.
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
   const { title, icon: Icon, color } = phases[phase];
   const pending = phase === 'pending';
   const button =
@@ -104,6 +100,12 @@ export function SepayPanel({
             Thời gian thanh toán còn lại{' '}
             <strong className="tabular-nums">{countdown}</strong>
           </div>
+        )}
+        {(pending || phase === 'expired') && (
+          <p className="text-sm leading-6 text-neutral-600">
+            Nếu bạn không tạo mã QR, đơn vẫn được giữ và bạn trả tiền khi nhận
+            hàng. Nếu đã tạo mã QR mà không thanh toán đúng hạn, đơn sẽ tự hủy.
+          </p>
         )}
         {phase === 'paid' && (
           <p className="text-sm text-emerald-800">
