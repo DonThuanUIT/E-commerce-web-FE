@@ -1,6 +1,9 @@
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
+import { useRef } from 'react';
+import type { ChangeEvent } from 'react';
+import { ArrowDown, ArrowUp, Loader2, Trash2 } from 'lucide-react';
 import imageryIcon from '../assets/imagery-upload.svg';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
+import { productImageTypes } from '../utils/productImageUpload';
 import { ProductFormField, productInputClassName } from './productFormField';
 import { ProductImagePreview } from './productImagePreview';
 
@@ -11,14 +14,29 @@ interface ProductImageFieldsProps {
 }
 
 /**
- * Adapts the design's imagery card to URL-based gallery creation.
- * User images occupy the portrait thumbnail grid; URL controls keep add/remove,
- * ordering and optional primary selection keyboard accessible. No files upload.
+ * Adapts the design's imagery card to gallery creation from files or image links.
+ * Uploaded files become ordinary URL rows. User images occupy the portrait thumbnail grid; URL controls keep add/remove,
+ * ordering and optional primary selection keyboard accessible.
  * @param {ProductImageFieldsProps} props - Gallery, indexed errors and editing actions.
  * @returns {React.JSX.Element} Imagery side card with previews and URL references.
  */
 export function ProductImageFields({ form }: ProductImageFieldsProps) {
   const { values, errors } = form;
+  const { progress, failures, uploadFiles } = form.imageUpload;
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * Starts uploading the selection and empties the input, so that choosing the same
+   * file again after a failure still triggers a change.
+   * @param {ChangeEvent<HTMLInputElement>} event - File picker change.
+   * @returns {void} Progress and failures are reported by the form controller.
+   */
+  function chooseFiles(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    void uploadFiles(files);
+  }
+
   return (
     <section
       aria-labelledby="product-images-heading"
@@ -37,29 +55,65 @@ export function ProductImageFields({ form }: ProductImageFieldsProps) {
           </p>
         </div>
         <span
-          aria-label={`${values.images.length} image URLs`}
+          aria-label={`${values.images.length} images`}
           className="shrink-0 rounded-sm bg-surface-container-high px-2 py-1 font-body text-sm"
         >
           {values.images.length}
         </span>
       </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={productImageTypes.join(',')}
+        multiple
+        hidden
+        aria-label="Product image files"
+        onChange={chooseFiles}
+      />
+      <button
+        type="button"
+        disabled={form.isUploading}
+        onClick={() => fileInputRef.current?.click()}
+        className="flex min-h-[174px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-transparent bg-surface-container-low px-4 py-4 text-center hover:border-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed"
+      >
+        <span className="mb-1 inline-flex h-10 w-10 items-center justify-center rounded-pill bg-white shadow-2xs">
+          {progress ? (
+            <Loader2
+              aria-hidden="true"
+              className="h-4 w-4 animate-spin motion-reduce:animate-none"
+            />
+          ) : (
+            <img src={imageryIcon} alt="" />
+          )}
+        </span>
+        <span className="font-body text-sm font-semibold" aria-live="polite">
+          {progress
+            ? `Uploading ${progress.current} of ${progress.total}…`
+            : 'Upload images'}
+        </span>
+        <span className="font-body text-xs leading-5 text-secondary">
+          JPG, PNG or WebP, up to 10 MB each.
+        </span>
+      </button>
+      {!!failures.length && (
+        <ul
+          role="alert"
+          className="space-y-1 break-words font-body text-xs text-error"
+        >
+          {failures.map((failure, index) => (
+            <li key={`${index}-${failure}`}>{failure}</li>
+          ))}
+        </ul>
+      )}
       <button
         type="button"
         onClick={form.addImage}
-        className="flex min-h-[174px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-transparent bg-surface-container-low px-4 py-4 text-center hover:border-outline-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="min-h-9 cursor-pointer rounded-lg px-3 font-body text-xs underline underline-offset-4 hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
       >
-        <span className="mb-1 inline-flex h-10 w-10 items-center justify-center rounded-pill bg-white shadow-2xs">
-          <img src={imageryIcon} alt="" />
-        </span>
-        <span className="font-body text-sm font-semibold">Add image URL</span>
-        <span className="font-body text-xs leading-5 text-secondary">
-          Use an existing image link.
-          <br />
-          No file upload is required.
-        </span>
+        Add image URL instead
       </button>
       {!values.images.length && (
-        <p className="font-body text-xs text-secondary">No image URLs added.</p>
+        <p className="font-body text-xs text-secondary">No images added.</p>
       )}
       {!!values.images.length && (
         <div className="grid grid-cols-2 gap-2" aria-label="Image previews">

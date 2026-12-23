@@ -79,7 +79,16 @@ export function ProductCreate() {
               <button
                 key="save-draft"
                 type="submit"
-                disabled={mutation.isPending || !form.categories.length}
+                disabled={
+                  mutation.isPending ||
+                  form.isUploading ||
+                  !form.categories.length
+                }
+                title={
+                  form.isUploading
+                    ? 'Wait for the images to finish uploading.'
+                    : undefined
+                }
                 className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#e5e7eb] bg-white px-4 font-body text-sm text-on-surface shadow-2xs hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {mutation.isPending ? (

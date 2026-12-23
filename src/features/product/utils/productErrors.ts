@@ -99,3 +99,25 @@ export function getSizeChartUpdateMessage(error: unknown): string {
     ? sizeChartErrorMessages[code]
     : 'Unable to update the size chart. Please try again.';
 }
+
+/** Copy that differs when staff upload images from their device. */
+const imageUploadErrorMessages: Readonly<Record<string, string>> = {
+  ...productErrorMessages,
+  IMAGE_UPLOAD_NOT_CONFIGURED:
+    'Image upload is not set up on this server. Add an image URL instead.',
+  IMAGE_REJECTED: 'The image host rejected this file. Try another image.',
+  UNAUTHORIZED: 'Sign in with a staff account to upload images.',
+  FORBIDDEN: 'Your staff account does not have permission to upload images.',
+};
+
+/**
+ * Explains a failed image upload in English without server diagnostics.
+ * @param {unknown} error - Rejected ticket request or Cloudinary transfer.
+ * @returns {string} Message shown next to the upload button.
+ */
+export function getImageUploadMessage(error: unknown): string {
+  const code = error instanceof ApiRequestError ? getFailureCode(error) : '';
+  return Object.hasOwn(imageUploadErrorMessages, code)
+    ? imageUploadErrorMessages[code]
+    : 'Unable to upload the image. Please try again.';
+}
