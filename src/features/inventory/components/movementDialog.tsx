@@ -58,9 +58,9 @@ export function MovementDialog({ item, close, finish }: Props) {
           ' · Đã ' +
           (incoming ? 'nhập ' : 'xuất ') +
           quantity +
-          ' sản phẩm. Tồn thực tế: ' +
+          ' sản phẩm. Tồn kho: ' +
           result.onHand +
-          '. Khả dụng: ' +
+          '. Có thể xuất: ' +
           result.available +
           '.',
       );
@@ -73,10 +73,10 @@ export function MovementDialog({ item, close, finish }: Props) {
       setBlocked(true);
       setError(
         status === 409
-          ? 'Tồn kho đã thay đổi hoặc không đủ. Đóng để tải lại trước khi điều chỉnh.'
+          ? 'Tồn kho đã thay đổi hoặc không đủ. Đóng cửa sổ này và kiểm tra lại số lượng trước khi tiếp tục.'
           : status === 403
             ? 'Bạn không có quyền điều chỉnh kho.'
-            : 'Chưa xác nhận được kết quả. Đóng và kiểm tra lại tồn kho trước khi gửi thêm.',
+            : 'Chưa rõ kho đã được cập nhật chưa. Đóng cửa sổ này và kiểm tra lại tồn kho trước khi nhập hoặc xuất lần nữa.',
       );
     } finally {
       setPending(false);
@@ -115,9 +115,9 @@ export function MovementDialog({ item, close, finish }: Props) {
       <dl className="my-4 grid grid-cols-3 divide-x divide-slate-200 rounded-lg bg-slate-50 py-3 text-center">
         {(
           [
-            ['Thực tế', item.onHand],
-            ['Giữ chỗ', item.reserved],
-            ['Khả dụng', item.available],
+            ['Tồn kho', item.onHand],
+            ['Đã giữ', item.reserved],
+            ['Có thể xuất', item.available],
           ] as const
         ).map(([label, count]) => (
           <div key={label} className="min-w-0 px-1">
@@ -207,30 +207,32 @@ export function MovementDialog({ item, close, finish }: Props) {
             {canPreview ? (
               <>
                 <p className="flex flex-wrap justify-between gap-x-2">
-                  <span>Tồn thực tế</span>
+                  <span>Tồn kho</span>
                   <strong className="tabular-nums">
                     {item.onHand} →{' '}
                     {item.onHand + (incoming ? quantity : -quantity)}
                   </strong>
                 </p>
                 <p className="flex flex-wrap justify-between gap-x-2">
-                  <span>Khả dụng</span>
+                  <span>Có thể xuất</span>
                   <strong className="tabular-nums">
                     {item.available} → {remaining}
                   </strong>
                 </p>
               </>
             ) : (
-              <p>Số lượng giữ chỗ không thay đổi.</p>
+              <p>Số lượng đã giữ cho các đơn hàng không thay đổi.</p>
             )}
           </div>
           {amount && (!valid || remaining < 0 || overflow) && (
             <p role="alert" className="text-rose-700">
               {!valid
-                ? 'Nhập số nguyên dương.'
+                ? 'Nhập số lượng từ 1, không dùng số thập phân.'
                 : overflow
                   ? 'Số lượng vượt giới hạn tồn kho.'
-                  : 'Không thể xuất quá số lượng khả dụng.'}
+                  : item.available <= 0
+                    ? 'Không còn sản phẩm có thể xuất.'
+                    : `Bạn chỉ có thể xuất tối đa ${item.available} sản phẩm.`}
             </p>
           )}
           <label className="block font-medium">
