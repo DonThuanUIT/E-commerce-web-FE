@@ -86,7 +86,7 @@ export function SepayPanel({
           aria-live="polite"
           className="text-2xl font-semibold tracking-tight sm:text-3xl"
         >
-          {pending && opened ? 'Chờ xác nhận từ SePay' : title}
+          {pending && opened ? 'Chờ kết quả thanh toán' : title}
         </h1>
         <p className="text-sm text-neutral-600">
           Mã đơn{' '}
@@ -101,7 +101,7 @@ export function SepayPanel({
         </p>
         {pending && (
           <div className="flex flex-wrap justify-center gap-x-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">
-            Thời gian còn lại{' '}
+            Thời gian thanh toán còn lại{' '}
             <strong className="tabular-nums">{countdown}</strong>
           </div>
         )}
@@ -122,21 +122,23 @@ export function SepayPanel({
             cung cấp mã đơn.
           </p>
         )}
-        {pending && !opened && (
+        {pending && (
           <p className="text-sm leading-6 text-neutral-600">
-            Thanh toán QR trên <strong>SePay Sandbox</strong>. Chỉ dùng mô
-            phỏng, không chuyển tiền thật.
+            <strong className="block text-neutral-900">
+              Thanh toán thử nghiệm · Không chuyển tiền thật
+            </strong>
+            Trên SePay Sandbox, chọn “Giả lập thanh toán”.
           </p>
         )}
         {pending && checkout.isError && (
           <p role="alert" className="text-sm text-rose-700">
-            Không tạo được yêu cầu QR. Hãy kiểm tra lại trạng thái đơn.
+            Chưa tạo được mã QR. Hãy kiểm tra trạng thái thanh toán rồi thử lại.
           </p>
         )}
         {pending && opened && (
           <div role="status" className="space-y-2 text-sm leading-6">
             <p>
-              Trang sẽ tự cập nhật khi nhận được xác nhận.
+              Trang sẽ tự cập nhật khi SePay xác nhận thanh toán.
               <strong className="block">
                 Nếu đã chuyển khoản, đừng thanh toán lại.
               </strong>
@@ -166,7 +168,7 @@ export function SepayPanel({
                 <input key={name} type="hidden" name={name} value={value} />
               ))}
               <button className={button} type="submit" disabled={checking}>
-                Mở QR trên SePay <ExternalLink size={16} />
+                Xem mã QR trên SePay <ExternalLink size={16} />
               </button>
             </form>
           ) : (
@@ -176,12 +178,12 @@ export function SepayPanel({
               className={button}
               onClick={() => checkout.mutate()}
             >
-              {checkout.isPending ? 'Đang tạo…' : 'Tạo yêu cầu QR'}
+              {checkout.isPending ? 'Đang tạo mã QR…' : 'Tạo mã QR thanh toán'}
             </button>
           ))}
         {pending && !opened && checkout.data && (
           <p className="text-sm text-neutral-600">
-            SePay mở trong thẻ mới. Sau khi thanh toán, quay lại đây để kiểm tra
+            Mã QR sẽ mở trong thẻ mới. Sau khi thanh toán, quay lại đây để xem
             kết quả.
           </p>
         )}

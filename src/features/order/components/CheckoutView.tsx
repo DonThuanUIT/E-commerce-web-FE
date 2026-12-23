@@ -514,14 +514,15 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-xs font-semibold text-[#333333]">
-                        Thanh toán QR sau khi đặt đơn
+                        Thanh toán thử bằng mã QR
                       </p>
                       <span className="rounded bg-[#f3f3f3] px-1.5 py-0.5 text-[9px] font-semibold text-[#71717a] uppercase">
                         SePay Sandbox
                       </span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-[#71717a]">
-                      Mở mã QR ở trang xác nhận đơn. Chỉ dùng thử nghiệm.
+                      Sau khi đặt đơn, bạn có thể thử thanh toán trên SePay.
+                      Không chuyển tiền thật.
                     </p>
                   </div>
                 </div>
