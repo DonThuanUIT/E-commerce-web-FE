@@ -1183,8 +1183,8 @@ export const vietnamese = {
   'Verify your email': 'Xác minh email của bạn',
   'We sent a verification link to your email. Open it, then sign in again.':
     'Chúng tôi đã gửi liên kết xác minh đến email của bạn. Hãy mở liên kết rồi đăng nhập lại.',
-  'This email already has an account. Sign in the way you did before, then link Google or Facebook in your profile.':
-    'Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn đã dùng trước đây, rồi liên kết Google hoặc Facebook trong hồ sơ.',
+  'This email already has an account. Sign in the way you did before, then link Google in your profile.':
+    'Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn đã dùng trước đây, rồi liên kết Google trong hồ sơ.',
   'Could not link the account': 'Chưa liên kết được tài khoản',
   'Your session has ended. Sign in again, then link the account.':
     'Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại rồi liên kết tài khoản.',
@@ -1207,8 +1207,8 @@ export const vietnamese = {
     'Chưa cập nhật được tài khoản liên kết. Vui lòng thử lại.',
   'Allow access to your email address to continue.':
     'Hãy cho phép chia sẻ địa chỉ email để tiếp tục.',
-  'This Google or Facebook account belongs to another customer.':
-    'Tài khoản Google hoặc Facebook này đã gắn với khách hàng khác.',
+  'This Google account belongs to another customer.':
+    'Tài khoản Google này đã gắn với khách hàng khác.',
   'This account cannot sign in. Contact support for help.':
     'Tài khoản này không thể đăng nhập. Hãy liên hệ bộ phận hỗ trợ.',
   'The sign-in was not completed. Please try again.':
