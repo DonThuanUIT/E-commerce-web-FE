@@ -25,10 +25,12 @@ const Login: React.FC = () => {
   const [rememberMe, setRememberMe] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [needsVerification, setNeedsVerification] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setNeedsVerification(false);
 
     if (!email.trim() || !password) {
       setErrorMessage('Please enter both your email address and password.');
@@ -67,7 +69,10 @@ const Login: React.FC = () => {
           : '/';
       navigate(target, { replace: true });
     } catch (err) {
-      if (err instanceof ApiRequestError) {
+      if (err instanceof ApiRequestError && err.code === 'EMAIL_NOT_VERIFIED') {
+        setNeedsVerification(true);
+        setErrorMessage('Email chưa được xác minh.');
+      } else if (err instanceof ApiRequestError) {
         setErrorMessage(err.message);
       } else if (err instanceof Error) {
         setErrorMessage(err.message);
@@ -132,6 +137,18 @@ const Login: React.FC = () => {
                 className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
               >
                 {errorMessage}
+                {needsVerification && (
+                  <>
+                    {' '}
+                    <Link
+                      to="/auth/verify-email"
+                      state={{ email: email.trim() }}
+                      className="font-semibold underline underline-offset-4"
+                    >
+                      Gửi lại email xác minh
+                    </Link>
+                  </>
+                )}
               </div>
             )}
             {/* Email Address */}

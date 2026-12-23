@@ -102,7 +102,15 @@ const Register: React.FC = () => {
                 </p>
                 <p className="text-neutral-500">
                   Chọn liên kết xác nhận để đăng nhập. Nếu chưa thấy email, hãy
-                  kiểm tra thư rác.
+                  kiểm tra thư rác hoặc{' '}
+                  <Link
+                    to="/auth/verify-email"
+                    state={{ email: registeredUser.email }}
+                    className="font-medium text-neutral-900 underline underline-offset-4"
+                  >
+                    gửi lại email
+                  </Link>
+                  .
                 </p>
               </div>
 

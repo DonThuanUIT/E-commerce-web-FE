@@ -1,6 +1,6 @@
-import { axiosInstance } from '../../../config/axios';
+import { axiosInstance } from '../../../config/axios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
-import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
+import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage.ts';
 import type {
   CustomerSessionResponse,
   LoginUserRequest,
@@ -12,6 +12,14 @@ import type {
  * Service to handle customer authentication & registration REST endpoints.
  */
 export const authService = {
+  async verifyEmail(token: string): Promise<true> {
+    await axiosInstance.get('/v1/auth/verify-email', { params: { token } });
+    return true;
+  },
+  /** Succeeds for any address, so it does not reveal which emails are registered. */
+  async resendVerification(email: string): Promise<void> {
+    await axiosInstance.post('/v1/auth/resend-verification', { email });
+  },
   async forgotPassword(email: string): Promise<void> {
     await axiosInstance.post('/v1/auth/forgot-password', { email });
   },

@@ -3,6 +3,8 @@ import test from 'node:test';
 import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
+import { axiosInstance } from '../src/config/axios.ts';
+import { authService } from '../src/features/auth/services/authService.ts';
 
 function createMockClient(adapter) {
   const client = axios.create({ adapter });
@@ -92,4 +94,30 @@ test('authService rejects on 409 EMAIL_ALREADY_REGISTERED with ApiRequestError',
       return true;
     },
   );
+});
+
+test('authService sends the verification token and the resend address', async (t) => {
+  const adapter = axiosInstance.defaults.adapter;
+  t.after(() => {
+    axiosInstance.defaults.adapter = adapter;
+  });
+  const requests = [];
+  axiosInstance.defaults.adapter = async (config) => {
+    requests.push([config.method, config.url, config.params ?? config.data]);
+    return {
+      config,
+      data: { success: true, data: 'ok', error: null },
+      status: 200,
+      statusText: 'OK',
+      headers: {},
+    };
+  };
+
+  await authService.verifyEmail('token-1');
+  await authService.resendVerification('a@b.vn');
+
+  assert.deepEqual(requests, [
+    ['get', '/v1/auth/verify-email', { token: 'token-1' }],
+    ['post', '/v1/auth/resend-verification', '{"email":"a@b.vn"}'],
+  ]);
 });
