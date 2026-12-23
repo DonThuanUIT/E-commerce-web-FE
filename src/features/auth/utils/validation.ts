@@ -57,12 +57,10 @@ export function validateRegisterForm(
 
 export function passwordProblem(data: FormData) {
   const password = String(data.get('newPassword') ?? '');
-  if (
-    password.length < 8 ||
-    !PASSWORD_REGEX.test(password) ||
-    new TextEncoder().encode(password).length > 72
-  )
-    return 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường và số, tối đa 72 byte.';
+  if (new TextEncoder().encode(password).length > 72)
+    return 'Mật khẩu quá dài. Hãy rút ngắn rồi thử lại.';
+  if (password.length < 8 || !PASSWORD_REGEX.test(password))
+    return 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường và số.';
   if (password !== data.get('confirmPassword'))
     return 'Mật khẩu xác nhận chưa khớp.';
 }

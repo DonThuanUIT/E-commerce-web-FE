@@ -35,7 +35,8 @@ export function MeasurementForm() {
         <h1 className="text-2xl font-semibold tracking-tight">Số đo cơ thể</h1>
       </div>
       <p className="mt-2 text-sm text-zinc-600">
-        Nhập đủ 5 số đo, làm tròn đến số nguyên gần nhất.
+        Nhập đủ 5 số đo và làm tròn đến số nguyên gần nhất. Ví dụ, nếu bạn nặng
+        60,5 kg, hãy nhập 61.
       </p>
       {measurements.isPending ? (
         <p role="status" className="mt-6 text-sm">
