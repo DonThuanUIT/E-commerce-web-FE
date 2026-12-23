@@ -3,6 +3,7 @@ import test, { afterEach, beforeEach } from 'node:test';
 import axios from 'axios';
 import { axiosInstance } from '../src/config/axios.ts';
 import { authService } from '../src/features/auth/services/authService.ts';
+import { profileService } from '../src/features/auth/services/profileService.ts';
 import { completeOAuthSignIn } from '../src/features/auth/services/oauthSignIn.ts';
 import {
   rememberOAuthStart,
@@ -125,9 +126,54 @@ test('a provider error is reported without asking for a session', async () => {
   assert.deepEqual(await completeOAuthSignIn('OAUTH_ACCOUNT_LINK_REQUIRED'), {
     status: 'failed',
     code: 'OAUTH_ACCOUNT_LINK_REQUIRED',
+    linking: false,
     redirect: '/checkout',
   });
   assert.equal(requests.length, 0);
+});
+
+test('a failed link keeps the session and returns to the profile', async () => {
+  globalThis.window.localStorage.setItem('customer_access_token', 'current');
+  rememberOAuthStart('/account/profile', true);
+  assert.deepEqual(await completeOAuthSignIn('OAUTH_IDENTITY_CONFLICT'), {
+    status: 'failed',
+    code: 'OAUTH_IDENTITY_CONFLICT',
+    linking: true,
+    redirect: '/account/profile',
+  });
+  assert.equal(
+    globalThis.window.localStorage.getItem('customer_access_token'),
+    'current',
+  );
+});
+
+test('linking identifies the customer and opens the backend address', async () => {
+  globalThis.window.localStorage.setItem('customer_access_token', 'current');
+  const { adapter: respond } = axiosInstance.defaults;
+  axiosInstance.defaults.adapter = async (config) => {
+    const response = await respond(config);
+    response.data.data = {
+      authorizationPath: '/oauth2/authorization/google?link=true',
+    };
+    return response;
+  };
+  assert.equal(
+    await profileService.startLinking({
+      provider: 'google',
+      authorizationUrl: 'https://api.shop.vn/oauth2/authorization/google',
+    }),
+    'https://api.shop.vn/oauth2/authorization/google?link=true',
+  );
+  const [link] = requests;
+  assert.equal(link.url, '/v1/auth/oauth/google/link');
+  assert.equal(link.withCredentials, true);
+  assert.equal(link.headers.Authorization, 'Bearer current');
+});
+
+test('unlinking removes only the chosen provider', async () => {
+  await profileService.unlinkProvider('facebook');
+  assert.equal(requests[0].method, 'delete');
+  assert.equal(requests[0].url, '/v1/customers/me/linked-providers/facebook');
 });
 
 test('a refused refresh cookie leaves the visitor signed out', async () => {
@@ -141,9 +187,12 @@ test('a refused refresh cookie leaves the visitor signed out', async () => {
 });
 
 test('a started sign-in expires after 15 minutes', () => {
-  rememberOAuthStart('/', 1_000);
-  assert.deepEqual(takeOAuthStart(1_000 + 900_000), { redirect: '/' });
-  rememberOAuthStart('/', 1_000);
+  rememberOAuthStart('/', false, 1_000);
+  assert.deepEqual(takeOAuthStart(1_000 + 900_000), {
+    redirect: '/',
+    linking: false,
+  });
+  rememberOAuthStart('/', false, 1_000);
   assert.equal(takeOAuthStart(1_000 + 900_001), null);
 });
 

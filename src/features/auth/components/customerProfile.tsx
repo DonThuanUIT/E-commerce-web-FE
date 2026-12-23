@@ -8,6 +8,7 @@ import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { profileService } from '../services/profileService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { passwordProblem } from '../utils/validation';
+import { LinkedAccounts } from './linkedAccounts';
 import { PasswordFields } from './passwordFields';
 
 const panel = 'rounded-xl border border-zinc-200 bg-white p-5 sm:p-8';
@@ -257,6 +258,14 @@ export function CustomerProfile() {
                 </div>
               </form>
             </section>
+            <LinkedAccounts
+              profile={data}
+              className={panel}
+              sameAccount={sameAccount}
+              onUpdated={(updated) =>
+                client.setQueryData(['customer-profile', data.id], updated)
+              }
+            />
             {data.hasPassword && (
               <section className={panel}>
                 <h2 className="flex items-center gap-3 text-xl font-semibold">

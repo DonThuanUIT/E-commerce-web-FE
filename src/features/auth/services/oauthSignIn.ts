@@ -18,6 +18,8 @@ export type OAuthOutcome =
       status: 'failed';
       /** Result code sent by the backend; `success` when the session could not be opened. */
       code: string | null;
+      /** The customer was adding the provider and keeps the session they had. */
+      linking: boolean;
       redirect: string;
     };
 
@@ -36,7 +38,13 @@ export async function completeOAuthSignIn(
 ): Promise<OAuthOutcome> {
   const start = takeOAuthStart();
   const redirect = start?.redirect ?? '/';
-  if (code !== 'success' || !start) return { status: 'failed', code, redirect };
+  const failed = {
+    status: 'failed',
+    code,
+    linking: start?.linking ?? false,
+    redirect,
+  } as const;
+  if (code !== 'success' || !start) return failed;
 
   let customerId = '';
   try {
@@ -47,7 +55,7 @@ export async function completeOAuthSignIn(
       customerId = session.customer.id;
     });
   } catch {
-    return { status: 'failed', code, redirect };
+    return failed;
   }
 
   const guestToken = guestCartTokenStorage.getToken();
