@@ -90,3 +90,59 @@ test('inventory access supports both stock readers and writers', () => {
     false,
   );
 });
+
+test('WAREHOUSE_STAFF can read orders and manage shipments without order:write', () => {
+  const warehouseStaff = {
+    id: 'b0000000-0000-0000-0000-000000000005',
+    email: 'warehouse@atelier.local',
+    fullName: 'Warehouse Staff',
+    status: 'ACTIVE',
+    role: {
+      id: 'role-05',
+      code: 'WAREHOUSE_STAFF',
+      name: 'Thủ kho và điều phối vận chuyển',
+    },
+    permissions: [
+      'inventory:read',
+      'inventory:write',
+      'order:read',
+      'return:read',
+      'return:write',
+      'shipment:read',
+      'shipment:write',
+    ],
+  };
+
+  assert.equal(
+    hasStaffPermission(warehouseStaff, ['order:read', 'order:write']),
+    true,
+  );
+  assert.equal(hasStaffPermission(warehouseStaff, 'order:write'), false);
+  assert.equal(hasStaffPermission(warehouseStaff, 'shipment:write'), true);
+  assert.equal(hasStaffPermission(warehouseStaff, 'staff:read'), false);
+  assert.equal(
+    getDefaultAdminRoute(warehouseStaff.permissions),
+    '/admin/inventory',
+  );
+});
+
+test('orders navigation requires order permissions and module fallbacks resolve cleanly', () => {
+  assert.equal(
+    hasStaffPermission({ permissions: ['shipment:read', 'shipment:write'] }, [
+      'order:read',
+      'order:write',
+    ]),
+    false,
+  );
+  assert.notEqual(
+    getDefaultAdminRoute(['shipment:read', 'shipment:write']),
+    '/admin/orders',
+  );
+  assert.equal(getDefaultAdminRoute(['order:write']), '/admin/orders');
+  assert.equal(getDefaultAdminRoute(['return:read']), '/admin/returns');
+  assert.equal(getDefaultAdminRoute(['return:write']), '/admin/returns');
+  assert.equal(getDefaultAdminRoute(['support:read']), '/admin/support');
+  assert.equal(getDefaultAdminRoute(['support:write']), '/admin/support');
+  assert.equal(getDefaultAdminRoute(['settings:read']), '/admin/settings');
+  assert.equal(getDefaultAdminRoute(['settings:write']), '/admin/settings');
+});

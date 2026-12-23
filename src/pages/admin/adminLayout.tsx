@@ -152,7 +152,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: msg('Orders & Shipments'),
       href: '/admin/orders',
       icon: Truck,
-      permission: ['order:read', 'order:write', 'shipment:read'],
+      permission: ['order:read', 'order:write'],
       ready: true, // Implemented in US-47
     },
     {
