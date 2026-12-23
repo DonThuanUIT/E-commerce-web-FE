@@ -1,4 +1,4 @@
-import { InventoryPage } from '../pages/admin/inventory/page';
+import { RouteLoading } from './routeLoading';
 import React from 'react';
 import type { RouteObject } from 'react-router-dom';
 import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
@@ -53,7 +53,11 @@ export const staffRoutes: RouteObject[] = [
   },
   {
     path: '/admin/inventory',
-    element: React.createElement(InventoryPage),
+    HydrateFallback: RouteLoading,
+    lazy: {
+      Component: async () =>
+        (await import('../pages/admin/inventory/page')).InventoryPage,
+    },
   },
   {
     path: '/admin/orders',
