@@ -42,7 +42,7 @@ export function PaymentSyncShortcut({ order }: { order: AdminOrderDetail }) {
       }}
     >
       <RefreshCw size={16} aria-hidden />
-      Đi đến đối soát SePay
+      Đến mục thanh toán SePay
     </button>
   );
 }
@@ -100,15 +100,17 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
         ? CheckCircle2
         : Clock;
   const message = latePayment
-    ? 'SePay đã nhận tiền nhưng đơn không thể xác nhận.'
+    ? closed
+      ? 'SePay đã nhận tiền nhưng đơn đã hủy hoặc hết hạn.'
+      : 'SePay đã nhận tiền nhưng chưa thể xác nhận đơn hàng.'
     : sync.isPending
-      ? 'Đang đối soát với SePay…'
+      ? 'Đang kiểm tra giao dịch trên SePay…'
       : sync.isError
-        ? 'Chưa xác minh được giao dịch.'
+        ? 'Chưa kiểm tra được giao dịch.'
         : confirmed
           ? 'SePay đã xác nhận thanh toán.'
           : sync.isSuccess
-            ? 'SePay chưa xác nhận đã nhận tiền.'
+            ? 'SePay chưa xác nhận thanh toán cho đơn này.'
             : closed
               ? 'Đơn đã hủy hoặc hết hạn.'
               : 'Chờ xác nhận từ SePay.';
@@ -116,7 +118,7 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
     <section
       id="sepay-sync"
       tabIndex={-1}
-      aria-label="Đối soát SePay"
+      aria-label="Thanh toán SePay"
       className="space-y-3 rounded-lg border border-neutral-200 p-3 text-sm"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -169,9 +171,9 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
               ) : confirmed ? (
                 'Tải lại để xem trạng thái đơn mới nhất.'
               ) : closed ? (
-                'Kiểm tra xem có tiền về sau khi đơn đóng.'
+                'Kiểm tra xem SePay có nhận tiền sau khi đơn bị hủy hoặc hết hạn không.'
               ) : (
-                'Chỉ cập nhật đơn khi SePay xác nhận đúng giao dịch.'
+                'Chỉ cập nhật đơn khi SePay xác nhận thanh toán đúng mã đơn và số tiền.'
               )}
             </p>
           )}
@@ -182,17 +184,17 @@ export function PaymentSync({ order }: { order: AdminOrderDetail }) {
           type="button"
           disabled={sync.isPending}
           onClick={() => sync.mutate()}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-on-surface px-3 text-sm font-medium text-surface disabled:opacity-60"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-on-surface px-3 py-2 text-sm font-medium text-surface disabled:opacity-60"
         >
           <RefreshCw
             size={16}
             className={sync.isPending ? 'animate-spin' : ''}
           />
           {sync.isPending
-            ? 'Đang đối soát…'
+            ? 'Đang kiểm tra…'
             : closed || latePayment
               ? 'Kiểm tra giao dịch'
-              : 'Đồng bộ thanh toán'}
+              : 'Kiểm tra và cập nhật thanh toán'}
         </button>
       )}
     </section>
