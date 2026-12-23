@@ -29,6 +29,7 @@ import {
   useCreateProduct,
   usePublishProduct,
 } from './useProductAdmin';
+import { useProductImageUpload } from './useProductImageUpload';
 
 /** Single lookup page large enough to hold every chart in the shop. */
 const sizeChartLookupParams = { page: 0, size: 200 };
@@ -58,6 +59,8 @@ export function useProductCreateForm() {
   const savedProduct = publishMutation.data ?? mutation.data;
   const isBusy = mutation.isPending || publishMutation.isPending;
   const isLocked = mutation.isPending || mutation.isSuccess;
+  const imageUpload = useProductImageUpload(addUploadedImage);
+  const isUploading = imageUpload.progress !== null;
 
   /**
    * Updates a scalar input and clears feedback belonging to that input.
@@ -149,6 +152,16 @@ export function useProductCreateForm() {
    */
   function addImage() {
     const image = { id: crypto.randomUUID(), imageUrl: '', isPrimary: false };
+    changeImages((images) => [...images, image]);
+  }
+
+  /**
+   * Appends a stored image as an ordinary gallery row, still editable and removable.
+   * @param {string} imageUrl - HTTPS address returned by the image host.
+   * @returns {void} Adds the row after existing images without marking it primary.
+   */
+  function addUploadedImage(imageUrl: string) {
+    const image = { id: crypto.randomUUID(), imageUrl, isPrimary: false };
     changeImages((images) => [...images, image]);
   }
 
@@ -402,12 +415,13 @@ export function useProductCreateForm() {
 
   /**
    * Validates then creates one draft, with a synchronous guard against duplicate submits.
+   * Waits for running image uploads, which would otherwise be missing from the draft.
    * @param {FormEvent<HTMLFormElement>} event - Native form submission event.
    * @returns {Promise<void>} Updates inline/banner feedback; failures preserve the draft.
    */
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (requestLock.current || isLocked) return;
+    if (requestLock.current || isLocked || isUploading) return;
     const nextErrors = validateProductForm(values, categories, attributes);
     setErrors(nextErrors);
     setMessage(null);
@@ -461,6 +475,7 @@ export function useProductCreateForm() {
     setMessage(null);
     setIsSlugEdited(false);
     setSelectedAttributes({});
+    imageUpload.clearFailures();
   }
 
   return {
@@ -489,6 +504,8 @@ export function useProductCreateForm() {
     blurField,
     restoreSuggestedSlug,
     addImage,
+    imageUpload,
+    isUploading,
     changeImageUrl,
     removeImage,
     moveImage,
