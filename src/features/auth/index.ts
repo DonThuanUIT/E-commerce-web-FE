@@ -1,5 +1,6 @@
 export { CustomerProfile } from './components/customerProfile';
 export { EmailVerification } from './components/emailVerification';
+export { OAuthCallback } from './components/oauthCallback';
 export { PasswordRecovery } from './components/passwordRecovery';
 export { default as Login } from './components/login';
 export { default as Register } from './components/register';

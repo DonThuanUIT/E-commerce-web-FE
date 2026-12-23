@@ -1,10 +1,12 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { axiosInstance } from '../../../config/axios.ts';
+import { CUSTOMER_REFRESH_PATH } from '../../../config/interceptors/customerSessionInterceptor.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage.ts';
 import type {
   CustomerSessionResponse,
   LoginUserRequest,
+  OAuthProvider,
   RegisterUserRequest,
   RegisteredUser,
 } from '../types/auth';
@@ -30,6 +32,22 @@ export const authService = {
       { token, newPassword },
       { withCredentials: true },
     );
+  },
+  /** Lists the social login providers switched on in the backend; may be empty. */
+  async getOAuthProviders(signal?: AbortSignal): Promise<OAuthProvider[]> {
+    const response = await axiosInstance.get<ApiResponse<OAuthProvider[]>>(
+      '/v1/auth/oauth/providers',
+      { signal },
+    );
+    return response.data.data ?? [];
+  },
+  /** Opens a session from the refresh cookie, which works only once. */
+  async refreshSession(): Promise<CustomerSessionResponse> {
+    const response = await axiosInstance.post<
+      ApiResponse<CustomerSessionResponse>
+    >(CUSTOMER_REFRESH_PATH, null, { withCredentials: true });
+    if (!response.data.data) throw new Error('Missing customer session');
+    return response.data.data;
   },
   async logout(): Promise<void> {
     await axiosInstance.post('/v1/auth/logout', null, {

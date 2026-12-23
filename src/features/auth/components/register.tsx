@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useRegister } from '../hooks/useRegister';
 import { EditorialHero } from './editorialHero';
+import { OAuthOptions } from './oauthOptions';
 
 /**
  * Customer registration screen designed following the Atelier luxury editorial lookbook.
@@ -378,6 +379,7 @@ const Register: React.FC = () => {
                   )}
                 </button>
               </form>
+              <OAuthOptions />
             </div>
           )}
         </div>

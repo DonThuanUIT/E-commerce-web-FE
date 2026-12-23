@@ -35,6 +35,7 @@ const publicAuthPaths = new Set([
   '/v1/auth/register',
   '/v1/auth/forgot-password',
   '/v1/auth/reset-password',
+  '/v1/auth/oauth/providers',
   CUSTOMER_REFRESH_PATH,
   '/v1/banners/active',
   '/v1/store-settings',

@@ -1,13 +1,13 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { axiosInstance } from '../../../config/axios';
+import { axiosInstance } from '../../../config/axios.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
-import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
+import { customerTokenStorage } from '../../auth/utils/customerTokenStorage.ts';
 import type {
   AddCartItemPayload,
   Cart,
   UpdateCartItemPayload,
 } from '../types/cartType';
-import { guestCartTokenStorage } from '../utils/guestCartTokenStorage';
+import { guestCartTokenStorage } from '../utils/guestCartTokenStorage.ts';
 
 function buildGuestCartHeaders(): Record<string, string> | undefined {
   // Only attach guest token when visitor is not authenticated as a signed-in customer
@@ -96,5 +96,16 @@ export const cartService = {
     throw new Error(
       response.data?.error?.message || msg('Could not remove item'),
     );
+  },
+
+  /**
+   * Moves a guest cart into the signed-in customer's cart.
+   *
+   * Needed after Google or Facebook, where the sign-in cannot carry the guest token.
+   */
+  async mergeGuestCart(guestToken: string): Promise<void> {
+    await axiosInstance.post('/v1/cart/merge', null, {
+      headers: { 'X-Guest-Cart-Token': guestToken },
+    });
   },
 };

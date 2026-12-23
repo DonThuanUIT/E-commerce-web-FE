@@ -1176,6 +1176,23 @@ export const vietnamese = {
   'Welcome Back': 'Chào mừng bạn trở lại',
   'Access your bespoke orders, curated wishlist, and personal atelier concierge.':
     'Đăng nhập để theo dõi đơn hàng và quản lý tài khoản.',
+  Or: 'Hoặc',
+  'Continue with {0}': 'Tiếp tục với {0}',
+  'Signing you in': 'Đang đăng nhập',
+  'Could not sign in': 'Chưa đăng nhập được',
+  'Verify your email': 'Xác minh email của bạn',
+  'We sent a verification link to your email. Open it, then sign in again.':
+    'Chúng tôi đã gửi liên kết xác minh đến email của bạn. Hãy mở liên kết rồi đăng nhập lại.',
+  'This email already has an account. Sign in the way you did before.':
+    'Email này đã có tài khoản. Hãy đăng nhập bằng cách bạn đã dùng trước đây.',
+  'Allow access to your email address to continue.':
+    'Hãy cho phép chia sẻ địa chỉ email để tiếp tục.',
+  'This Google or Facebook account belongs to another customer.':
+    'Tài khoản Google hoặc Facebook này đã gắn với khách hàng khác.',
+  'This account cannot sign in. Contact support for help.':
+    'Tài khoản này không thể đăng nhập. Hãy liên hệ bộ phận hỗ trợ.',
+  'The sign-in was not completed. Please try again.':
+    'Đăng nhập chưa hoàn tất. Vui lòng thử lại.',
   'Resend verification email': 'Gửi lại email xác minh',
   'Email Address': 'Địa chỉ email',
   Required: 'Bắt buộc',
