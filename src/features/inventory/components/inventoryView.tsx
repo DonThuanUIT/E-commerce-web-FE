@@ -28,7 +28,8 @@ import {
 
 const reorderLevelService = createReorderLevelService(staffAxios);
 const INVENTORY_KEY = 'admin-inventory';
-const GRID = 'lg:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_200px] lg:px-5';
+const GRID =
+  'lg:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_200px] xl:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_288px] lg:px-5';
 
 type Tab = 'all' | 'low';
 
@@ -141,8 +142,8 @@ export function InventoryView() {
         >
           <span className="flex items-center gap-2">
             <TriangleAlert size={16} className="shrink-0" />
-            Có {lowCount} biến thể có tồn thực tế dưới ngưỡng tối thiểu, cần
-            nhập thêm hàng.
+            Có {lowCount} biến thể dưới mức tồn tối thiểu. Hãy kiểm tra để nhập
+            thêm hàng.
           </span>
           <button
             type="button"
@@ -161,9 +162,9 @@ export function InventoryView() {
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             {(
               [
-                ['onHand', 'Thực tế', Boxes, 'bg-slate-900'],
-                ['reserved', 'Giữ chỗ', LockKeyhole, 'bg-amber-500'],
-                ['available', 'Khả dụng', CheckCircle2, 'bg-emerald-600'],
+                ['onHand', 'Tồn kho', Boxes, 'bg-slate-900'],
+                ['reserved', 'Đã giữ', LockKeyhole, 'bg-amber-500'],
+                ['available', 'Có thể xuất', CheckCircle2, 'bg-emerald-600'],
               ] as const
             ).map(([key, label, Icon, color]) => (
               <div
@@ -181,6 +182,9 @@ export function InventoryView() {
               </div>
             ))}
           </div>
+          <p className="mt-2 text-xs leading-5 text-slate-600">
+            Có thể xuất = Tồn kho − Số lượng đã giữ cho các đơn hàng.
+          </p>
         </div>
       )}
       <div className="rounded-lg border border-slate-200 bg-white">
@@ -253,7 +257,7 @@ export function InventoryView() {
                 name="q"
                 maxLength={100}
                 defaultValue={q}
-                placeholder="SKU hoặc tên sản phẩm"
+                placeholder="Tên hoặc mã SKU"
                 enterKeyHint="search"
                 className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 md:px-3 py-2.5 max-md:min-h-11 max-md:text-base max-md:placeholder:text-sm"
               />
@@ -301,10 +305,10 @@ export function InventoryView() {
                   }
                 >
                   <span className="text-left">Sản phẩm / SKU</span>
-                  <span>Thực tế</span>
-                  <span>Giữ chỗ</span>
-                  <span>Khả dụng</span>
-                  <span>Ngưỡng</span>
+                  <span>Tồn kho</span>
+                  <span>Đã giữ</span>
+                  <span>Có thể xuất</span>
+                  <span>Tồn tối thiểu</span>
                   <span className="text-center">
                     {canWrite ? 'Thao tác' : 'Chỉ xem'}
                   </span>
@@ -335,32 +339,32 @@ export function InventoryView() {
                       </div>
                       {(
                         [
-                          ['Thực tế', row.onHand],
-                          ['Giữ chỗ', row.reserved],
-                          ['Khả dụng', row.available],
+                          ['onHand', 'Tồn kho'],
+                          ['reserved', 'Đã giữ'],
+                          ['available', 'Có thể xuất'],
                         ] as const
-                      ).map(([label, count]) => (
-                        <div key={label}>
+                      ).map(([key, label]) => (
+                        <div key={key}>
                           <span className="mb-1 block text-xs text-slate-500 lg:hidden">
                             {label}
                           </span>
                           <span
                             className={
                               'font-mono tabular-nums max-lg:text-base ' +
-                              (label === 'Khả dụng'
-                                ? count
+                              (key === 'available'
+                                ? row[key]
                                   ? 'font-semibold text-emerald-700'
                                   : 'font-semibold text-rose-700'
                                 : '')
                             }
                           >
-                            {count}
+                            {row[key]}
                           </span>
                         </div>
                       ))}
                       <div>
                         <span className="mb-1 block text-xs text-slate-500 lg:hidden">
-                          Ngưỡng
+                          Tồn tối thiểu
                         </span>
                         <span className="font-mono">{row.reorderLevel}</span>
                         {status !== 'OK' && row.belowReorderLevel && (
@@ -387,7 +391,7 @@ export function InventoryView() {
                             className="flex min-h-11 items-center justify-center gap-1 rounded-md bg-slate-900 px-1 text-xs font-medium text-white hover:bg-black disabled:opacity-40"
                           >
                             <ArrowLeftRight size={14} />
-                            Điều chỉnh
+                            Nhập / Xuất kho
                           </button>
                           <button
                             disabled={isFetching}
@@ -395,11 +399,11 @@ export function InventoryView() {
                               setMessage('');
                               setLevelItem(row);
                             }}
-                            aria-label={`Chỉnh ngưỡng tồn kho của ${row.sku}`}
+                            aria-label={`Mức tối thiểu của ${row.sku}`}
                             className="flex items-center justify-center gap-1 rounded-md bg-slate-100 py-2.5 text-xs font-medium hover:bg-black hover:text-white disabled:opacity-40"
                           >
                             <BellRing size={14} />
-                            Ngưỡng
+                            Mức tối thiểu
                           </button>
                         </div>
                       )}
