@@ -616,6 +616,14 @@ body {
     padding: 0;
   }
 
+  .shop-dialog.shop-dialog-top {
+    inset: 0 0 auto;
+    width: 100%;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+
   html:has(.shop-dialog[open]) {
     overflow: hidden;
   }
@@ -654,6 +662,11 @@ body {
       max-height: none;
       margin: 0;
       padding: 0;
+      box-shadow: none;
+    }
+
+    .shop-dialog-top {
+      max-width: none;
       box-shadow: none;
     }
 

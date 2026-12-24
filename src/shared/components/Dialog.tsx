@@ -9,8 +9,13 @@ interface DialogProps {
   onClose: () => void;
   /** While true (a request is running), the dialog cannot be dismissed. */
   busy?: boolean;
-  /** `wide` is 720px instead of 560px; `drawer` slides over from the right edge. */
-  variant?: 'default' | 'wide' | 'drawer';
+  /**
+   * `wide` is 720px instead of 560px; `drawer` sits on the right edge; `top` is a full-width
+   * sheet at the top of the screen, whose title is only read out.
+   */
+  variant?: 'default' | 'wide' | 'drawer' | 'top';
+  /** Shown beside the close button of a `top` dialog. */
+  header?: ReactNode;
   /** Turn off for forms, where a stray click would lose what was typed. */
   closeOnBackdrop?: boolean;
   /** Pinned to the bottom of a drawer. Other variants put actions in `children`. */
@@ -30,6 +35,7 @@ export function Dialog({
   onClose,
   busy = false,
   variant = 'default',
+  header,
   closeOnBackdrop = true,
   footer,
 }: DialogProps) {
@@ -80,7 +86,9 @@ export function Dialog({
           ? 'shop-dialog-wide'
           : variant === 'drawer'
             ? 'shop-dialog-drawer'
-            : ''
+            : variant === 'top'
+              ? 'shop-dialog-top'
+              : ''
       }`}
       // Browsers let `cancel` be prevented once; a second Escape would close it anyway.
       onKeyDown={(event) => {
@@ -120,6 +128,19 @@ export function Dialog({
             </div>
           )}
         </div>
+      ) : variant === 'top' ? (
+        <>
+          <h2 id={titleId} className="sr-only">
+            {title}
+          </h2>
+          <div className="sticky top-0 z-10 bg-white">
+            <div className="shop-wrap flex h-14 items-center gap-3 desk:h-18">
+              {header}
+              {closeButton}
+            </div>
+          </div>
+          {children}
+        </>
       ) : (
         <>
           <div className="mb-4 flex items-start gap-4">

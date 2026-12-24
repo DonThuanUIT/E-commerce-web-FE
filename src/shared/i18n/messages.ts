@@ -2653,6 +2653,8 @@ export const vietnamese = {
   // --- Storefront redesign: home, catalog, product, wishlist ---
   'Shop by category': 'Tìm theo danh mục',
   'New in': 'Hàng mới',
+  'Product categories': 'Danh mục sản phẩm',
+  'View all {0}': 'Xem tất cả {0}',
   'View all product categories': 'Xem tất cả danh mục sản phẩm',
   'No categories to show yet.': 'Chưa có danh mục nào.',
   'Fabrics that keep their shape': 'Chất liệu giữ phom',
