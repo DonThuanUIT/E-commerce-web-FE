@@ -1,7 +1,7 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, CheckCircle2, Ruler, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { axiosInstance } from '../../../config/axios';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
@@ -115,34 +115,28 @@ export function SizeRecommendationModal({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-auto max-h-[94dvh] w-[min(94vw,480px)] rounded-xs bg-white text-sm text-ink shadow-[0_16px_48px_rgb(36_18_26/0.16)] backdrop:bg-ink/60"
+      className="dialog-panel fixed inset-0 m-auto max-h-[94dvh] w-[min(94vw,520px)] overscroll-contain"
     >
-      <div className="p-5 sm:p-7">
+      <div className="p-5 sm:p-8">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-ink-soft">
-              <Ruler aria-hidden size={14} /> {msg('Size guide')}
-            </p>
-            <h2
-              id="size-recommendation-title"
-              className="mt-1 text-xl font-semibold"
-            >
+            <h2 id="size-recommendation-title" className="type-h2">
               {msg('Find your fit')}
             </h2>
-            <p className="mt-1 break-words text-ink-soft">{productName}</p>
+            <p className="mt-1 wrap-break-word text-ink-soft">{productName}</p>
           </div>
           <button
             type="button"
             aria-label={msg('Close')}
             onClick={onClose}
-            className="-mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-xs text-ink-soft hover:bg-mist-light"
+            className="btn-icon -mt-1.5 -mr-2.5"
           >
-            <X size={18} />
+            <X aria-hidden="true" className="size-5.5" strokeWidth={1.6} />
           </button>
         </div>
 
         {measurements.isLoading ? (
-          <p role="status" className="py-10 text-center text-ink-soft">
+          <p role="status" className="py-10 text-ink-soft">
             {msg('Loading your measurements…')}
           </p>
         ) : (
@@ -155,28 +149,27 @@ export function SizeRecommendationModal({
             }}
           >
             {measurements.isError && (
-              <p role="alert" className="mb-4 text-warn">
+              <p role="alert" className="notice mb-4 text-warn">
                 {msg('Could not load saved measurements. Enter them manually.')}
               </p>
             )}
             <fieldset
               disabled={custom.isPending}
-              className="grid min-w-0 grid-cols-2 gap-3"
+              className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-4"
             >
               <legend className="sr-only">{msg('Body measurements')}</legend>
               {measurementFields.map(([key, label, unit, min, max]) => (
-                <label
-                  key={key}
-                  className="min-w-0 font-medium last:col-span-2"
-                >
-                  {label}
-                  {key === 'hip' && (
-                    <span className="font-normal text-ink-soft">
-                      {' '}
-                      {msg('(optional)')}
-                    </span>
-                  )}
-                  <span className="mt-1.5 flex items-center rounded-xs bg-mist-light pr-3 focus-within:ring-2 focus-within:ring-wine">
+                <label key={key} className="min-w-0 last:col-span-2">
+                  <span className="field-label">
+                    {label}
+                    {key === 'hip' && (
+                      <span className="font-normal text-ink-soft">
+                        {' '}
+                        {msg('(optional)')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="relative block">
                     <input
                       type="number"
                       inputMode="numeric"
@@ -187,9 +180,11 @@ export function SizeRecommendationModal({
                       step={1}
                       defaultValue={measurements.data?.[key] ?? ''}
                       placeholder={`${min}–${max}`}
-                      className="h-11 w-full min-w-0 bg-transparent px-3 text-base font-normal outline-none placeholder:text-ink-soft"
+                      className="field pr-12"
                     />
-                    <span className="text-sm text-ink-soft">{unit}</span>
+                    <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-ink-soft">
+                      {unit}
+                    </span>
                   </span>
                 </label>
               ))}
@@ -197,10 +192,9 @@ export function SizeRecommendationModal({
             <button
               type="submit"
               disabled={calculating}
-              className="mt-5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-wine px-6 font-semibold text-white hover:bg-wine-deep disabled:opacity-60"
+              className="btn btn-primary mt-6 w-full"
             >
               {calculating ? msg('Calculating…') : msg('Find my size')}
-              {!calculating && <ArrowRight aria-hidden size={16} />}
             </button>
           </form>
         )}
@@ -215,7 +209,7 @@ export function SizeRecommendationModal({
             />
           )}
           {error && (
-            <p className="mt-4 text-danger">
+            <p className="notice mt-4 text-danger">
               {getSizeRecommendationErrorMessage(error)}
             </p>
           )}
@@ -225,7 +219,10 @@ export function SizeRecommendationModal({
           {signedIn ? (
             <>
               {msg('These measurements will not be saved.')}{' '}
-              <Link to="/account/measurements" className="underline">
+              <Link
+                to="/account/measurements"
+                className="text-ink underline underline-offset-4 hover:text-wine"
+              >
                 {msg('Update account measurements')}
               </Link>
             </>
@@ -233,7 +230,7 @@ export function SizeRecommendationModal({
             <>
               <Link
                 to={`/auth/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-                className="underline"
+                className="text-ink underline underline-offset-4 hover:text-wine"
               >
                 {msg('Sign in')}
               </Link>{' '}
@@ -270,19 +267,18 @@ function RecommendationCard({
 }: RecommendationCardProps) {
   const fits = describeFit(result);
   return (
-    <section className="mt-5 rounded-xs bg-mist-light p-4 text-ok">
-      <h3 className="flex items-center gap-2 text-base font-semibold">
-        <CheckCircle2 aria-hidden size={18} className="text-ok" />
+    <section className="mt-6 bg-mist-light p-5">
+      <h3 className="type-h3">
         {msg('Recommended size:')} {result.recommendedSize}
       </h3>
-      <p className="mt-2">
+      <p className="mt-2 text-ink-mid">
         {result.fitSummary}. {result.advice}
       </p>
       {fits.length > 0 && (
-        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+        <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
           {fits.map(({ area, label }) => (
             <div key={area} className="flex gap-1.5">
-              <dt>{area}:</dt>
+              <dt className="text-ink-soft">{area}:</dt>
               <dd className="font-semibold">{label}</dd>
             </div>
           ))}
@@ -296,9 +292,9 @@ function RecommendationCard({
         <button
           type="button"
           onClick={() => onApply(productSize)}
-          className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 rounded-xs bg-wine px-5 font-semibold text-white hover:bg-wine-deep"
+          className="btn btn-primary mt-5"
         >
-          {msg('Select size')} {productSize} <Check aria-hidden size={16} />
+          {msg('Select size')} {productSize}
         </button>
       ) : (
         <p className="mt-3 font-medium">

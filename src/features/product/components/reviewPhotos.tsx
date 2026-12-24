@@ -3,6 +3,13 @@ import { useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { axiosInstance } from '../../../config/axios';
 
+/**
+ * Thumbnails of the photos in a review, opening a full-screen viewer that also
+ * follows the left and right arrow keys.
+ *
+ * @param {{ ids: string[] }} props - Image IDs of the review.
+ * @returns {React.JSX.Element | null} Thumbnails, or nothing without photos.
+ */
 export function ReviewPhotos({ ids }: { ids: string[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -16,10 +23,8 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
       i === null ? null : (i + step + photos.length) % photos.length,
     );
   }
-  const control =
-    'grid size-11 place-items-center rounded-xs bg-white/15 text-white hover:bg-white/30 focus-visible:ring-2';
   return (
-    <div className="flex flex-wrap gap-2 pt-2">
+    <div className="flex flex-wrap gap-2 pt-3">
       {photos.map((src, i) => (
         <button
           key={src}
@@ -29,11 +34,11 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
             setSelected(i);
             dialog.current?.showModal();
           }}
-          className="cursor-zoom-in overflow-hidden rounded-xs"
+          className="cursor-zoom-in overflow-hidden bg-mist"
         >
           <img
             loading="lazy"
-            className="size-20 object-cover"
+            className="h-[85px] w-17 object-cover"
             src={src}
             alt={msg('Customer photo ') + (i + 1)}
           />
@@ -47,19 +52,19 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
           if (e.key === 'ArrowLeft') move(-1);
           if (e.key === 'ArrowRight') move(1);
         }}
-        className="m-auto max-h-[96dvh] w-[min(94vw,900px)] max-w-none rounded-xs bg-ink text-white backdrop:bg-ink/80"
+        className="dialog-panel m-auto max-h-[96dvh] w-[min(94vw,900px)] max-w-none"
       >
         {selected !== null && photos[selected] && (
           <>
-            <div className="flex items-center justify-between gap-3 p-2 pl-4">
-              <p className="text-sm font-medium">{msg('Customer photos')}</p>
+            <div className="flex items-center justify-between gap-3 py-1 pr-1 pl-4">
+              <p className="text-sm font-semibold">{msg('Customer photos')}</p>
               <button
-                className={control}
+                className="btn-icon"
                 type="button"
                 aria-label={msg('Close photo')}
                 onClick={() => dialog.current?.close()}
               >
-                <X size={21} />
+                <X aria-hidden="true" className="size-5.5" strokeWidth={1.6} />
               </button>
             </div>
             <img
@@ -68,14 +73,18 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
               className="mx-auto max-h-[calc(94dvh-8rem)] w-full object-contain"
             />
             {photos.length > 1 && (
-              <div className="flex items-center justify-center gap-6 p-2">
+              <div className="flex items-center justify-center gap-6 p-1">
                 <button
                   type="button"
                   aria-label={msg('Previous image')}
-                  className={control}
+                  className="btn-icon"
                   onClick={() => move(-1)}
                 >
-                  <ChevronLeft size={20} />
+                  <ChevronLeft
+                    aria-hidden="true"
+                    className="size-5.5"
+                    strokeWidth={1.6}
+                  />
                 </button>
                 <span aria-live="polite" className="text-sm">
                   {selected + 1} / {photos.length}
@@ -83,10 +92,14 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
                 <button
                   type="button"
                   aria-label={msg('Next image')}
-                  className={control}
+                  className="btn-icon"
                   onClick={() => move(1)}
                 >
-                  <ChevronRight size={20} />
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5.5"
+                    strokeWidth={1.6}
+                  />
                 </button>
               </div>
             )}

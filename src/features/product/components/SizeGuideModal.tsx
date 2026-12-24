@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useEffect } from 'react';
-import { X, Ruler, Info, CheckCircle2 } from 'lucide-react';
+import React, { useLayoutEffect, useRef } from 'react';
+import { X } from 'lucide-react';
 import { buildSizeChartTable, usePublicSizeChart } from '../../sizeChart';
 
 /** Product shown in the size guide and the dialog's visibility. */
@@ -11,173 +11,146 @@ interface SizeGuideModalProps {
   productName: string;
   /** Size chart assigned to the product, or null when it has none. */
   sizeChartId: string | null;
+  /** Size to highlight in the chart. */
+  selectedSize?: string;
 }
 
+const MEASURING_TIPS = [
+  [
+    msg('Chest'),
+    msg(
+      'Measure around the fullest part of your chest, keeping the tape level.',
+    ),
+  ],
+  [
+    msg('Waistline'),
+    msg('Measure your natural waist without tightening the tape.'),
+  ],
+  [
+    msg('Hips'),
+    msg('Stand with feet together and measure the fullest part of your hips.'),
+  ],
+];
+
 /**
- * Size & Fit Guide Modal component.
- *
- * Shows the size chart assigned to the product, how to take measurements and
- * fit advice. The chart is requested when the modal first opens.
+ * Size chart assigned to the product and how to take body measurements.
  *
  * @param {SizeGuideModalProps} props - Product, its size chart and visibility.
  * @returns {React.JSX.Element | null} Modal, or null while closed.
  */
 export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
   isOpen,
+  ...guide
+}) => (isOpen ? <SizeGuideDialog {...guide} /> : null);
+
+/** The open dialog; it sits in the top layer, above the sticky page header. */
+function SizeGuideDialog({
   onClose,
   productName,
   sizeChartId,
-}) => {
-  // Support closing with Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
+  selectedSize,
+}: Omit<SizeGuideModalProps, 'isOpen'>) {
+  const dialog = useRef<HTMLDialogElement>(null);
 
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
-
+  // Closing before React detaches the dialog lets the browser restore focus.
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    node?.showModal();
+    document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
+      node?.close();
       document.body.style.overflow = 'unset';
     };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  }, []);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 transition-opacity duration-300"
-      onClick={onClose}
+    <dialog
+      ref={dialog}
+      aria-labelledby="size-guide-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      className="dialog-panel m-auto max-h-[92dvh] w-[min(94vw,760px)] max-w-none overscroll-contain"
     >
-      <div
-        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xs border border-line bg-white shadow-[0_16px_48px_rgb(36_18_26/0.16)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xs bg-mist-light text-ink">
-              <Ruler className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-ink">
-                {msg('Size conversion & selection')}
-              </h3>
-              <p className="text-sm text-ink-soft">
-                {msg('Atelier measuring guide')} {productName}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xs text-ink-soft transition-colors hover:bg-mist-light hover:text-ink"
-          >
-            <X className="h-4 w-4" />
-          </button>
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-white pt-4 pr-2.5 pb-3 pl-5 sm:pt-6 sm:pr-5 sm:pl-8">
+        <div className="min-w-0">
+          <h2 id="size-guide-title" className="type-h2">
+            {msg('Size & Fit Guide')}
+          </h2>
+          <p className="pt-1 wrap-break-word text-ink-soft">{productName}</p>
         </div>
-
-        {/* Modal Content */}
-        <div className="space-y-6 overflow-y-auto px-6 py-5">
-          {/* Section 1: Size Measurement Table */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-ink">
-                {msg('Size chart (cm)')}
-              </span>
-              <span className="text-[13px] font-medium text-ink-soft">
-                {msg('Four-way stretch')}
-              </span>
-            </div>
-
-            <SizeChartSection sizeChartId={sizeChartId} />
-          </div>
-
-          {/* Section 2: How to Measure */}
-          <div className="rounded-xs border border-line bg-mist-light/70 p-4">
-            <h4 className="flex items-center gap-1.5 text-sm font-bold text-ink">
-              <Info className="h-3.5 w-3.5 text-ink" />
-              <span>{msg('How to measure')}</span>
-            </h4>
-
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1 rounded-xs bg-white p-3">
-                <span className="text-[13px] font-bold text-ink">
-                  {msg('1. Chest')}
-                </span>
-                <p className="text-[13px] leading-relaxed text-ink-soft">
-                  {msg('Measure around the fullest part of your chest.')}
-                </p>
-              </div>
-
-              <div className="space-y-1 rounded-xs bg-white p-3">
-                <span className="text-[13px] font-bold text-ink">
-                  {msg('2. Waist')}
-                </span>
-                <p className="text-[13px] leading-relaxed text-ink-soft">
-                  {msg('Measure around the narrowest part of your waist.')}
-                </p>
-              </div>
-
-              <div className="space-y-1 rounded-xs bg-white p-3">
-                <span className="text-[13px] font-bold text-ink">
-                  {msg('3. Back length')}
-                </span>
-                <p className="text-[13px] leading-relaxed text-ink-soft">
-                  {msg('Measure from the top of the shoulder seam to the hem.')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 3: Silhouette & Fit Recommendation */}
-          <div className="flex items-start gap-3 rounded-xs border border-ink/10 bg-ink/5 p-4 text-sm text-ink">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
-            <div className="space-y-1">
-              <span className="font-semibold text-ink">
-                {msg('Fit recommendation')}
-              </span>
-              <p className="text-ink-soft">{msg('Polo shirt fit guide')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex items-center justify-end border-t border-line bg-mist-light px-6 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-xs bg-wine px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-wine-deep"
-          >
-            {msg('Back to size selection')}
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label={msg('Close')}
+          onClick={onClose}
+          className="btn-icon"
+        >
+          <X aria-hidden="true" className="size-5.5" strokeWidth={1.6} />
+        </button>
       </div>
-    </div>
+
+      <div className="px-5 pb-6 sm:px-8 sm:pb-8">
+        <p className="pt-1 pb-3 text-sm text-ink-soft">
+          {msg('Body measurements in cm, weight in kg.')}
+        </p>
+        <SizeChartSection
+          sizeChartId={sizeChartId}
+          selectedSize={selectedSize}
+        />
+
+        <h3 className="type-h3 pt-9 pb-3">
+          {msg('How to take your measurements')}
+        </h3>
+        <dl className="grid gap-3 text-[15px] leading-5.5">
+          {MEASURING_TIPS.map(([name, tip]) => (
+            <div
+              key={name}
+              className="grid grid-cols-[56px_minmax(0,1fr)] gap-3"
+            >
+              <dt className="font-semibold">{name}</dt>
+              <dd className="text-ink-mid">{tip}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="btn btn-primary mt-8 w-full sm:w-auto"
+        >
+          {msg('Back to size selection')}
+        </button>
+      </div>
+    </dialog>
   );
-};
+}
 
 /**
  * Loads and prints one product's size chart.
  *
  * Mount it only while the guide is open; mounting starts the request.
  *
- * @param {{ sizeChartId: string | null }} props - Chart assigned to the product.
+ * @param {{ sizeChartId: string | null; selectedSize?: string }} props - Chart
+ * assigned to the product and the size to highlight.
  * @returns {React.JSX.Element} Table, or a loading, error or "no chart" message.
  * A chart without rows counts as no chart.
  */
-function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
+function SizeChartSection({
+  sizeChartId,
+  selectedSize,
+}: {
+  sizeChartId: string | null;
+  selectedSize?: string;
+}) {
   const chart = usePublicSizeChart(sizeChartId);
 
   if (!sizeChartId || chart.data?.rows.length === 0) {
     return (
-      <p className="rounded-xs border border-line px-4 py-8 text-center text-sm text-ink-soft">
+      <p className="border-y border-line py-6 text-ink-soft">
         {msg('No size chart available.')}
       </p>
     );
@@ -186,26 +159,28 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
   if (chart.data) {
     const { columns, rows } = buildSizeChartTable(chart.data.rows);
     return (
-      <div className="overflow-x-auto rounded-xs border border-line">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-mist-light text-ink">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left whitespace-nowrap">
+          <thead className="border-b border-ink text-sm text-ink-mid">
             <tr>
               {[msg('Size'), ...columns].map((label) => (
-                <th key={label} scope="col" className="px-4 py-3 font-semibold">
+                <th key={label} scope="col" className="px-3 py-2.5 font-medium">
                   {label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody>
             {rows.map(({ size, cells }) => (
               <tr
                 key={size}
-                className="transition-colors hover:bg-mist-light/80"
+                className={`border-b border-line ${size === selectedSize ? 'bg-wine text-white' : ''}`}
               >
-                <td className="px-4 py-3 font-bold text-ink">{size}</td>
+                <th scope="row" className="px-3 py-3 font-semibold">
+                  {size}
+                </th>
                 {cells.map((cell, index) => (
-                  <td key={columns[index]} className="px-4 py-3 text-ink-soft">
+                  <td key={columns[index]} className="px-3 py-3">
                     {cell}
                   </td>
                 ))}
@@ -219,16 +194,13 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
 
   if (chart.isError) {
     return (
-      <div
-        role="alert"
-        className="rounded-xs border border-line px-4 py-6 text-center text-sm text-ink-soft"
-      >
+      <div role="alert" className="notice text-danger">
         <p>{msg('Could not load size chart.')}</p>
         <button
           type="button"
           disabled={chart.isFetching}
           onClick={() => void chart.refetch()}
-          className="mt-2 min-h-11 cursor-pointer px-3 font-semibold text-ink underline underline-offset-2 disabled:opacity-60"
+          className="btn btn-text px-0"
         >
           {chart.isFetching ? msg('Loading…') : msg('Retry')}
         </button>
@@ -237,10 +209,7 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
   }
 
   return (
-    <p
-      role="status"
-      className="rounded-xs border border-line px-4 py-8 text-center text-sm text-ink-soft"
-    >
+    <p role="status" className="border-y border-line py-6 text-ink-soft">
       {msg('Loading size chart…')}
     </p>
   );

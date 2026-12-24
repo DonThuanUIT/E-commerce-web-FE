@@ -1,163 +1,129 @@
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import { fitLabels } from '../types/product';
 import { ReviewPhotos } from './reviewPhotos';
-import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Star, BadgeCheck } from 'lucide-react';
+import { StatusMark } from '../../../shared/components/statusMark';
+import React from 'react';
+import { Star } from 'lucide-react';
 import type { ProductDetail } from '../types/product';
 
-interface ProductAccordionProps {
+const TEXT_CLASS =
+  'pt-3.5 text-[17px] leading-7 whitespace-pre-line wrap-anywhere lg:text-lg lg:leading-7.5';
+
+/**
+ * Description and material of a product, side by side on wide screens.
+ *
+ * @param {{ product: ProductDetail }} props - Product to describe.
+ * @returns {React.JSX.Element | null} Sections, or nothing when both are empty.
+ */
+export function ProductDescription({ product }: { product: ProductDetail }) {
+  if (!product.description && !product.material) return null;
+
+  return (
+    <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+      {product.description && (
+        <section>
+          <h2 className="type-h2">{msg('Description')}</h2>
+          <p className={TEXT_CLASS}>{product.description}</p>
+        </section>
+      )}
+      {product.material && (
+        <section>
+          <h2 className="type-h2">{msg('Material')}</h2>
+          <p className={TEXT_CLASS}>{product.material}</p>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Product whose reviews are listed. */
+interface ProductReviewsProps {
   product: ProductDetail;
+  /** Scrolls to the reviews once mounted, for links ending in #reviews. */
   showReviews?: boolean;
 }
 
 /**
- * Editorial Collapsible Accordion for Product Details, Materials, and Reviews.
+ * Customer reviews with rating, fit, photos and proof of purchase.
+ *
+ * @param {ProductReviewsProps} props - Product and whether to scroll here.
+ * @returns {React.JSX.Element} Section with every review, or a note when none exist.
  */
-export const ProductAccordion: React.FC<ProductAccordionProps> = ({
-  product,
-  showReviews,
-}) => {
-  const [openSection, setOpenSection] = useState<string | null>(() =>
-    showReviews ? 'reviews' : 'description',
-  );
-
-  const reviews = React.useRef<HTMLDivElement>(null);
+export function ProductReviews({ product, showReviews }: ProductReviewsProps) {
+  const reviews = React.useRef<HTMLElement>(null);
   React.useEffect(() => {
-    if (showReviews) reviews.current?.scrollIntoView({ block: 'center' });
+    if (showReviews) reviews.current?.scrollIntoView({ block: 'start' });
   }, [showReviews]);
 
-  const toggleSection = (section: string) => {
-    setOpenSection(openSection === section ? null : section);
-  };
-
   return (
-    <div className="divide-y divide-line border-t border-b border-line">
-      {/* 1. Description */}
-      {product.description && (
-        <div>
-          <button
-            type="button"
-            aria-expanded={openSection === 'description'}
-            onClick={() => toggleSection('description')}
-            className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-ink"
-          >
-            <span>{msg('Description')}</span>
-            {openSection === 'description' ? (
-              <ChevronUp className="h-4 w-4 text-ink-soft" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-ink-soft" />
-            )}
-          </button>
-
-          {openSection === 'description' && (
-            <p className="pb-5 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-ink">
-              {product.description}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* 2. Material */}
-      {product.material && (
-        <div>
-          <button
-            type="button"
-            aria-expanded={openSection === 'material'}
-            onClick={() => toggleSection('material')}
-            className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-ink"
-          >
-            <span>{msg('Material')}</span>
-            {openSection === 'material' ? (
-              <ChevronUp className="h-4 w-4 text-ink-soft" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-ink-soft" />
-            )}
-          </button>
-
-          {openSection === 'material' && (
-            <p className="pb-5 text-sm leading-relaxed whitespace-pre-line wrap-anywhere text-ink">
-              {product.material}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* 3. Customer Reviews */}
-      <div ref={reviews} id="reviews" className="scroll-mt-28">
-        <button
-          type="button"
-          aria-expanded={openSection === 'reviews'}
-          onClick={() => toggleSection('reviews')}
-          className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-ink"
-        >
-          <span>
-            {msg('Reviews (')}
-            {product.reviews.length}){' '}
-            {product.reviews.length > 0 && (
-              <span className="ml-2 rounded-xs bg-mist-light px-2 py-1 text-sm">
-                {product.avgRating.toFixed(1)} / 5
-              </span>
-            )}
-          </span>
-          {openSection === 'reviews' ? (
-            <ChevronUp className="h-4 w-4 text-ink-soft" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-ink-soft" />
-          )}
-        </button>
-
-        {openSection === 'reviews' && (
-          <div className="space-y-4 pb-5">
-            {product.reviews.length === 0 ? (
-              <p className="text-sm text-ink-soft">
-                {msg('No reviews yet. Review your purchase after delivery.')}
-              </p>
-            ) : (
-              product.reviews.map((rev) => (
-                <div
-                  key={rev.id}
-                  className="space-y-2 rounded-xs border border-line bg-mist-light p-4 text-sm"
-                >
-                  <div className="flex items-center justify-between">
-                    <div
-                      role="img"
-                      aria-label={rev.rating + msg(' out of 5 stars')}
-                      className="flex items-center gap-1 text-wine"
-                    >
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`h-3.5 w-3.5 ${
-                            i < rev.rating ? 'fill-current' : 'text-line'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm text-ink-soft">
-                      {new Date(rev.createdAt).toLocaleDateString(uiLocale)}
-                    </span>
-                  </div>
-                  {rev.fitFeedback && (
-                    <p className="font-medium text-ink-soft">
-                      {msg('Fit ·')} {fitLabels[rev.fitFeedback - 1]}
-                    </p>
-                  )}
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere text-ink">
-                    {rev.comment}
-                  </p>
-                  <ReviewPhotos ids={rev.imageIds ?? []} />
-                  {rev.verifiedPurchase && (
-                    <p className="inline-flex items-center gap-1.5 rounded-xs bg-mist-light px-2.5 py-1 text-sm font-semibold text-ok">
-                      <BadgeCheck size={15} aria-hidden />
-                      {msg('Verified purchase')}
-                    </p>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
+    <section
+      ref={reviews}
+      id="reviews"
+      className="grid scroll-mt-28 gap-y-6 lg:grid-cols-2"
+    >
+      <div>
+        <h2 className="type-h2">{msg('Customer reviews')}</h2>
+        {product.reviews.length > 0 && (
+          <p className="pt-2 text-ink-soft">
+            {product.avgRating.toFixed(1)} / 5,{' '}
+            {msg('{0} reviews', product.reviews.length)}
+          </p>
         )}
       </div>
-    </div>
+
+      {product.reviews.length === 0 ? (
+        <p className="text-ink-soft">
+          {msg('No reviews yet. Review your purchase after delivery.')}
+        </p>
+      ) : (
+        <ul className="border-t border-ink">
+          {product.reviews.map((rev) => (
+            <li key={rev.id} className="border-b border-line py-5">
+              <div className="flex items-center justify-between gap-4">
+                <div
+                  role="img"
+                  aria-label={rev.rating + msg(' out of 5 stars')}
+                  className="flex items-center gap-1"
+                >
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      aria-hidden="true"
+                      strokeWidth={1.6}
+                      className={`size-4 ${
+                        i < rev.rating
+                          ? 'fill-wine text-wine'
+                          : 'text-line-muted'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm text-ink-soft">
+                  {new Date(rev.createdAt).toLocaleDateString(uiLocale)}
+                </span>
+              </div>
+              <p className="pt-2.5 whitespace-pre-wrap wrap-anywhere">
+                {rev.comment}
+              </p>
+              <ReviewPhotos ids={rev.imageIds ?? []} />
+              {(rev.fitFeedback || rev.verifiedPurchase) && (
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-2.5 text-sm">
+                  {rev.fitFeedback && (
+                    <span className="text-ink-soft">
+                      {msg('Reviewed fit: {0}', fitLabels[rev.fitFeedback - 1])}
+                    </span>
+                  )}
+                  {rev.verifiedPurchase && (
+                    <StatusMark tone="ok">
+                      {msg('Verified purchase')}
+                    </StatusMark>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
-};
+}
