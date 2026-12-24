@@ -6,7 +6,7 @@ import { CategoryImage } from '../../catalog/components/categoryImage';
 import { listHomeCategories } from '../../catalog/utils/homeCategories';
 
 const GRID =
-  '-mx-2 grid grid-cols-3 gap-x-1 gap-y-3 pt-1 sm:mx-0 sm:grid-cols-6 sm:gap-x-2 sm:gap-y-5';
+  '-mx-2 grid grid-cols-3 gap-x-1 gap-y-2 sm:mx-0 sm:grid-cols-6 sm:gap-x-2 sm:gap-y-3';
 
 /** "Shop by category": every second-level category, then a tile for the newest products. */
 export function CategoryTiles() {
@@ -39,8 +39,8 @@ export function CategoryTiles() {
         <div className={GRID} aria-busy="true">
           {Array.from({ length: 12 }, (_, index) => (
             <div key={index} aria-hidden="true">
-              <div className="flex h-24 items-center justify-center sm:h-28">
-                <div className="shop-skeleton size-[92px] sm:size-[104px]" />
+              <div className="flex h-24 items-center justify-center">
+                <div className="shop-skeleton h-24 w-18" />
               </div>
               <div className="shop-skeleton mx-auto mt-2 mb-3 h-4 w-3/5" />
             </div>
@@ -57,14 +57,14 @@ export function CategoryTiles() {
               >
                 <CategoryImage
                   src={category.imageUrl}
-                  className="size-[92px] object-contain sm:size-[104px]"
+                  className="size-24 object-contain"
                 />
               </CategoryTile>
             ))}
             <CategoryTile to="/products" label={msg('New in')}>
               <span
                 aria-hidden="true"
-                className="flex size-15 items-center justify-center bg-ink text-base font-bold text-white sm:size-17 sm:text-lg"
+                className="flex size-15 items-center justify-center bg-ink text-base font-bold text-white uppercase"
               >
                 {msg('New')}
               </span>
@@ -72,7 +72,7 @@ export function CategoryTiles() {
           </ul>
           <Link
             to="/products"
-            className="shop-btn shop-btn-outline mx-auto mt-5 flex w-full max-w-[580px] font-normal sm:mt-7"
+            className="shop-btn shop-btn-outline mx-auto mt-5 flex w-full max-w-[540px] font-normal uppercase sm:mt-7"
           >
             {msg('View all product categories')}
           </Link>
@@ -103,10 +103,10 @@ function CategoryTile({
         to={to}
         className="block h-full text-center underline-offset-4 hover:underline"
       >
-        <span className="flex h-24 items-center justify-center sm:h-28">
+        <span className="flex h-24 items-center justify-center">
           {children}
         </span>
-        <span className="block pt-1 pb-2.5 text-[13px] leading-[18px] wrap-anywhere sm:px-1 sm:pt-1.5 sm:pb-3 sm:text-sm sm:leading-5">
+        <span className="block pt-1 pb-2.5 text-[13px] leading-[18px] uppercase wrap-anywhere sm:px-1">
           {label}
         </span>
       </Link>

@@ -230,7 +230,7 @@ Customer pages (home, catalog, product, cart, checkout, sign-in, account, suppor
 - **Header:** `StorefrontLayout` takes `header="overlay"` when a photo lies under the header, and `"checkout"` for the short checkout header.
 - **Minimum sizes:** 44px for anything pressed, 13px for text, 4.5:1 for text contrast.
 - **Sizes:** sort them with `sortSizes` from `src/shared/utils/sizeOrder.ts`.
-- **Category pictures:** set in the admin category form. Ready-made drawings are in `public/images/categories/`; enter the path, for example `/images/categories/dam.webp`.
+- **Category pictures:** set in the admin category form. Ready-made cut-out photos are in `public/images/categories/`; enter the path, for example `/images/categories/dam.webp`. Use a transparent 3:4 picture so it fits both the home page and the category strip. Source: [clothing-dataset-small](https://github.com/alexeygrigorev/clothing-dataset-small) (CC0), background removed.
 - **Payment choice at checkout:** cash on delivery or QR is stored in the browser only (`paymentChoice.ts`). The order request does not contain it, and the payment status from the server always wins.
 
 ## 6. Development & Quality Gate Rules
