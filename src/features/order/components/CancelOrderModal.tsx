@@ -64,7 +64,6 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
     >
       <div
         role="dialog"
-        aria-modal="true"
         aria-labelledby="cancel-order-title"
         className="dialog-panel max-h-full w-full max-w-lg overflow-y-auto p-5 sm:p-8"
         onClick={(e) => e.stopPropagation()}

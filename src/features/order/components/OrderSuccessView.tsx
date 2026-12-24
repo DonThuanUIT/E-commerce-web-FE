@@ -238,7 +238,7 @@ export const OrderSuccessView: React.FC = () => {
               </div>
             )}
             <div className="flex items-baseline justify-between gap-4 border-t border-ink pt-3 font-semibold">
-              <dt>{msg('Total due')}</dt>
+              <dt>{paid || cancelled ? msg('Total') : msg('Total due')}</dt>
               <dd className="text-lg whitespace-nowrap">
                 {formatVND(order.pricing.grandTotal)}
               </dd>

@@ -82,7 +82,11 @@ export function SepayPanel({
           {pending && opened ? msg('Awaiting payment result') : title}
         </h2>
       </div>
-      <p className="pt-5 text-sm text-ink-soft">{msg('Total due')}</p>
+      <p className="pt-5 text-sm text-ink-soft">
+        {phase === 'paid' || phase === 'cancelled'
+          ? msg('Total')
+          : msg('Total due')}
+      </p>
       <p className="type-h1">{formatVND(placed.order.pricing.grandTotal)}</p>
       <div className="grid max-w-[560px] justify-items-start gap-4 pt-3">
         {pending && (

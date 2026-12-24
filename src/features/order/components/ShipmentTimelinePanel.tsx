@@ -152,16 +152,19 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
     shipment.statusName,
   );
 
+  // The order page already has an h2 above this panel; the tracking page does not.
+  const TrackingHeading = compact ? 'h3' : 'h2';
+
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-2">
         <div className="min-w-0">
-          <h3
+          <TrackingHeading
             className={`${compact ? 'text-lg leading-7 font-semibold' : 'type-h2'} wrap-anywhere`}
           >
             {msg('Shipment #')}
             {shipment.trackingCode}
-          </h3>
+          </TrackingHeading>
           <p className="pt-1 text-ink-soft">
             {msg('Carrier:')} {shipment.carrierName} ({shipment.carrierCode})
           </p>
@@ -215,7 +218,9 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
       </div>
 
       {isNegativeTerminal ? (
-        <div className="notice mt-6 text-danger">
+        <div
+          className={`notice mt-6 ${shipmentStatusCode === 'CANCELLED' ? 'text-danger' : 'text-warn'}`}
+        >
           <p className="font-semibold">{shipmentStatusLabel}</p>
           <p>
             {shipmentStatusCode === 'CANCELLED'
