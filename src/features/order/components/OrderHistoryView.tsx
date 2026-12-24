@@ -4,15 +4,6 @@ import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
-  Package,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  Truck,
-  XCircle,
-} from 'lucide-react';
-import {
   formatDateTime,
   formatVND,
   normalizeSearchText,
@@ -21,6 +12,7 @@ import { useCancelOrder, useMyOrders } from '../hooks/useOrders';
 import type { OrderSummary } from '../types/orderType';
 import { canRequestOrderReturn } from '../utils/orderValidation';
 import { CancelOrderModal, type CancelTargetOrder } from './CancelOrderModal';
+import { orderStatusTag } from './orderStatusTag';
 import { ProductImage } from '../../../shared/components/ProductImage';
 
 const STATUS_TABS = [
@@ -33,24 +25,6 @@ const STATUS_TABS = [
   { code: 'COMPLETED', label: msg('Completed') },
   { code: 'CANCELLED', label: msg('Cancelled') },
 ];
-
-function getStatusBadgeClass(code: string): string {
-  switch (code.toUpperCase()) {
-    case 'COMPLETED':
-    case 'DELIVERED':
-    case 'PAID':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-800';
-    case 'SHIPPING':
-    case 'PACKING':
-    case 'CONFIRMED':
-      return 'border-blue-200 bg-blue-50 text-blue-800';
-    case 'CANCELLED':
-    case 'UNPAID':
-      return 'border-rose-200 bg-rose-50 text-rose-800';
-    default:
-      return 'border-amber-200 bg-amber-50 text-amber-800';
-  }
-}
 
 /**
  * Customer Order History view matching Stitch screen_7_order_history ([UI-10]) for US-21 & US-23.
@@ -119,220 +93,197 @@ export const OrderHistoryView: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="h-8 w-48 animate-pulse rounded bg-[#eeeeee]" />
-        <div className="h-32 animate-pulse rounded bg-[#eeeeee]" />
-        <div className="h-32 animate-pulse rounded bg-[#eeeeee]" />
+      <div aria-busy="true">
+        <h1 className="shop-h1">{msg('Order history')}</h1>
+        <p role="status" className="sr-only">
+          {msg('Loading…')}
+        </p>
+        <div className="shop-skeleton mt-6 h-11 max-w-[420px] rounded-full" />
+        <div className="shop-skeleton mt-4 h-12" />
+        {[1, 2, 3].map((row) => (
+          <div key={row} className="border-b border-line py-6">
+            <div className="shop-skeleton mb-4 h-11 w-1/2" />
+            <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 sm:grid-cols-[120px_minmax(0,1fr)] sm:gap-6">
+              <div className="shop-skeleton h-32 sm:h-40" />
+              <div>
+                <div className="shop-skeleton h-5 w-2/3" />
+                <div className="shop-skeleton mt-2.5 h-4 w-2/5" />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
-        <p className="text-sm font-medium text-rose-800">
-          {error instanceof Error
-            ? error.message
-            : msg('Could not load orders.')}
-        </p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>{msg('Retry')}</span>
-        </button>
+      <div>
+        <h1 className="shop-h1">{msg('Order history')}</h1>
+        <div role="alert" className="max-w-[560px] pt-8">
+          <p className="pb-6">
+            {error instanceof Error
+              ? error.message
+              : msg('Could not load orders.')}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="shop-btn max-sm:w-full"
+          >
+            {msg('Retry')}
+          </button>
+        </div>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-6 rounded-md border border-[#eaeaea] bg-white p-6">
-      {/* Header & Summary Metric */}
-      <div className="flex flex-col gap-4 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[10px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            {msg('PURCHASE HISTORY')}
-          </p>
-          <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-medium tracking-tight text-black">
-              {msg('My orders')}
-            </h1>
-            <span className="rounded bg-[#fafafa] px-2.5 py-0.5 text-xs font-semibold text-[#333333]">
-              {orders.length} {msg('orders')}
-            </span>
-          </div>
-        </div>
+  const hasOrders = orders.length > 0;
 
-        <div className="flex items-center gap-4">
-          <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] px-4 py-2 text-right">
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              {msg('Eligible order value')}
-            </p>
-            <p className="text-sm font-bold text-black">
-              {formatVND(totalSpent)}
-            </p>
-          </div>
-          <Link
-            to="/track-order"
-            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3.5 text-xs font-medium text-[#333333] hover:border-black"
-          >
-            <Truck className="h-3.5 w-3.5" />
-            <span>{msg('Track shipment')}</span>
-          </Link>
-        </div>
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h1 className="shop-h1">{msg('Order history')}</h1>
+        {hasOrders && (
+          <p className="shop-sub">
+            {orders.length} {msg('orders')}
+          </p>
+        )}
       </div>
 
-      {toastMessage && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
-          {toastMessage}
-        </div>
+      {hasOrders && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-x-6 pt-2 pb-4">
+            <p className="shop-sub">
+              {msg('Eligible order value')}{' '}
+              <span className="shop-price text-ink">
+                {formatVND(totalSpent)}
+              </span>
+            </p>
+            <Link to="/track-order" className="shop-link">
+              {msg('Track shipment')}
+            </Link>
+          </div>
+
+          <div role="search">
+            <label htmlFor="order-search" className="shop-label">
+              {msg('Search orders')}
+            </label>
+            <input
+              id="order-search"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={msg('Order code or product name')}
+              className="shop-input h-11 rounded-full px-4.5 sm:max-w-[420px]"
+            />
+          </div>
+
+          <div
+            role="group"
+            aria-label={msg('Filter by order status')}
+            className="shop-tabs mt-4"
+          >
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab.code}
+                type="button"
+                aria-pressed={activeTab === tab.code}
+                onClick={() => setActiveTab(tab.code)}
+                className="shop-tab min-w-11"
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </>
       )}
 
-      {/* Status Filter Pills & Search */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-1.5">
-          {STATUS_TABS.map((tab) => (
-            <button
-              key={tab.code}
-              type="button"
-              onClick={() => setActiveTab(tab.code)}
-              className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                activeTab === tab.code
-                  ? 'border-black bg-black text-white'
-                  : 'border-[#eaeaea] bg-white text-[#71717a] hover:border-black hover:text-black'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full lg:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#71717a]" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={msg('Search order or product...')}
-            className="h-9 w-full rounded-md border border-[#eaeaea] bg-[#fafafa] pr-3 pl-9 text-xs text-[#333333] focus:border-black focus:bg-white focus:outline-none"
-          />
-        </div>
+      <div role="status">
+        {toastMessage && (
+          <p className="shop-note mt-5 text-sm leading-5">{toastMessage}</p>
+        )}
       </div>
 
-      {/* Orders List */}
       {filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-[#fafafa] px-6 py-14 text-center">
-          <Package className="h-9 w-9 text-[#71717a]" />
-          <h2 className="mt-3 text-base font-semibold text-black">
-            {orders.length === 0
-              ? msg('No orders yet')
-              : msg('No matching orders')}
+        <div className="max-w-[560px] pt-8">
+          <h2 className="text-[22px] leading-[30px]">
+            {hasOrders ? msg('No matching orders') : msg('No orders yet')}
           </h2>
-          <p className="mt-1 text-xs text-[#71717a]">
-            {orders.length === 0
-              ? msg('Start shopping to track your orders here.')
-              : msg('Change status or search terms.')}
+          <p className="pt-2">
+            {hasOrders
+              ? msg('Change status or search terms.')
+              : msg('Start shopping to track your orders here.')}
           </p>
-          {orders.length === 0 && (
-            <Link
-              to="/products"
-              className="mt-5 rounded-md bg-black px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
-            >
+          {!hasOrders && (
+            <Link to="/products" className="shop-btn mt-6 max-sm:w-full">
               {msg('Explore products')}
             </Link>
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <ul>
           {filteredOrders.map((order) => {
             const statusCode = order.status?.code?.toUpperCase() || '';
-            const paymentCode = order.paymentStatus?.code?.toUpperCase() || '';
             const canCancel =
               statusCode === 'PENDING' || statusCode === 'CONFIRMED';
             const canReturn = canRequestOrderReturn(statusCode);
 
             return (
-              <div
-                key={order.id}
-                className="rounded-md border border-[#eaeaea] bg-white p-5 transition hover:border-black/40"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eaeaea] pb-3.5">
-                  <div className="flex flex-wrap items-center gap-6">
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                        {msg('Order number')}
-                      </p>
-                      <p className="text-sm font-bold text-black">
-                        #{order.orderCode}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                        {msg('Order date')}
-                      </p>
-                      <p className="text-xs font-medium text-[#333333]">
-                        {formatDateTime(order.placedAt)}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                        {msg('Total')}
-                      </p>
-                      <p className="text-sm font-bold text-black">
-                        {formatVND(order.grandTotal)}
-                      </p>
-                    </div>
+              <li key={order.id} className="border-b border-line py-6">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-4">
+                  <div className="min-w-0">
+                    <h2 className="shop-h3 wrap-anywhere">{order.orderCode}</h2>
+                    <p className="shop-sub">
+                      {msg(
+                        'Placed at {0}, {1} items',
+                        formatDateTime(order.placedAt),
+                        order.totalItems,
+                      )}
+                    </p>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${getStatusBadgeClass(statusCode)}`}
-                    >
+                  <div className="flex flex-wrap gap-2">
+                    <span className={orderStatusTag(statusCode)}>
                       {statusLabel(order.status)}
                     </span>
-                    <span
-                      className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${getStatusBadgeClass(paymentCode)}`}
-                    >
+                    <span className={orderStatusTag(order.paymentStatus?.code)}>
                       {statusLabel(order.paymentStatus)}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  {order.firstItem ? (
-                    <div className="flex items-center gap-3.5">
+                <div className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 sm:grid-cols-[120px_minmax(0,1fr)_200px] sm:gap-6">
+                  {order.firstItem && (
+                    <>
                       <ProductImage
                         src={order.firstItem.imageUrl}
                         alt={order.firstItem.productName}
-                        className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
+                        className="h-32 w-24 bg-ground object-cover sm:h-40 sm:w-30"
                       />
-                      <div>
-                        <p className="text-xs font-semibold text-black">
-                          {order.firstItem.productName}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[#71717a]">
+                      <div className="min-w-0 wrap-anywhere">
+                        <p>{order.firstItem.productName}</p>
+                        <p className="shop-sub">
                           {(order.firstItem.attributesSummary &&
                             variantLabel(order.firstItem.attributesSummary)) ||
-                            order.firstItem.sku}{' '}
-                          {msg('• Qty:')} {order.firstItem.quantity}
+                            order.firstItem.sku}
                         </p>
-                        {order.totalItems > 1 && (
-                          <p className="mt-0.5 text-[11px] font-medium text-[#333333]">
-                            {msg('and a total of')} {order.totalItems}{' '}
-                            {msg('items in this order')}
-                          </p>
-                        )}
+                        <p className="shop-sub">
+                          {msg('Quantity: {0}', order.firstItem.quantity)}
+                        </p>
                       </div>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-[#71717a]">
-                      {msg('Total')} {order.totalItems} {msg('products')}
-                    </p>
+                    </>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="col-span-full flex flex-col gap-2 sm:col-span-1 sm:col-start-3 sm:text-right">
+                    <p className="shop-price pb-1 text-[22px] leading-7">
+                      {formatVND(order.grandTotal)}
+                    </p>
+                    <Link
+                      to={`/account/orders/${order.id}`}
+                      className="shop-btn shop-btn-outline shop-btn-sm"
+                    >
+                      {msg('View details')}
+                    </Link>
                     {canCancel && (
                       <button
                         type="button"
@@ -340,36 +291,25 @@ export const OrderHistoryView: React.FC = () => {
                           setCancelError(null);
                           setCancelTarget(order);
                         }}
-                        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                        className="shop-link justify-center"
                       >
-                        <XCircle className="h-3.5 w-3.5" />
-                        <span>{msg('Cancel order')}</span>
+                        {msg('Cancel order')}
                       </button>
                     )}
-
                     {canReturn && (
                       <Link
                         to={`/account/orders/${order.id}/return`}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black hover:border-black"
+                        className="shop-link justify-center"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        <span>{msg('Request return')}</span>
+                        {msg('Request return')}
                       </Link>
                     )}
-
-                    <Link
-                      to={`/account/orders/${order.id}`}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-black px-4 text-xs font-medium text-white hover:bg-[#1f1f1f]"
-                    >
-                      <span>{msg('View details')}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
                   </div>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {cancelTarget && (

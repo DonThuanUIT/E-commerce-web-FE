@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { Dialog } from '../../../shared/components/Dialog';
 import type { OrderSummary } from '../types/orderType';
 import { validateCancelReason } from '../utils/orderValidation';
 
@@ -58,121 +58,95 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
-      onClick={onClose}
+    <Dialog
+      title={
+        <>
+          {msg('Cancel order #')}
+          {orderCode}
+        </>
+      }
+      onClose={onClose}
+      busy={isSubmitting}
+      closeOnBackdrop={false}
     >
-      <div
-        className="w-full max-w-lg rounded-md border border-[#eaeaea] bg-white p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between border-b border-[#eaeaea] pb-4">
-          <div>
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              {msg('Confirm action')}
-            </p>
-            <h3 className="mt-0.5 text-lg font-semibold text-black">
-              {msg('Cancel order #')}
-              {orderCode}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-md p-1 text-[#71717a] hover:bg-[#fafafa] hover:text-black"
-          >
-            <X className="h-4 w-4" />
-          </button>
+      <p className="shop-sub -mt-3">{msg('You cannot undo this.')}</p>
+      <form onSubmit={handleSubmit} noValidate>
+        {isPaid && (
+          <p className="shop-note mt-4 text-sm leading-5">
+            {msg(
+              'This order is paid. Cancelling will release stock and create a refund request.',
+            )}
+          </p>
+        )}
+
+        <p id="cancel-order-suggestions" className="pt-5 text-sm leading-5">
+          {msg('Common reasons:')}
+        </p>
+        <div
+          role="group"
+          aria-labelledby="cancel-order-suggestions"
+          className="flex flex-wrap gap-2 pt-2 pb-5"
+        >
+          {SUGGESTED_REASONS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={reason === item}
+              onClick={() => {
+                setReason(item);
+                setValidationError(null);
+              }}
+              className="min-h-11 cursor-pointer rounded-full border border-field px-4 py-1.5 text-left text-sm leading-5 hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
+            >
+              {item}
+            </button>
+          ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          {isPaid && (
-            <div className="flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {msg(
-                  'This order is paid. Cancelling will release stock and create a refund request.',
-                )}
-              </span>
-            </div>
-          )}
+        <label htmlFor="cancel-order-reason" className="shop-label">
+          {msg('Cancellation reason *')}
+        </label>
+        <textarea
+          id="cancel-order-reason"
+          rows={3}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder={msg('Enter a reason (up to 500 characters)...')}
+          aria-invalid={validationError ? true : undefined}
+          aria-describedby={
+            validationError ? 'cancel-order-reason-error' : undefined
+          }
+          className="shop-input"
+        />
+        {validationError && (
+          <p id="cancel-order-reason-error" role="alert" className="shop-error">
+            {validationError}
+          </p>
+        )}
 
-          {errorMessage && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-              {errorMessage}
-            </div>
-          )}
+        {errorMessage && (
+          <p
+            role="alert"
+            className="shop-note shop-note-alert mt-3 text-sm leading-5 font-semibold"
+          >
+            {errorMessage}
+          </p>
+        )}
 
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-              {msg('Common reasons:')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {SUGGESTED_REASONS.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => {
-                    setReason(item);
-                    setValidationError(null);
-                  }}
-                  className={`cursor-pointer rounded-md border px-2.5 py-1 text-[11px] transition ${
-                    reason === item
-                      ? 'border-black bg-black text-white'
-                      : 'border-[#eaeaea] bg-[#fafafa] text-[#333333] hover:border-black'
-                  }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="cancel-order-reason"
-              className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
-            >
-              {msg('Cancellation reason *')}
-            </label>
-            <textarea
-              id="cancel-order-reason"
-              rows={3}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder={msg('Enter a reason (up to 500 characters)...')}
-              className={`w-full rounded-md border p-3 text-xs text-[#333333] focus:outline-none ${
-                validationError
-                  ? 'border-[#ef4444]'
-                  : 'border-[#eaeaea] focus:border-black'
-              }`}
-            />
-            {validationError && (
-              <p className="text-xs text-[#ef4444]">{validationError}</p>
-            )}
-          </div>
-
-          <div className="flex justify-end gap-2 border-t border-[#eaeaea] pt-4">
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={onClose}
-              className="h-10 cursor-pointer rounded-md border border-[#eaeaea] bg-white px-4 text-xs font-medium text-[#333333] hover:border-black"
-            >
-              {msg('Close')}
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="h-10 cursor-pointer rounded-md bg-rose-600 px-5 text-xs font-semibold text-white uppercase transition hover:bg-rose-700 disabled:opacity-60"
-            >
-              {isSubmitting
-                ? msg('Cancelling...')
-                : msg('Confirm cancellation')}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2 pt-6 max-sm:flex-col-reverse">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={onClose}
+            className="shop-btn shop-btn-outline"
+          >
+            {msg('Close')}
+          </button>
+          <button type="submit" disabled={isSubmitting} className="shop-btn">
+            {isSubmitting ? msg('Cancelling...') : msg('Confirm cancellation')}
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 };
