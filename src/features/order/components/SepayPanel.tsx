@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Clock,
   CheckCircle2,
@@ -48,12 +48,15 @@ const phases = {
 };
 export function SepayPanel({
   placed,
+  startNow,
   refresh,
   checking,
   phase,
   countdown,
 }: {
   placed: PlacedOrder;
+  /** Creates the QR code without a click, for customers who chose it at checkout. */
+  startNow: boolean;
   refresh: () => void;
   checking: boolean;
   phase: keyof typeof phases;
@@ -66,6 +69,18 @@ export function SepayPanel({
   const [opened, setOpened] = useState(false);
   const { title, icon: Icon, color } = phases[phase];
   const pending = phase === 'pending';
+
+  const { mutate: createQr } = checkout;
+  const started = useRef(false);
+  useEffect(() => {
+    if (!startNow || !pending || started.current) return;
+    // Deferred so that React Strict Mode's extra mount does not send it twice.
+    const timer = window.setTimeout(() => {
+      started.current = true;
+      createQr();
+    });
+    return () => window.clearTimeout(timer);
+  }, [startNow, pending, createQr]);
   return (
     <section
       className="-mx-5 bg-mist-light px-5 py-7 lg:mx-0 lg:p-10"
@@ -95,7 +110,12 @@ export function SepayPanel({
             <strong className="text-lg">{countdown}</strong>
           </p>
         )}
-        {(pending || phase === 'expired') && (
+        {pending && startNow && (
+          <p>
+            {msg('Pay before the time runs out, or the order is cancelled.')}
+          </p>
+        )}
+        {(pending || phase === 'expired') && !startNow && (
           <p>
             {msg(
               'Without a QR code, your order remains reserved for cash on delivery. If you generate a QR code and miss the payment deadline, the order will be cancelled.',

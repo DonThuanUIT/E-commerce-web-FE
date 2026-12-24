@@ -117,3 +117,6 @@ export interface ShipmentTrackingTimeline {
   shipment: ShipmentInfo;
   events: ShipmentTrackingEvent[];
 }
+
+/** How the customer chose to pay at checkout. The backend does not store it. */
+export type CheckoutPaymentMethod = 'cod' | 'qr';

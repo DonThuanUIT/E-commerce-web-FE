@@ -5,10 +5,10 @@ import { getPayment, useSandboxConfig } from '../services/sepay';
 import { SepayPanel } from './SepayPanel';
 import { matchesOrder, shouldPollPayment } from '../utils/sepayStatus';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
-import type { PlacedOrder } from '../types/orderType';
+import type { CheckoutPaymentMethod, PlacedOrder } from '../types/orderType';
 import { placedOrderStorage } from '../utils/placedOrderStorage';
 import { ProductImage } from '../../../shared/components/ProductImage';
 import { StatusMark } from '../../../shared/components/statusMark';
@@ -16,6 +16,8 @@ import { OrderStatusMark } from './orderStatusMark';
 
 interface LocationState {
   placedOrder?: PlacedOrder;
+  /** Missing when the page was opened again without the checkout state. */
+  paymentMethod?: CheckoutPaymentMethod;
 }
 
 function formatCountdown(remainingMs: number): string {
@@ -35,6 +37,7 @@ function formatCountdown(remainingMs: number): string {
  */
 export const OrderSuccessView: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const state = (location.state as LocationState | null) ?? null;
   const placedOrder = state?.placedOrder ?? placedOrderStorage.read();
 
@@ -107,6 +110,17 @@ export const OrderSuccessView: React.FC = () => {
   const paid = matched && payment.paymentStatus === 'PAID';
   const cancelled = matched && payment.orderStatus === 'CANCELLED';
 
+  const payOnDelivery =
+    config.data === false ||
+    (state?.paymentMethod === 'cod' && !paid && !cancelled);
+
+  /** Stored in the history entry, so a reload still knows a QR code was made. */
+  const switchToQr = () =>
+    navigate('.', {
+      replace: true,
+      state: { placedOrder, paymentMethod: 'qr' } satisfies LocationState,
+    });
+
   function paymentPhase() {
     if (cancelled) return 'cancelled';
     if (paid) return 'paid';
@@ -156,24 +170,41 @@ export const OrderSuccessView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_440px] xl:gap-20">
-        {config.data === false ? (
+        {payOnDelivery ? (
           <section
             aria-labelledby="success-payment-title"
             className="-mx-5 bg-mist-light px-5 py-7 lg:mx-0 lg:p-10"
           >
             <h2 id="success-payment-title" className="type-h2">
-              {msg('Payment')}
+              {msg('Cash on delivery')}
             </h2>
             <p className="pt-5 text-sm text-ink-soft">{msg('Total due')}</p>
             <p className="type-h1">{formatVND(order.pricing.grandTotal)}</p>
             <p className="max-w-[560px] pt-3">
               {msg('Items reserved. Pay on delivery.')}
             </p>
+            {sandbox && paymentPhase() === 'pending' && (
+              <div className="max-w-[560px] pt-6">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={switchToQr}
+                >
+                  {msg('Pay by QR code instead')}
+                </button>
+                <p className="pt-3 text-sm text-ink-soft">
+                  {msg(
+                    'After you switch, the order is cancelled if you do not pay in time.',
+                  )}
+                </p>
+              </div>
+            )}
           </section>
         ) : (
           <SepayPanel
             key={order.id}
             placed={placedOrder}
+            startNow={state?.paymentMethod === 'qr'}
             phase={paymentPhase()}
             countdown={formatCountdown(remainingMs)}
             checking={config.isFetching || status.isFetching}

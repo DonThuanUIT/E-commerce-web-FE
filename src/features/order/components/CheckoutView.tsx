@@ -15,7 +15,7 @@ import {
   useStoreSettings,
 } from '../../systemSettings';
 import { useCouponPreview, usePlaceOrder } from '../hooks/useOrders';
-import type { CouponPricing } from '../types/orderType';
+import type { CheckoutPaymentMethod, CouponPricing } from '../types/orderType';
 import {
   validatePlaceOrderPayload,
   type CheckoutFieldErrors,
@@ -37,6 +37,8 @@ interface CheckoutFormBodyProps {
   savedAddresses?: CustomerAddress[];
   selectedAddressId?: string | null;
   onSelectAddress?: (addr: CustomerAddress) => void;
+  paymentMethod: CheckoutPaymentMethod;
+  onSelectPaymentMethod: (method: CheckoutPaymentMethod) => void;
 }
 
 const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
@@ -47,6 +49,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   savedAddresses = [],
   selectedAddressId,
   onSelectAddress,
+  paymentMethod,
+  onSelectPaymentMethod,
 }) => {
   const navigate = useNavigate();
   const sandbox = useSandboxEnabled();
@@ -158,7 +162,10 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       const placedOrder = await placeOrderMutation.mutateAsync(payload);
       navigate('/order-success', {
         replace: true,
-        state: { placedOrder },
+        state: {
+          placedOrder,
+          paymentMethod: sandbox ? paymentMethod : 'cod',
+        },
       });
     } catch (err) {
       if (err instanceof ApiRequestError && err.code.startsWith('COUPON_')) {
@@ -433,25 +440,37 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           <h2 id="checkout-payment-title" className="type-h3 pb-3">
             {msg('How you pay')}
           </h2>
-          <p className="font-semibold">{msg('Place order and pay later')}</p>
-          <p className="max-w-[600px] pt-1 text-ink-soft">
-            {msg(
-              'Stock is reserved immediately. Pay on delivery or follow the transfer instructions.',
-            )}
-          </p>
-
-          {sandbox && (
-            <div className="pt-5">
-              <p className="font-semibold">
-                {msg('Test QR payment')}{' '}
-                <span className="font-normal text-ink-soft">
-                  ({msg('SePay Sandbox')})
-                </span>
-              </p>
-              <p className="pt-1 text-ink-soft">
-                {msg('Try SePay after placing your order.')}
-              </p>
+          {sandbox ? (
+            <div
+              role="radiogroup"
+              aria-labelledby="checkout-payment-title"
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
+              <PaymentOption
+                value="cod"
+                selected={paymentMethod}
+                onSelect={onSelectPaymentMethod}
+                title={msg('Cash on delivery')}
+                description={msg('Pay the courier when your order arrives.')}
+              />
+              <PaymentOption
+                value="qr"
+                selected={paymentMethod}
+                onSelect={onSelectPaymentMethod}
+                title={msg('Bank transfer by QR code')}
+                description={msg(
+                  'The QR code is created right after you place the order. Unpaid orders are cancelled when time runs out.',
+                )}
+                note={msg('SePay test payment, no real money is sent.')}
+              />
             </div>
+          ) : (
+            <>
+              <p className="font-semibold">{msg('Cash on delivery')}</p>
+              <p className="pt-1 text-ink-soft">
+                {msg('Pay the courier when your order arrives.')}
+              </p>
+            </>
           )}
         </section>
       </div>
@@ -656,7 +675,9 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             </p>
           )}
           <p className="pt-3 text-center text-sm text-ink-soft">
-            {msg('No payment is needed at this step.')}{' '}
+            {sandbox && paymentMethod === 'qr'
+              ? msg('The next page shows your QR code.')
+              : msg('No payment is needed at this step.')}{' '}
             {msg('Delivery in 2–4 days')}.
           </p>
         </div>
@@ -665,14 +686,69 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   );
 };
 
+interface PaymentOptionProps {
+  value: CheckoutPaymentMethod;
+  selected: CheckoutPaymentMethod;
+  onSelect: (method: CheckoutPaymentMethod) => void;
+  title: string;
+  description: string;
+  note?: string;
+}
+
+/** One payment method, shown as a card that acts as a radio button. */
+function PaymentOption({
+  value,
+  selected,
+  onSelect,
+  title,
+  description,
+  note,
+}: PaymentOptionProps) {
+  const id = `checkout-payment-${value}`;
+  return (
+    <label
+      htmlFor={id}
+      className="flex cursor-pointer items-start gap-3 rounded-xs border border-field p-4 hover:bg-mist-light has-checked:border-wine has-checked:ring-1 has-checked:ring-wine has-checked:ring-inset"
+    >
+      <input
+        id={id}
+        type="radio"
+        name="checkout-payment"
+        value={value}
+        checked={selected === value}
+        onChange={() => onSelect(value)}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-description`}
+        className="mt-0.5 size-4.5 shrink-0 accent-wine"
+      />
+      <span className="min-w-0">
+        <span id={`${id}-title`} className="block font-semibold">
+          {title}
+        </span>
+        <span
+          id={`${id}-description`}
+          className="block pt-1 text-sm text-ink-soft"
+        >
+          {description}
+          {note && <span className="block pt-1 text-warn">{note}</span>}
+        </span>
+      </span>
+    </label>
+  );
+}
+
 interface AuthenticatedCheckoutProps {
   customerEmail?: string;
   customerFullName?: string;
+  paymentMethod: CheckoutPaymentMethod;
+  onSelectPaymentMethod: (method: CheckoutPaymentMethod) => void;
 }
 
 const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
   customerEmail,
   customerFullName,
+  paymentMethod,
+  onSelectPaymentMethod,
 }) => {
   const { data: addresses = [], isLoading } = useAddresses();
   const [pickedAddress, setPickedAddress] = useState<CustomerAddress | null>(
@@ -701,6 +777,8 @@ const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
       savedAddresses={addresses}
       selectedAddressId={defaultAddress?.id}
       onSelectAddress={setPickedAddress}
+      paymentMethod={paymentMethod}
+      onSelectPaymentMethod={onSelectPaymentMethod}
     />
   );
 };
@@ -711,6 +789,9 @@ const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
 export const CheckoutView: React.FC = () => {
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
   const customer = customerTokenStorage.getCustomerProfile();
+  // Kept here because picking another saved address remounts the form.
+  const [paymentMethod, setPaymentMethod] =
+    useState<CheckoutPaymentMethod>('cod');
 
   return (
     <main className="page-frame pb-18 lg:pb-28">
@@ -720,9 +801,15 @@ export const CheckoutView: React.FC = () => {
         <AuthenticatedCheckoutWrapper
           customerEmail={customer?.email}
           customerFullName={customer?.fullName}
+          paymentMethod={paymentMethod}
+          onSelectPaymentMethod={setPaymentMethod}
         />
       ) : (
-        <CheckoutFormBody isAuthenticated={false} />
+        <CheckoutFormBody
+          isAuthenticated={false}
+          paymentMethod={paymentMethod}
+          onSelectPaymentMethod={setPaymentMethod}
+        />
       )}
     </main>
   );

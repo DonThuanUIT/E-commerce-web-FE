@@ -1,4 +1,19 @@
 export const vietnamese = {
+  'Pay before the time runs out, or the order is cancelled.':
+    'Hãy thanh toán trước khi hết giờ, nếu không đơn sẽ tự hủy.',
+  'After you switch, the order is cancelled if you do not pay in time.':
+    'Sau khi đổi, đơn sẽ tự hủy nếu bạn không thanh toán đúng hạn.',
+  'Pay by QR code instead': 'Đổi sang chuyển khoản QR',
+  'The next page shows your QR code.':
+    'Trang tiếp theo có mã QR để bạn thanh toán.',
+  'SePay test payment, no real money is sent.':
+    'SePay thử nghiệm, không chuyển tiền thật.',
+  'The QR code is created right after you place the order. Unpaid orders are cancelled when time runs out.':
+    'Mã QR được tạo ngay sau khi đặt hàng. Quá hạn mà chưa thanh toán, đơn sẽ tự hủy.',
+  'Bank transfer by QR code': 'Chuyển khoản bằng mã QR',
+  'Pay the courier when your order arrives.':
+    'Trả tiền cho nhân viên giao hàng khi nhận được đơn.',
+  'Cash on delivery': 'Thanh toán khi nhận hàng',
   'Suggest a size': 'Gợi ý chọn kích cỡ',
   'Filter by request type': 'Lọc theo loại yêu cầu',
   'No information for tracking number “{0}”':
@@ -1765,12 +1780,6 @@ export const vietnamese = {
     'Ví dụ: Giao trong giờ hành chính, gọi trước khi đến...',
   'Payment & delivery': 'Phương thức thanh toán & Vận chuyển',
   'Order security': 'Bảo mật đơn hàng',
-  'Place order and pay later': 'Đặt hàng và thanh toán sau',
-  'Stock is reserved immediately. Pay on delivery or follow the transfer instructions.':
-    'Hệ thống giữ chỗ tồn kho ngay lập tức. Thanh toán khi nhận hàng hoặc chuyển khoản theo hướng dẫn.',
-  'Test QR payment': 'Thanh toán thử bằng mã QR',
-  'Try SePay after placing your order.':
-    'Sau khi đặt đơn, bạn có thể thử thanh toán trên SePay. Không chuyển tiền thật.',
   'Your order (': 'Đơn Hàng Của Bạn (',
   'Edit cart': 'Sửa giỏ hàng',
   '• Qty:': '• SL:',
