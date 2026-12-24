@@ -19,7 +19,7 @@ const tips = {
 };
 /** Line drawn on the figure for each measurement, and where its name goes. */
 const marks = {
-  heightCm: ['M24 10V315M16 10h16M16 315h16', 34, 24],
+  heightCm: ['M24 10V315M16 10h16M16 315h16', 29, 52],
   weightKg: ['M70 318h84v9H70z', 162, 322],
   chest: ['M82 90c0 8 60 8 60 0s-60-8-60 0M142 90h40', 186, 95],
   waist: ['M87 130c0 7 50 7 50 0s-50-7-50 0M137 130h45', 186, 135],
