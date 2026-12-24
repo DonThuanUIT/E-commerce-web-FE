@@ -11,11 +11,11 @@ import { passwordProblem } from '../utils/validation';
 import { LinkedAccounts } from './linkedAccounts';
 import { PasswordFields } from './passwordFields';
 
-const panel = 'rounded-xl border border-zinc-200 bg-white p-5 sm:p-8';
+const panel = 'rounded-xs border border-line bg-white p-5 sm:p-8';
 const input =
-  'mt-2 block w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-3 text-base font-normal focus:ring-1 focus:ring-black';
+  'mt-2 block w-full rounded-xs border border-line bg-mist-light px-3 py-3 text-base font-normal focus:ring-1 focus:ring-wine';
 const action =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 sm:w-fit sm:ml-auto';
+  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-wine px-6 text-sm font-semibold text-white hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-45 sm:w-fit sm:ml-auto';
 
 function readContact(form: HTMLFormElement) {
   const values = new FormData(form);
@@ -128,7 +128,7 @@ export function CustomerProfile() {
   }
   if (changed)
     return (
-      <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-5 font-sans">
+      <main className="flex min-h-screen items-center justify-center bg-mist-light px-5">
         <section className={panel}>
           <Check className="mb-4" />
           <h1 className="text-2xl font-semibold">{msg('Password changed')}</h1>
@@ -167,21 +167,21 @@ export function CustomerProfile() {
         data && (
           <div className="space-y-6">
             <section className={panel}>
-              <div className="flex items-center gap-4 border-b border-zinc-200 pb-5">
+              <div className="flex items-center gap-4 border-b border-line pb-5">
                 <span
                   aria-hidden
-                  className="grid size-14 shrink-0 place-items-center rounded-full bg-stone-900 text-xl font-semibold text-white"
+                  className="grid size-14 shrink-0 place-items-center rounded-full bg-wine text-xl font-semibold text-white"
                 >
                   {Array.from(data.fullName.trim())[0]?.toLocaleUpperCase('vi')}
                 </span>
                 <div className="min-w-0">
-                  <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+                  <h1 className="text-xl font-semibold sm:text-2xl">
                     {msg('My profile')}
                   </h1>
                   <p className="mt-1 [overflow-wrap:anywhere] text-sm font-medium">
                     {data.fullName}
                   </p>
-                  <p className="[overflow-wrap:anywhere] text-sm text-zinc-600">
+                  <p className="[overflow-wrap:anywhere] text-sm text-ink-soft">
                     {data.email.slice(0, data.email.lastIndexOf('@'))}
                     <wbr />
                     {data.email.slice(data.email.lastIndexOf('@'))}
@@ -221,7 +221,7 @@ export function CustomerProfile() {
                   </label>
                   <label>
                     {msg('Phone number')}{' '}
-                    <span className="text-xs font-normal text-zinc-500">
+                    <span className="text-sm font-normal text-ink-soft">
                       {msg('(optional)')}
                     </span>
                     <input
@@ -236,12 +236,12 @@ export function CustomerProfile() {
                 </fieldset>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   {contactError && (
-                    <p role="alert" className="text-sm text-rose-700">
+                    <p role="alert" className="text-sm text-danger">
                       {contactError}
                     </p>
                   )}
                   {saved && (
-                    <p role="status" className="text-sm text-emerald-800">
+                    <p role="status" className="text-sm text-ok">
                       {msg('Profile saved.')}
                     </p>
                   )}
@@ -291,11 +291,11 @@ export function CustomerProfile() {
                     <PasswordFields current />
                   </fieldset>
                   {passwordError && (
-                    <p role="alert" className="text-sm text-rose-700">
+                    <p role="alert" className="text-sm text-danger">
                       {passwordError}
                     </p>
                   )}
-                  <div className="flex items-start gap-2 rounded-lg bg-stone-100 p-3 text-sm leading-5 text-stone-700">
+                  <div className="flex items-start gap-2 rounded-xs bg-mist-light p-3 text-sm leading-5 text-ink">
                     <Info size={17} className="mt-0.5 shrink-0" />
                     {msg('Sign in again after changing your password.')}
                   </div>

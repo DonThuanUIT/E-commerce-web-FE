@@ -39,16 +39,16 @@ function getStatusBadgeClass(code: string): string {
     case 'COMPLETED':
     case 'DELIVERED':
     case 'PAID':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-800';
+      return 'border-ok/40 bg-mist-light text-ok';
     case 'SHIPPING':
     case 'PACKING':
     case 'CONFIRMED':
-      return 'border-blue-200 bg-blue-50 text-blue-800';
+      return 'border-info/40 bg-mist-light text-info';
     case 'CANCELLED':
     case 'UNPAID':
-      return 'border-rose-200 bg-rose-50 text-rose-800';
+      return 'border-danger/40 bg-mist-light text-danger';
     default:
-      return 'border-amber-200 bg-amber-50 text-amber-800';
+      return 'border-warn/40 bg-mist-light text-warn';
   }
 }
 
@@ -119,18 +119,18 @@ export const OrderHistoryView: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="h-8 w-48 animate-pulse rounded bg-[#eeeeee]" />
-        <div className="h-32 animate-pulse rounded bg-[#eeeeee]" />
-        <div className="h-32 animate-pulse rounded bg-[#eeeeee]" />
+      <div className="space-y-4 rounded-xs border border-line bg-white p-6">
+        <div className="h-8 w-48 animate-pulse rounded-xs bg-mist" />
+        <div className="h-32 animate-pulse rounded-xs bg-mist" />
+        <div className="h-32 animate-pulse rounded-xs bg-mist" />
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
-        <p className="text-sm font-medium text-rose-800">
+      <div className="rounded-xs border border-danger/40 bg-mist-light p-8 text-center">
+        <p className="text-sm font-medium text-danger">
           {error instanceof Error
             ? error.message
             : msg('Could not load orders.')}
@@ -138,7 +138,7 @@ export const OrderHistoryView: React.FC = () => {
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700"
+          className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xs border border-danger/40 bg-white px-4 py-2 text-sm font-semibold text-danger"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>{msg('Retry')}</span>
@@ -148,35 +148,35 @@ export const OrderHistoryView: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 rounded-md border border-[#eaeaea] bg-white p-6">
+    <div className="space-y-6 rounded-xs border border-line bg-white p-6">
       {/* Header & Summary Metric */}
-      <div className="flex flex-col gap-4 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+          <p className="text-[13px] font-semibold text-ink-soft">
             {msg('PURCHASE HISTORY')}
           </p>
           <div className="mt-1 flex items-center gap-3">
-            <h1 className="text-2xl font-medium tracking-tight text-black">
+            <h1 className="text-2xl font-medium text-ink">
               {msg('My orders')}
             </h1>
-            <span className="rounded bg-[#fafafa] px-2.5 py-0.5 text-xs font-semibold text-[#333333]">
+            <span className="rounded-xs bg-mist-light px-2.5 py-0.5 text-sm font-semibold text-ink">
               {orders.length} {msg('orders')}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] px-4 py-2 text-right">
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+          <div className="rounded-xs border border-line bg-mist-light px-4 py-2 text-right">
+            <p className="text-[13px] font-semibold text-ink-soft">
               {msg('Eligible order value')}
             </p>
-            <p className="text-sm font-bold text-black">
+            <p className="text-sm font-bold text-ink">
               {formatVND(totalSpent)}
             </p>
           </div>
           <Link
             to="/track-order"
-            className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3.5 text-xs font-medium text-[#333333] hover:border-black"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xs border border-line bg-white px-3.5 text-sm font-medium text-ink hover:border-ink"
           >
             <Truck className="h-3.5 w-3.5" />
             <span>{msg('Track shipment')}</span>
@@ -185,7 +185,7 @@ export const OrderHistoryView: React.FC = () => {
       </div>
 
       {toastMessage && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+        <div className="rounded-xs border border-ok/40 bg-mist-light px-4 py-3 text-sm text-ok">
           {toastMessage}
         </div>
       )}
@@ -198,10 +198,10 @@ export const OrderHistoryView: React.FC = () => {
               key={tab.code}
               type="button"
               onClick={() => setActiveTab(tab.code)}
-              className={`cursor-pointer rounded-md border px-3 py-1.5 text-xs font-medium transition ${
+              className={`cursor-pointer rounded-xs border px-3 py-1.5 text-sm font-medium transition ${
                 activeTab === tab.code
-                  ? 'border-black bg-black text-white'
-                  : 'border-[#eaeaea] bg-white text-[#71717a] hover:border-black hover:text-black'
+                  ? 'border-ink bg-wine text-white'
+                  : 'border-line bg-white text-ink-soft hover:border-ink hover:text-ink'
               }`}
             >
               {tab.label}
@@ -210,27 +210,27 @@ export const OrderHistoryView: React.FC = () => {
         </div>
 
         <div className="relative w-full lg:w-64">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#71717a]" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-soft" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={msg('Search order or product...')}
-            className="h-9 w-full rounded-md border border-[#eaeaea] bg-[#fafafa] pr-3 pl-9 text-xs text-[#333333] focus:border-black focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-xs border border-line bg-mist-light pr-3 pl-9 text-sm text-ink focus:border-wine focus:bg-white focus:outline-none"
           />
         </div>
       </div>
 
       {/* Orders List */}
       {filteredOrders.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-[#fafafa] px-6 py-14 text-center">
-          <Package className="h-9 w-9 text-[#71717a]" />
-          <h2 className="mt-3 text-base font-semibold text-black">
+        <div className="flex flex-col items-center justify-center rounded-xs border border-dashed border-line bg-mist-light px-6 py-14 text-center">
+          <Package className="h-9 w-9 text-ink-soft" />
+          <h2 className="mt-3 text-base font-semibold text-ink">
             {orders.length === 0
               ? msg('No orders yet')
               : msg('No matching orders')}
           </h2>
-          <p className="mt-1 text-xs text-[#71717a]">
+          <p className="mt-1 text-sm text-ink-soft">
             {orders.length === 0
               ? msg('Start shopping to track your orders here.')
               : msg('Change status or search terms.')}
@@ -238,7 +238,7 @@ export const OrderHistoryView: React.FC = () => {
           {orders.length === 0 && (
             <Link
               to="/products"
-              className="mt-5 rounded-md bg-black px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
+              className="mt-5 rounded-xs bg-wine px-5 py-2.5 text-sm font-medium text-white hover:bg-wine-deep"
             >
               {msg('Explore products')}
             </Link>
@@ -256,31 +256,31 @@ export const OrderHistoryView: React.FC = () => {
             return (
               <div
                 key={order.id}
-                className="rounded-md border border-[#eaeaea] bg-white p-5 transition hover:border-black/40"
+                className="rounded-xs border border-line bg-white p-5 transition hover:border-ink/40"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eaeaea] pb-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
                   <div className="flex flex-wrap items-center gap-6">
                     <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+                      <p className="text-[13px] font-semibold text-ink-soft">
                         {msg('Order number')}
                       </p>
-                      <p className="text-sm font-bold text-black">
+                      <p className="text-sm font-bold text-ink">
                         #{order.orderCode}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+                      <p className="text-[13px] font-semibold text-ink-soft">
                         {msg('Order date')}
                       </p>
-                      <p className="text-xs font-medium text-[#333333]">
+                      <p className="text-sm font-medium text-ink">
                         {formatDateTime(order.placedAt)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+                      <p className="text-[13px] font-semibold text-ink-soft">
                         {msg('Total')}
                       </p>
-                      <p className="text-sm font-bold text-black">
+                      <p className="text-sm font-bold text-ink">
                         {formatVND(order.grandTotal)}
                       </p>
                     </div>
@@ -288,12 +288,12 @@ export const OrderHistoryView: React.FC = () => {
 
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${getStatusBadgeClass(statusCode)}`}
+                      className={`rounded-xs border px-2.5 py-1 text-[13px] font-semibold ${getStatusBadgeClass(statusCode)}`}
                     >
                       {statusLabel(order.status)}
                     </span>
                     <span
-                      className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${getStatusBadgeClass(paymentCode)}`}
+                      className={`rounded-xs border px-2.5 py-1 text-[13px] font-semibold ${getStatusBadgeClass(paymentCode)}`}
                     >
                       {statusLabel(order.paymentStatus)}
                     </span>
@@ -306,20 +306,20 @@ export const OrderHistoryView: React.FC = () => {
                       <ProductImage
                         src={order.firstItem.imageUrl}
                         alt={order.firstItem.productName}
-                        className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
+                        className="h-16 w-12 shrink-0 bg-mist object-cover"
                       />
                       <div>
-                        <p className="text-xs font-semibold text-black">
+                        <p className="text-sm font-semibold text-ink">
                           {order.firstItem.productName}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#71717a]">
+                        <p className="mt-0.5 text-[13px] text-ink-soft">
                           {(order.firstItem.attributesSummary &&
                             variantLabel(order.firstItem.attributesSummary)) ||
                             order.firstItem.sku}{' '}
                           {msg('• Qty:')} {order.firstItem.quantity}
                         </p>
                         {order.totalItems > 1 && (
-                          <p className="mt-0.5 text-[11px] font-medium text-[#333333]">
+                          <p className="mt-0.5 text-[13px] font-medium text-ink">
                             {msg('and a total of')} {order.totalItems}{' '}
                             {msg('items in this order')}
                           </p>
@@ -327,7 +327,7 @@ export const OrderHistoryView: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <p className="text-xs text-[#71717a]">
+                    <p className="text-sm text-ink-soft">
                       {msg('Total')} {order.totalItems} {msg('products')}
                     </p>
                   )}
@@ -340,7 +340,7 @@ export const OrderHistoryView: React.FC = () => {
                           setCancelError(null);
                           setCancelTarget(order);
                         }}
-                        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xs border border-danger/40 bg-mist-light px-3 text-sm font-medium text-danger hover:bg-mist-light"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         <span>{msg('Cancel order')}</span>
@@ -350,7 +350,7 @@ export const OrderHistoryView: React.FC = () => {
                     {canReturn && (
                       <Link
                         to={`/account/orders/${order.id}/return`}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black hover:border-black"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink hover:border-ink"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>{msg('Request return')}</span>
@@ -359,7 +359,7 @@ export const OrderHistoryView: React.FC = () => {
 
                     <Link
                       to={`/account/orders/${order.id}`}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-md bg-black px-4 text-xs font-medium text-white hover:bg-[#1f1f1f]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-wine px-4 text-sm font-medium text-white hover:bg-wine-deep"
                     >
                       <span>{msg('View details')}</span>
                       <ArrowRight className="h-3.5 w-3.5" />

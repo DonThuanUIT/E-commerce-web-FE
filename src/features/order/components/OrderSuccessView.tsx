@@ -88,25 +88,25 @@ export const OrderSuccessView: React.FC = () => {
   if (!placedOrder) {
     return (
       <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-        <ShoppingBag className="h-10 w-10 text-[#71717a]" />
-        <h1 className="mt-4 text-xl font-semibold text-black">
+        <ShoppingBag className="h-10 w-10 text-ink-soft" />
+        <h1 className="mt-4 text-xl font-semibold text-ink">
           {msg('Could not find this order.')}
         </h1>
-        <p className="mt-2 text-xs text-[#71717a]">
+        <p className="mt-2 text-sm text-ink-soft">
           {msg('Check your orders or contact support.')}
         </p>
         <div className="mt-6 flex gap-3">
           {isAuthenticated && (
             <Link
               to="/account/orders"
-              className="rounded-md border border-[#eaeaea] bg-white px-5 py-2.5 text-xs font-semibold text-black uppercase hover:border-black"
+              className="rounded-xs border border-line bg-white px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink"
             >
               {msg('My orders')}
             </Link>
           )}
           <Link
             to="/products"
-            className="rounded-md bg-black px-5 py-2.5 text-xs font-semibold text-white uppercase hover:bg-[#1f1f1f]"
+            className="rounded-xs bg-wine px-5 py-2.5 text-sm font-semibold text-white hover:bg-wine-deep"
           >
             {msg('Shop now')}
           </Link>
@@ -143,23 +143,23 @@ export const OrderSuccessView: React.FC = () => {
       {config.data === false ? (
         <>
           <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xs bg-mist-light text-ok">
               <CheckCircle2 className="h-8 w-8" />
             </div>
-            <p className="mt-4 text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+            <p className="mt-4 text-[13px] font-semibold text-ink-soft">
               {msg('ORDER PLACED')}
             </p>
-            <h1 className="mt-1 text-3xl font-medium tracking-tight text-black">
+            <h1 className="mt-1 text-3xl font-medium text-ink">
               {msg('Thank you for your order!')}
             </h1>
-            <p className="mt-2 text-xs text-[#71717a]">
+            <p className="mt-2 text-sm text-ink-soft">
               {msg('Orders')}{' '}
-              <strong className="text-black">#{order.orderCode}</strong>{' '}
+              <strong className="text-ink">#{order.orderCode}</strong>{' '}
               {msg('is awaiting confirmation.')}
             </p>
           </div>
 
-          <div className="mt-6 flex items-center gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
+          <div className="mt-6 flex items-center gap-2.5 rounded-xs border border-ok/40 bg-mist-light p-4 text-sm text-ok">
             <PackageCheck className="h-4 w-4 shrink-0" />
             <span>{msg('Items reserved. Pay on delivery.')}</span>
           </div>
@@ -178,16 +178,16 @@ export const OrderSuccessView: React.FC = () => {
         />
       )}
       {/* Order Specification Card */}
-      <div className="mt-6 rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaeaea] pb-4">
+      <div className="mt-6 rounded-xs border border-line bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
           <div>
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+            <p className="text-[13px] font-semibold text-ink-soft">
               {msg('Order number')}
             </p>
-            <p className="text-sm font-bold text-black">#{order.orderCode}</p>
+            <p className="text-sm font-bold text-ink">#{order.orderCode}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800 uppercase">
+            <span className="rounded-xs border border-warn/40 bg-mist-light px-2.5 py-1 text-[13px] font-semibold text-warn">
               {cancelled
                 ? msg('Cancelled')
                 : paid
@@ -197,7 +197,7 @@ export const OrderSuccessView: React.FC = () => {
                   : statusLabel(order.status)}
             </span>
             <span
-              className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${paid ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}
+              className={`rounded-xs border px-2.5 py-1 text-[13px] font-semibold ${paid ? 'border-ok/40 bg-mist-light text-ok' : 'border-danger/40 bg-mist-light text-danger'}`}
             >
               {paid
                 ? msg('Paid')
@@ -208,42 +208,42 @@ export const OrderSuccessView: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 border-b border-[#eaeaea] py-4 text-xs sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 border-b border-line py-4 text-sm sm:grid-cols-2">
           <div>
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+            <p className="text-[13px] font-semibold text-ink-soft">
               {msg('Order date')}
             </p>
-            <p className="mt-1 font-medium text-black">
+            <p className="mt-1 font-medium text-ink">
               {formatDateTime(order.placedAt)}
             </p>
           </div>
           <div>
-            <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+            <p className="flex items-center gap-1 text-[13px] font-semibold text-ink-soft">
               <MapPin className="h-3 w-3" />
               <span>{msg('Recipient & address')}</span>
             </p>
-            <p className="mt-1 font-medium text-black">
+            <p className="mt-1 font-medium text-ink">
               {order.recipient.name} • {order.recipient.phone}
             </p>
-            <p className="mt-0.5 text-[#71717a]">{order.recipient.address}</p>
+            <p className="mt-0.5 text-ink-soft">{order.recipient.address}</p>
           </div>
         </div>
 
-        <div className="divide-y divide-[#f3f3f3] py-2">
+        <div className="divide-y divide-line py-2">
           {order.items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-4 py-3 text-xs"
+              className="flex items-center justify-between gap-4 py-3 text-sm"
             >
               <div className="flex items-center gap-3">
                 <ProductImage
                   src={item.imageUrl}
                   alt={item.productName}
-                  className="h-16 w-12 bg-[#f3f3f3] object-cover"
+                  className="h-16 w-12 bg-mist object-cover"
                 />
                 <div>
-                  <p className="font-semibold text-black">{item.productName}</p>
-                  <p className="text-[11px] text-[#71717a]">
+                  <p className="font-semibold text-ink">{item.productName}</p>
+                  <p className="text-[13px] text-ink-soft">
                     {(item.attributesSummary &&
                       variantLabel(item.attributesSummary)) ||
                       item.sku}{' '}
@@ -251,7 +251,7 @@ export const OrderSuccessView: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <span className="font-semibold text-black">
+              <span className="font-semibold text-ink">
                 {formatVND(item.lineTotal)}
               </span>
             </div>
@@ -259,7 +259,7 @@ export const OrderSuccessView: React.FC = () => {
         </div>
 
         {order.pricing.couponCode && (
-          <div className="flex justify-between border-t border-[#eaeaea] pt-4 text-xs text-emerald-700">
+          <div className="flex justify-between border-t border-line pt-4 text-sm text-ok">
             <span>
               {msg('Discount (')}
               {order.pricing.couponCode})
@@ -267,11 +267,11 @@ export const OrderSuccessView: React.FC = () => {
             <span>-{formatVND(order.pricing.discountTotal)}</span>
           </div>
         )}
-        <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
-          <span className="text-xs font-semibold tracking-wider text-[#71717a] uppercase">
+        <div className="flex items-baseline justify-between border-t border-line pt-4">
+          <span className="text-sm font-semibold text-ink-soft">
             {msg('Total due')}
           </span>
-          <span className="text-xl font-bold text-black">
+          <span className="text-xl font-bold text-ink">
             {formatVND(order.pricing.grandTotal)}
           </span>
         </div>
@@ -282,7 +282,7 @@ export const OrderSuccessView: React.FC = () => {
         {isAuthenticated ? (
           <Link
             to={`/account/orders/${order.id}`}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xs bg-wine px-6 text-sm font-semibold text-white hover:bg-wine-deep"
           >
             <Package className="h-4 w-4" />
             <span>{msg('View order details')}</span>
@@ -291,7 +291,7 @@ export const OrderSuccessView: React.FC = () => {
         ) : (
           <Link
             to="/track-order"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xs bg-wine px-6 text-sm font-semibold text-white hover:bg-wine-deep"
           >
             <Package className="h-4 w-4" />
             <span>{msg('Track shipment')}</span>
@@ -301,7 +301,7 @@ export const OrderSuccessView: React.FC = () => {
 
         <Link
           to="/products"
-          className="inline-flex h-11 items-center justify-center rounded-md border border-[#eaeaea] bg-white px-6 text-xs font-semibold tracking-wider text-black uppercase hover:border-black"
+          className="inline-flex h-11 items-center justify-center rounded-xs border border-line bg-white px-6 text-sm font-semibold text-ink hover:border-ink"
         >
           {msg('Continue shopping')}
         </Link>

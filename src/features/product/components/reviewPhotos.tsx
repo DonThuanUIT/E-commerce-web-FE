@@ -17,7 +17,7 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
     );
   }
   const control =
-    'grid size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/30 focus-visible:ring-2';
+    'grid size-11 place-items-center rounded-xs bg-white/15 text-white hover:bg-white/30 focus-visible:ring-2';
   return (
     <div className="flex flex-wrap gap-2 pt-2">
       {photos.map((src, i) => (
@@ -29,7 +29,7 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
             setSelected(i);
             dialog.current?.showModal();
           }}
-          className="cursor-zoom-in overflow-hidden rounded-md"
+          className="cursor-zoom-in overflow-hidden rounded-xs"
         >
           <img
             loading="lazy"
@@ -47,7 +47,7 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
           if (e.key === 'ArrowLeft') move(-1);
           if (e.key === 'ArrowRight') move(1);
         }}
-        className="m-auto max-h-[96dvh] w-[min(94vw,900px)] max-w-none rounded-xl bg-neutral-950 text-white backdrop:bg-black/80"
+        className="m-auto max-h-[96dvh] w-[min(94vw,900px)] max-w-none rounded-xs bg-ink text-white backdrop:bg-ink/80"
       >
         {selected !== null && photos[selected] && (
           <>
@@ -77,7 +77,7 @@ export function ReviewPhotos({ ids }: { ids: string[] }) {
                 >
                   <ChevronLeft size={20} />
                 </button>
-                <span aria-live="polite" className="text-sm tabular-nums">
+                <span aria-live="polite" className="text-sm">
                   {selected + 1} / {photos.length}
                 </span>
                 <button

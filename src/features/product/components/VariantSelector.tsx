@@ -205,25 +205,25 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Header Information: Collection & Title */}
-      <div className="space-y-2 border-b border-neutral-200 pb-5">
-        <div className="flex items-center justify-between text-xs tracking-wider text-neutral-500 uppercase">
+      <div className="space-y-2 border-b border-line pb-5">
+        <div className="flex items-center justify-between text-sm text-ink-soft">
           <span>{product.category.name}</span>
           {activeVariant && (
-            <span className="rounded bg-neutral-100 px-2 py-0.5 text-[11px] font-mono font-medium text-neutral-700">
+            <span className="rounded-xs bg-mist-light px-2 py-0.5 text-[13px] type-num font-medium text-ink">
               SKU: {activeVariant.sku}
             </span>
           )}
         </div>
 
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">
+        <h1 className="text-2xl font-semibold text-ink sm:text-3xl">
           {product.name}
         </h1>
 
         {/* Rating & Social Proof */}
-        <div className="flex items-center gap-3 text-xs text-neutral-600">
+        <div className="flex items-center gap-3 text-sm text-ink-soft">
           {product.reviewCount > 0 && (
-            <div className="flex items-center gap-1 font-semibold text-neutral-900">
-              <span className="text-amber-500">★</span>
+            <div className="flex items-center gap-1 font-semibold text-ink">
+              <span className="text-wine">★</span>
               <span>{product.avgRating.toFixed(1)}</span>
             </div>
           )}
@@ -239,15 +239,15 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
         {/* Price Display */}
         <div className="flex items-baseline gap-3 pt-2">
-          <span className="text-2xl font-bold tracking-tight text-neutral-900">
+          <span className="text-2xl font-bold text-ink">
             {formatVND(currentPrice)}
           </span>
           {comparePrice && comparePrice > currentPrice && (
             <>
-              <span className="text-base text-neutral-400 line-through">
+              <span className="text-base text-ink-soft line-through">
                 {formatVND(comparePrice)}
               </span>
-              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+              <span className="rounded-xs bg-mist-light px-2.5 py-0.5 text-sm font-semibold text-danger">
                 {msg('Save')} {formatVND(comparePrice - currentPrice)}
               </span>
             </>
@@ -258,14 +258,14 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       {/* 2. Color Palette Selector */}
       {colorOptions.length > 0 && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold tracking-wider text-neutral-900 uppercase">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-ink">
               {msg('COLORWAY:')}{' '}
-              <span className="font-normal text-neutral-600">
+              <span className="font-normal text-ink-soft">
                 {attributeLabel(selectedColor)}
               </span>
             </span>
-            <span className="text-neutral-400">
+            <span className="text-ink-soft">
               {colorOptions.length} {msg('Options')}
             </span>
           </div>
@@ -278,14 +278,14 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   key={opt.value}
                   type="button"
                   onClick={() => setSelectedColor(opt.value)}
-                  className={`flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-all ${
+                  className={`flex items-center gap-2 rounded-xs border px-3.5 py-2 text-sm font-medium transition-all ${
                     isSelected
-                      ? 'border-neutral-900 bg-neutral-900 text-white shadow-xs'
-                      : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400'
+                      ? 'border-ink bg-wine text-white'
+                      : 'border-field bg-white text-ink hover:border-field'
                   }`}
                 >
                   <span
-                    className="h-3.5 w-3.5 rounded-full border border-black/20"
+                    className="h-3.5 w-3.5 rounded-full border border-ink/20"
                     style={{
                       backgroundColor: opt.colorHex || '#1A1A1A',
                     }}
@@ -301,17 +301,15 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       {/* 3. Size Selector with Real-time Stock Calculation & Disabling */}
       {sizeOptions.length > 0 && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold tracking-wider text-neutral-900 uppercase">
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold text-ink">
               {msg('SELECT SIZE:')}{' '}
-              <span className="font-normal text-neutral-600">
-                {selectedSize}
-              </span>
+              <span className="font-normal text-ink-soft">{selectedSize}</span>
             </span>
             <button
               type="button"
               onClick={() => setIsSizeGuideOpen(true)}
-              className="flex cursor-pointer items-center gap-1 text-neutral-600 underline underline-offset-2 transition-colors hover:text-neutral-900"
+              className="flex cursor-pointer items-center gap-1 text-ink-soft underline underline-offset-2 transition-colors hover:text-ink"
             >
               <Ruler className="h-3.5 w-3.5" />
               <span>{msg('Size & Fit Guide')}</span>
@@ -321,7 +319,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <button
             type="button"
             onClick={() => setIsSizeRecommendationOpen(true)}
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100"
+            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xs border border-ink text-sm font-semibold text-ink transition-colors hover:bg-mist-light"
           >
             <Ruler aria-hidden className="h-4 w-4" />
             {msg('Size guide')}
@@ -349,26 +347,26 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                         )
                       : msg('Size {0} — {1} pieces in stock', size, stock)
                   }
-                  className={`relative flex flex-col items-center justify-center rounded-md border py-3 text-xs font-semibold transition-all ${
+                  className={`relative flex flex-col items-center justify-center rounded-xs border py-3 text-sm font-semibold transition-all ${
                     isSizeOutOfStock
-                      ? 'cursor-not-allowed border-dashed border-neutral-300 bg-neutral-100 text-neutral-400 line-through opacity-50'
+                      ? 'cursor-not-allowed border-dashed border-field bg-mist-light text-ink-soft line-through opacity-50'
                       : isSelected
-                        ? 'border-neutral-900 bg-neutral-900 text-white shadow-xs'
-                        : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-900'
+                        ? 'border-ink bg-wine text-white'
+                        : 'border-field bg-white text-ink hover:border-ink'
                   }`}
                 >
                   <span>{size}</span>
 
                   {/* Out of Stock Label */}
                   {isSizeOutOfStock && (
-                    <span className="text-[10px] font-normal not-italic text-rose-500">
+                    <span className="text-[13px] font-normal not-italic text-danger">
                       {msg('Sold Out')}
                     </span>
                   )}
 
                   {/* Low Stock Badge (Figma "2 left" equivalent) */}
                   {!isSizeOutOfStock && isLowStock && (
-                    <span className="absolute -top-2 -right-1 rounded bg-amber-100 px-1.5 py-0.2 text-[9px] font-bold text-amber-800 shadow-xs">
+                    <span className="absolute -top-2 -right-1 rounded-xs bg-mist-light px-1.5 py-0.2 text-[13px] font-bold text-warn">
                       {msg('Only')} {stock} {msg('left')}
                     </span>
                   )}
@@ -382,7 +380,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       {/* Variants that color and size do not tell apart */}
       {matchingVariants.length > 1 && (
         <fieldset className="space-y-3">
-          <legend className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
+          <legend className="text-sm font-semibold text-ink">
             {msg('Variant')}
           </legend>
           <div className="flex flex-wrap gap-2.5">
@@ -396,10 +394,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   disabled={isSoldOut}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedVariantId(v.id)}
-                  className={`min-h-11 cursor-pointer rounded-md border px-3.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-neutral-100 disabled:text-neutral-500 ${
+                  className={`min-h-11 cursor-pointer rounded-xs border px-3.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-mist-light disabled:text-ink-soft ${
                     isSelected
-                      ? 'border-neutral-900 bg-neutral-900 text-white'
-                      : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-900'
+                      ? 'border-ink bg-wine text-white'
+                      : 'border-field bg-white text-ink hover:border-ink'
                   }`}
                 >
                   {variantLabel(v)}
@@ -413,17 +411,17 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
       {/* Stock Status Notification for Active Variant */}
       {activeVariant && (
-        <div className="text-xs">
+        <div className="text-sm">
           {activeVariant.availableStock > 0 ? (
-            <p className="flex items-center gap-1.5 font-medium text-emerald-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <p className="flex items-center gap-1.5 font-medium text-ok">
+              <span className="h-2 w-2 rounded-full bg-ok" />
               {msg('Ready for Dispatch •')}{' '}
               <strong>{activeVariant.availableStock}</strong>{' '}
               {msg('pieces remaining in atelier inventory')}
             </p>
           ) : (
-            <p className="flex items-center gap-1.5 font-medium text-rose-600">
-              <span className="h-2 w-2 rounded-full bg-rose-500" />
+            <p className="flex items-center gap-1.5 font-medium text-danger">
+              <span className="h-2 w-2 rounded-full bg-danger" />
               {msg(
                 'This variant is currently out of stock. Please select an alternate colorway or sizing.',
               )}
@@ -436,17 +434,17 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       <div className="space-y-3 pt-2">
         <div className="flex items-center gap-3">
           {/* Quantity Selector */}
-          <div className="inline-flex h-12 items-center rounded-md border border-neutral-300 bg-white">
+          <div className="inline-flex h-12 items-center rounded-xs border border-field bg-white">
             <button
               type="button"
               disabled={isOutOfStock || clampedQuantity <= 1}
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               aria-label={msg('Decrease quantity')}
-              className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-full w-9 cursor-pointer items-center justify-center text-ink hover:bg-mist-light disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
-            <span className="min-w-[30px] text-center text-sm font-semibold text-neutral-900">
+            <span className="min-w-[30px] text-center text-sm font-semibold text-ink">
               {isOutOfStock ? 0 : clampedQuantity}
             </span>
             <button
@@ -458,7 +456,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))
               }
               aria-label={msg('Increase quantity')}
-              className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-full w-9 cursor-pointer items-center justify-center text-ink hover:bg-mist-light disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -468,10 +466,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             type="button"
             disabled={isOutOfStock || isAdding}
             onClick={() => handleAddToCart(false)}
-            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md text-xs font-semibold tracking-wide uppercase transition-all sm:text-sm ${
+            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xs text-sm font-semibold transition-all sm:text-sm ${
               isOutOfStock
-                ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
-                : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60'
+                ? 'cursor-not-allowed bg-mist text-ink-soft'
+                : 'bg-wine text-white hover:bg-wine-deep active:scale-[0.99] disabled:opacity-60'
             }`}
           >
             <ShoppingBag className="h-4 w-4" />
@@ -497,10 +495,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 ? msg('Remove from favorites')
                 : msg('Save to wishlist')
             }
-            className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-md border transition-all ${
+            className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-xs border transition-all ${
               isWishlisted
-                ? 'border-rose-500 bg-rose-50 text-rose-600'
-                : 'border-neutral-300 text-neutral-600 hover:border-neutral-900 hover:text-neutral-900'
+                ? 'border-danger bg-mist-light text-danger'
+                : 'border-field text-ink-soft hover:border-ink hover:text-ink'
             } ${isToggling ? 'cursor-wait opacity-50' : ''}`}
           >
             <Heart
@@ -514,7 +512,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           type="button"
           disabled={isOutOfStock || isAdding}
           onClick={() => handleAddToCart(true)}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 bg-white text-xs font-semibold tracking-wider text-neutral-900 uppercase transition hover:bg-neutral-900 hover:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:text-neutral-400 disabled:hover:bg-white"
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xs border border-ink bg-white text-sm font-semibold text-ink transition hover:bg-wine hover:text-white disabled:cursor-not-allowed disabled:border-line disabled:text-ink-soft disabled:hover:bg-white"
         >
           <span>{msg('BUY NOW')}</span>
           <ArrowRight className="h-3.5 w-3.5" />
@@ -522,14 +520,14 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
         {/* Feedback Alerts */}
         {wishlistFeedback && (
-          <div className="rounded-md border border-neutral-300 bg-neutral-50 p-3 text-xs text-neutral-800">
+          <div className="rounded-xs border border-field bg-mist-light p-3 text-sm text-ink">
             {wishlistFeedback}
             {!isAuthenticated && (
               <>
                 {' '}
                 <Link
                   to="/auth/login"
-                  className="font-semibold text-black underline underline-offset-2"
+                  className="font-semibold text-ink underline underline-offset-2"
                 >
                   {msg('Sign in now')}
                 </Link>
@@ -539,17 +537,17 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         )}
         {addFeedback && (
           <div
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-xs ${
+            className={`flex flex-wrap items-center justify-between gap-2 rounded-xs border p-3 text-sm ${
               addFeedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-800'
+                ? 'border-ok/40 bg-mist-light text-ok'
+                : 'border-danger/40 bg-mist-light text-danger'
             }`}
           >
             <span>{addFeedback.message}</span>
             {addFeedback.type === 'success' && (
               <Link
                 to="/cart"
-                className="font-semibold underline underline-offset-2 hover:text-emerald-950"
+                className="font-semibold underline underline-offset-2 hover:text-ok"
               >
                 {msg('View cart →')}
               </Link>
@@ -560,7 +558,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
       {/* 5. Shipping and return policy from the store settings */}
       {storeSettings && (
-        <ul className="space-y-2.5 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-sm text-neutral-700">
+        <ul className="space-y-2.5 rounded-xs border border-line bg-mist-light p-3.5 text-sm text-ink">
           <li className="flex items-start gap-3">
             <Truck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             {describeShippingFee(storeSettings)}

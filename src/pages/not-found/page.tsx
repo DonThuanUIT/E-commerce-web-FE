@@ -3,9 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { StorefrontLayout } from '../../shared/layouts/StorefrontLayout';
 
 const PRIMARY =
-  'inline-flex min-h-11 items-center justify-center rounded-md bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800';
+  'inline-flex min-h-11 items-center justify-center rounded-xs bg-wine px-5 text-sm font-semibold text-white hover:bg-wine-deep';
 const SECONDARY =
-  'inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-5 text-sm font-semibold text-black hover:border-black';
+  'inline-flex min-h-11 items-center justify-center rounded-xs border border-field px-5 text-sm font-semibold text-ink hover:border-ink';
 
 /** Shown for every URL that no route matches. */
 export default function NotFoundPage() {
@@ -14,12 +14,12 @@ export default function NotFoundPage() {
 
   const content = (
     <main className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-start justify-center px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight text-black sm:text-4xl">
+      <h1 className="text-3xl font-semibold text-ink sm:text-4xl">
         {msg('Page not found')}
       </h1>
-      <p className="mt-4 text-base leading-7 text-neutral-600">
+      <p className="mt-4 text-base leading-7 text-ink-soft">
         {msg('Address')}{' '}
-        <span className="font-medium break-all text-black">{pathname}</span>{' '}
+        <span className="font-medium break-all text-ink">{pathname}</span>{' '}
         {msg('does not exist or has moved. Check the link and try again.')}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">

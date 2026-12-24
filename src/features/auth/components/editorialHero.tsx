@@ -101,7 +101,7 @@ export const EditorialHero: React.FC = () => {
 
   return (
     <div
-      className="group relative hidden w-full overflow-hidden bg-neutral-900 text-white lg:flex lg:w-1/2"
+      className="group relative hidden w-full overflow-hidden bg-ink text-white lg:flex lg:w-1/2"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
@@ -126,17 +126,17 @@ export const EditorialHero: React.FC = () => {
       ))}
 
       {/* Subtle Dark Gradient Overlay for Typography Contrast */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/25 to-ink/35" />
 
       {/* Foreground Content */}
       <div className="relative z-10 flex h-full w-full flex-col justify-between p-8 xl:p-12">
         {/* Top Bar: Capsule Badge & Edition Number */}
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-[10px] font-semibold tracking-widest text-neutral-900 uppercase backdrop-blur-md shadow-sm transition-all duration-500">
-            <span className="h-1.5 w-1.5 rounded-full bg-neutral-900" />
+          <span className="inline-flex items-center gap-1.5 rounded-xs bg-white/95 px-3 py-1 text-[13px] font-semibold text-ink transition-all duration-500">
+            <span className="h-1.5 w-1.5 rounded-full bg-wine" />
             {activeSlide.capsuleTag}
           </span>
-          <span className="font-mono text-xs tracking-widest text-white/90 uppercase">
+          <span className="type-num text-sm text-white/90">
             {activeSlide.editionNumber}
           </span>
         </div>
@@ -144,13 +144,13 @@ export const EditorialHero: React.FC = () => {
         {/* Bottom Section: Statement, Branding & Carousel Controls */}
         <div className="space-y-6">
           <div className="max-w-lg space-y-4">
-            <p className="text-[10px] font-semibold tracking-widest text-white/70 uppercase">
+            <p className="text-[13px] font-semibold text-white/70">
               {msg('Collection Statement')}
             </p>
-            <h2 className="min-h-[5.5rem] text-2xl font-light leading-snug tracking-tight text-white transition-opacity duration-500 sm:text-3xl xl:text-4xl">
+            <h2 className="min-h-[5.5rem] text-2xl font-light leading-snug text-white transition-opacity duration-500 sm:text-3xl xl:text-4xl">
               {activeSlide.statement}
             </h2>
-            <div className="flex items-center gap-3 pt-2 text-xs font-light tracking-wider text-white/80">
+            <div className="flex items-center gap-3 pt-2 text-sm font-light text-white/80">
               <span>{activeSlide.collection.split('—')[0]?.trim()}</span>
               <span className="h-px w-6 bg-white/40" />
               <span>{activeSlide.collection.split('—')[1]?.trim()}</span>
@@ -182,7 +182,7 @@ export const EditorialHero: React.FC = () => {
                 type="button"
                 onClick={handlePrev}
                 aria-label={msg('Previous image')}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/30 text-white/80 backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-black"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xs border border-white/30 bg-ink/30 text-white/80 transition hover:border-white hover:bg-white hover:text-ink"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -190,7 +190,7 @@ export const EditorialHero: React.FC = () => {
                 type="button"
                 onClick={handleNext}
                 aria-label={msg('Next image')}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/30 text-white/80 backdrop-blur-sm transition hover:border-white hover:bg-white hover:text-black"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xs border border-white/30 bg-ink/30 text-white/80 transition hover:border-white hover:bg-white hover:text-ink"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>

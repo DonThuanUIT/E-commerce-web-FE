@@ -24,18 +24,15 @@ export function RelatedProducts({ product }: { product: ProductDetail }) {
   return (
     <section
       aria-labelledby="related-products"
-      className="mt-20 border-t border-neutral-200 pt-12"
+      className="mt-20 border-t border-line pt-12"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-6">
-        <h2
-          id="related-products"
-          className="text-xl font-bold tracking-tight text-neutral-900"
-        >
+        <h2 id="related-products" className="text-xl font-bold text-ink">
           {msg('More in this category')}
         </h2>
         <Link
           to={`/categories/${category.slug}`}
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-neutral-900 hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink hover:underline"
         >
           {msg('View all')} {category.name}
           <ArrowRight className="h-4 w-4" aria-hidden />

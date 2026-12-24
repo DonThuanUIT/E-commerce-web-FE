@@ -58,7 +58,7 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
     <form onSubmit={handleSubmit} className="space-y-2.5">
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="mb-1 block text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+          <label className="mb-1 block text-[13px] font-semibold text-ink-soft">
             {msg('From (VND)')}
           </label>
           <input
@@ -68,11 +68,11 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
             value={minInput}
             onChange={(e) => setMinInput(e.target.value)}
             placeholder="0"
-            className="h-11 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
+            className="h-11 w-full rounded-xs border border-line bg-white px-2.5 text-sm text-ink focus:border-wine focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1 block text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+          <label className="mb-1 block text-[13px] font-semibold text-ink-soft">
             {msg('To (VND)')}
           </label>
           <input
@@ -82,13 +82,13 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
             value={maxInput}
             onChange={(e) => setMaxInput(e.target.value)}
             placeholder="5.000.000"
-            className="h-11 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
+            className="h-11 w-full rounded-xs border border-line bg-white px-2.5 text-sm text-ink focus:border-wine focus:outline-none"
           />
         </div>
       </div>
       <button
         type="submit"
-        className="h-11 w-full cursor-pointer rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
+        className="h-11 w-full cursor-pointer rounded-xs bg-wine text-sm font-medium text-white transition hover:bg-wine-deep"
       >
         {msg('Apply price')}
       </button>
@@ -114,16 +114,16 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
   onResetFilters,
 }) => {
   return (
-    <aside className="rounded-md border border-[#eaeaea] bg-white p-5">
-      <div className="mb-5 flex items-center justify-between border-b border-[#eaeaea] pb-3.5">
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-black uppercase">
+    <aside className="rounded-xs border border-line bg-white p-5">
+      <div className="mb-5 flex items-center justify-between border-b border-line pb-3.5">
+        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
           <SlidersHorizontal className="h-3.5 w-3.5" />
           <span>{msg('Filters')}</span>
         </div>
         <button
           type="button"
           onClick={onResetFilters}
-          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#71717a] transition hover:text-black"
+          className="inline-flex cursor-pointer items-center gap-1 text-[13px] font-medium text-ink-soft transition hover:text-ink"
         >
           <RotateCcw className="h-3 w-3" />
           <span>{msg('Reset')}</span>
@@ -132,18 +132,18 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
 
       <div className="space-y-6">
         {/* 1. Category Tree */}
-        <section className="space-y-2.5 border-b border-[#eaeaea] pb-5">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+        <section className="space-y-2.5 border-b border-line pb-5">
+          <h3 className="text-[13px] font-semibold text-ink-soft">
             {msg('Clothing categories')}
           </h3>
-          <ul className="space-y-1 text-xs">
+          <ul className="space-y-1 text-sm">
             <li>
               <Link
                 to="/products"
-                className={`block rounded-md px-2.5 py-1.5 transition ${
+                className={`block rounded-xs px-2.5 py-1.5 transition ${
                   !activeCategorySlug
-                    ? 'bg-black font-semibold text-white'
-                    : 'text-[#333333] hover:bg-[#fafafa] hover:text-black'
+                    ? 'bg-wine font-semibold text-white'
+                    : 'text-ink hover:bg-mist-light hover:text-ink'
                 }`}
               >
                 {msg('All products')}
@@ -153,24 +153,24 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
               <li key={cat.id} className="space-y-1">
                 <Link
                   to={`/categories/${cat.slug}`}
-                  className={`block rounded-md px-2.5 py-1.5 transition ${
+                  className={`block rounded-xs px-2.5 py-1.5 transition ${
                     activeCategorySlug === cat.slug
-                      ? 'bg-black font-semibold text-white'
-                      : 'font-medium text-[#333333] hover:bg-[#fafafa] hover:text-black'
+                      ? 'bg-wine font-semibold text-white'
+                      : 'font-medium text-ink hover:bg-mist-light hover:text-ink'
                   }`}
                 >
                   {cat.name}
                 </Link>
                 {cat.children && cat.children.length > 0 && (
-                  <ul className="ml-3 space-y-1 border-l border-[#eaeaea] pl-2.5">
+                  <ul className="ml-3 space-y-1 border-l border-line pl-2.5">
                     {cat.children.map((child) => (
                       <li key={child.id}>
                         <Link
                           to={`/categories/${child.slug}`}
-                          className={`block rounded-md px-2 py-1 text-xs transition ${
+                          className={`block rounded-xs px-2 py-1 text-sm transition ${
                             activeCategorySlug === child.slug
-                              ? 'bg-black font-semibold text-white'
-                              : 'text-[#71717a] hover:bg-[#fafafa] hover:text-black'
+                              ? 'bg-wine font-semibold text-white'
+                              : 'text-ink-soft hover:bg-mist-light hover:text-ink'
                           }`}
                         >
                           {child.name}
@@ -185,8 +185,8 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
         </section>
 
         {/* 2. Price Range */}
-        <section className="space-y-2.5 border-b border-[#eaeaea] pb-5">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+        <section className="space-y-2.5 border-b border-line pb-5">
+          <h3 className="text-[13px] font-semibold text-ink-soft">
             {msg('Price range')}
           </h3>
           <PriceRangeForm
@@ -199,7 +199,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
 
         {/* 3. Dynamic Variant Attributes (available inside a category) */}
         {filterOptions && filterOptions.attributes.length > 0 && (
-          <div className="space-y-5 border-b border-[#eaeaea] pb-5">
+          <div className="space-y-5 border-b border-line pb-5">
             {filterOptions.attributes.map((attr) => {
               const isColorAttr =
                 attr.values.some((v) => Boolean(v.colorHex)) ||
@@ -208,7 +208,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
 
               return (
                 <section key={attr.id} className="space-y-2.5">
-                  <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+                  <h3 className="text-[13px] font-semibold text-ink-soft">
                     {attributeLabel(attr.name)}
                   </h3>
 
@@ -222,14 +222,14 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                             type="button"
                             onClick={() => onToggleAttribute(val.id)}
                             title={attributeLabel(val.value)}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition ${
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xs border px-2.5 py-1.5 text-sm transition ${
                               active
-                                ? 'border-black bg-black text-white'
-                                : 'border-[#eaeaea] bg-white text-[#333333] hover:border-black'
+                                ? 'border-ink bg-wine text-white'
+                                : 'border-line bg-white text-ink hover:border-ink'
                             }`}
                           >
                             <span
-                              className="h-3 w-3 rounded-full border border-black/15"
+                              className="h-3 w-3 rounded-full border border-ink/15"
                               style={{ backgroundColor: val.colorHex }}
                             />
                             <span>{attributeLabel(val.value)}</span>
@@ -242,10 +242,10 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                           key={val.id}
                           type="button"
                           onClick={() => onToggleAttribute(val.id)}
-                          className={`min-w-[40px] cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
+                          className={`min-w-[40px] cursor-pointer rounded-xs border px-2.5 py-1.5 text-sm font-medium transition ${
                             active
-                              ? 'border-black bg-black text-white'
-                              : 'border-[#eaeaea] bg-white text-[#333333] hover:border-black'
+                              ? 'border-ink bg-wine text-white'
+                              : 'border-line bg-white text-ink hover:border-ink'
                           }`}
                         >
                           {attributeLabel(val.value)}
@@ -261,15 +261,15 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
 
         {/* 4. Availability Filter */}
         <section className="space-y-2">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+          <h3 className="text-[13px] font-semibold text-ink-soft">
             {msg('Availability')}
           </h3>
-          <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[#333333] select-none">
+          <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink select-none">
             <input
               type="checkbox"
               checked={inStockOnly}
               onChange={(e) => onToggleInStock(e.target.checked)}
-              className="h-4 w-4 rounded border-[#eaeaea] accent-black"
+              className="h-4 w-4 rounded-xs border-line accent-wine"
             />
             <span>{msg('In stock only')}</span>
           </label>

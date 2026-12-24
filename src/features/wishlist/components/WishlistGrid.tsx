@@ -32,14 +32,14 @@ export const WishlistGrid: React.FC = () => {
     return (
       <div className="mx-auto min-h-screen max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="animate-pulse space-y-8">
-          <div className="h-6 w-48 rounded bg-neutral-200" />
-          <div className="h-4 w-96 rounded bg-neutral-200" />
+          <div className="h-6 w-48 rounded-xs bg-mist" />
+          <div className="h-4 w-96 rounded-xs bg-mist" />
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="space-y-3">
-                <div className="aspect-3/4 rounded-lg bg-neutral-200" />
-                <div className="h-4 w-3/4 rounded bg-neutral-200" />
-                <div className="h-4 w-1/2 rounded bg-neutral-200" />
+                <div className="aspect-3/4 rounded-xs bg-mist" />
+                <div className="h-4 w-3/4 rounded-xs bg-mist" />
+                <div className="h-4 w-1/2 rounded-xs bg-mist" />
               </div>
             ))}
           </div>
@@ -52,13 +52,13 @@ export const WishlistGrid: React.FC = () => {
   if (isError) {
     return (
       <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-500">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xs bg-mist-light text-danger">
           <Heart className="h-6 w-6" />
         </div>
-        <h2 className="mt-4 text-xl font-bold text-neutral-900">
+        <h2 className="mt-4 text-xl font-bold text-ink">
           {msg('Could not load wishlist')}
         </h2>
-        <p className="mt-2 text-xs text-neutral-500">
+        <p className="mt-2 text-sm text-ink-soft">
           {error instanceof Error
             ? error.message
             : msg('Connection failed. Try again.')}
@@ -66,7 +66,7 @@ export const WishlistGrid: React.FC = () => {
         <button
           type="button"
           onClick={() => refetch()}
-          className="mt-6 flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
+          className="mt-6 flex items-center gap-2 rounded-xs bg-wine px-4 py-2 text-sm font-semibold text-white hover:bg-wine-deep"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           <span>{msg('Retry')}</span>
@@ -76,51 +76,51 @@ export const WishlistGrid: React.FC = () => {
   }
 
   return (
-    <div className="rounded-md border border-[#eaeaea] bg-white p-6">
+    <div className="rounded-xs border border-line bg-white p-6">
       <div>
         {/* Title & Count */}
-        <div className="mb-8 border-b border-neutral-200 pb-6">
-          <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-neutral-400 uppercase">
-            <Heart className="h-3.5 w-3.5 fill-current text-rose-500" />
+        <div className="mb-8 border-b border-line pb-6">
+          <div className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
+            <Heart className="h-3.5 w-3.5 fill-current text-danger" />
             <span>{msg('YOUR COLLECTION')}</span>
           </div>
           <div className="mt-2 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-baseline">
-            <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">
+            <h1 className="text-3xl font-extrabold text-ink">
               {msg('Wishlist')}
             </h1>
-            <span className="text-xs text-neutral-500">
+            <span className="text-sm text-ink-soft">
               {items.length} {msg('saved designs')}
             </span>
           </div>
-          <p className="mt-1 text-xs text-neutral-500">
+          <p className="mt-1 text-sm text-ink-soft">
             {msg('Save your favorite pieces to complete your wardrobe.')}
           </p>
         </div>
 
         {/* Feedback Alert */}
         {toastMessage && (
-          <div className="mb-6 rounded-md border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-800">
+          <div className="mb-6 rounded-xs border border-line bg-mist-light p-3 text-sm text-ink">
             {toastMessage}
           </div>
         )}
 
         {/* 3. Empty State */}
         {items.length === 0 ? (
-          <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 p-8 text-center sm:p-16">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-neutral-100 text-neutral-400">
+          <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-xs border border-dashed border-field p-8 text-center sm:p-16">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xs bg-mist-light text-ink-soft">
               <Heart className="h-8 w-8" />
             </div>
-            <h3 className="mt-4 text-lg font-bold text-neutral-900">
+            <h3 className="mt-4 text-lg font-bold text-ink">
               {msg('Your wishlist is empty')}
             </h3>
-            <p className="mt-2 max-w-md text-xs leading-relaxed text-neutral-500">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
               {msg(
                 'Explore our latest collections and tap the heart to save an item.',
               )}
             </p>
             <Link
               to="/products"
-              className="mt-6 inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-6 py-3 text-xs font-semibold text-white shadow-sm transition-all hover:bg-neutral-800 active:scale-95"
+              className="mt-6 inline-flex items-center gap-2 rounded-xs bg-wine px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-wine-deep active:scale-95"
             >
               <Sparkles className="h-4 w-4" />
               <span>{msg('Explore products')}</span>
@@ -139,7 +139,7 @@ export const WishlistGrid: React.FC = () => {
                   className="group relative flex flex-col justify-between space-y-3"
                 >
                   {/* Image Container */}
-                  <div className="relative aspect-3/4 overflow-hidden rounded-md bg-neutral-100">
+                  <div className="relative aspect-3/4 overflow-hidden rounded-xs bg-mist">
                     <ProductImage
                       src={item.primaryImageUrl}
                       alt={item.name}
@@ -152,7 +152,7 @@ export const WishlistGrid: React.FC = () => {
                       disabled={isRemoving}
                       onClick={() => handleRemove(item.id, item.name)}
                       title={msg('Remove from wishlist')}
-                      className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-neutral-600 shadow-xs backdrop-blur-xs transition-all hover:bg-rose-50 hover:text-rose-600 active:scale-95"
+                      className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-xs bg-white/90 text-ink-soft transition-all hover:bg-mist-light hover:text-danger active:scale-95"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -160,11 +160,11 @@ export const WishlistGrid: React.FC = () => {
                     {/* Stock Status Tag */}
                     <div className="absolute bottom-2.5 left-2.5">
                       {item.inStock ? (
-                        <span className="rounded bg-emerald-600/90 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                        <span className="rounded-xs bg-ok/90 px-2 py-0.5 text-[13px] font-semibold text-white">
                           {msg('In stock')}
                         </span>
                       ) : (
-                        <span className="rounded bg-rose-600/90 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                        <span className="rounded-xs bg-danger/90 px-2 py-0.5 text-[13px] font-semibold text-white">
                           {msg('Temporarily unavailable')}
                         </span>
                       )}
@@ -173,16 +173,16 @@ export const WishlistGrid: React.FC = () => {
 
                   {/* Product Details */}
                   <div className="space-y-1">
-                    <span className="text-[10px] tracking-wider text-neutral-400 uppercase">
+                    <span className="text-[13px] text-ink-soft">
                       {item.categoryName || msg('FASHION')}
                     </span>
                     <Link
                       to={`/products/${item.slug}`}
-                      className="block truncate text-xs font-semibold text-neutral-900 transition-colors hover:text-neutral-600"
+                      className="block truncate text-sm font-semibold text-ink transition-colors hover:text-ink-soft"
                     >
                       {item.name}
                     </Link>
-                    <p className="text-xs font-bold text-neutral-900">
+                    <p className="text-sm font-bold text-ink">
                       {formatVND(displayPrice)}
                     </p>
                   </div>
@@ -190,7 +190,7 @@ export const WishlistGrid: React.FC = () => {
                   {/* CTA: View / Buy */}
                   <Link
                     to={`/products/${item.slug}`}
-                    className="flex w-full items-center justify-center gap-1.5 rounded border border-neutral-900 bg-white py-2 text-xs font-semibold text-neutral-900 transition-all hover:bg-neutral-900 hover:text-white"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xs border border-ink bg-white py-2 text-sm font-semibold text-ink transition-all hover:bg-wine hover:text-white"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" />
                     <span>{msg('View & select size')}</span>

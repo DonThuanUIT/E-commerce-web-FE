@@ -34,7 +34,7 @@ export function CustomerLogoutButton({ className }: { className: string }) {
         <span>{logout.isPending ? msg('Signing out…') : msg('Sign out')}</span>
       </button>
       {logout.isError && (
-        <p role="alert" className="px-2 py-1 text-xs text-rose-700">
+        <p role="alert" className="px-2 py-1 text-sm text-danger">
           {logout.error instanceof ApiRequestError && logout.error.status !== 0
             ? msg('Could not sign out. Try again.')
             : msg('Sign-out not confirmed. Check your connection and retry.')}

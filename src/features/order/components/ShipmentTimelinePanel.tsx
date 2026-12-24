@@ -34,19 +34,19 @@ interface ShipmentTimelinePanelProps {
 function getStatusToneClasses(statusCode: string): string {
   switch (statusCode) {
     case 'DELIVERED':
-      return 'border-emerald-200 bg-emerald-50 text-emerald-800';
+      return 'border-ok/40 bg-mist-light text-ok';
     case 'DELIVERY_FAILED':
-      return 'border-orange-200 bg-orange-50 text-orange-800';
+      return 'border-warn/40 bg-mist-light text-warn';
     case 'IN_TRANSIT':
     case 'DELIVERING':
     case 'PICKED_UP':
-      return 'border-amber-200 bg-amber-50 text-amber-800';
+      return 'border-warn/40 bg-mist-light text-warn';
     case 'CANCELLED':
-      return 'border-rose-200 bg-rose-50 text-rose-800';
+      return 'border-danger/40 bg-mist-light text-danger';
     case 'RETURNED':
-      return 'border-purple-200 bg-purple-50 text-purple-800';
+      return 'border-info/40 bg-mist-light text-info';
     default:
-      return 'border-[#eaeaea] bg-[#fafafa] text-black';
+      return 'border-line bg-mist-light text-ink';
   }
 }
 
@@ -79,23 +79,23 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
   return (
     <div
-      className={`space-y-6 rounded-md border border-[#eaeaea] bg-white ${
+      className={`space-y-6 rounded-xs border border-line bg-white ${
         compact ? 'p-5' : 'p-6'
       }`}
     >
       {/* Shipment Summary Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#eaeaea] pb-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-5">
         <div className="space-y-1">
-          <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+          <p className="text-[13px] font-semibold text-ink-soft">
             {msg('Carrier:')} {shipment.carrierName} ({shipment.carrierCode})
           </p>
           <h2
-            className={`${compact ? 'text-lg' : 'text-xl'} font-bold text-black`}
+            className={`${compact ? 'text-lg' : 'text-xl'} font-bold text-ink`}
           >
             {msg('Shipment #')}
             {shipment.trackingCode}
           </h2>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-[#71717a]">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm text-ink-soft">
             {shipment.packedAt && (
               <span>
                 {msg('Packed:')} {formatDateTime(shipment.packedAt)}
@@ -116,7 +116,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded border px-3 py-1 text-xs font-semibold ${getStatusToneClasses(
+            className={`inline-flex items-center gap-1.5 rounded-xs border px-3 py-1 text-sm font-semibold ${getStatusToneClasses(
               shipmentStatusCode,
             )}`}
           >
@@ -130,7 +130,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
               <PackageCheck className="h-3.5 w-3.5" />
             )}
             <span>{shipmentStatusLabel}</span>
-            <span className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="rounded-xs bg-ink/5 px-1.5 py-0.5 type-num text-[13px]">
               {shipmentStatusCode}
             </span>
           </span>
@@ -138,7 +138,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
           {detailLinkToTrackingPage && (
             <Link
               to={`/track-order/${encodeURIComponent(shipment.trackingCode)}`}
-              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black transition hover:border-black"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink transition hover:border-ink"
             >
               <Truck className="h-3.5 w-3.5" />
               <span>{msg('Open tracking')}</span>
@@ -151,7 +151,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
                 href={shipment.trackingUrl!}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-black transition hover:border-black"
+                className="inline-flex h-8 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink transition hover:border-ink"
               >
                 <span>{msg('Carrier website')}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -162,24 +162,24 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
       {/* Latest Location Highlight Banner */}
       {latestEvent && (
-        <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] p-4">
+        <div className="rounded-xs border border-line bg-mist-light p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-              <MapPin className="h-3.5 w-3.5 text-black" />
+            <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
+              <MapPin className="h-3.5 w-3.5 text-ink" />
               <span>{msg('Latest location')}</span>
             </p>
-            <span className="flex items-center gap-1 text-[11px] text-[#71717a]">
+            <span className="flex items-center gap-1 text-[13px] text-ink-soft">
               <Clock className="h-3 w-3" />
               <span>{formatDateTime(latestEvent.occurredAt)}</span>
             </span>
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <p className="text-sm font-semibold text-black">
+            <p className="text-sm font-semibold text-ink">
               {latestEvent.location || msg('Updating location')}
             </p>
             <span
-              className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${getStatusToneClasses(
+              className={`rounded-xs border px-2 py-0.5 type-num text-[13px] font-semibold ${getStatusToneClasses(
                 normalizeShipmentStatusCode(
                   latestEvent.status,
                   latestEvent.statusName,
@@ -194,7 +194,7 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
           </div>
 
           {latestEvent.description && (
-            <p className="mt-1 text-xs text-[#52525b]">
+            <p className="mt-1 text-sm text-ink-soft">
               {latestEvent.description}
             </p>
           )}
@@ -203,9 +203,9 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
       {/* 5-Step Progress Stepper or Terminal Exception Banner */}
       {isNegativeTerminal ? (
-        <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+        <div className="rounded-xs border border-danger/40 bg-mist-light px-4 py-3 text-sm text-danger">
           <p className="font-semibold">{shipmentStatusLabel}</p>
-          <p className="mt-0.5 text-rose-800">
+          <p className="mt-0.5 text-danger">
             {shipmentStatusCode === 'CANCELLED'
               ? msg('Shipment cancelled before dispatch.')
               : msg('Parcel in transit.')}
@@ -216,14 +216,14 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
           {shipmentStatusCode === 'DELIVERY_FAILED' && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-md border border-orange-200 bg-orange-50 px-4 py-3 text-xs text-orange-900"
+              className="flex items-start gap-2.5 rounded-xs border border-warn/40 bg-mist-light px-4 py-3 text-sm text-warn"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-orange-600" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
               <div>
                 <p className="font-semibold">
                   {msg('Delivery failed — awaiting retry')}
                 </p>
-                <p className="mt-0.5 text-orange-800">
+                <p className="mt-0.5 text-warn">
                   {msg(
                     'Delivery attempt failed. Check for updates or contact support.',
                   )}
@@ -240,17 +240,17 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
               return (
                 <li
                   key={step.code}
-                  className={`rounded-md border px-3 py-2.5 transition ${
+                  className={`rounded-xs border px-3 py-2.5 transition ${
                     isCurrent
-                      ? 'border-black bg-black text-white'
+                      ? 'border-ink bg-wine text-white'
                       : isReached
-                        ? 'border-[#d4d4d8] bg-[#fafafa] text-black'
-                        : 'border-[#eaeaea] bg-white text-[#a1a1aa]'
+                        ? 'border-field bg-mist-light text-ink'
+                        : 'border-line bg-white text-ink-soft'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1">
                     <span
-                      className={`font-mono text-[10px] font-semibold ${
+                      className={`type-num text-[13px] font-semibold ${
                         isCurrent ? 'text-white/80' : ''
                       }`}
                     >
@@ -261,15 +261,15 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
                         isCurrent
                           ? 'text-white'
                           : isReached
-                            ? 'text-emerald-600'
-                            : 'text-[#d4d4d8]'
+                            ? 'text-ok'
+                            : 'text-line-muted'
                       }`}
                     />
                   </div>
-                  <p className="mt-1.5 text-xs font-semibold">{step.label}</p>
+                  <p className="mt-1.5 text-sm font-semibold">{step.label}</p>
                   <p
-                    className={`mt-0.5 font-mono text-[10px] ${
-                      isCurrent ? 'text-white/75' : 'text-[#71717a]'
+                    className={`mt-0.5 type-num text-[13px] ${
+                      isCurrent ? 'text-white/75' : 'text-ink-soft'
                     }`}
                   >
                     {step.code}
@@ -284,20 +284,20 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
       {/* Vertical Tracking Events Timeline */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+          <h3 className="text-sm font-semibold text-ink-soft">
             {msg('Detailed tracking')}
           </h3>
-          <span className="text-[11px] text-[#71717a]">
+          <span className="text-[13px] text-ink-soft">
             {sortedEvents.length} {msg('updates')}
           </span>
         </div>
 
         {sortedEvents.length === 0 ? (
-          <p className="text-xs text-[#71717a]">
+          <p className="text-sm text-ink-soft">
             {msg('No tracking events yet.')}
           </p>
         ) : (
-          <ol className="relative ml-3 space-y-6 border-l border-[#eaeaea] pl-6">
+          <ol className="relative ml-3 space-y-6 border-l border-line pl-6">
             {sortedEvents.map((event, idx) => {
               const eventCode = normalizeShipmentStatusCode(
                 event.status,
@@ -313,8 +313,8 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
                   <span
                     className={`absolute -left-[31px] flex h-4 w-4 items-center justify-center rounded-full border ${
                       idx === 0
-                        ? 'border-black bg-black text-white'
-                        : 'border-[#cfc4c5] bg-white text-[#71717a]'
+                        ? 'border-ink bg-wine text-white'
+                        : 'border-line bg-white text-ink-soft'
                     }`}
                   >
                     <CheckCircle2 className="h-2.5 w-2.5" />
@@ -322,31 +322,31 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
                   <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold text-black">
+                      <p className="text-sm font-semibold text-ink">
                         {eventLabel}
                       </p>
                       <span
-                        className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${getStatusToneClasses(
+                        className={`rounded-xs border px-1.5 py-0.5 type-num text-[13px] font-semibold ${getStatusToneClasses(
                           eventCode,
                         )}`}
                       >
                         {eventCode}
                       </span>
                     </div>
-                    <span className="text-[11px] text-[#71717a]">
+                    <span className="text-[13px] text-ink-soft">
                       {formatDateTime(event.occurredAt)}
                     </span>
                   </div>
 
                   {event.location && (
-                    <p className="mt-1 flex items-center gap-1 text-xs font-medium text-[#333333]">
-                      <MapPin className="h-3 w-3 shrink-0 text-[#71717a]" />
+                    <p className="mt-1 flex items-center gap-1 text-sm font-medium text-ink">
+                      <MapPin className="h-3 w-3 shrink-0 text-ink-soft" />
                       <span>{event.location}</span>
                     </p>
                   )}
 
                   {event.description && (
-                    <p className="mt-1 text-xs leading-relaxed text-[#71717a]">
+                    <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                       {event.description}
                     </p>
                   )}

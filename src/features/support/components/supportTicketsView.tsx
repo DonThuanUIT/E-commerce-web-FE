@@ -30,18 +30,18 @@ const TicketList: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eaeaea] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="text-2xl font-medium tracking-tight text-black">
+          <h1 className="text-2xl font-medium text-ink">
             {msg('Support requests')}
           </h1>
-          <p className="mt-1 text-xs text-[#71717a]">
+          <p className="mt-1 text-sm text-ink-soft">
             {msg('Track questions, complaints and replies.')}
           </p>
         </div>
         <Link
           to="/support"
-          className="inline-flex h-10 items-center gap-2 rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222]"
+          className="inline-flex h-10 items-center gap-2 rounded-xs bg-wine px-5 text-sm font-medium text-white hover:bg-wine-deep"
         >
           <Plus aria-hidden="true" className="h-3.5 w-3.5" />
           {msg('New request')}
@@ -52,34 +52,34 @@ const TicketList: React.FC = () => {
         <div
           role="status"
           aria-label={msg('Loading requests')}
-          className="h-40 animate-pulse rounded-md bg-[#fafafa]"
+          className="h-40 animate-pulse rounded-xs bg-mist-light"
         />
       )}
       {isError && <LoadError error={error} onRetry={() => refetch()} />}
       {data?.items.length === 0 && (
-        <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] px-6 py-16 text-center">
+        <div className="rounded-xs border border-line bg-mist-light px-6 py-16 text-center">
           <MessageSquare
             aria-hidden="true"
-            className="mx-auto h-9 w-9 text-[#a1a1aa]"
+            className="mx-auto h-9 w-9 text-ink-soft"
           />
-          <p className="mt-4 text-sm font-medium text-black">
+          <p className="mt-4 text-sm font-medium text-ink">
             {msg('No requests yet.')}
           </p>
         </div>
       )}
       {data && data.items.length > 0 && (
-        <ul className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea] bg-white">
+        <ul className="divide-y divide-line rounded-xs border border-line bg-white">
           {data.items.map((ticket) => (
             <li key={ticket.id}>
               <Link
                 to={`/account/support?id=${ticket.id}`}
-                className="flex items-start justify-between gap-3 p-4 hover:bg-[#fafafa]"
+                className="flex items-start justify-between gap-3 p-4 hover:bg-mist-light"
               >
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium break-words text-black">
+                  <span className="block text-sm font-medium break-words text-ink">
                     {ticket.subject}
                   </span>
-                  <span className="mt-1 block text-xs text-[#71717a]">
+                  <span className="mt-1 block text-sm text-ink-soft">
                     {ticket.ticketCode}
                     {ticket.orderCode &&
                       msg(' · Order {0}', ticket.orderCode)}{' '}
@@ -95,24 +95,24 @@ const TicketList: React.FC = () => {
       {data && data.totalPages > 1 && (
         <nav
           aria-label={msg('Pagination')}
-          className="flex items-center justify-between text-xs"
+          className="flex items-center justify-between text-sm"
         >
           <button
             type="button"
             disabled={data.first}
             onClick={() => setPage(page - 1)}
-            className="cursor-pointer rounded-md border border-[#eaeaea] px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded-xs border border-line px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {msg('Previous page')}
           </button>
-          <span className="text-[#71717a]">
+          <span className="text-ink-soft">
             {msg('Page')} {data.page + 1} / {data.totalPages}
           </span>
           <button
             type="button"
             disabled={data.last}
             onClick={() => setPage(page + 1)}
-            className="cursor-pointer rounded-md border border-[#eaeaea] px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded-xs border border-line px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {msg('Next page')}
           </button>
@@ -131,7 +131,7 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
     <div className="space-y-6">
       <Link
         to="/account/support"
-        className="inline-flex items-center gap-2 text-xs text-[#71717a] hover:text-black"
+        className="inline-flex items-center gap-2 text-sm text-ink-soft hover:text-ink"
       >
         <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
         {msg('All requests')}
@@ -140,7 +140,7 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
         <div
           role="status"
           aria-label={msg('Loading conversation')}
-          className="h-64 animate-pulse rounded-md bg-[#fafafa]"
+          className="h-64 animate-pulse rounded-xs bg-mist-light"
         />
       )}
       {isError && !data && (
@@ -148,14 +148,14 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
       )}
       {data && ticket && (
         <>
-          <header className="border-b border-[#eaeaea] pb-5">
+          <header className="border-b border-line pb-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="min-w-0 text-2xl font-medium tracking-tight break-words text-black">
+              <h1 className="min-w-0 text-2xl font-medium break-words text-ink">
                 {ticket.subject}
               </h1>
               <SupportStatusBadge status={ticket.status} />
             </div>
-            <p className="mt-2 text-xs text-[#71717a]">
+            <p className="mt-2 text-sm text-ink-soft">
               {ticket.ticketCode} {msg('· Sent')}{' '}
               {formatDateTime(ticket.createdAt)}
               {ticket.orderId && (
@@ -164,7 +164,7 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
                   {msg('· Order')}{' '}
                   <Link
                     to={`/account/orders/${ticket.orderId}`}
-                    className="text-black underline underline-offset-2"
+                    className="text-ink underline underline-offset-2"
                   >
                     {ticket.orderCode}
                   </Link>
@@ -180,9 +180,9 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
             }
           />
           {ticket.status === 'CLOSED' ? (
-            <p className="rounded-md bg-[#fafafa] px-4 py-3 text-sm text-[#71717a]">
+            <p className="rounded-xs bg-mist-light px-4 py-3 text-sm text-ink-soft">
               {msg('This request is closed.')}{' '}
-              <Link to="/support" className="text-black underline">
+              <Link to="/support" className="text-ink underline">
                 {msg('New request')}
               </Link>{' '}
               {msg('if you need more help.')}
@@ -208,7 +208,7 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
 
   return (
     <form
-      className="space-y-3 border-t border-[#eaeaea] pt-5"
+      className="space-y-3 border-t border-line pt-5"
       onSubmit={(event) => {
         event.preventDefault();
         sendMessage.mutate(
@@ -218,7 +218,7 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
       }}
     >
       {isResolved && (
-        <p className="text-xs text-[#71717a]">
+        <p className="text-sm text-ink-soft">
           {msg('Marked resolved. Send another message to reopen the request.')}
         </p>
       )}
@@ -229,17 +229,17 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
         value={message}
         maxLength={MESSAGE_MAX_LENGTH}
         onChange={(event) => setMessage(event.target.value)}
-        className="w-full rounded-md border border-[#eaeaea] px-3 py-2.5 text-sm focus:border-black focus:outline-none"
+        className="w-full rounded-xs border border-line px-3 py-2.5 text-sm focus:border-wine focus:outline-none"
       />
       {sendMessage.isError && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" className="text-sm text-danger">
           {getSupportError(sendMessage.error)}
         </p>
       )}
       <button
         type="submit"
         disabled={sendMessage.isPending || !message.trim()}
-        className="inline-flex h-10 cursor-pointer items-center rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-10 cursor-pointer items-center rounded-xs bg-wine px-5 text-sm font-medium text-white hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-50"
       >
         {sendMessage.isPending ? msg('Sending…') : msg('Send message')}
       </button>
@@ -253,13 +253,13 @@ const LoadError: React.FC<{ error: unknown; onRetry: () => void }> = ({
 }) => (
   <div
     role="alert"
-    className="rounded-md border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700"
+    className="rounded-xs border border-danger/40 bg-mist-light p-6 text-center text-sm text-danger"
   >
     <p>{getSupportError(error)}</p>
     <button
       type="button"
       onClick={onRetry}
-      className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-black bg-white px-4 py-2 text-xs font-medium text-black"
+      className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xs border border-ink bg-white px-4 py-2 text-sm font-medium text-ink"
     >
       <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
       {msg('Retry')}

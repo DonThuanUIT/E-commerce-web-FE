@@ -59,19 +59,19 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-md border border-[#eaeaea] bg-white p-6 shadow-xl"
+        className="w-full max-w-lg rounded-xs border border-line bg-white p-6 shadow-[0_16px_48px_rgb(36_18_26/0.16)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-[#eaeaea] pb-4">
+        <div className="flex items-start justify-between border-b border-line pb-4">
           <div>
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+            <p className="text-[13px] font-semibold text-ink-soft">
               {msg('Confirm action')}
             </p>
-            <h3 className="mt-0.5 text-lg font-semibold text-black">
+            <h3 className="mt-0.5 text-lg font-semibold text-ink">
               {msg('Cancel order #')}
               {orderCode}
             </h3>
@@ -79,7 +79,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-md p-1 text-[#71717a] hover:bg-[#fafafa] hover:text-black"
+            className="cursor-pointer rounded-xs p-1 text-ink-soft hover:bg-mist-light hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -87,7 +87,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {isPaid && (
-            <div className="flex items-start gap-2.5 rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <div className="flex items-start gap-2.5 rounded-xs border border-warn/40 bg-mist-light p-3 text-sm text-warn">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 {msg(
@@ -98,13 +98,13 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
           )}
 
           {errorMessage && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
+            <div className="rounded-xs border border-danger/40 bg-mist-light p-3 text-sm text-danger">
               {errorMessage}
             </div>
           )}
 
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
+            <p className="text-[13px] font-semibold text-ink-soft">
               {msg('Common reasons:')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -116,10 +116,10 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
                     setReason(item);
                     setValidationError(null);
                   }}
-                  className={`cursor-pointer rounded-md border px-2.5 py-1 text-[11px] transition ${
+                  className={`cursor-pointer rounded-xs border px-2.5 py-1 text-[13px] transition ${
                     reason === item
-                      ? 'border-black bg-black text-white'
-                      : 'border-[#eaeaea] bg-[#fafafa] text-[#333333] hover:border-black'
+                      ? 'border-ink bg-wine text-white'
+                      : 'border-line bg-mist-light text-ink hover:border-ink'
                   }`}
                 >
                   {item}
@@ -131,7 +131,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
           <div className="space-y-1.5">
             <label
               htmlFor="cancel-order-reason"
-              className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+              className="block text-[13px] font-semibold text-ink-soft"
             >
               {msg('Cancellation reason *')}
             </label>
@@ -141,30 +141,30 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={msg('Enter a reason (up to 500 characters)...')}
-              className={`w-full rounded-md border p-3 text-xs text-[#333333] focus:outline-none ${
+              className={`w-full rounded-xs border p-3 text-sm text-ink focus:outline-none ${
                 validationError
-                  ? 'border-[#ef4444]'
-                  : 'border-[#eaeaea] focus:border-black'
+                  ? 'border-danger'
+                  : 'border-line focus:border-wine'
               }`}
             />
             {validationError && (
-              <p className="text-xs text-[#ef4444]">{validationError}</p>
+              <p className="text-sm text-danger">{validationError}</p>
             )}
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-[#eaeaea] pt-4">
+          <div className="flex justify-end gap-2 border-t border-line pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="h-10 cursor-pointer rounded-md border border-[#eaeaea] bg-white px-4 text-xs font-medium text-[#333333] hover:border-black"
+              className="h-10 cursor-pointer rounded-xs border border-line bg-white px-4 text-sm font-medium text-ink hover:border-ink"
             >
               {msg('Close')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 cursor-pointer rounded-md bg-rose-600 px-5 text-xs font-semibold text-white uppercase transition hover:bg-rose-700 disabled:opacity-60"
+              className="h-10 cursor-pointer rounded-xs bg-danger px-5 text-sm font-semibold text-white transition hover:bg-danger/90 disabled:opacity-60"
             >
               {isSubmitting
                 ? msg('Cancelling...')

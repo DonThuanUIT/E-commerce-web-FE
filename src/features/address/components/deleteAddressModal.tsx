@@ -23,18 +23,18 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-address-title"
     >
-      <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <div className="flex items-center gap-2 text-rose-700">
+      <div className="w-full max-w-md rounded-xs border border-line bg-white shadow-[0_16px_48px_rgb(36_18_26/0.16)]">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+          <div className="flex items-center gap-2 text-danger">
             <AlertTriangle className="h-5 w-5" />
             <h2
               id="delete-address-title"
-              className="text-base font-semibold text-gray-900"
+              className="text-base font-semibold text-ink"
             >
               {msg('Delete Delivery Address')}
             </h2>
@@ -42,27 +42,27 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+            className="rounded-xs p-1 text-ink-soft hover:bg-mist-light hover:text-ink cursor-pointer"
             aria-label={msg('Close dialog')}
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-3 px-6 py-5 text-sm text-gray-600">
+        <div className="space-y-3 px-6 py-5 text-sm text-ink-soft">
           <p>
             {msg('Are you sure you want to remove the address for')}{' '}
-            <span className="font-semibold text-gray-900">
+            <span className="font-semibold text-ink">
               {address.recipientName}
             </span>
             ?
           </p>
-          <p className="rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-xs text-gray-700">
+          <p className="rounded-xs border border-line bg-mist-light px-3.5 py-2.5 text-sm text-ink">
             {address.addressLine}, {address.ward}, {address.district},{' '}
             {address.province}
           </p>
           {address.isDefault && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+            <div className="rounded-xs border border-warn/40 bg-mist-light px-3.5 py-2.5 text-sm text-warn">
               {msg('This is currently your')}{' '}
               <strong>{msg('default address')}</strong>
               {msg(
@@ -72,12 +72,12 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4">
+        <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-4">
           <button
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50 cursor-pointer"
+            className="rounded-xs border border-field bg-white px-4 py-2 text-sm font-semibold text-ink hover:bg-mist-light cursor-pointer"
           >
             {msg('Cancel')}
           </button>
@@ -85,7 +85,7 @@ export const DeleteAddressModal: React.FC<DeleteAddressModalProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            className="rounded-xs bg-danger px-4 py-2 text-sm font-semibold text-white hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             {isDeleting ? msg('Deleting...') : msg('Delete Address')}
           </button>

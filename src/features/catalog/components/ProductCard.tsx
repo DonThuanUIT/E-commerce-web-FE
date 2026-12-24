@@ -47,7 +47,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="relative">
           <Link
             to={`/products/${product.slug}`}
-            className="relative block aspect-3/4 overflow-hidden bg-[#f3f3f3]"
+            className="relative block aspect-3/4 overflow-hidden bg-mist"
           >
             <ProductImage
               src={product.primaryImageUrl}
@@ -59,7 +59,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             {/* Top Left Editorial Tag */}
             <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
               {product.soldCount > 0 && (
-                <span className="rounded bg-black px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
+                <span className="rounded-xs bg-wine px-2 py-0.5 text-[13px] font-semibold text-white">
                   {msg('Sold')} {product.soldCount}
                 </span>
               )}
@@ -80,10 +80,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
                 ? msg('Remove from favorites')
                 : msg('Add to wishlist')
             }
-            className={`absolute top-2.5 right-2.5 flex size-10 cursor-pointer items-center justify-center rounded-full border transition ${
+            className={`absolute top-2.5 right-2.5 flex size-10 cursor-pointer items-center justify-center rounded-xs border transition ${
               isWishlisted
-                ? 'border-rose-500 bg-rose-50 text-rose-600'
-                : 'border-[#eaeaea] bg-white/95 text-[#333333] hover:border-black hover:text-black'
+                ? 'border-danger bg-mist-light text-danger'
+                : 'border-line bg-white/95 text-ink hover:border-ink hover:text-ink'
             }`}
           >
             <Heart
@@ -95,17 +95,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="mt-3 space-y-1.5">
           <Link
             to={`/products/${product.slug}`}
-            className="block line-clamp-2 text-sm font-medium leading-snug text-[#1a1c1c] transition hover:underline"
+            className="block line-clamp-2 text-sm font-medium leading-snug text-ink transition hover:underline"
           >
             {product.name}
           </Link>
 
           <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-base font-semibold text-black">
+            <span className="text-base font-semibold text-ink">
               {formatVND(displayPrice)}
             </span>
             {hasLowerVariantPrice && (
-              <span className="text-xs text-[#71717a] line-through">
+              <span className="text-sm text-ink-soft line-through">
                 {formatVND(product.basePrice)}
               </span>
             )}
@@ -113,16 +113,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between border-t border-[#f3f3f3] pt-2.5 text-[11px] text-[#71717a]">
+      <div className="mt-3 flex flex-wrap items-center justify-between border-t border-line pt-2.5 text-[13px] text-ink-soft">
         {product.reviewCount > 0 && product.avgRating !== null && (
           <div className="flex items-center gap-1">
-            <Star className="size-3 fill-amber-400 text-amber-400" />
+            <Star className="size-3 fill-wine text-wine" />
             {product.avgRating.toFixed(1)} ({product.reviewCount})
           </div>
         )}
         <Link
           to={`/products/${product.slug}`}
-          className="ml-auto text-xs font-medium text-black hover:underline"
+          className="ml-auto text-sm font-medium text-ink hover:underline"
         >
           {msg('View details →')}
         </Link>

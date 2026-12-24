@@ -51,24 +51,24 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs transition-opacity duration-300"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4 transition-opacity duration-300"
       onClick={onClose}
     >
       <div
-        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
+        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xs border border-line bg-white shadow-[0_16px_48px_rgb(36_18_26/0.16)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-neutral-900">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xs bg-mist-light text-ink">
               <Ruler className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold tracking-tight text-neutral-900 uppercase">
+              <h3 className="text-base font-bold text-ink">
                 {msg('Size conversion & selection')}
               </h3>
-              <p className="text-xs text-neutral-500">
+              <p className="text-sm text-ink-soft">
                 {msg('Atelier measuring guide')} {productName}
               </p>
             </div>
@@ -77,7 +77,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xs text-ink-soft transition-colors hover:bg-mist-light hover:text-ink"
           >
             <X className="h-4 w-4" />
           </button>
@@ -88,10 +88,10 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           {/* Section 1: Size Measurement Table */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
+              <span className="text-sm font-semibold text-ink">
                 {msg('Size chart (cm)')}
               </span>
-              <span className="text-[11px] font-medium text-neutral-400">
+              <span className="text-[13px] font-medium text-ink-soft">
                 {msg('Four-way stretch')}
               </span>
             </div>
@@ -100,36 +100,36 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           </div>
 
           {/* Section 2: How to Measure */}
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-neutral-900 uppercase">
-              <Info className="h-3.5 w-3.5 text-neutral-700" />
+          <div className="rounded-xs border border-line bg-mist-light/70 p-4">
+            <h4 className="flex items-center gap-1.5 text-sm font-bold text-ink">
+              <Info className="h-3.5 w-3.5 text-ink" />
               <span>{msg('How to measure')}</span>
             </h4>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
-                <span className="text-[11px] font-bold text-neutral-800">
+              <div className="space-y-1 rounded-xs bg-white p-3">
+                <span className="text-[13px] font-bold text-ink">
                   {msg('1. Chest')}
                 </span>
-                <p className="text-[11px] leading-relaxed text-neutral-600">
+                <p className="text-[13px] leading-relaxed text-ink-soft">
                   {msg('Measure around the fullest part of your chest.')}
                 </p>
               </div>
 
-              <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
-                <span className="text-[11px] font-bold text-neutral-800">
+              <div className="space-y-1 rounded-xs bg-white p-3">
+                <span className="text-[13px] font-bold text-ink">
                   {msg('2. Waist')}
                 </span>
-                <p className="text-[11px] leading-relaxed text-neutral-600">
+                <p className="text-[13px] leading-relaxed text-ink-soft">
                   {msg('Measure around the narrowest part of your waist.')}
                 </p>
               </div>
 
-              <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
-                <span className="text-[11px] font-bold text-neutral-800">
+              <div className="space-y-1 rounded-xs bg-white p-3">
+                <span className="text-[13px] font-bold text-ink">
                   {msg('3. Back length')}
                 </span>
-                <p className="text-[11px] leading-relaxed text-neutral-600">
+                <p className="text-[13px] leading-relaxed text-ink-soft">
                   {msg('Measure from the top of the shoulder seam to the hem.')}
                 </p>
               </div>
@@ -137,23 +137,23 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
           </div>
 
           {/* Section 3: Silhouette & Fit Recommendation */}
-          <div className="flex items-start gap-3 rounded-xl border border-neutral-900/10 bg-neutral-900/5 p-4 text-xs text-neutral-800">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900" />
+          <div className="flex items-start gap-3 rounded-xs border border-ink/10 bg-ink/5 p-4 text-sm text-ink">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
             <div className="space-y-1">
-              <span className="font-semibold text-neutral-900">
+              <span className="font-semibold text-ink">
                 {msg('Fit recommendation')}
               </span>
-              <p className="text-neutral-600">{msg('Polo shirt fit guide')}</p>
+              <p className="text-ink-soft">{msg('Polo shirt fit guide')}</p>
             </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-end border-t border-neutral-100 bg-neutral-50 px-6 py-3.5">
+        <div className="flex items-center justify-end border-t border-line bg-mist-light px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800"
+            className="cursor-pointer rounded-xs bg-wine px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-wine-deep"
           >
             {msg('Back to size selection')}
           </button>
@@ -177,7 +177,7 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
 
   if (!sizeChartId || chart.data?.rows.length === 0) {
     return (
-      <p className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600">
+      <p className="rounded-xs border border-line px-4 py-8 text-center text-sm text-ink-soft">
         {msg('No size chart available.')}
       </p>
     );
@@ -186,33 +186,26 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
   if (chart.data) {
     const { columns, rows } = buildSizeChartTable(chart.data.rows);
     return (
-      <div className="overflow-x-auto rounded-xl border border-neutral-200">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-700">
+      <div className="overflow-x-auto rounded-xs border border-line">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-line bg-mist-light text-ink">
             <tr>
-              {['Size', ...columns].map((label) => (
-                <th
-                  key={label}
-                  scope="col"
-                  className="px-4 py-3 font-semibold uppercase"
-                >
+              {[msg('Size'), ...columns].map((label) => (
+                <th key={label} scope="col" className="px-4 py-3 font-semibold">
                   {label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100">
+          <tbody className="divide-y divide-line">
             {rows.map(({ size, cells }) => (
               <tr
                 key={size}
-                className="transition-colors hover:bg-neutral-50/80"
+                className="transition-colors hover:bg-mist-light/80"
               >
-                <td className="px-4 py-3 font-bold text-neutral-900">{size}</td>
+                <td className="px-4 py-3 font-bold text-ink">{size}</td>
                 {cells.map((cell, index) => (
-                  <td
-                    key={columns[index]}
-                    className="px-4 py-3 text-neutral-600"
-                  >
+                  <td key={columns[index]} className="px-4 py-3 text-ink-soft">
                     {cell}
                   </td>
                 ))}
@@ -228,14 +221,14 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-neutral-200 px-4 py-6 text-center text-xs text-neutral-600"
+        className="rounded-xs border border-line px-4 py-6 text-center text-sm text-ink-soft"
       >
         <p>{msg('Could not load size chart.')}</p>
         <button
           type="button"
           disabled={chart.isFetching}
           onClick={() => void chart.refetch()}
-          className="mt-2 min-h-11 cursor-pointer px-3 font-semibold text-neutral-900 underline underline-offset-2 disabled:opacity-60"
+          className="mt-2 min-h-11 cursor-pointer px-3 font-semibold text-ink underline underline-offset-2 disabled:opacity-60"
         >
           {chart.isFetching ? msg('Loading…') : msg('Retry')}
         </button>
@@ -246,7 +239,7 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
   return (
     <p
       role="status"
-      className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600"
+      className="rounded-xs border border-line px-4 py-8 text-center text-sm text-ink-soft"
     >
       {msg('Loading size chart…')}
     </p>

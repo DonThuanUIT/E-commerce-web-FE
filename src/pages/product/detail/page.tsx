@@ -40,19 +40,19 @@ export const ProductDetailPage: React.FC = () => {
       <StorefrontLayout>
         <div className="mx-auto min-h-screen max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="animate-pulse space-y-8">
-            <div className="h-4 w-48 rounded bg-neutral-200" />
+            <div className="h-4 w-48 rounded-xs bg-mist" />
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
               <div className="grid grid-cols-2 gap-4 lg:col-span-7">
-                <div className="aspect-3/4 rounded bg-neutral-200" />
-                <div className="aspect-3/4 rounded bg-neutral-200" />
-                <div className="aspect-3/4 rounded bg-neutral-200" />
-                <div className="aspect-3/4 rounded bg-neutral-200" />
+                <div className="aspect-3/4 rounded-xs bg-mist" />
+                <div className="aspect-3/4 rounded-xs bg-mist" />
+                <div className="aspect-3/4 rounded-xs bg-mist" />
+                <div className="aspect-3/4 rounded-xs bg-mist" />
               </div>
               <div className="space-y-6 lg:col-span-5">
-                <div className="h-8 w-3/4 rounded bg-neutral-200" />
-                <div className="h-6 w-1/4 rounded bg-neutral-200" />
-                <div className="h-24 w-full rounded bg-neutral-200" />
-                <div className="h-12 w-full rounded bg-neutral-200" />
+                <div className="h-8 w-3/4 rounded-xs bg-mist" />
+                <div className="h-6 w-1/4 rounded-xs bg-mist" />
+                <div className="h-24 w-full rounded-xs bg-mist" />
+                <div className="h-12 w-full rounded-xs bg-mist" />
               </div>
             </div>
           </div>
@@ -66,10 +66,10 @@ export const ProductDetailPage: React.FC = () => {
     return (
       <StorefrontLayout>
         <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
+          <h2 className="text-2xl font-bold text-ink">
             {msg('Product Not Found')}
           </h2>
-          <p className="mt-2 text-sm text-neutral-500">
+          <p className="mt-2 text-sm text-ink-soft">
             {error?.message ||
               msg(
                 'The piece you are looking for does not exist or has been retired from the collection.',
@@ -79,14 +79,14 @@ export const ProductDetailPage: React.FC = () => {
             <button
               type="button"
               onClick={() => refetch()}
-              className="flex items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-neutral-900"
+              className="flex items-center gap-2 rounded-xs border border-field px-4 py-2 text-sm font-semibold text-ink hover:border-ink"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>{msg('Retry')}</span>
             </button>
             <Link
               to="/products"
-              className="flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-neutral-800"
+              className="flex items-center gap-2 rounded-xs bg-wine px-4 py-2 text-sm font-semibold text-white hover:bg-wine-deep"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{msg('Back to list')}</span>
@@ -102,21 +102,19 @@ export const ProductDetailPage: React.FC = () => {
       <div className="bg-white">
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           {/* Breadcrumbs */}
-          <nav className="mb-6 flex items-center space-x-2 text-xs text-neutral-500">
-            <Link to="/" className="transition-colors hover:text-neutral-900">
+          <nav className="mb-6 flex items-center space-x-2 text-sm text-ink-soft">
+            <Link to="/" className="transition-colors hover:text-ink">
               {msg('Home')}
             </Link>
             <span>/</span>
             <Link
               to={`/categories/${product.category.slug}`}
-              className="transition-colors hover:text-neutral-900"
+              className="transition-colors hover:text-ink"
             >
               {product.category.name}
             </Link>
             <span>/</span>
-            <span className="font-semibold text-neutral-900">
-              {product.name}
-            </span>
+            <span className="font-semibold text-ink">{product.name}</span>
           </nav>
 
           {/* 2-Column Luxury Split Layout; keyed so another product starts with its own selection */}

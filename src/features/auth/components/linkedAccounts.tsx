@@ -9,7 +9,7 @@ import { OAUTH_BRANDS } from '../utils/oauthBrands';
 import { rememberOAuthStart } from '../utils/oauthStart';
 
 const BUTTON =
-  'min-h-11 shrink-0 cursor-pointer rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-45';
+  'min-h-11 shrink-0 cursor-pointer rounded-xs border border-field bg-white px-4 text-sm font-medium hover:bg-mist-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine disabled:cursor-not-allowed disabled:opacity-45';
 
 interface LinkedAccountsProps {
   profile: Profile;
@@ -94,10 +94,10 @@ export function LinkedAccounts({
         <Link2 size={20} aria-hidden />
         {msg('Linked accounts')}
       </h2>
-      <p className="mt-2 text-sm text-zinc-600">
+      <p className="mt-2 text-sm text-ink-soft">
         {msg('Sign in faster with an account you already have.')}
       </p>
-      <ul className="mt-4 divide-y divide-zinc-200">
+      <ul className="mt-4 divide-y divide-line">
         {rows.map(({ provider, linked, option }) => {
           const { name, icon } = OAUTH_BRANDS[provider];
           return (
@@ -105,7 +105,7 @@ export function LinkedAccounts({
               {icon}
               <div className="min-w-0 flex-1 text-sm">
                 <p className="font-medium">{name}</p>
-                <p className="text-zinc-600">
+                <p className="text-ink-soft">
                   {linked ? msg('Linked') : msg('Not linked')}
                 </p>
               </div>
@@ -138,12 +138,12 @@ export function LinkedAccounts({
         })}
       </ul>
       {onlyWayIn && (
-        <p id="only-way-in" className="mt-2 text-sm text-zinc-600">
+        <p id="only-way-in" className="mt-2 text-sm text-ink-soft">
           {msg('This is your only way to sign in, so it cannot be unlinked.')}
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-rose-700">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}

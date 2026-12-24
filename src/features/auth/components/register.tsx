@@ -54,7 +54,7 @@ const Register: React.FC = () => {
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 transition hover:text-black uppercase"
+            className="group inline-flex items-center gap-2 text-sm font-medium text-ink-soft transition hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
             <span>{msg('Back to home')}</span>
@@ -65,14 +65,14 @@ const Register: React.FC = () => {
         {/* Form Container */}
         <div className="mx-auto my-auto w-full max-w-md py-6">
           {/* Segmented Tab Switcher */}
-          <div className="mb-5 grid grid-cols-2 rounded-xl bg-neutral-100 p-1 text-xs">
+          <div className="mb-5 grid grid-cols-2 rounded-xs bg-mist-light p-1 text-sm">
             <Link
               to="/auth/login"
-              className="rounded-lg py-2.5 text-center font-medium text-neutral-500 transition hover:text-neutral-900"
+              className="rounded-xs py-2.5 text-center font-medium text-ink-soft transition hover:text-ink"
             >
               {msg('Sign in')}
             </Link>
-            <span className="rounded-lg bg-white py-2.5 text-center font-semibold text-neutral-900 shadow-sm transition">
+            <span className="rounded-xs bg-white py-2.5 text-center font-semibold text-ink transition">
               {msg('Register')}
             </span>
           </div>
@@ -81,34 +81,34 @@ const Register: React.FC = () => {
             /* Success Confirmation State */
             <div
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-6 text-neutral-900 shadow-sm space-y-5"
+              className="rounded-xs border border-ok/40 bg-mist-light p-6 text-ink space-y-5"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xs bg-mist-light text-ok">
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-emerald-900">
+                  <h3 className="text-base font-semibold text-ok">
                     {msg('Account created')}
                   </h3>
                 </div>
               </div>
 
-              <div className="space-y-2 rounded-lg bg-white/80 p-4 text-xs leading-relaxed text-neutral-700 border border-emerald-100">
+              <div className="space-y-2 rounded-xs bg-white/80 p-4 text-sm leading-relaxed text-ink border border-ok/40">
                 <p>
                   {msg('Open the email sent to')}
-                  <strong className="block break-all font-semibold text-neutral-900 mt-1">
+                  <strong className="block break-all font-semibold text-ink mt-1">
                     {registeredUser.email}
                   </strong>
                 </p>
-                <p className="text-neutral-500">
+                <p className="text-ink-soft">
                   {msg(
                     'Follow the verification link to sign in. Check spam if needed.',
                   )}{' '}
                   <Link
                     to="/auth/verify-email"
                     state={{ email: registeredUser.email }}
-                    className="font-medium text-neutral-900 underline underline-offset-4"
+                    className="font-medium text-ink underline underline-offset-4"
                   >
                     {msg('resend email')}
                   </Link>
@@ -119,7 +119,7 @@ const Register: React.FC = () => {
               <div className="space-y-2 pt-2">
                 <Link
                   to="/auth/login"
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 px-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-neutral-800"
+                  className="flex w-full items-center justify-center gap-2 rounded-xs bg-wine py-3.5 px-4 text-sm font-semibold text-white transition hover:bg-wine-deep"
                 >
                   <span>{msg('Go to sign in')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ const Register: React.FC = () => {
                     setShowConfirmPassword(false);
                     resetForm();
                   }}
-                  className="w-full py-2 text-center text-xs text-neutral-500 underline underline-offset-4 transition hover:text-neutral-900 cursor-pointer"
+                  className="w-full py-2 text-center text-sm text-ink-soft underline underline-offset-4 transition hover:text-ink cursor-pointer"
                 >
                   {msg('Register another account')}
                 </button>
@@ -141,10 +141,10 @@ const Register: React.FC = () => {
             /* Registration Form */
             <div>
               <div className="mb-6">
-                <h1 className="text-3xl font-normal tracking-tight text-neutral-900 sm:text-4xl">
+                <h1 className="text-3xl font-normal text-ink sm:text-4xl">
                   {msg('Create account')}
                 </h1>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                   {msg('Save favorites and track orders.')}
                 </p>
               </div>
@@ -153,9 +153,9 @@ const Register: React.FC = () => {
               {generalError && (
                 <div
                   role="alert"
-                  className="mb-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"
+                  className="mb-5 flex items-start gap-3 rounded-xs border border-danger/40 bg-mist-light p-3.5 text-sm text-danger"
                 >
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
                   <span className="leading-relaxed">{generalError}</span>
                 </div>
               )}
@@ -168,10 +168,10 @@ const Register: React.FC = () => {
               >
                 {/* Full Name */}
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
                     <label
                       htmlFor="fullName"
-                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-sm font-semibold text-ink"
                     >
                       {msg('Full name')}
                     </label>
@@ -189,16 +189,16 @@ const Register: React.FC = () => {
                     placeholder="Nguyễn Minh Anh"
                     autoComplete="name"
                     disabled={isSubmitting}
-                    className={`w-full rounded-lg border px-3.5 py-3 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                    className={`w-full rounded-xs border px-3.5 py-3 text-base text-ink placeholder:text-ink-soft transition focus:outline-none ${
                       errors.fullName
-                        ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-                        : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
+                        ? 'border-danger/40 focus:border-danger focus:ring-1 focus:ring-danger'
+                        : 'border-line focus:border-wine focus:ring-1 focus:ring-wine'
                     }`}
                   />
                   {errors.fullName && (
                     <p
                       id="fullName-error"
-                      className="mt-1.5 text-xs text-red-600"
+                      className="mt-1.5 text-sm text-danger"
                     >
                       {errors.fullName}
                     </p>
@@ -207,10 +207,10 @@ const Register: React.FC = () => {
 
                 {/* Email Address */}
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
                     <label
                       htmlFor="email"
-                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-sm font-semibold text-ink"
                     >
                       {msg('Email address')}
                     </label>
@@ -226,14 +226,14 @@ const Register: React.FC = () => {
                     placeholder="ten@example.com"
                     autoComplete="email"
                     disabled={isSubmitting}
-                    className={`w-full rounded-lg border px-3.5 py-3 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                    className={`w-full rounded-xs border px-3.5 py-3 text-base text-ink placeholder:text-ink-soft transition focus:outline-none ${
                       errors.email
-                        ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-                        : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
+                        ? 'border-danger/40 focus:border-danger focus:ring-1 focus:ring-danger'
+                        : 'border-line focus:border-wine focus:ring-1 focus:ring-wine'
                     }`}
                   />
                   {errors.email && (
-                    <p id="email-error" className="mt-1.5 text-xs text-red-600">
+                    <p id="email-error" className="mt-1.5 text-sm text-danger">
                       {errors.email}
                     </p>
                   )}
@@ -241,10 +241,10 @@ const Register: React.FC = () => {
 
                 {/* Password */}
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
                     <label
                       htmlFor="password"
-                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-sm font-semibold text-ink"
                     >
                       {msg('Password')}
                     </label>
@@ -265,10 +265,10 @@ const Register: React.FC = () => {
                       placeholder="••••••••••••"
                       autoComplete="new-password"
                       disabled={isSubmitting}
-                      className={`w-full rounded-lg border px-3.5 py-3 pr-10 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                      className={`w-full rounded-xs border px-3.5 py-3 pr-10 text-base text-ink placeholder:text-ink-soft transition focus:outline-none ${
                         errors.password
-                          ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-                          : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
+                          ? 'border-danger/40 focus:border-danger focus:ring-1 focus:ring-danger'
+                          : 'border-line focus:border-wine focus:ring-1 focus:ring-wine'
                       }`}
                     />
                     <button
@@ -280,7 +280,7 @@ const Register: React.FC = () => {
                           ? msg('Hide password')
                           : msg('Show password')
                       }
-                      className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-neutral-600 transition hover:text-neutral-700 cursor-pointer"
+                      className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-ink-soft transition hover:text-ink cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -293,7 +293,7 @@ const Register: React.FC = () => {
                   {errors.password && (
                     <p
                       id="password-error"
-                      className="mt-1.5 text-xs text-red-600"
+                      className="mt-1.5 text-sm text-danger"
                     >
                       {errors.password}
                     </p>
@@ -302,10 +302,10 @@ const Register: React.FC = () => {
 
                 {/* Confirm Password */}
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <div className="mb-1.5 flex items-center justify-between text-sm">
                     <label
                       htmlFor="confirmPassword"
-                      className="text-xs font-semibold tracking-wider text-neutral-700 uppercase"
+                      className="text-sm font-semibold text-ink"
                     >
                       {msg('Confirm password')}
                     </label>
@@ -326,10 +326,10 @@ const Register: React.FC = () => {
                       placeholder="••••••••••••"
                       autoComplete="new-password"
                       disabled={isSubmitting}
-                      className={`w-full rounded-lg border px-3.5 py-3 pr-10 text-base text-neutral-900 placeholder-neutral-400 transition focus:outline-none ${
+                      className={`w-full rounded-xs border px-3.5 py-3 pr-10 text-base text-ink placeholder:text-ink-soft transition focus:outline-none ${
                         errors.confirmPassword
-                          ? 'border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-500'
-                          : 'border-neutral-200 focus:border-black focus:ring-1 focus:ring-black'
+                          ? 'border-danger/40 focus:border-danger focus:ring-1 focus:ring-danger'
+                          : 'border-line focus:border-wine focus:ring-1 focus:ring-wine'
                       }`}
                     />
                     <button
@@ -341,7 +341,7 @@ const Register: React.FC = () => {
                           ? msg('Hide confirmation')
                           : msg('Show confirmation')
                       }
-                      className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-neutral-600 transition hover:text-neutral-700 cursor-pointer"
+                      className="absolute right-0 grid size-11 place-items-center top-1/2 -translate-y-1/2 text-ink-soft transition hover:text-ink cursor-pointer"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="h-4 w-4" />
@@ -353,7 +353,7 @@ const Register: React.FC = () => {
                   {errors.confirmPassword && (
                     <p
                       id="confirmPassword-error"
-                      className="mt-1.5 text-xs text-red-600"
+                      className="mt-1.5 text-sm text-danger"
                     >
                       {errors.confirmPassword}
                     </p>
@@ -364,7 +364,7 @@ const Register: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 px-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400 cursor-pointer shadow-sm active:scale-[0.99]"
+                  className="mt-2 flex w-full items-center justify-center gap-2 rounded-xs bg-wine py-3.5 px-4 text-sm font-semibold text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft cursor-pointer active:scale-[0.99]"
                 >
                   {isSubmitting ? (
                     <>
@@ -384,7 +384,7 @@ const Register: React.FC = () => {
           )}
         </div>
 
-        <p className="text-center text-xs leading-5 text-neutral-600">
+        <p className="text-center text-sm leading-5 text-ink-soft">
           {msg(
             'By continuing, you agree to ATELIER’s terms of service and privacy policy.',
           )}

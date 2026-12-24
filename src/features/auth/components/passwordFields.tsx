@@ -15,7 +15,7 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
       </label>
       <div className="relative mt-1.5">
         <input
-          className="w-full rounded-lg border border-neutral-300 py-3 pl-3 pr-12 text-base focus:ring-1 focus:ring-black"
+          className="w-full rounded-xs border border-field py-3 pl-3 pr-12 text-base focus:ring-1 focus:ring-wine"
           id={name}
           onChange={guidance ? (e) => setPassword(e.target.value) : undefined}
           name={name}
@@ -31,7 +31,7 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
           aria-label={
             (visible ? msg('Hide ') : msg('Show ')) + label.toLowerCase()
           }
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-neutral-600"
+          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ink-soft"
           onClick={() => setVisible(!visible)}
         >
           {visible ? <EyeOff size={17} /> : <Eye size={17} />}

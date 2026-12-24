@@ -12,7 +12,7 @@ export function PasswordChecklist({ password }: { password: string }) {
     <ul
       id="password-help"
       aria-label={msg('Password requirements')}
-      className="mt-2 grid grid-cols-2 gap-y-1 text-xs leading-5"
+      className="mt-2 grid grid-cols-2 gap-y-1 text-sm leading-5"
     >
       {rules.map(([label, met]) => {
         const Icon = met ? CheckCircle2 : Circle;
@@ -21,8 +21,8 @@ export function PasswordChecklist({ password }: { password: string }) {
             key={label}
             className={
               met
-                ? 'flex items-center gap-2 text-emerald-800'
-                : 'flex items-center gap-2 text-neutral-600'
+                ? 'flex items-center gap-2 text-ok'
+                : 'flex items-center gap-2 text-ink-soft'
             }
           >
             <Icon aria-hidden size={14} />

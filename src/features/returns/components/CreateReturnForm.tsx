@@ -135,22 +135,22 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
   }, [productDetail, orderItem.variantId]);
 
   return (
-    <div className="mt-3 rounded-md border border-[#d4d4d8] bg-[#fafafa] p-4">
+    <div className="mt-3 rounded-xs border border-field bg-mist-light p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-black">
+        <p className="text-sm font-semibold text-ink">
           {msg('Choose another variant of the same product')}
         </p>
         <button
           type="button"
           onClick={onClose}
-          className="text-xs font-medium text-[#71717a] underline hover:text-black"
+          className="text-sm font-medium text-ink-soft underline hover:text-ink"
         >
           {msg('Collapse')}
         </button>
       </div>
 
       <div className="relative mt-2.5">
-        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#71717a]" />
+        <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-soft" />
         <input
           type="text"
           value={searchKeyword}
@@ -159,16 +159,16 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
             setSelectedSlug(null);
           }}
           placeholder={msg('Search catalog...')}
-          className="h-9 w-full rounded border border-[#eaeaea] bg-white pr-3 pl-8 text-xs text-black focus:border-black focus:outline-none"
+          className="h-9 w-full rounded-xs border border-line bg-white pr-3 pl-8 text-sm text-ink focus:border-wine focus:outline-none"
         />
       </div>
 
       {loadingProducts ? (
-        <p className="mt-3 text-xs text-[#71717a]">
+        <p className="mt-3 text-sm text-ink-soft">
           {msg('Loading products...')}
         </p>
       ) : matchingProducts.length === 0 ? (
-        <p className="mt-3 text-xs text-[#71717a]">
+        <p className="mt-3 text-sm text-ink-soft">
           {msg('No matching products.')}
         </p>
       ) : (
@@ -181,10 +181,10 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                   key={prod.id}
                   type="button"
                   onClick={() => setSelectedSlug(prod.slug)}
-                  className={`rounded border px-2.5 py-1 text-[11px] font-medium transition ${
+                  className={`rounded-xs border px-2.5 py-1 text-[13px] font-medium transition ${
                     active
-                      ? 'border-black bg-black text-white'
-                      : 'border-[#eaeaea] bg-white text-[#52525b] hover:border-black hover:text-black'
+                      ? 'border-ink bg-wine text-white'
+                      : 'border-line bg-white text-ink-soft hover:border-ink hover:text-ink'
                   }`}
                 >
                   {prod.name}
@@ -194,7 +194,7 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
           </div>
 
           {loadingDetail && (
-            <p className="text-xs text-[#71717a]">
+            <p className="text-sm text-ink-soft">
               {msg('Loading variants...')}
             </p>
           )}
@@ -202,7 +202,7 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
           {productDetail && (
             <div className="grid gap-2 sm:grid-cols-2">
               {availableVariants.length === 0 ? (
-                <p className="col-span-full text-xs text-[#71717a]">
+                <p className="col-span-full text-sm text-ink-soft">
                   {msg('No alternative variants available.')}
                 </p>
               ) : (
@@ -225,21 +225,21 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                       onClick={() =>
                         onSelectVariant(variant, productDetail.name)
                       }
-                      className={`flex items-center justify-between gap-2 rounded border p-2.5 text-left text-xs transition ${
+                      className={`flex items-center justify-between gap-2 rounded-xs border p-2.5 text-left text-sm transition ${
                         isChosen
-                          ? 'border-black bg-white ring-1 ring-black'
-                          : 'border-[#eaeaea] bg-white hover:border-black'
+                          ? 'border-ink bg-white ring-1 ring-wine'
+                          : 'border-line bg-white hover:border-ink'
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-black">
+                        <p className="truncate font-semibold text-ink">
                           {variant.sku}
                         </p>
-                        <p className="truncate text-[11px] text-[#52525b]">
+                        <p className="truncate text-[13px] text-ink-soft">
                           {attrText || msg('Standard variant')}{' '}
                           {msg('• Stock:')} {variant.availableStock}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#71717a]">
+                        <p className="mt-0.5 text-[13px] text-ink-soft">
                           {formatVND(variant.price)}
                           {diff > 0
                             ? msg(' (+{0} surcharge)', formatVND(diff))
@@ -249,7 +249,7 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                         </p>
                       </div>
                       {isChosen && (
-                        <Check className="h-4 w-4 shrink-0 text-black" />
+                        <Check className="h-4 w-4 shrink-0 text-ink" />
                       )}
                     </button>
                   );
@@ -514,8 +514,8 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
     <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-12">
       <div className="space-y-6 lg:col-span-8">
         {!isOrderEligible && (
-          <div className="flex items-start gap-2.5 rounded-md border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <div className="flex items-start gap-2.5 rounded-xs border border-warn/40 bg-mist-light p-4 text-sm text-warn">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
             <div>
               <p className="font-semibold">
                 {msg('Order status: “')}
@@ -531,30 +531,30 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         )}
 
         {submitError && (
-          <div className="rounded-md border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+          <div className="rounded-xs border border-danger/40 bg-mist-light p-4 text-sm text-danger">
             {submitError}
           </div>
         )}
 
         {/* Section 1: Return Type */}
-        <section className="rounded-md border border-[#eaeaea] bg-white p-5">
-          <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+        <section className="rounded-xs border border-line bg-white p-5">
+          <h2 className="text-sm font-semibold text-ink-soft">
             {msg('1. Choose an option')}
           </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setType('REFUND')}
-              className={`rounded-md border p-4 text-left transition ${
+              className={`rounded-xs border p-4 text-left transition ${
                 type === 'REFUND'
-                  ? 'border-black bg-black text-white'
-                  : 'border-[#eaeaea] bg-white text-black hover:border-black'
+                  ? 'border-ink bg-wine text-white'
+                  : 'border-line bg-white text-ink hover:border-ink'
               }`}
             >
               <p className="text-sm font-medium">{msg('Return & refund')}</p>
               <p
-                className={`mt-1 text-xs ${
-                  type === 'REFUND' ? 'text-white/75' : 'text-[#71717a]'
+                className={`mt-1 text-sm ${
+                  type === 'REFUND' ? 'text-white/75' : 'text-ink-soft'
                 }`}
               >
                 {msg('Return items for a refund.')}
@@ -569,18 +569,18 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   setReasonCategory('WRONG_SIZE');
                 }
               }}
-              className={`rounded-md border p-4 text-left transition ${
+              className={`rounded-xs border p-4 text-left transition ${
                 type === 'EXCHANGE'
-                  ? 'border-black bg-black text-white'
-                  : 'border-[#eaeaea] bg-white text-black hover:border-black'
+                  ? 'border-ink bg-wine text-white'
+                  : 'border-line bg-white text-ink hover:border-ink'
               }`}
             >
               <p className="text-sm font-medium">
                 {msg('Exchange size or variant')}
               </p>
               <p
-                className={`mt-1 text-xs ${
-                  type === 'EXCHANGE' ? 'text-white/75' : 'text-[#71717a]'
+                className={`mt-1 text-sm ${
+                  type === 'EXCHANGE' ? 'text-white/75' : 'text-ink-soft'
                 }`}
               >
                 {msg('Exchange for another size or color.')}
@@ -590,24 +590,22 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         </section>
 
         {/* Section 2: Items Selection */}
-        <section className="rounded-md border border-[#eaeaea] bg-white p-5">
+        <section className="rounded-xs border border-line bg-white p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+            <h2 className="text-sm font-semibold text-ink-soft">
               {msg('2. Select items')}
             </h2>
-            <span className="text-xs text-[#71717a]">
+            <span className="text-sm text-ink-soft">
               {selectedItems.length}/{order.items.length}{' '}
               {msg('items selected')}
             </span>
           </div>
 
           {validationErrors.items && (
-            <p className="mt-2 text-xs text-rose-700">
-              {validationErrors.items}
-            </p>
+            <p className="mt-2 text-sm text-danger">{validationErrors.items}</p>
           )}
 
-          <div className="mt-4 divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea]">
+          <div className="mt-4 divide-y divide-line rounded-xs border border-line">
             {order.items.map((item) => {
               const draft = itemDrafts[item.id];
               const exchangeErr =
@@ -625,24 +623,24 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                             selected: e.target.checked,
                           })
                         }
-                        className="mt-1 h-4 w-4 accent-black"
+                        className="mt-1 h-4 w-4 accent-wine"
                       />
                       <ProductImage
                         src={item.imageUrl}
                         alt={item.productName}
-                        className="h-16 w-14 shrink-0 rounded bg-[#fafafa] object-cover"
+                        className="h-16 w-14 shrink-0 rounded-xs bg-mist-light object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-black">
+                        <p className="text-sm font-medium text-ink">
                           {item.productName}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#71717a]">
+                        <p className="mt-0.5 text-sm text-ink-soft">
                           SKU: {item.sku}
                           {item.attributesSummary
                             ? ` • ${variantLabel(item.attributesSummary)}`
                             : ''}
                         </p>
-                        <p className="mt-1 text-xs font-medium text-black">
+                        <p className="mt-1 text-sm font-medium text-ink">
                           {formatVND(item.unitPrice)} {msg('× Purchased:')}{' '}
                           {item.quantity}
                         </p>
@@ -652,10 +650,10 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                     {draft.selected && (
                       <div className="flex flex-wrap items-center gap-3 pl-7 sm:pl-0">
                         <div>
-                          <label className="mb-1 block text-[11px] text-[#71717a]">
+                          <label className="mb-1 block text-[13px] text-ink-soft">
                             {msg('Quantity')}
                           </label>
-                          <div className="inline-flex h-8 items-center rounded border border-[#eaeaea]">
+                          <div className="inline-flex h-8 items-center rounded-xs border border-line">
                             <button
                               type="button"
                               onClick={() =>
@@ -664,11 +662,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                                 })
                               }
                               aria-label={msg('Decrease quantity')}
-                              className="flex h-full w-8 items-center justify-center text-black hover:bg-[#fafafa]"
+                              className="flex h-full w-8 items-center justify-center text-ink hover:bg-mist-light"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
-                            <span className="w-8 text-center text-xs font-medium text-black">
+                            <span className="w-8 text-center text-sm font-medium text-ink">
                               {draft.quantity}
                             </span>
                             <button
@@ -682,7 +680,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                                 })
                               }
                               aria-label={msg('Increase quantity')}
-                              className="flex h-full w-8 items-center justify-center text-black hover:bg-[#fafafa]"
+                              className="flex h-full w-8 items-center justify-center text-ink hover:bg-mist-light"
                             >
                               <Plus className="h-3 w-3" />
                             </button>
@@ -692,7 +690,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                         <div>
                           <label
                             htmlFor={`cond-${item.id}`}
-                            className="mb-1 block text-[11px] text-[#71717a]"
+                            className="mb-1 block text-[13px] text-ink-soft"
                           >
                             {msg('Condition')}
                           </label>
@@ -704,7 +702,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                                 itemCondition: e.target.value,
                               })
                             }
-                            className="h-8 rounded border border-[#eaeaea] bg-white px-2.5 text-xs text-black focus:border-black focus:outline-none"
+                            className="h-8 rounded-xs border border-line bg-white px-2.5 text-sm text-ink focus:border-wine focus:outline-none"
                           >
                             {RETURN_CONDITION_OPTIONS.map((opt) => (
                               <option key={opt.value} value={opt.value}>
@@ -719,11 +717,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
                   {/* Exchange Variant Sub-form */}
                   {draft.selected && type === 'EXCHANGE' && (
-                    <div className="mt-3 border-t border-[#eaeaea] pt-3 pl-7">
+                    <div className="mt-3 border-t border-line pt-3 pl-7">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <label
                           htmlFor={`exch-${item.id}`}
-                          className="text-xs font-medium text-black"
+                          className="text-sm font-medium text-ink"
                         >
                           {msg('Replacement variant *')}
                         </label>
@@ -734,7 +732,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                               prev === item.id ? null : item.id,
                             )
                           }
-                          className="text-xs font-medium text-black underline underline-offset-4 hover:text-[#52525b]"
+                          className="text-sm font-medium text-ink underline underline-offset-4 hover:text-ink-soft"
                         >
                           {activeExchangeItemId === item.id
                             ? msg('Hide quick selection')
@@ -743,7 +741,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                       </div>
 
                       {draft.exchangeVariantLabel && (
-                        <p className="mt-1.5 text-xs text-emerald-700">
+                        <p className="mt-1.5 text-sm text-ok">
                           {msg('Selected:')} {draft.exchangeVariantLabel}
                         </p>
                       )}
@@ -762,11 +760,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                         placeholder={msg(
                           'Enter variant UUID or choose from catalog',
                         )}
-                        className="mt-2 h-9 w-full rounded border border-[#eaeaea] bg-white px-3 text-xs text-black focus:border-black focus:outline-none"
+                        className="mt-2 h-9 w-full rounded-xs border border-line bg-white px-3 text-sm text-ink focus:border-wine focus:outline-none"
                       />
 
                       {exchangeErr && (
-                        <p className="mt-1 text-xs text-rose-700">
+                        <p className="mt-1 text-sm text-danger">
                           {exchangeErr}
                         </p>
                       )}
@@ -798,15 +796,15 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         </section>
 
         {/* Section 3: Reason & Proof Images */}
-        <section className="rounded-md border border-[#eaeaea] bg-white p-5 space-y-4">
-          <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+        <section className="rounded-xs border border-line bg-white p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-ink-soft">
             {msg('3. Reason & evidence')}
           </h2>
 
           <div>
             <label
               htmlFor="return-reason"
-              className="mb-1.5 block text-xs font-medium text-black"
+              className="mb-1.5 block text-sm font-medium text-ink"
             >
               {msg('Reason *')}
             </label>
@@ -814,7 +812,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               id="return-reason"
               value={reasonCategory}
               onChange={(e) => setReasonCategory(e.target.value)}
-              className="h-10 w-full rounded-md border border-[#eaeaea] bg-white px-3 text-xs text-black focus:border-black focus:outline-none"
+              className="h-10 w-full rounded-xs border border-line bg-white px-3 text-sm text-ink focus:border-wine focus:outline-none"
             >
               {RETURN_REASON_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -823,7 +821,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               ))}
             </select>
             {validationErrors.reasonCategory && (
-              <p className="mt-1 text-xs text-rose-700">
+              <p className="mt-1 text-sm text-danger">
                 {validationErrors.reasonCategory}
               </p>
             )}
@@ -832,7 +830,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           <div>
             <label
               htmlFor="return-note"
-              className="mb-1.5 block text-xs font-medium text-black"
+              className="mb-1.5 block text-sm font-medium text-ink"
             >
               {msg('Condition details (optional)')}
             </label>
@@ -842,13 +840,13 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               value={customerNote}
               onChange={(e) => setCustomerNote(e.target.value)}
               placeholder={msg('e.g. Loose stitching on sleeve')}
-              className="w-full rounded-md border border-[#eaeaea] p-3 text-xs text-black focus:border-black focus:outline-none"
+              className="w-full rounded-xs border border-line p-3 text-sm text-ink focus:border-wine focus:outline-none"
             />
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-medium text-black">
+              <span className="text-sm font-medium text-ink">
                 {msg('Evidence photos *')}
               </span>
               <button
@@ -858,13 +856,13 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   readingImages ||
                   imageFiles.length + imageUrls.length >= RETURN_IMAGE_LIMIT
                 }
-                className="inline-flex items-center gap-1 text-xs font-medium text-black underline underline-offset-4 hover:text-[#52525b]"
+                className="inline-flex items-center gap-1 text-sm font-medium text-ink underline underline-offset-4 hover:text-ink-soft"
               >
                 {msg('Add image link')}
               </button>
             </div>
 
-            <label className="flex flex-wrap items-center gap-2 rounded-md border border-dashed border-[#eaeaea] p-3 text-xs font-medium text-black">
+            <label className="flex flex-wrap items-center gap-2 rounded-xs border border-dashed border-line p-3 text-sm font-medium text-ink">
               <ImagePlus className="h-4 w-4" aria-hidden="true" />
               {msg('Choose photos')}
               <input
@@ -877,30 +875,30 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   imageFiles.length + imageUrls.length >= RETURN_IMAGE_LIMIT
                 }
                 onChange={handleImageFiles}
-                className="min-w-0 max-w-full text-xs"
+                className="min-w-0 max-w-full text-sm"
               />
             </label>
-            <p className="my-2 text-xs text-[#71717a]">
+            <p className="my-2 text-sm text-ink-soft">
               {msg('JPEG, PNG or WebP · Up to 6 photos, 2 MB total.')}
             </p>
             {readingImages && (
-              <p role="status" className="text-xs">
+              <p role="status" className="text-sm">
                 {msg('Reading images…')}
               </p>
             )}
             {imageFileError && (
-              <p role="alert" className="mb-2 text-xs text-rose-700">
+              <p role="alert" className="mb-2 text-sm text-danger">
                 {imageFileError}
               </p>
             )}
             {imageFiles.length > 0 && (
               <ul className="mb-3 flex flex-wrap gap-3">
                 {imageFiles.map((file, index) => (
-                  <li key={index} className="grid w-28 gap-1 text-xs">
+                  <li key={index} className="grid w-28 gap-1 text-sm">
                     <img
                       src={file.url}
                       alt={file.name}
-                      className="h-20 w-full rounded border border-[#eaeaea] object-cover"
+                      className="h-20 w-full rounded-xs border border-line object-cover"
                     />
                     <span className="truncate" title={file.name}>
                       {file.name}
@@ -909,7 +907,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                       type="button"
                       aria-label={msg('Remove photo {0}', file.name)}
                       disabled={readingImages || createMutation.isPending}
-                      className="w-fit text-rose-700 underline"
+                      className="w-fit text-danger underline"
                       onClick={() => {
                         setImageFiles((previous) =>
                           previous.filter((_, i) => i !== index),
@@ -932,13 +930,13 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                     value={url}
                     onChange={(e) => handleImageChange(idx, e.target.value)}
                     placeholder="https://images.unsplash.com/..."
-                    className="h-10 flex-1 rounded-md border border-[#eaeaea] px-3 text-xs text-black focus:border-black focus:outline-none"
+                    className="h-10 flex-1 rounded-xs border border-line px-3 text-sm text-ink focus:border-wine focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleRemoveImageField(idx)}
                     aria-label={msg('Remove image')}
-                    className="flex h-10 w-10 items-center justify-center rounded-md border border-[#eaeaea] text-[#71717a] hover:border-rose-300 hover:text-rose-700"
+                    className="flex h-10 w-10 items-center justify-center rounded-xs border border-line text-ink-soft hover:border-danger/40 hover:text-danger"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -947,7 +945,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
             </div>
 
             {validationErrors.imageUrls && (
-              <p className="mt-1.5 text-xs text-rose-700">
+              <p className="mt-1.5 text-sm text-danger">
                 {validationErrors.imageUrls}
               </p>
             )}
@@ -963,7 +961,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                       key={`${url}-${idx}`}
                       src={url}
                       alt={msg('Preview {0}', idx + 1)}
-                      className="h-16 w-16 rounded border border-[#eaeaea] object-cover"
+                      className="h-16 w-16 rounded-xs border border-line object-cover"
                     />
                   ))}
               </div>
@@ -975,12 +973,12 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         {type === 'EXCHANGE' &&
           exchangeEstimate &&
           !exchangeEstimate.knownPricesForAllItems && (
-            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-[#eaeaea] bg-[#fafafa] p-3.5 text-xs text-[#333333]">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xs border border-line bg-mist-light p-3.5 text-sm text-ink">
               <input
                 type="checkbox"
                 checked={manualRefundDiffRequired}
                 onChange={(e) => setManualRefundDiffRequired(e.target.checked)}
-                className="h-4 w-4 accent-black"
+                className="h-4 w-4 accent-wine"
               />
               {msg(
                 'Manually entered replacement costs less. Enter bank details for the difference.',
@@ -989,12 +987,12 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           )}
 
         {needsBankInfo && (
-          <section className="rounded-md border border-[#eaeaea] bg-white p-5 space-y-4">
+          <section className="rounded-xs border border-line bg-white p-5 space-y-4">
             <div>
-              <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+              <h2 className="text-sm font-semibold text-ink-soft">
                 {msg('4. Refund bank details')}
               </h2>
-              <p className="mt-1 text-xs text-[#71717a]">
+              <p className="mt-1 text-sm text-ink-soft">
                 {msg('ATELIER will send refunds by bank transfer.')}
               </p>
             </div>
@@ -1003,7 +1001,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               <div>
                 <label
                   htmlFor="bank-name"
-                  className="mb-1.5 block text-xs font-medium text-black"
+                  className="mb-1.5 block text-sm font-medium text-ink"
                 >
                   {msg('Bank *')}
                 </label>
@@ -1013,10 +1011,10 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   value={bankName}
                   onChange={(e) => setBankName(e.target.value)}
                   placeholder="Vietcombank / Techcombank / ACB..."
-                  className="h-10 w-full rounded-md border border-[#eaeaea] px-3 text-xs text-black focus:border-black focus:outline-none"
+                  className="h-10 w-full rounded-xs border border-line px-3 text-sm text-ink focus:border-wine focus:outline-none"
                 />
                 {validationErrors.bankName && (
-                  <p className="mt-1 text-xs text-rose-700">
+                  <p className="mt-1 text-sm text-danger">
                     {validationErrors.bankName}
                   </p>
                 )}
@@ -1025,7 +1023,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               <div>
                 <label
                   htmlFor="bank-account"
-                  className="mb-1.5 block text-xs font-medium text-black"
+                  className="mb-1.5 block text-sm font-medium text-ink"
                 >
                   {msg('Account number *')}
                 </label>
@@ -1035,10 +1033,10 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                   value={bankAccountNumber}
                   onChange={(e) => setBankAccountNumber(e.target.value)}
                   placeholder={msg('Enter your exact account number')}
-                  className="h-10 w-full rounded-md border border-[#eaeaea] px-3 text-xs text-black focus:border-black focus:outline-none"
+                  className="h-10 w-full rounded-xs border border-line px-3 text-sm text-ink focus:border-wine focus:outline-none"
                 />
                 {validationErrors.bankAccountNumber && (
-                  <p className="mt-1 text-xs text-rose-700">
+                  <p className="mt-1 text-sm text-danger">
                     {validationErrors.bankAccountNumber}
                   </p>
                 )}
@@ -1048,7 +1046,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
             <div>
               <label
                 htmlFor="bank-holder"
-                className="mb-1.5 block text-xs font-medium text-black"
+                className="mb-1.5 block text-sm font-medium text-ink"
               >
                 {msg('Account holder *')}
               </label>
@@ -1058,10 +1056,10 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
                 value={bankAccountHolder}
                 onChange={(e) => setBankAccountHolder(e.target.value)}
                 placeholder="NGUYEN VAN A"
-                className="h-10 w-full rounded-md border border-[#eaeaea] px-3 text-xs text-black uppercase focus:border-black focus:outline-none"
+                className="h-10 w-full rounded-xs border border-line px-3 text-sm text-ink focus:border-wine focus:outline-none"
               />
               {validationErrors.bankAccountHolder && (
-                <p className="mt-1 text-xs text-rose-700">
+                <p className="mt-1 text-sm text-danger">
                   {validationErrors.bankAccountHolder}
                 </p>
               )}
@@ -1072,33 +1070,29 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
       {/* Right Summary Column */}
       <aside className="lg:col-span-4">
-        <div className="sticky top-24 space-y-4 rounded-md border border-[#eaeaea] bg-[#fafafa] p-5">
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+        <div className="sticky top-24 space-y-4 rounded-xs border border-line bg-mist-light p-5">
+          <p className="text-[13px] font-semibold text-ink-soft">
             {msg('REQUEST SUMMARY')}
           </p>
 
-          <div className="space-y-2 border-b border-[#eaeaea] pb-4 text-xs">
+          <div className="space-y-2 border-b border-line pb-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-[#71717a]">{msg('Order number')}</span>
-              <span className="font-semibold text-black">
-                {order.orderCode}
-              </span>
+              <span className="text-ink-soft">{msg('Order number')}</span>
+              <span className="font-semibold text-ink">{order.orderCode}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717a]">{msg('Order date')}</span>
-              <span className="text-black">
-                {formatDateTime(order.placedAt)}
-              </span>
+              <span className="text-ink-soft">{msg('Order date')}</span>
+              <span className="text-ink">{formatDateTime(order.placedAt)}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717a]">{msg('Method')}</span>
-              <span className="font-medium text-black">
+              <span className="text-ink-soft">{msg('Method')}</span>
+              <span className="font-medium text-ink">
                 {type === 'EXCHANGE' ? msg('Exchange') : msg('Refund')}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717a]">{msg('Selected products')}</span>
-              <span className="font-medium text-black">
+              <span className="text-ink-soft">{msg('Selected products')}</span>
+              <span className="font-medium text-ink">
                 {selectedItems.reduce((sum, i) => sum + i.draft.quantity, 0)}{' '}
                 {msg('items')}
               </span>
@@ -1107,10 +1101,10 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
           {type === 'REFUND' ? (
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-black">
+              <span className="font-medium text-ink">
                 {msg('Estimated refund')}
               </span>
-              <span className="font-semibold text-emerald-700">
+              <span className="font-semibold text-ok">
                 {formatVND(estimatedRefundAmount)}
               </span>
             </div>
@@ -1118,20 +1112,20 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
             <div className="space-y-1.5 text-sm">
               {exchangeEstimate.refundAmount > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-black">
+                  <span className="font-medium text-ink">
                     {msg('Refund difference')}
                   </span>
-                  <span className="font-semibold text-emerald-700">
+                  <span className="font-semibold text-ok">
                     {formatVND(exchangeEstimate.refundAmount)}
                   </span>
                 </div>
               )}
               {exchangeEstimate.surchargeAmount > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-black">
+                  <span className="font-medium text-ink">
                     {msg('Surcharge on delivery')}
                   </span>
-                  <span className="font-semibold text-black">
+                  <span className="font-semibold text-ink">
                     {formatVND(exchangeEstimate.surchargeAmount)}
                   </span>
                 </div>
@@ -1139,17 +1133,17 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               {exchangeEstimate.refundAmount === 0 &&
                 exchangeEstimate.surchargeAmount === 0 && (
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-black">
+                    <span className="font-medium text-ink">
                       {msg('Difference')}
                     </span>
-                    <span className="font-semibold text-black">
+                    <span className="font-semibold text-ink">
                       {msg('Even exchange')}
                     </span>
                   </div>
                 )}
             </div>
           ) : (
-            <p className="text-xs text-[#71717a]">
+            <p className="text-sm text-ink-soft">
               {msg(
                 'The refund or surcharge will be calculated from replacement prices at submission.',
               )}
@@ -1161,7 +1155,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
             disabled={
               readingImages || createMutation.isPending || !isOrderEligible
             }
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-black px-5 text-xs font-medium tracking-[0.08em] text-white uppercase transition hover:bg-[#222222] disabled:cursor-not-allowed disabled:bg-[#d4d4d8] disabled:text-[#71717a]"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xs bg-wine px-5 text-sm font-medium text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft"
           >
             {createMutation.isPending && (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1171,7 +1165,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               : msg('Submit return')}
           </button>
 
-          <p className="text-[11px] leading-relaxed text-[#71717a]">
+          <p className="text-[13px] leading-relaxed text-ink-soft">
             {msg(
               'Only delivered orders within the return period qualify. Do not exceed purchased quantities.',
             )}
@@ -1209,49 +1203,47 @@ export const CreateReturnForm: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="border-b border-[#eaeaea] pb-5">
+      <div className="border-b border-line pb-5">
         <Link
           to={
             routeOrderId
               ? `/account/orders/${routeOrderId}`
               : '/account/returns'
           }
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#71717a] hover:text-black"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-ink"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {msg('Back')}
         </Link>
 
-        <h1 className="mt-3 text-2xl font-medium tracking-tight text-black">
+        <h1 className="mt-3 text-2xl font-medium text-ink">
           {msg('Request return or refund')}
         </h1>
-        <p className="mt-1 text-xs text-[#71717a]">
+        <p className="mt-1 text-sm text-ink-soft">
           {msg('Provide product details, photos and a reason.')}
         </p>
       </div>
 
       {/* Order Picker (only when opened via /account/returns/new) */}
       {!routeOrderId && (
-        <div className="rounded-md border border-[#eaeaea] bg-white p-5">
+        <div className="rounded-xs border border-line bg-white p-5">
           <label
             htmlFor="return-order-select"
-            className="mb-1.5 block text-xs font-semibold tracking-[0.06em] text-[#71717a] uppercase"
+            className="mb-1.5 block text-sm font-semibold text-ink-soft"
           >
             {msg('Select an eligible order')}
           </label>
 
           {loadingOrders ? (
-            <div className="h-10 animate-pulse rounded bg-[#fafafa]" />
+            <div className="h-10 animate-pulse rounded-xs bg-mist-light" />
           ) : eligibleOrders.length === 0 ? (
-            <div className="rounded border border-[#eaeaea] bg-[#fafafa] p-4 text-xs text-[#52525b]">
+            <div className="rounded-xs border border-line bg-mist-light p-4 text-sm text-ink-soft">
               {msg('You have no orders marked')}{' '}
-              <span className="font-semibold text-black">
-                {msg('Delivered')}
-              </span>{' '}
+              <span className="font-semibold text-ink">{msg('Delivered')}</span>{' '}
               {msg('within the return period.')}{' '}
               <Link
                 to="/account/orders"
-                className="font-medium text-black underline underline-offset-4"
+                className="font-medium text-ink underline underline-offset-4"
               >
                 {msg('Check order history')}
               </Link>
@@ -1262,7 +1254,7 @@ export const CreateReturnForm: React.FC = () => {
               id="return-order-select"
               value={activeOrderId}
               onChange={(e) => setSelectedOrderId(e.target.value)}
-              className="h-10 w-full rounded-md border border-[#eaeaea] bg-white px-3 text-xs text-black focus:border-black focus:outline-none"
+              className="h-10 w-full rounded-xs border border-line bg-white px-3 text-sm text-ink focus:border-wine focus:outline-none"
             >
               {eligibleOrders.map((ord) => (
                 <option key={ord.id} value={ord.id}>
@@ -1277,11 +1269,11 @@ export const CreateReturnForm: React.FC = () => {
 
       {/* Detail Loader */}
       {activeOrderId && loadingOrderDetail && (
-        <div className="h-64 animate-pulse rounded-md border border-[#eaeaea] bg-[#fafafa]" />
+        <div className="h-64 animate-pulse rounded-xs border border-line bg-mist-light" />
       )}
 
       {activeOrderId && orderDetailError && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 p-5 text-xs text-rose-800">
+        <div className="rounded-xs border border-danger/40 bg-mist-light p-5 text-sm text-danger">
           {orderDetailErrorObj instanceof Error
             ? orderDetailErrorObj.message
             : msg('Could not load order details.')}

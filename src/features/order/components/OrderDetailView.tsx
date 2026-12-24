@@ -51,31 +51,31 @@ export const OrderDetailView: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="h-7 w-48 animate-pulse rounded bg-[#eeeeee]" />
-        <div className="h-44 animate-pulse rounded bg-[#eeeeee]" />
+      <div className="space-y-4 rounded-xs border border-line bg-white p-6">
+        <div className="h-7 w-48 animate-pulse rounded-xs bg-mist" />
+        <div className="h-44 animate-pulse rounded-xs bg-mist" />
       </div>
     );
   }
 
   if (isError || !order) {
     return (
-      <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
-        <p className="text-sm font-medium text-rose-800">
+      <div className="rounded-xs border border-danger/40 bg-mist-light p-8 text-center">
+        <p className="text-sm font-medium text-danger">
           {error instanceof Error ? error.message : msg('Order not found')}
         </p>
         <div className="mt-4 flex justify-center gap-3">
           <button
             type="button"
             onClick={() => refetch()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-danger/40 bg-white px-4 py-2 text-sm font-semibold text-danger"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>{msg('Retry')}</span>
           </button>
           <Link
             to="/account/orders"
-            className="rounded-md bg-black px-4 py-2 text-xs font-semibold text-white"
+            className="rounded-xs bg-wine px-4 py-2 text-sm font-semibold text-white"
           >
             {msg('Back to orders')}
           </Link>
@@ -106,29 +106,29 @@ export const OrderDetailView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 rounded-md border border-[#eaeaea] bg-white p-6">
-      <div className="flex flex-col gap-4 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-6 rounded-xs border border-line bg-white p-6">
+      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Link
             to="/account/orders"
-            className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#71717a] hover:text-black"
+            className="mb-2 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{msg('Back to order history')}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-medium text-black">
+            <h1 className="text-2xl font-medium text-ink">
               {msg('Order #')}
               {order.orderCode}
             </h1>
-            <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2.5 py-0.5 text-[11px] font-semibold text-black uppercase">
+            <span className="rounded-xs border border-line bg-mist-light px-2.5 py-0.5 text-[13px] font-semibold text-ink">
               {statusLabel(order.status)}
             </span>
-            <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2.5 py-0.5 text-[11px] font-semibold text-[#333333] uppercase">
+            <span className="rounded-xs border border-line bg-mist-light px-2.5 py-0.5 text-[13px] font-semibold text-ink">
               {statusLabel(order.paymentStatus)}
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#71717a]">
+          <p className="mt-1 text-sm text-ink-soft">
             {msg('Placed:')} {formatDateTime(order.placedAt)}
           </p>
         </div>
@@ -140,7 +140,7 @@ export const OrderDetailView: React.FC = () => {
                 ? `/track-order/${encodeURIComponent(tracking.shipment.trackingCode)}`
                 : '/track-order'
             }
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] hover:border-black"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink hover:border-ink"
           >
             <Truck className="h-3.5 w-3.5" />
             <span>
@@ -152,7 +152,7 @@ export const OrderDetailView: React.FC = () => {
 
           <Link
             to={`/support?order=${encodeURIComponent(order.orderCode)}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] hover:border-black"
+            className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink hover:border-ink"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             <span>{msg('Get help')}</span>
@@ -161,7 +161,7 @@ export const OrderDetailView: React.FC = () => {
           {canReturn && (
             <Link
               to={`/account/orders/${order.id}/return`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-black px-4 text-xs font-medium text-white hover:bg-[#1f1f1f]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-wine px-4 text-sm font-medium text-white hover:bg-wine-deep"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>{msg('Request return')}</span>
@@ -175,7 +175,7 @@ export const OrderDetailView: React.FC = () => {
                 setCancelError(null);
                 setIsCancelOpen(true);
               }}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xs border border-danger/40 bg-mist-light px-3.5 text-sm font-medium text-danger hover:bg-mist-light"
             >
               <XCircle className="h-3.5 w-3.5" />
               <span>{msg('Cancel order')}</span>
@@ -185,18 +185,18 @@ export const OrderDetailView: React.FC = () => {
       </div>
 
       {notice && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800">
+        <div className="rounded-xs border border-ok/40 bg-mist-light px-4 py-3 text-sm text-ok">
           {notice}
         </div>
       )}
 
       {order.cancelledAt && (
-        <div className="rounded-md border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900">
+        <div className="rounded-xs border border-danger/40 bg-mist-light p-4 text-sm text-danger">
           <p className="font-semibold">
             {msg('Order cancelled at')} {formatDateTime(order.cancelledAt)}
           </p>
           {order.cancelReason && (
-            <p className="mt-1 text-rose-800">
+            <p className="mt-1 text-danger">
               {msg('Reason:')} {order.cancelReason}
             </p>
           )}
@@ -204,13 +204,11 @@ export const OrderDetailView: React.FC = () => {
       )}
 
       {isCompletedOrder && (
-        <div className="flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+        <div className="flex items-start gap-2.5 rounded-xs border border-ok/40 bg-mist-light p-4 text-sm text-ok">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok" />
           <div>
             <p className="font-semibold">{msg('Order completed.')}</p>
-            <p className="mt-0.5 text-emerald-800">
-              {msg('Return period has ended.')}
-            </p>
+            <p className="mt-0.5 text-ok">{msg('Return period has ended.')}</p>
           </div>
         </div>
       )}
@@ -218,23 +216,23 @@ export const OrderDetailView: React.FC = () => {
       {/* Embedded Shipment Tracking Timeline (US-22) */}
       <section aria-label={msg('Shipment tracking')} className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+          <h2 className="text-sm font-semibold text-ink-soft">
             {msg('Tracking & location')}
           </h2>
         </div>
 
         {isTrackingLoading ? (
-          <div className="space-y-3 rounded-md border border-[#eaeaea] bg-[#fafafa] p-5">
-            <div className="h-5 w-44 animate-pulse rounded bg-[#eeeeee]" />
-            <div className="h-24 animate-pulse rounded bg-[#eeeeee]" />
+          <div className="space-y-3 rounded-xs border border-line bg-mist-light p-5">
+            <div className="h-5 w-44 animate-pulse rounded-xs bg-mist" />
+            <div className="h-24 animate-pulse rounded-xs bg-mist" />
           </div>
         ) : isTrackingError ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-warn/40 bg-mist-light p-4 text-sm text-warn">
             <span>{msg('Could not load tracking.')}</span>
             <button
               type="button"
               onClick={() => refetchTracking()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-amber-300 bg-white px-3 py-1 font-medium text-amber-900 hover:bg-amber-100"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-warn/40 bg-white px-3 py-1 font-medium text-warn hover:bg-mist-light"
             >
               <RefreshCw className="h-3 w-3" />
               <span>{msg('Reload')}</span>
@@ -248,9 +246,9 @@ export const OrderDetailView: React.FC = () => {
             detailLinkToTrackingPage
           />
         ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-[#d4d4d8] bg-[#fafafa] p-4 text-xs text-[#52525b]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-dashed border-field bg-mist-light p-4 text-sm text-ink-soft">
             <div className="flex items-center gap-2.5">
-              <Truck className="h-4 w-4 shrink-0 text-[#71717a]" />
+              <Truck className="h-4 w-4 shrink-0 text-ink-soft" />
               <span>
                 {order.cancelledAt
                   ? msg('Order cancelled. No shipment.')
@@ -259,7 +257,7 @@ export const OrderDetailView: React.FC = () => {
             </div>
             <Link
               to="/track-order"
-              className="font-semibold text-black underline underline-offset-4 hover:text-[#52525b]"
+              className="font-semibold text-ink underline underline-offset-4 hover:text-ink-soft"
             >
               {msg('Track another shipment')}
             </Link>
@@ -269,49 +267,49 @@ export const OrderDetailView: React.FC = () => {
 
       {/* Recipient & Pricing Info */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 text-xs">
-          <p className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+        <div className="rounded-xs border border-line bg-mist-light p-4 text-sm">
+          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
             <MapPin className="h-3.5 w-3.5" />
             <span>{msg('Delivery details')}</span>
           </p>
-          <p className="mt-2 text-sm font-semibold text-black">
+          <p className="mt-2 text-sm font-semibold text-ink">
             {order.recipient.name}
           </p>
-          <p className="mt-1 text-[#333333]">
+          <p className="mt-1 text-ink">
             {msg('Phone:')} {order.recipient.phone}
           </p>
-          <p className="mt-1 text-[#333333]">{order.recipient.address}</p>
+          <p className="mt-1 text-ink">{order.recipient.address}</p>
           {order.recipient.note && (
-            <p className="mt-2 border-t border-[#eaeaea] pt-2 text-[#71717a]">
+            <p className="mt-2 border-t border-line pt-2 text-ink-soft">
               {msg('Notes:')} {order.recipient.note}
             </p>
           )}
         </div>
 
-        <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 text-xs">
-          <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+        <div className="rounded-xs border border-line bg-mist-light p-4 text-sm">
+          <p className="text-[13px] font-semibold text-ink-soft">
             {msg('Payment details')}
           </p>
           <div className="mt-2 space-y-1.5">
-            <div className="flex justify-between text-[#71717a]">
+            <div className="flex justify-between text-ink-soft">
               <span>{msg('Subtotal')}</span>
-              <span className="font-medium text-black">
+              <span className="font-medium text-ink">
                 {formatVND(order.pricing.subtotal)}
               </span>
             </div>
-            <div className="flex justify-between text-[#71717a]">
+            <div className="flex justify-between text-ink-soft">
               <span>{msg('Discount')}</span>
-              <span className="font-medium text-black">
+              <span className="font-medium text-ink">
                 -{formatVND(order.pricing.discountTotal)}
               </span>
             </div>
-            <div className="flex justify-between text-[#71717a]">
+            <div className="flex justify-between text-ink-soft">
               <span>{msg('Shipping')}</span>
-              <span className="font-medium text-black">
+              <span className="font-medium text-ink">
                 {formatVND(order.pricing.shippingFee)}
               </span>
             </div>
-            <div className="flex justify-between border-t border-[#eaeaea] pt-2 text-sm font-bold text-black">
+            <div className="flex justify-between border-t border-line pt-2 text-sm font-bold text-ink">
               <span>{msg('Total')}</span>
               <span>{formatVND(order.pricing.grandTotal)}</span>
             </div>
@@ -321,41 +319,41 @@ export const OrderDetailView: React.FC = () => {
 
       {/* Purchased Items List */}
       <div className="space-y-3">
-        <h2 className="text-xs font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+        <h2 className="text-sm font-semibold text-ink-soft">
           {msg('Ordered products (')}
           {order.items.length})
         </h2>
         {statusCode !== 'DELIVERED' && (
-          <p className="mb-3 text-xs text-neutral-600">
+          <p className="mb-3 text-sm text-ink-soft">
             {msg('You can review items after delivery.')}
           </p>
         )}
-        <div className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea]">
+        <div className="divide-y divide-line rounded-xs border border-line">
           {order.items.map((item) => (
-            <div key={item.id} className="min-w-0 space-y-3 p-4 text-xs">
-              <div className="flex items-center justify-between gap-4 text-xs">
+            <div key={item.id} className="min-w-0 space-y-3 p-4 text-sm">
+              <div className="flex items-center justify-between gap-4 text-sm">
                 <div className="flex items-center gap-3.5">
                   <ProductImage
                     src={item.imageUrl}
                     alt={item.productName}
-                    className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
+                    className="h-16 w-12 shrink-0 bg-mist object-cover"
                   />
                   <div>
-                    <p className="text-sm font-semibold text-black">
+                    <p className="text-sm font-semibold text-ink">
                       {item.productName}
                     </p>
-                    <p className="mt-0.5 text-[#71717a]">
+                    <p className="mt-0.5 text-ink-soft">
                       SKU: {item.sku}{' '}
                       {item.attributesSummary
                         ? `• ${variantLabel(item.attributesSummary)}`
                         : ''}
                     </p>
-                    <p className="mt-0.5 text-[#333333]">
+                    <p className="mt-0.5 text-ink">
                       {formatVND(item.unitPrice)} × {item.quantity}
                     </p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-black">
+                <span className="text-sm font-bold text-ink">
                   {formatVND(item.lineTotal)}
                 </span>
               </div>

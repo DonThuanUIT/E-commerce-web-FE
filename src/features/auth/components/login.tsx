@@ -80,7 +80,7 @@ const Login: React.FC = () => {
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="group inline-flex items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 transition hover:text-black uppercase"
+            className="group inline-flex items-center gap-2 text-sm font-medium text-ink-soft transition hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
             <span>{msg('Return to Atelier')}</span>
@@ -91,23 +91,23 @@ const Login: React.FC = () => {
         {/* Form Container */}
         <div className="mx-auto my-auto w-full max-w-md py-8">
           {/* Segmented Tab Switcher */}
-          <div className="mb-8 grid grid-cols-2 rounded-xl bg-neutral-100 p-1 text-xs">
-            <span className="rounded-lg bg-white py-2.5 text-center font-semibold text-neutral-900 shadow-sm transition">
+          <div className="mb-8 grid grid-cols-2 rounded-xs bg-mist-light p-1 text-sm">
+            <span className="rounded-xs bg-white py-2.5 text-center font-semibold text-ink transition">
               {msg('Sign In')}
             </span>
             <Link
               to="/auth/register"
-              className="rounded-lg py-2.5 text-center font-medium text-neutral-500 transition hover:text-neutral-900"
+              className="rounded-xs py-2.5 text-center font-medium text-ink-soft transition hover:text-ink"
             >
               {msg('Create Account')}
             </Link>
           </div>
 
           <div className="mb-6">
-            <h1 className="text-3xl font-normal tracking-tight text-neutral-900 sm:text-4xl">
+            <h1 className="text-3xl font-normal text-ink sm:text-4xl">
               {msg('Welcome Back')}
             </h1>
-            <p className="mt-2 text-xs leading-relaxed text-neutral-500 sm:text-sm">
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-sm">
               {msg(
                 'Access your bespoke orders, curated wishlist, and personal atelier concierge.',
               )}
@@ -118,7 +118,7 @@ const Login: React.FC = () => {
             {errorMessage && (
               <div
                 role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+                className="rounded-xs border border-danger/40 bg-mist-light px-3.5 py-2.5 text-sm text-danger"
               >
                 {errorMessage}
                 {needsVerification && (
@@ -137,14 +137,14 @@ const Login: React.FC = () => {
             )}
             {/* Email Address */}
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-xs">
+              <div className="mb-1.5 flex items-center justify-between text-sm">
                 <label
                   htmlFor="login-email"
-                  className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
+                  className="text-[13px] font-semibold text-ink"
                 >
                   {msg('Email Address')}
                 </label>
-                <span className="text-[11px] text-neutral-400">
+                <span className="text-[13px] text-ink-soft">
                   {msg('Required')}
                 </span>
               </div>
@@ -154,16 +154,16 @@ const Login: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="elena.rostova@maison.vn"
-                className="w-full rounded-lg border border-neutral-200 px-3.5 py-3 text-sm text-neutral-900 placeholder-neutral-400 transition focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+                className="w-full rounded-xs border border-line px-3.5 py-3 text-sm text-ink placeholder:text-ink-soft transition focus:border-wine focus:outline-none focus:ring-1 focus:ring-wine"
               />
             </div>
 
             {/* Password */}
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-xs">
+              <div className="mb-1.5 flex items-center justify-between text-sm">
                 <label
                   htmlFor="login-password"
-                  className="text-[11px] font-semibold tracking-wider text-neutral-700 uppercase"
+                  className="text-[13px] font-semibold text-ink"
                 >
                   {msg('Password')}
                 </label>
@@ -175,13 +175,13 @@ const Login: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-lg border border-neutral-200 px-3.5 py-3 pr-10 text-sm text-neutral-900 placeholder-neutral-400 transition focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+                  className="w-full rounded-xs border border-line px-3.5 py-3 pr-10 text-sm text-ink placeholder:text-ink-soft transition focus:border-wine focus:outline-none focus:ring-1 focus:ring-wine"
                 />
                 <button
                   type="button"
                   tabIndex={-1}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 transition hover:text-neutral-700 cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft transition hover:text-ink cursor-pointer"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -193,21 +193,21 @@ const Login: React.FC = () => {
             </div>
 
             {/* Remember & Forgot Password */}
-            <div className="flex items-center justify-between pt-1 text-xs">
+            <div className="flex items-center justify-between pt-1 text-sm">
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded border-neutral-300 accent-black text-black focus:ring-black"
+                  className="h-4 w-4 rounded-xs border-field accent-wine text-ink focus:ring-wine"
                 />
-                <span className="text-neutral-600">
+                <span className="text-ink-soft">
                   {msg('Remember this device')}
                 </span>
               </label>
               <Link
                 to="/auth/forgot-password"
-                className="text-neutral-500 transition hover:text-neutral-900"
+                className="text-ink-soft transition hover:text-ink"
               >
                 {msg('Forgot Password?')}
               </Link>
@@ -217,7 +217,7 @@ const Login: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-black py-3.5 px-4 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer shadow-sm active:scale-[0.99]"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xs bg-wine py-3.5 px-4 text-sm font-semibold text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer active:scale-[0.99]"
             >
               <span>
                 {isSubmitting ? msg('SIGNING IN...') : msg('SIGN IN')}
@@ -230,24 +230,24 @@ const Login: React.FC = () => {
 
         {/* Footer info & Concierge */}
         <div className="pt-6 text-center">
-          <p className="text-[11px] leading-relaxed text-neutral-400">
+          <p className="text-[13px] leading-relaxed text-ink-soft">
             {msg("By continuing, you agree to ATELIER's")}{' '}
             <a
               href="#terms"
-              className="underline underline-offset-2 transition hover:text-neutral-700"
+              className="underline underline-offset-2 transition hover:text-ink"
             >
               {msg('Terms of Service')}
             </a>{' '}
             {msg('and')}{' '}
             <a
               href="#privacy"
-              className="underline underline-offset-2 transition hover:text-neutral-700"
+              className="underline underline-offset-2 transition hover:text-ink"
             >
               {msg('Privacy Policy')}
             </a>
             .
           </p>
-          <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-semibold tracking-widest text-neutral-400 uppercase">
+          <div className="mt-3 flex items-center justify-center gap-2 text-[13px] font-semibold text-ink-soft">
             <Headphones className="h-3.5 w-3.5" />
             <span>{msg('Concierge Assistance Available 24/7')}</span>
           </div>

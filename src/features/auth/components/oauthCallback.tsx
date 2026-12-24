@@ -9,7 +9,7 @@ import { adoptCustomerCart } from '../utils/adoptCustomerCart';
 import { EditorialHero } from './editorialHero';
 
 const ACTION =
-  'flex min-h-12 w-full items-center justify-center rounded-lg px-5 text-sm font-semibold';
+  'flex min-h-12 w-full items-center justify-center rounded-xs px-5 text-sm font-semibold';
 
 /** Explains a result code of the backend's OAuth callback and what to do next. */
 function failureMessage(code: string | null, linking: boolean): string {
@@ -84,7 +84,7 @@ export function OAuthCallback() {
         <section className="m-auto w-full max-w-md py-10">
           <div
             aria-hidden
-            className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-stone-100"
+            className="mb-6 flex h-12 w-12 items-center justify-center rounded-xs bg-mist-light"
           >
             {!failed ? (
               <Loader2 className="motion-safe:animate-spin" />
@@ -94,7 +94,7 @@ export function OAuthCallback() {
               <CircleAlert />
             )}
           </div>
-          <h1 className="text-3xl tracking-tight sm:text-4xl">
+          <h1 className="text-3xl sm:text-4xl">
             {!failed
               ? msg('Signing you in')
               : needsVerification
@@ -112,14 +112,14 @@ export function OAuthCallback() {
                 <Link
                   replace
                   to={linking ? failed.redirect : loginPath}
-                  className={`${ACTION} bg-black text-white hover:bg-neutral-800`}
+                  className={`${ACTION} bg-wine text-white hover:bg-wine-deep`}
                 >
                   {linking ? msg('Back to my profile') : msg('Back to sign in')}
                 </Link>
                 {needsVerification && (
                   <Link
                     to="/auth/verify-email"
-                    className={`${ACTION} border border-neutral-300 hover:bg-neutral-50`}
+                    className={`${ACTION} border border-field hover:bg-mist-light`}
                   >
                     {msg('Resend verification email')}
                   </Link>
@@ -127,10 +127,7 @@ export function OAuthCallback() {
               </div>
             </>
           ) : (
-            <p
-              role="status"
-              className="mt-4 text-base leading-7 text-neutral-600"
-            >
+            <p role="status" className="mt-4 text-base leading-7 text-ink-soft">
               {msg('Please wait.')}
             </p>
           )}

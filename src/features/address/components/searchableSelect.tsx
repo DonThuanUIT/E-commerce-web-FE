@@ -66,7 +66,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     <div ref={containerRef} className="relative">
       <label
         htmlFor={id}
-        className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
+        className="mb-1.5 block text-[13px] font-semibold text-ink"
       >
         {label}
       </label>
@@ -75,34 +75,34 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         type="button"
         disabled={disabled}
         onClick={handleToggle}
-        className={`flex w-full items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-sm transition ${
+        className={`flex w-full items-center justify-between rounded-xs border px-3.5 py-2.5 text-left text-sm transition ${
           disabled
-            ? 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400'
-            : 'cursor-pointer border-gray-300 bg-white text-gray-900 hover:border-gray-400 focus:border-black focus:outline-none'
-        } ${error ? 'border-rose-400' : ''}`}
+            ? 'cursor-not-allowed border-line bg-mist-light text-ink-soft'
+            : 'cursor-pointer border-field bg-white text-ink hover:border-field focus:border-wine focus:outline-none'
+        } ${error ? 'border-danger/40' : ''}`}
       >
-        <span className={value ? 'text-gray-900' : 'text-gray-400'}>
+        <span className={value ? 'text-ink' : 'text-ink-soft'}>
           {value || placeholder}
         </span>
-        <ChevronDown className="h-4 w-4 text-gray-400" />
+        <ChevronDown className="h-4 w-4 text-ink-soft" />
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 mt-1.5 w-full rounded-lg border border-gray-200 bg-white shadow-lg">
-          <div className="flex items-center gap-2 border-b border-gray-100 px-3 py-2">
-            <Search className="h-3.5 w-3.5 text-gray-400" />
+        <div className="absolute z-50 mt-1.5 w-full rounded-xs border border-line bg-white shadow-[0_16px_48px_rgb(36_18_26/0.16)]">
+          <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+            <Search className="h-3.5 w-3.5 text-ink-soft" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={msg('Search {0}...', label.toLowerCase())}
               autoFocus
-              className="w-full text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none"
+              className="w-full text-sm text-ink placeholder:text-ink-soft focus:outline-none"
             />
           </div>
           <ul className="max-h-48 overflow-y-auto py-1">
             {filteredOptions.length === 0 ? (
-              <li className="px-3.5 py-2 text-xs text-gray-400">
+              <li className="px-3.5 py-2 text-sm text-ink-soft">
                 {msg('No matching results')}
               </li>
             ) : (
@@ -114,10 +114,10 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                       onChange(opt.name);
                       setIsOpen(false);
                     }}
-                    className={`w-full px-3.5 py-2 text-left text-xs transition hover:bg-gray-100 cursor-pointer ${
+                    className={`w-full px-3.5 py-2 text-left text-sm transition hover:bg-mist-light cursor-pointer ${
                       value === opt.name
-                        ? 'bg-gray-50 font-semibold text-black'
-                        : 'text-gray-700'
+                        ? 'bg-mist-light font-semibold text-ink'
+                        : 'text-ink'
                     }`}
                   >
                     {opt.name}
@@ -129,7 +129,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         </div>
       )}
 
-      {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+      {error && <p className="mt-1 text-sm text-danger">{error}</p>}
     </div>
   );
 };

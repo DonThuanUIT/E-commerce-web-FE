@@ -31,7 +31,7 @@ export function MeasurementGuide({
   expanded: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl bg-stone-100 px-4 py-3 sm:px-6 md:py-5">
+    <div className="flex flex-col items-center justify-center rounded-xs bg-mist-light px-4 py-3 sm:px-6 md:py-5">
       <svg
         id="measure-guide"
         viewBox="0 0 244 330"
@@ -69,7 +69,7 @@ export function MeasurementGuide({
                 ry="5"
                 fill={selected ? '#fde68a' : 'none'}
                 stroke="currentColor"
-                className={selected ? 'text-yellow-800' : 'text-stone-500'}
+                className={selected ? 'text-warn' : 'text-ink-soft'}
                 strokeWidth={selected ? 2 : 1}
               />
               <path
@@ -96,7 +96,7 @@ export function MeasurementGuide({
         )}
       </svg>
       <p
-        className="max-w-sm text-center text-sm leading-5 text-stone-700 md:mt-3 md:leading-6"
+        className="max-w-sm text-center text-sm leading-5 text-ink md:mt-3 md:leading-6"
         id="measure-tip"
         aria-live="polite"
       >

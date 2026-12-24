@@ -9,7 +9,7 @@ import { authService } from '../services/authService';
 import { EditorialHero } from './editorialHero';
 
 const ACTION =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60';
+  'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xs bg-wine px-5 text-sm font-semibold text-white hover:bg-wine-deep disabled:opacity-60';
 
 /** Problem with the link itself, or null when the request failed and can be tried again. */
 function linkProblem(error: unknown): string | null {
@@ -57,7 +57,7 @@ export function EmailVerification() {
     icon = <Loader2 className="motion-safe:animate-spin" />;
     title = msg('Verifying email');
     body = (
-      <p role="status" className="mt-4 text-base leading-7 text-neutral-600">
+      <p role="status" className="mt-4 text-base leading-7 text-ink-soft">
         {msg('Please wait.')}
       </p>
     );
@@ -66,7 +66,7 @@ export function EmailVerification() {
     title = msg('Email verified');
     body = (
       <>
-        <p role="status" className="my-6 text-base leading-7 text-neutral-600">
+        <p role="status" className="my-6 text-base leading-7 text-ink-soft">
           {msg('Your account is ready. Sign in to continue.')}
         </p>
         <Link className={ACTION} to="/auth/login">
@@ -102,7 +102,7 @@ export function EmailVerification() {
         <div className="flex items-center justify-between gap-2">
           <Link
             to="/auth/login"
-            className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
+            className="inline-flex w-fit items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink"
           >
             <ArrowLeft size={16} aria-hidden />
             {msg('Back to sign in')}
@@ -112,11 +112,11 @@ export function EmailVerification() {
         <section className="m-auto w-full max-w-md py-10">
           <div
             aria-hidden
-            className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-stone-100"
+            className="mb-6 flex h-12 w-12 items-center justify-center rounded-xs bg-mist-light"
           >
             {icon}
           </div>
-          <h1 className="text-3xl tracking-tight sm:text-4xl">{title}</h1>
+          <h1 className="text-3xl sm:text-4xl">{title}</h1>
           {body}
         </section>
       </div>
@@ -135,9 +135,9 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
   if (resend.isSuccess) {
     return (
       <>
-        <p role="status" className="my-6 text-base leading-7 text-neutral-600">
+        <p role="status" className="my-6 text-base leading-7 text-ink-soft">
           {msg('If')}{' '}
-          <strong className="break-all text-black">{resend.variables}</strong>{' '}
+          <strong className="break-all text-ink">{resend.variables}</strong>{' '}
           {msg(
             'belongs to an unverified account, you will receive a new link.',
           )}
@@ -156,9 +156,7 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
           {problem}
         </p>
       )}
-      {hint && (
-        <p className="mt-4 text-base leading-7 text-neutral-600">{hint}</p>
-      )}
+      {hint && <p className="mt-4 text-base leading-7 text-ink-soft">{hint}</p>}
       <form
         className="mt-6 space-y-5"
         onSubmit={(event: FormEvent) => {
@@ -177,11 +175,11 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
             placeholder="ten@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-2 block w-full rounded-lg border border-neutral-300 px-3 py-3 text-base focus:ring-1 focus:ring-black"
+            className="mt-2 block w-full rounded-xs border border-field px-3 py-3 text-base focus:ring-1 focus:ring-wine"
           />
         </label>
         {resend.isError && (
-          <p role="alert" className="text-sm text-rose-700">
+          <p role="alert" className="text-sm text-danger">
             {resend.error instanceof ApiRequestError &&
             resend.error.status === 429
               ? msg('Too many requests. Try again later.')

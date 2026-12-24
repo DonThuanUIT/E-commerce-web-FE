@@ -52,13 +52,13 @@ export function HomePromoBannerCarousel() {
   );
 
   const ctaClassName =
-    'group inline-flex w-fit items-center gap-2 rounded-sm bg-white px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] transition-colors hover:bg-neutral-200';
+    'group inline-flex w-fit items-center gap-2 rounded-xs bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-mist';
 
   return (
     <section
       aria-label={msg('Homepage promotions')}
       data-testid="home-promo-banner-carousel"
-      className="border-b border-[#eaeaea] bg-[#141414] text-white"
+      className="border-b border-line bg-ink text-white"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
@@ -79,26 +79,26 @@ export function HomePromoBannerCarousel() {
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#111111]/90 via-[#111111]/60 to-[#111111]/15"
+            className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/15"
           />
 
           <div className="relative z-10 flex min-h-[260px] max-w-2xl flex-col justify-end px-4 py-8 sm:min-h-[340px] sm:px-6 sm:py-10 lg:min-h-[400px] lg:justify-center lg:px-10">
-            <div className="inline-flex w-fit items-center gap-2 border border-white/25 bg-black/35 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-100 backdrop-blur-xs">
+            <div className="inline-flex w-fit items-center gap-2 border border-white/25 bg-ink/35 px-3 py-1 type-num text-[13px] text-mist">
               <span>{msg('Featured campaign')}</span>
               {hasMultiple && (
-                <span className="text-neutral-300">
+                <span className="text-mist">
                   {String(safeIndex + 1).padStart(2, '0')}/
                   {String(visibleBanners.length).padStart(2, '0')}
                 </span>
               )}
             </div>
 
-            <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
+            <h2 className="mt-4 text-2xl font-bold text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
               {activeBanner.title}
             </h2>
 
             {activeBanner.subtitle && (
-              <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-neutral-200 sm:text-base">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-mist sm:text-base">
                 {activeBanner.subtitle}
               </p>
             )}
@@ -164,7 +164,7 @@ export function HomePromoBannerCarousel() {
                         visibleBanners.length,
                     )
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-sm border border-white/30 bg-black/45 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  className="flex h-8 w-8 items-center justify-center rounded-xs border border-white/30 bg-ink/45 text-white transition-colors hover:bg-white hover:text-ink"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -174,7 +174,7 @@ export function HomePromoBannerCarousel() {
                   onClick={() =>
                     setActiveIndex((safeIndex + 1) % visibleBanners.length)
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-sm border border-white/30 bg-black/45 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  className="flex h-8 w-8 items-center justify-center rounded-xs border border-white/30 bg-ink/45 text-white transition-colors hover:bg-white hover:text-ink"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

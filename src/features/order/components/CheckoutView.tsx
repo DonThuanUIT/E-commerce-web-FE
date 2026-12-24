@@ -186,13 +186,13 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   if (isCartLoading) {
     return (
       <div className="animate-pulse space-y-6">
-        <div className="h-10 w-64 rounded bg-[#eeeeee]" />
+        <div className="h-10 w-64 rounded-xs bg-mist" />
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <div className="h-44 rounded-md bg-[#eeeeee]" />
-            <div className="h-64 rounded-md bg-[#eeeeee]" />
+            <div className="h-44 rounded-xs bg-mist" />
+            <div className="h-64 rounded-xs bg-mist" />
           </div>
-          <div className="h-80 rounded-md bg-[#eeeeee] lg:col-span-5" />
+          <div className="h-80 rounded-xs bg-mist lg:col-span-5" />
         </div>
       </div>
     );
@@ -200,17 +200,17 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 
   if (items.length === 0) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-white px-6 py-16 text-center">
-        <ShoppingBag className="h-10 w-10 text-[#71717a]" />
-        <h2 className="mt-4 text-lg font-semibold text-black">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-xs border border-dashed border-line bg-white px-6 py-16 text-center">
+        <ShoppingBag className="h-10 w-10 text-ink-soft" />
+        <h2 className="mt-4 text-lg font-semibold text-ink">
           {msg('No items to check out')}
         </h2>
-        <p className="mt-1.5 max-w-md text-xs text-[#71717a]">
+        <p className="mt-1.5 max-w-md text-sm text-ink-soft">
           {msg('Your cart is empty.')}
         </p>
         <Link
           to="/products"
-          className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-black px-6 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
+          className="mt-6 inline-flex h-11 items-center gap-2 rounded-xs bg-wine px-6 text-sm font-medium text-white hover:bg-wine-deep"
         >
           <span>{msg('Explore store')}</span>
           <ArrowRight className="h-4 w-4" />
@@ -227,26 +227,26 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       {/* Left Column: Customer Contact, Address, Payment */}
       <div className="space-y-6 lg:col-span-7">
         {submitError && (
-          <div className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+          <div className="rounded-xs border border-danger/40 bg-mist-light px-4 py-3 text-sm text-danger">
             {submitError}
           </div>
         )}
 
         {/* Section 1: Contact Information */}
-        <section className="rounded-md border border-[#eaeaea] bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-[#eaeaea] pb-3">
+        <section className="rounded-xs border border-line bg-white p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-[11px] font-semibold text-white">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[13px] font-semibold text-white">
                 1
               </span>
-              <h2 className="text-xs font-semibold tracking-[0.08em] text-black uppercase">
+              <h2 className="text-sm font-semibold text-ink">
                 {msg('Contact details')}
               </h2>
             </div>
             {!isAuthenticated && (
               <Link
                 to={`/auth/login?redirect=${encodeURIComponent('/checkout')}`}
-                className="text-xs font-medium text-black underline underline-offset-2"
+                className="text-sm font-medium text-ink underline underline-offset-2"
               >
                 {msg('Already registered? Sign in')}
               </Link>
@@ -254,20 +254,20 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           </div>
 
           {isAuthenticated ? (
-            <div className="grid grid-cols-1 gap-3 rounded-md border border-[#eaeaea] bg-[#fafafa] p-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 rounded-xs border border-line bg-mist-light p-4 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+                <p className="text-[13px] font-semibold text-ink-soft">
                   {msg('Customer account')}
                 </p>
-                <p className="mt-1 text-xs font-semibold text-black">
+                <p className="mt-1 text-sm font-semibold text-ink">
                   {customerFullName || msg('ATELIER customer')}
                 </p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
+                <p className="text-[13px] font-semibold text-ink-soft">
                   {msg('Order confirmation email')}
                 </p>
-                <p className="mt-1 text-xs font-medium text-[#333333]">
+                <p className="mt-1 text-sm font-medium text-ink">
                   {customerEmail}
                 </p>
               </div>
@@ -276,7 +276,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="checkout-guest-email"
-                className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+                className="block text-[13px] font-semibold text-ink-soft"
               >
                 {msg('Order notification email')}
               </label>
@@ -286,18 +286,16 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
                 placeholder={msg('customer@example.com')}
-                className={`h-11 w-full rounded-md border px-3 text-sm text-[#333333] focus:outline-none ${
+                className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
                   fieldErrors.guestEmail
-                    ? 'border-[#ef4444]'
-                    : 'border-[#eaeaea] focus:border-black'
+                    ? 'border-danger'
+                    : 'border-line focus:border-wine'
                 }`}
               />
               {fieldErrors.guestEmail && (
-                <p className="text-xs text-[#ef4444]">
-                  {fieldErrors.guestEmail}
-                </p>
+                <p className="text-sm text-danger">{fieldErrors.guestEmail}</p>
               )}
-              <p className="text-[11px] text-[#71717a]">
+              <p className="text-[13px] text-ink-soft">
                 {msg('Checkout as a guest. We will email your order details.')}
               </p>
             </div>
@@ -305,20 +303,20 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
         </section>
 
         {/* Section 2: Delivery Information */}
-        <section className="rounded-md border border-[#eaeaea] bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-[#eaeaea] pb-3">
+        <section className="rounded-xs border border-line bg-white p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-[11px] font-semibold text-white">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[13px] font-semibold text-white">
                 2
               </span>
-              <h2 className="text-xs font-semibold tracking-[0.08em] text-black uppercase">
+              <h2 className="text-sm font-semibold text-ink">
                 {msg('Shipping address')}
               </h2>
             </div>
             {isAuthenticated && (
               <Link
                 to="/account/addresses"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#71717a] hover:text-black"
+                className="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink"
               >
                 <MapPin className="h-3.5 w-3.5" />
                 <span>{msg('Manage address book')}</span>
@@ -328,7 +326,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 
           {isAuthenticated && savedAddresses.length > 0 && onSelectAddress && (
             <div className="mb-5 space-y-2">
-              <p className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
+              <p className="text-[13px] font-semibold text-ink-soft">
                 {msg('Choose a saved address')}
               </p>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -339,26 +337,26 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                       key={addr.id}
                       type="button"
                       onClick={() => onSelectAddress(addr)}
-                      className={`cursor-pointer rounded-md border p-3 text-left transition ${
+                      className={`cursor-pointer rounded-xs border p-3 text-left transition ${
                         selected
-                          ? 'border-black bg-[#fafafa] ring-1 ring-black'
-                          : 'border-[#eaeaea] bg-white hover:border-black'
+                          ? 'border-ink bg-mist-light ring-1 ring-wine'
+                          : 'border-line bg-white hover:border-ink'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-semibold text-black">
+                        <span className="truncate text-sm font-semibold text-ink">
                           {addr.recipientName}
                         </span>
                         {addr.isDefault && (
-                          <span className="rounded bg-black px-1.5 py-0.5 text-[9px] font-semibold text-white uppercase">
+                          <span className="rounded-xs bg-wine px-1.5 py-0.5 text-[13px] font-semibold text-white">
                             {msg('Default')}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-[11px] text-[#71717a]">
+                      <p className="mt-1 text-[13px] text-ink-soft">
                         {addr.phone}
                       </p>
-                      <p className="mt-0.5 line-clamp-2 text-[11px] text-[#333333]">
+                      <p className="mt-0.5 line-clamp-2 text-[13px] text-ink">
                         {formatFullAddress(addr)}
                       </p>
                     </button>
@@ -373,7 +371,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="checkout-name"
-                  className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+                  className="block text-[13px] font-semibold text-ink-soft"
                 >
                   {msg('Recipient name *')}
                 </label>
@@ -383,14 +381,14 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
                   placeholder="Nguyễn Văn A"
-                  className={`h-11 w-full rounded-md border px-3 text-sm text-[#333333] focus:outline-none ${
+                  className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
                     fieldErrors.recipientName
-                      ? 'border-[#ef4444]'
-                      : 'border-[#eaeaea] focus:border-black'
+                      ? 'border-danger'
+                      : 'border-line focus:border-wine'
                   }`}
                 />
                 {fieldErrors.recipientName && (
-                  <p className="text-xs text-[#ef4444]">
+                  <p className="text-sm text-danger">
                     {fieldErrors.recipientName}
                   </p>
                 )}
@@ -399,7 +397,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               <div className="space-y-1.5">
                 <label
                   htmlFor="checkout-phone"
-                  className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+                  className="block text-[13px] font-semibold text-ink-soft"
                 >
                   {msg('Phone number *')}
                 </label>
@@ -409,14 +407,14 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0912345678"
-                  className={`h-11 w-full rounded-md border px-3 text-sm text-[#333333] focus:outline-none ${
+                  className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
                     fieldErrors.phone
-                      ? 'border-[#ef4444]'
-                      : 'border-[#eaeaea] focus:border-black'
+                      ? 'border-danger'
+                      : 'border-line focus:border-wine'
                   }`}
                 />
                 {fieldErrors.phone && (
-                  <p className="text-xs text-[#ef4444]">{fieldErrors.phone}</p>
+                  <p className="text-sm text-danger">{fieldErrors.phone}</p>
                 )}
               </div>
             </div>
@@ -424,7 +422,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="checkout-address"
-                className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+                className="block text-[13px] font-semibold text-ink-soft"
               >
                 {msg('Full shipping address *')}
               </label>
@@ -434,21 +432,21 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder={msg('House number, street, ward, district, city')}
-                className={`h-11 w-full rounded-md border px-3 text-sm text-[#333333] focus:outline-none ${
+                className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
                   fieldErrors.address
-                    ? 'border-[#ef4444]'
-                    : 'border-[#eaeaea] focus:border-black'
+                    ? 'border-danger'
+                    : 'border-line focus:border-wine'
                 }`}
               />
               {fieldErrors.address && (
-                <p className="text-xs text-[#ef4444]">{fieldErrors.address}</p>
+                <p className="text-sm text-danger">{fieldErrors.address}</p>
               )}
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="checkout-note"
-                className="block text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
+                className="block text-[13px] font-semibold text-ink-soft"
               >
                 {msg('Delivery notes (optional)')}
               </label>
@@ -458,68 +456,68 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={msg('e.g. Deliver during business hours')}
-                className={`w-full rounded-md border p-3 text-sm text-[#333333] focus:outline-none ${
+                className={`w-full rounded-xs border p-3 text-sm text-ink focus:outline-none ${
                   fieldErrors.note
-                    ? 'border-[#ef4444]'
-                    : 'border-[#eaeaea] focus:border-black'
+                    ? 'border-danger'
+                    : 'border-line focus:border-wine'
                 }`}
               />
               {fieldErrors.note && (
-                <p className="text-xs text-[#ef4444]">{fieldErrors.note}</p>
+                <p className="text-sm text-danger">{fieldErrors.note}</p>
               )}
             </div>
           </div>
         </section>
 
         {/* Section 3: Shipping & Payment Method */}
-        <section className="rounded-md border border-[#eaeaea] bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-[#eaeaea] pb-3">
+        <section className="rounded-xs border border-line bg-white p-6">
+          <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-[11px] font-semibold text-white">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[13px] font-semibold text-white">
                 3
               </span>
-              <h2 className="text-xs font-semibold tracking-[0.08em] text-black uppercase">
+              <h2 className="text-sm font-semibold text-ink">
                 {msg('Payment & delivery')}
               </h2>
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#71717a]">
+            <span className="inline-flex items-center gap-1 text-[13px] text-ink-soft">
               <Lock className="h-3 w-3" />
               <span>{msg('Order security')}</span>
             </span>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-md border border-black bg-[#fafafa] p-4">
+            <div className="flex items-center justify-between rounded-xs border border-ink bg-mist-light p-4">
               <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-4 w-4 text-black" />
+                <CheckCircle2 className="h-4 w-4 text-ink" />
                 <div>
-                  <p className="text-xs font-semibold text-black">
+                  <p className="text-sm font-semibold text-ink">
                     {msg('Place order and pay later')}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#71717a]">
+                  <p className="mt-0.5 text-[13px] text-ink-soft">
                     {msg(
                       'Stock is reserved immediately. Pay on delivery or follow the transfer instructions.',
                     )}
                   </p>
                 </div>
               </div>
-              <CreditCard className="h-5 w-5 text-[#71717a]" />
+              <CreditCard className="h-5 w-5 text-ink-soft" />
             </div>
 
             {sandbox && (
-              <div className="flex items-center justify-between rounded-md border border-[#eaeaea] bg-white p-4">
+              <div className="flex items-center justify-between rounded-xs border border-line bg-white p-4">
                 <div className="flex items-center gap-3">
-                  <QrCode className="h-4 w-4 text-[#71717a]" />
+                  <QrCode className="h-4 w-4 text-ink-soft" />
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-xs font-semibold text-[#333333]">
+                      <p className="text-sm font-semibold text-ink">
                         {msg('Test QR payment')}
                       </p>
-                      <span className="rounded bg-[#f3f3f3] px-1.5 py-0.5 text-[9px] font-semibold text-[#71717a] uppercase">
+                      <span className="rounded-xs bg-mist-light px-1.5 py-0.5 text-[13px] font-semibold text-ink-soft">
                         {msg('SePay Sandbox')}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#71717a]">
+                    <p className="mt-0.5 text-[13px] text-ink-soft">
                       {msg('Try SePay after placing your order.')}
                     </p>
                   </div>
@@ -532,15 +530,15 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 
       {/* Right Column: Order Summary */}
       <aside className="lg:col-span-5">
-        <div className="sticky top-24 space-y-5 rounded-md border border-[#eaeaea] bg-white p-6">
-          <div className="flex items-center justify-between border-b border-[#eaeaea] pb-4">
-            <h2 className="text-base font-semibold text-black">
+        <div className="sticky top-24 space-y-5 rounded-xs border border-line bg-white p-6">
+          <div className="flex items-center justify-between border-b border-line pb-4">
+            <h2 className="text-base font-semibold text-ink">
               {msg('Your order (')}
               {itemCount} {msg('items)')}
             </h2>
             <Link
               to="/cart"
-              className="text-xs font-medium text-[#71717a] underline underline-offset-2 hover:text-black"
+              className="text-sm font-medium text-ink-soft underline underline-offset-2 hover:text-ink"
             >
               {msg('Edit cart')}
             </Link>
@@ -555,25 +553,25 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-3 border-b border-[#f3f3f3] pb-3 last:border-b-0 last:pb-0"
+                  className="flex items-center justify-between gap-3 border-b border-line pb-3 last:border-b-0 last:pb-0"
                 >
                   <div className="flex items-center gap-3">
                     <ProductImage
                       src={item.variant.imageUrl}
                       alt={item.variant.productName}
-                      className="h-16 w-12 shrink-0 bg-[#f3f3f3] object-cover"
+                      className="h-16 w-12 shrink-0 bg-mist object-cover"
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-black">
+                      <p className="truncate text-sm font-semibold text-ink">
                         {item.variant.productName}
                       </p>
-                      <p className="text-[11px] text-[#71717a]">
+                      <p className="text-[13px] text-ink-soft">
                         {optionsLabel || item.variant.sku} {msg('• Qty:')}{' '}
                         {item.quantity}
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs font-semibold text-black">
+                  <span className="shrink-0 text-sm font-semibold text-ink">
                     {formatVND(item.lineTotal)}
                   </span>
                 </div>
@@ -581,11 +579,8 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             })}
           </div>
 
-          <div className="space-y-2 border-t border-[#eaeaea] pt-4 text-xs">
-            <label
-              htmlFor="checkout-coupon"
-              className="font-semibold text-black"
-            >
+          <div className="space-y-2 border-t border-line pt-4 text-sm">
+            <label htmlFor="checkout-coupon" className="font-semibold text-ink">
               {msg('Coupon')}
             </label>
             <div className="flex flex-wrap gap-2">
@@ -612,7 +607,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   )
                     void applyCoupon();
                 }}
-                className="h-10 min-w-0 flex-1 rounded-md border border-[#eaeaea] px-3 text-black disabled:bg-[#fafafa]"
+                className="h-10 min-w-0 flex-1 rounded-xs border border-line px-3 text-ink disabled:bg-mist-light"
               />
               {!couponPricing && (
                 <button
@@ -623,7 +618,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                     couponPreview.isPending ||
                     placeOrderMutation.isPending
                   }
-                  className="h-10 rounded-md border border-[#eaeaea] px-3 font-semibold text-black disabled:opacity-50"
+                  className="h-10 rounded-xs border border-line px-3 font-semibold text-ink disabled:opacity-50"
                 >
                   {couponPreview.isPending ? msg('Checking…') : msg('Apply')}
                 </button>
@@ -635,38 +630,38 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   disabled={
                     couponPreview.isPending || placeOrderMutation.isPending
                   }
-                  className="h-10 rounded-md border border-[#eaeaea] px-3 font-semibold text-black disabled:opacity-50"
+                  className="h-10 rounded-xs border border-line px-3 font-semibold text-ink disabled:opacity-50"
                 >
                   {msg('Remove coupon')}
                 </button>
               )}
             </div>
             {couponError ? (
-              <p role="alert" className="text-red-700">
+              <p role="alert" className="text-danger">
                 {couponError}
               </p>
             ) : couponStale ? (
-              <p role="status" className="text-[#71717a]">
+              <p role="status" className="text-ink-soft">
                 {msg('Reapply or remove this coupon.')}
               </p>
             ) : couponPricing ? (
-              <p role="status" className="text-emerald-700">
+              <p role="status" className="text-ok">
                 {msg('Coupon applied')} {couponPricing.couponCode}.
               </p>
             ) : null}
           </div>
 
-          <div className="space-y-2 border-t border-[#eaeaea] pt-4 text-xs">
-            <div className="flex justify-between text-[#71717a]">
+          <div className="space-y-2 border-t border-line pt-4 text-sm">
+            <div className="flex justify-between text-ink-soft">
               <span>{msg('Subtotal')}</span>
-              <span className="font-medium text-[#333333]">
+              <span className="font-medium text-ink">
                 {formatVND(couponPricing?.subtotal ?? subtotal)}
               </span>
             </div>
-            <div className="flex justify-between text-[#71717a]">
+            <div className="flex justify-between text-ink-soft">
               <span>{msg('Standard shipping')}</span>
               <span
-                className={`font-medium ${shippingFee ? 'text-[#333333]' : 'text-emerald-700'}`}
+                className={`font-medium ${shippingFee ? 'text-ink' : 'text-ok'}`}
               >
                 {shippingFee === null
                   ? '—'
@@ -676,24 +671,24 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               </span>
             </div>
             {freeShippingGap !== null && (
-              <p className="text-[11px] text-[#71717a]">
+              <p className="text-[13px] text-ink-soft">
                 {msg('Spend another')} {formatVND(freeShippingGap)}{' '}
                 {msg('for free shipping.')}
               </p>
             )}
             {couponPricing && (
-              <div className="flex justify-between text-emerald-700">
+              <div className="flex justify-between text-ok">
                 <span>{msg('Discount')}</span>
                 <span>-{formatVND(couponPricing.discountTotal)}</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
-            <span className="text-xs font-semibold tracking-wider text-black uppercase">
+          <div className="flex items-baseline justify-between border-t border-line pt-4">
+            <span className="text-sm font-semibold text-ink">
               {msg('Total due')}
             </span>
-            <span className="text-xl font-bold text-black">
+            <span className="text-xl font-bold text-ink">
               {formatVND(grandTotal)}
             </span>
           </div>
@@ -705,7 +700,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               couponPreview.isPending ||
               couponStale
             }
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#1f1f1f] disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-wine text-sm font-semibold text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
             <span>
               {placeOrderMutation.isPending
@@ -715,13 +710,13 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
             <ArrowRight className="h-4 w-4" />
           </button>
 
-          <div className="grid grid-cols-2 gap-3 rounded-md border border-[#eaeaea] bg-[#fafafa] p-3 text-[11px] text-[#71717a]">
+          <div className="grid grid-cols-2 gap-3 rounded-xs border border-line bg-mist-light p-3 text-[13px] text-ink-soft">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-black" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-ink" />
               <span>{msg('Automatic stock reservation')}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Truck className="h-4 w-4 shrink-0 text-black" />
+              <Truck className="h-4 w-4 shrink-0 text-ink" />
               <span>{msg('Delivery in 2–4 days')}</span>
             </div>
           </div>
@@ -751,8 +746,8 @@ const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
   if (isLoading) {
     return (
       <div className="animate-pulse space-y-4">
-        <div className="h-44 rounded-md bg-[#eeeeee]" />
-        <div className="h-64 rounded-md bg-[#eeeeee]" />
+        <div className="h-44 rounded-xs bg-mist" />
+        <div className="h-64 rounded-xs bg-mist" />
       </div>
     );
   }
@@ -781,31 +776,31 @@ export const CheckoutView: React.FC = () => {
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
       {/* Header & Step Progress */}
-      <div className="mb-8 flex flex-col gap-3 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-8 flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link
             to="/cart"
-            className="mb-2 inline-flex items-center gap-1.5 text-xs text-[#71717a] hover:text-black"
+            className="mb-2 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{msg('Back to cart')}</span>
           </Link>
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
+          <p className="text-[13px] font-semibold text-ink-soft">
             {msg('ATELIER CHECKOUT')}
           </p>
-          <h1 className="mt-1 text-2xl font-medium tracking-tight text-black sm:text-3xl">
+          <h1 className="mt-1 text-2xl font-medium text-ink sm:text-3xl">
             {msg('Checkout & delivery')}
           </h1>
         </div>
 
-        <nav className="flex items-center gap-3 text-[11px] font-semibold tracking-wider uppercase">
-          <Link to="/cart" className="text-[#71717a] hover:text-black">
+        <nav className="flex items-center gap-3 text-[13px] font-semibold">
+          <Link to="/cart" className="text-ink-soft hover:text-ink">
             {msg('01 Cart')}
           </Link>
-          <span className="text-[#cfc4c5]">/</span>
-          <span className="text-black">{msg('02 Checkout')}</span>
-          <span className="text-[#cfc4c5]">/</span>
-          <span className="text-[#71717a]">{msg('03 Complete')}</span>
+          <span className="text-line-muted">/</span>
+          <span className="text-ink">{msg('02 Checkout')}</span>
+          <span className="text-line-muted">/</span>
+          <span className="text-ink-soft">{msg('03 Complete')}</span>
         </nav>
       </div>
 

@@ -30,14 +30,12 @@ export function MeasurementForm() {
   });
 
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-8">
+    <section className="rounded-xs border border-line bg-white p-5 sm:p-8">
       <div className="flex items-center gap-3">
         <Ruler aria-hidden size={22} />
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {msg('Body measurements')}
-        </h1>
+        <h1 className="text-2xl font-semibold">{msg('Body measurements')}</h1>
       </div>
-      <p className="mt-2 text-sm text-zinc-600">
+      <p className="mt-2 text-sm text-ink-soft">
         {msg(
           'Enter all 5 measurements, rounded to the nearest whole number. For 60.5 kg, enter 61.',
         )}
@@ -81,7 +79,7 @@ export function MeasurementForm() {
           <div>
             <button
               type="button"
-              className="flex min-h-11 w-full items-center justify-between rounded-lg bg-stone-100 px-4 text-sm font-semibold md:hidden"
+              className="flex min-h-11 w-full items-center justify-between rounded-xs bg-mist-light px-4 text-sm font-semibold md:hidden"
               aria-expanded={expanded}
               aria-controls="measure-guide"
               onClick={() => setExpanded(!expanded)}
@@ -102,7 +100,7 @@ export function MeasurementForm() {
                     key={key}
                     aria-pressed={active === key}
                     onClick={() => setActive(key)}
-                    className="min-h-11 rounded-md px-2 text-xs font-medium text-stone-700 aria-pressed:bg-stone-900 aria-pressed:text-white"
+                    className="min-h-11 rounded-xs px-2 text-sm font-medium text-ink aria-pressed:bg-wine aria-pressed:text-white"
                   >
                     {label}
                   </button>
@@ -121,7 +119,7 @@ export function MeasurementForm() {
                   className="min-w-0 text-sm font-medium last:col-span-2"
                 >
                   {label}
-                  <span className="mt-2 flex items-center rounded-md border border-zinc-200 bg-zinc-50 pr-3 focus-within:border-black focus-within:ring-1 focus-within:ring-black">
+                  <span className="mt-2 flex items-center rounded-xs border border-line bg-mist-light pr-3 focus-within:border-wine focus-within:ring-1 focus-within:ring-wine">
                     <input
                       required
                       type="number"
@@ -139,9 +137,9 @@ export function MeasurementForm() {
                       step={1}
                       defaultValue={measurements.data?.[key] ?? ''}
                       placeholder={`${min}–${max}`}
-                      className="h-12 w-full min-w-0 bg-transparent px-3 text-base font-normal outline-none placeholder:text-zinc-500"
+                      className="h-12 w-full min-w-0 bg-transparent px-3 text-base font-normal outline-none placeholder:text-ink-soft"
                     />
-                    <span className="text-xs text-zinc-600">{unit}</span>
+                    <span className="text-sm text-ink-soft">{unit}</span>
                   </span>
                 </label>
               ))}
@@ -150,21 +148,21 @@ export function MeasurementForm() {
               <button
                 type="submit"
                 disabled={save.isPending}
-                className="min-h-12 w-full cursor-pointer rounded-lg bg-black px-8 py-3 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
+                className="min-h-12 w-full cursor-pointer rounded-xs bg-wine px-8 py-3 text-sm font-semibold text-white hover:bg-wine-deep disabled:opacity-60"
               >
                 {save.isPending ? msg('Saving…') : msg('Save measurements')}
               </button>
               {save.isSuccess && (
                 <p
                   role="status"
-                  className="flex items-center gap-2 text-sm text-emerald-800"
+                  className="flex items-center gap-2 text-sm text-ok"
                 >
                   <CheckCircle2 size={16} />{' '}
                   {msg('Measurements saved to your account.')}
                 </p>
               )}
               {save.isError && (
-                <p role="alert" className="text-sm text-rose-700">
+                <p role="alert" className="text-sm text-danger">
                   {msg('Could not save measurements. Try again.')}
                 </p>
               )}

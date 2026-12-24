@@ -118,22 +118,22 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="address-modal-title"
     >
-      <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div className="w-full max-w-lg rounded-xs border border-line bg-white shadow-[0_16px_48px_rgb(36_18_26/0.16)]">
+        <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <div>
-            <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
+            <p className="type-num text-[13px] text-ink-soft">
               {isEditing
                 ? msg('Update Destination')
                 : msg('Register Destination')}
             </p>
             <h2
               id="address-modal-title"
-              className="text-lg font-semibold text-gray-900"
+              className="text-lg font-semibold text-ink"
             >
               {isEditing
                 ? msg('Edit Delivery Address')
@@ -143,7 +143,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 cursor-pointer"
+            className="rounded-xs p-1.5 text-ink-soft transition hover:bg-mist-light hover:text-ink cursor-pointer"
             aria-label={msg('Close modal')}
           >
             <X className="h-5 w-5" />
@@ -155,7 +155,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
             <div>
               <label
                 htmlFor="address-recipient"
-                className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
+                className="mb-1.5 block text-[13px] font-semibold text-ink"
               >
                 {msg('Recipient Name')}
               </label>
@@ -168,12 +168,12 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                   setErrors((prev) => ({ ...prev, recipientName: undefined }));
                 }}
                 placeholder={msg('Nguyen Van A')}
-                className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-black focus:outline-none ${
-                  errors.recipientName ? 'border-rose-400' : 'border-gray-300'
+                className={`w-full rounded-xs border px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none ${
+                  errors.recipientName ? 'border-danger/40' : 'border-field'
                 }`}
               />
               {errors.recipientName && (
-                <p className="mt-1 text-xs text-rose-600">
+                <p className="mt-1 text-sm text-danger">
                   {errors.recipientName}
                 </p>
               )}
@@ -182,7 +182,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
             <div>
               <label
                 htmlFor="address-phone"
-                className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
+                className="mb-1.5 block text-[13px] font-semibold text-ink"
               >
                 {msg('Phone Number')}
               </label>
@@ -195,12 +195,12 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                   setErrors((prev) => ({ ...prev, phone: undefined }));
                 }}
                 placeholder="0912345678"
-                className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-black focus:outline-none ${
-                  errors.phone ? 'border-rose-400' : 'border-gray-300'
+                className={`w-full rounded-xs border px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none ${
+                  errors.phone ? 'border-danger/40' : 'border-field'
                 }`}
               />
               {errors.phone && (
-                <p className="mt-1 text-xs text-rose-600">{errors.phone}</p>
+                <p className="mt-1 text-sm text-danger">{errors.phone}</p>
               )}
             </div>
           </div>
@@ -243,7 +243,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
           <div>
             <label
               htmlFor="address-line"
-              className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
+              className="mb-1.5 block text-[13px] font-semibold text-ink"
             >
               {msg('Street Address')}
             </label>
@@ -256,46 +256,46 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 setErrors((prev) => ({ ...prev, addressLine: undefined }));
               }}
               placeholder={msg('1 Vo Van Ngan Street, Apt 4B')}
-              className={`w-full rounded-lg border px-3.5 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-black focus:outline-none ${
-                errors.addressLine ? 'border-rose-400' : 'border-gray-300'
+              className={`w-full rounded-xs border px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none ${
+                errors.addressLine ? 'border-danger/40' : 'border-field'
               }`}
             />
             {errors.addressLine && (
-              <p className="mt-1 text-xs text-rose-600">{errors.addressLine}</p>
+              <p className="mt-1 text-sm text-danger">{errors.addressLine}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-800 select-none">
+          <div className="flex items-center justify-between rounded-xs border border-line bg-mist-light px-4 py-3">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink select-none">
               <input
                 type="checkbox"
                 checked={isOnlyAddress ? true : isDefault}
                 disabled={isOnlyAddress}
                 onChange={(e) => setIsDefault(e.target.checked)}
-                className="h-4 w-4 rounded border-gray-300 accent-black disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-4 w-4 rounded-xs border-field accent-wine disabled:cursor-not-allowed disabled:opacity-60"
               />
               <span>{msg('Set as default delivery address')}</span>
             </label>
             {isOnlyAddress && (
-              <span className="text-[11px] text-gray-500">
+              <span className="text-[13px] text-ink-soft">
                 {msg('Required for primary address')}
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-gray-200 pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-xs font-semibold tracking-wider text-gray-700 uppercase transition hover:bg-gray-50 cursor-pointer"
+              className="rounded-xs border border-field bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-mist-light cursor-pointer"
             >
               {msg('Cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-black px-5 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="rounded-xs bg-wine px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting
                 ? msg('Saving...')

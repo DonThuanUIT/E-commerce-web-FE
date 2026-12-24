@@ -20,15 +20,15 @@ function Preview({ file, remove }: { file: File; remove: () => void }) {
       <img
         ref={image}
         alt={file.name}
-        className="size-full rounded-md object-cover"
+        className="size-full rounded-xs object-cover"
       />
       <button
         type="button"
         aria-label={msg('Remove image ') + file.name}
-        className="absolute top-0 right-0 grid size-11 place-items-center rounded-full text-white focus-visible:ring-2"
+        className="absolute top-0 right-0 grid size-11 place-items-center rounded-xs text-white focus-visible:ring-2"
         onClick={remove}
       >
-        <X size={25} className="rounded-full bg-black/80 p-1" />
+        <X size={25} className="rounded-xs bg-ink/80 p-1" />
       </button>
     </div>
   );
@@ -95,7 +95,7 @@ export function PurchaseReview({
   });
   if (send.isSuccess)
     return (
-      <p role="status" className="text-emerald-800">
+      <p role="status" className="text-ok">
         {msg('Review submitted.')}{' '}
         <Link className="underline" to={'/products/' + send.data + '#reviews'}>
           {msg('View on product page')}
@@ -115,14 +115,12 @@ export function PurchaseReview({
       </button>
     );
   if (reviewed.data.includes(itemId))
-    return (
-      <span className="font-medium text-emerald-800">{msg('Reviewed')}</span>
-    );
+    return <span className="font-medium text-ok">{msg('Reviewed')}</span>;
   if (!open)
     return (
       <button
         type="button"
-        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-neutral-300 px-4 py-2 font-semibold hover:border-black"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xs border border-field px-4 py-2 font-semibold hover:border-ink"
         onClick={() => setOpen(true)}
       >
         <Star size={15} />
@@ -132,7 +130,7 @@ export function PurchaseReview({
   return (
     <form
       aria-label={msg('Review ') + name}
-      className="min-w-0 rounded-xl border border-stone-200 bg-stone-50 p-3 text-sm sm:p-6"
+      className="min-w-0 rounded-xs border border-line bg-mist-light p-3 text-sm sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!rating || !fit || !comment.trim()) {
@@ -156,24 +154,19 @@ export function PurchaseReview({
                 aria-pressed={rating === n}
                 aria-label={n + msg(' stars')}
                 onClick={() => setRating(n)}
-                className="grid size-11 min-w-0 place-items-center rounded-lg transition-colors hover:bg-amber-100 focus-visible:ring-2"
+                className="grid size-11 min-w-0 place-items-center rounded-xs transition-colors hover:bg-mist-light focus-visible:ring-2"
               >
                 <Star
                   size={28}
                   className={
                     'motion-safe:transition-colors ' +
-                    (n <= rating
-                      ? 'fill-amber-400 text-amber-500'
-                      : 'text-neutral-400')
+                    (n <= rating ? 'fill-wine text-wine' : 'text-line')
                   }
                 />
               </button>
             ))}
           </div>
-          <span
-            aria-live="polite"
-            className="text-sm font-medium text-stone-700"
-          >
+          <span aria-live="polite" className="text-sm font-medium text-ink">
             {
               [
                 msg('Choose 1 to 5 stars'),
@@ -195,7 +188,7 @@ export function PurchaseReview({
                 type="button"
                 aria-pressed={fit === i + 1}
                 onClick={() => setFit(i + 1)}
-                className="min-h-11 rounded-full border border-neutral-300 bg-white px-3 py-2 text-xs font-medium transition-colors aria-pressed:bg-black aria-pressed:text-white"
+                className="min-h-11 rounded-xs border border-field bg-white px-3 py-2 text-sm font-medium transition-colors aria-pressed:bg-wine aria-pressed:text-white"
               >
                 {label}
               </button>
@@ -210,9 +203,9 @@ export function PurchaseReview({
             rows={3}
             maxLength={1500}
             placeholder={msg('Share your thoughts on the fabric and fit...')}
-            className="mt-2 block w-full rounded-md border border-neutral-300 bg-white p-3 text-base font-normal"
+            className="mt-2 block w-full rounded-xs border border-field bg-white p-3 text-base font-normal"
           />
-          <span className="block text-right text-xs text-neutral-500">
+          <span className="block text-right text-sm text-ink-soft">
             {comment.length}/1500
           </span>
         </label>
@@ -228,7 +221,7 @@ export function PurchaseReview({
             />
           ))}
           {files.length < 3 && (
-            <label className="flex min-h-14 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-neutral-400 bg-white px-3 py-3 text-xs focus-within:outline">
+            <label className="flex min-h-14 cursor-pointer items-center gap-2 rounded-xs border border-dashed border-field bg-white px-3 py-3 text-sm focus-within:outline">
               <Camera size={18} />
               {msg('Add photos (')}
               {files.length}/3)
@@ -270,17 +263,17 @@ export function PurchaseReview({
             </label>
           )}
         </div>
-        <p className="text-xs text-neutral-600">
+        <p className="text-sm text-ink-soft">
           {msg('Add up to 3 JPG or PNG photos, up to 1 MB each.')}
         </p>
-        <details className="text-xs text-neutral-600">
+        <details className="text-sm text-ink-soft">
           <summary className="cursor-pointer py-2">
             {msg('Photo resolution limits')}
           </summary>
           {msg('Up to 12 megapixels per photo and 6000 px per side.')}
         </details>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
@@ -294,7 +287,7 @@ export function PurchaseReview({
           </button>
           <button
             type="submit"
-            className="rounded-md bg-black px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-xs bg-wine px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
           >
             {send.isPending ? msg('Sending…') : msg('Submit review')}
           </button>

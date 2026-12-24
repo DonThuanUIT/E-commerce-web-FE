@@ -142,10 +142,10 @@ export const AddressBook: React.FC = () => {
         <div className="fixed right-4 bottom-4 z-50 max-w-sm">
           <div
             role="status"
-            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
+            className={`flex items-center gap-2.5 rounded-xs border px-4 py-3 text-sm font-medium shadow-[0_16px_48px_rgb(36_18_26/0.16)] ${
               toast.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-800'
+                ? 'border-ok/40 bg-mist-light text-ok'
+                : 'border-danger/40 bg-mist-light text-danger'
             }`}
           >
             {toast.type === 'success' ? (
@@ -159,16 +159,16 @@ export const AddressBook: React.FC = () => {
       )}
 
       {/* Main Address Book Content */}
-      <div className="rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="mb-6 flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="rounded-xs border border-line bg-white p-6">
+        <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
+            <p className="type-num text-[13px] text-ink-soft">
               {msg('Client Logistics')}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
+            <h1 className="mt-1 text-2xl font-semibold text-ink">
               {msg('Address Book')}
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-ink-soft">
               {msg(
                 'Pre-registered locations for priority shipping and concierge returns.',
               )}
@@ -178,7 +178,7 @@ export const AddressBook: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xs bg-wine px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-wine-deep cursor-pointer"
           >
             <Plus className="h-4 w-4" />
             <span>{msg('Add New Address')}</span>
@@ -190,13 +190,13 @@ export const AddressBook: React.FC = () => {
             {[1, 2].map((item) => (
               <div
                 key={item}
-                className="h-44 animate-pulse rounded-xl border border-gray-200 bg-gray-100"
+                className="h-44 animate-pulse rounded-xs border border-line bg-mist-light"
               />
             ))}
           </div>
         ) : isError ? (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <p className="text-sm font-medium text-rose-800">
+          <div className="rounded-xs border border-danger/40 bg-mist-light p-6 text-center">
+            <p className="text-sm font-medium text-danger">
               {extractErrorMessage(
                 error,
                 msg('Unable to load your delivery addresses.'),
@@ -205,25 +205,25 @@ export const AddressBook: React.FC = () => {
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
+              className="mt-4 inline-flex items-center gap-2 rounded-xs border border-danger/40 bg-white px-4 py-2 text-sm font-semibold text-danger hover:bg-mist-light cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>{msg('Retry')}</span>
             </button>
           </div>
         ) : sortedAddresses.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
-            <MapPin className="mx-auto h-10 w-10 text-gray-400" />
-            <h2 className="mt-3 text-base font-semibold text-gray-900">
+          <div className="rounded-xs border border-dashed border-field bg-mist-light px-6 py-12 text-center">
+            <MapPin className="mx-auto h-10 w-10 text-ink-soft" />
+            <h2 className="mt-3 text-base font-semibold text-ink">
               {msg('No saved delivery addresses')}
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-ink-soft">
               {msg('Add your first shipping destination for faster checkout.')}
             </p>
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-neutral-800 cursor-pointer"
+              className="mt-5 inline-flex items-center gap-2 rounded-xs bg-wine px-4 py-2.5 text-sm font-semibold text-white hover:bg-wine-deep cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>{msg('Add New Address')}</span>
