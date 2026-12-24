@@ -531,22 +531,22 @@ export const vietnamese = {
   Female: 'Nữ',
   Other: 'Khác',
   'Customer unreachable': 'Không liên hệ được khách hàng',
-  'Customer requested cancellation': 'Khách yêu cầu huỷ đơn',
+  'Customer requested cancellation': 'Khách yêu cầu hủy đơn',
   'Out of stock': 'Sản phẩm hết hàng',
   'Invalid shipping details': 'Thông tin giao hàng không hợp lệ',
-  'Cancel order #': 'Huỷ đơn #',
+  'Cancel order #': 'Hủy đơn #',
   'Reserved stock will be released. This action cannot be undone.':
-    'Hàng đang giữ sẽ được trả về kho. Đơn đã huỷ không khôi phục được.',
+    'Hàng đang giữ sẽ được trả về kho. Đơn đã hủy không khôi phục được.',
   'Customer paid': 'Khách đã thanh toán',
   '. A refund request will be created. Money is not returned automatically.':
     '. Hệ thống sẽ tạo yêu cầu hoàn tiền; tiền không tự chuyển về cho khách.',
   'Common reasons': 'Lý do thường gặp',
-  'Cancellation reason': 'Lý do huỷ',
+  'Cancellation reason': 'Lý do hủy',
   'Registered customers will see this reason.':
     'Khách có tài khoản sẽ thấy lý do này trong đơn.',
   'Keep order': 'Giữ đơn',
-  'Cancelling…': 'Đang huỷ…',
-  'Cancel order': 'Huỷ đơn',
+  'Cancelling…': 'Đang hủy…',
+  'Cancel order': 'Hủy đơn',
   'Loading carriers...': 'Đang tải danh sách đơn vị vận chuyển...',
   'Could not load carriers.': 'Không thể tải danh sách đơn vị vận chuyển.',
   'No carriers available.':
@@ -571,7 +571,7 @@ export const vietnamese = {
   'Order confirmed.': 'Đơn hàng đã được xác nhận.',
   'Packing started.': 'Đơn hàng đã chuyển sang đóng gói.',
   'Order cancelled and stock released.':
-    'Đơn hàng đã được huỷ và tồn kho đã được nhả.',
+    'Đơn hàng đã được hủy và tồn kho đã được nhả.',
   'Back to orders': 'Quay lại danh sách đơn hàng',
   'Order not found': 'Không tìm thấy thông tin đơn hàng',
   'Order not found or access denied.':
@@ -587,7 +587,7 @@ export const vietnamese = {
   'Placed:': 'Đặt lúc:',
   'Updated:': 'Cập nhật:',
   'Total due': 'Tổng thanh toán',
-  'Order cancelled at': 'Đơn hàng đã bị huỷ vào lúc',
+  'Order cancelled at': 'Đơn hàng đã bị hủy vào lúc',
   'Reason:': 'Lý do:',
   'No notes': 'Không có ghi chú',
   'Product details (': 'Chi tiết sản phẩm (',
@@ -1611,13 +1611,13 @@ export const vietnamese = {
   'Found a better option': 'Tìm thấy lựa chọn phù hợp hơn',
   'Confirm action': 'Xác nhận thao tác',
   'This order is paid. Cancelling will release stock and create a refund request.':
-    'Đơn hàng này đã thanh toán. Khi xác nhận huỷ, hệ thống sẽ tự động giải phóng tồn kho và tạo yêu cầu hoàn tiền cho bạn.',
+    'Đơn hàng này đã thanh toán. Khi xác nhận hủy, hệ thống sẽ tự động giải phóng tồn kho và tạo yêu cầu hoàn tiền cho bạn.',
   'Common reasons:': 'Chọn nhanh lý do phổ biến:',
-  'Cancellation reason *': 'Lý do huỷ đơn *',
+  'Cancellation reason *': 'Lý do hủy đơn *',
   'Enter a reason (up to 500 characters)...':
-    'Nhập lý do huỷ đơn hàng (tối đa 500 ký tự)...',
-  'Cancelling...': 'Đang huỷ...',
-  'Confirm cancellation': 'Xác nhận huỷ đơn',
+    'Nhập lý do hủy đơn hàng (tối đa 500 ký tự)...',
+  'Cancelling...': 'Đang hủy...',
+  'Confirm cancellation': 'Xác nhận hủy đơn',
   'Could not check coupon.': 'Không thể kiểm tra mã giảm giá.',
   'Could not place order. Try again.':
     'Không thể hoàn tất đặt hàng. Vui lòng thử lại.',
@@ -1670,8 +1670,8 @@ export const vietnamese = {
   '01 Cart': '01 Giỏ hàng',
   '02 Checkout': '02 Đặt hàng',
   '03 Complete': '03 Hoàn tất',
-  'Order #{0} cancelled.': 'Đơn hàng #{0} đã được huỷ thành công.',
-  'Could not cancel order.': 'Không thể huỷ đơn hàng.',
+  'Order #{0} cancelled.': 'Đơn hàng #{0} đã được hủy thành công.',
+  'Could not cancel order.': 'Không thể hủy đơn hàng.',
   'Back to order history': 'Quay lại lịch sử đơn hàng',
   'Track #{0}': 'Tra cứu #{0}',
   'Get help': 'Cần hỗ trợ',
@@ -1827,7 +1827,7 @@ export const vietnamese = {
     'Không tìm thấy thông tin cho mã vận đơn &ldquo;',
   'Check your tracking code and try again.':
     'Vui lòng kiểm tra lại ký tự mã vận đơn và thử lại.',
-  'Cannot cancel this order': 'Không thể huỷ đơn hàng này',
+  'Cannot cancel this order': 'Không thể hủy đơn hàng này',
   'Shipment not found': 'Không tìm thấy thông tin vận đơn',
   'Could not load tracking information':
     'Không thể tải thông tin hành trình vận đơn',
@@ -1850,9 +1850,9 @@ export const vietnamese = {
   'Email cannot exceed 255 characters': 'Email không được vượt quá 255 ký tự',
   'Notes cannot exceed 1000 characters':
     'Ghi chú không được vượt quá 1000 ký tự',
-  'Enter a cancellation reason': 'Vui lòng nhập lý do huỷ đơn hàng',
+  'Enter a cancellation reason': 'Vui lòng nhập lý do hủy đơn hàng',
   'Reason cannot exceed 500 characters':
-    'Lý do huỷ đơn không được vượt quá 500 ký tự',
+    'Lý do hủy đơn không được vượt quá 500 ký tự',
   'Ready for pickup': 'Sẵn sàng bàn giao ĐVVC',
   'Picked up by carrier': 'Đơn vị vận chuyển đã lấy hàng',
   'Delivery successful': 'Giao hàng thành công',
@@ -2292,7 +2292,7 @@ export const vietnamese = {
   'Shipping damage': 'Hư hỏng vận chuyển',
   'Manufacturing defect': 'Lỗi sản xuất',
   'Refund pending': 'Chờ hoàn tiền',
-  'Refund cancelled': 'Đã huỷ hoàn tiền',
+  'Refund cancelled': 'Đã hủy hoàn tiền',
   'No refund': 'Không phát sinh hoàn tiền',
   'Bank transfer': 'Chuyển khoản ngân hàng',
   'Cash in store': 'Tiền mặt tại cửa hàng',
@@ -2303,7 +2303,7 @@ export const vietnamese = {
   'Received at warehouse': 'Kho đã nhận hàng',
   'Return complete': 'Hoàn tất đổi trả',
   'Request rejected': 'Từ chối yêu cầu',
-  'Request cancelled': 'Đã huỷ yêu cầu',
+  'Request cancelled': 'Đã hủy yêu cầu',
   Processing: 'Đang xử lý',
   'Choose an eligible order.': 'Vui lòng chọn đơn hàng đủ điều kiện đổi trả.',
   'Choose a return reason.': 'Vui lòng chọn lý do đổi trả.',
@@ -2667,7 +2667,7 @@ export const vietnamese = {
     'Khi tắt, khách không thể tạo phiên thanh toán QR mới. Các giao dịch đã bắt đầu vẫn được ghi nhận.',
   'Payment reservation time': 'Thời gian giữ hàng chờ thanh toán',
   'Applies only to orders with QR codes. Unpaid orders expire and stock is released.':
-    'Chỉ áp dụng cho đơn đã tạo mã QR: quá hạn mà chưa thanh toán, đơn bị huỷ và tồn kho được nhả.',
+    'Chỉ áp dụng cho đơn đã tạo mã QR: quá hạn mà chưa thanh toán, đơn bị hủy và tồn kho được nhả.',
   'Shipping preview': 'Xem trước phí giao hàng',
   'New orders using the values entered.':
     'Áp dụng cho đơn mới theo giá trị đang nhập.',
@@ -2813,4 +2813,22 @@ export const vietnamese = {
   'Warehouse staff': 'Nhân viên kho',
   'Order support': 'Hỗ trợ đơn hàng',
   'Product manager': 'Quản lý sản phẩm',
+
+  // --- Storefront redesign: layout and shared components ---
+  Shopping: 'Mua sắm',
+  'Customer care': 'Chăm sóc khách hàng',
+  'Account and policies': 'Tài khoản và chính sách',
+  'Main navigation': 'Điều hướng chính',
+  'Close menu': 'Đóng menu',
+  'Shopping cart, {0} items': 'Giỏ hàng, {0} sản phẩm',
+  'Hear about new products': 'Nhận tin khi có sản phẩm mới',
+  'Ho Chi Minh City, Hanoi': 'Hồ Chí Minh, Hà Nội',
+
+  // --- Storefront redesign: home, catalog, product, wishlist ---
+
+  // --- Storefront redesign: cart, checkout, orders, tracking ---
+
+  // --- Storefront redesign: sign-in, registration, recovery, profile ---
+
+  // --- Storefront redesign: addresses, measurements, returns, support ---
 } as const;
