@@ -158,7 +158,10 @@ const Home = () => {
 /** Two photos side by side; phones only show the first, which carries the text. */
 function EverydayBand() {
   return (
-    <section className="relative grid h-[520px] bg-ground text-white sm:h-[600px] sm:grid-cols-2 desk:h-[760px]">
+    <section
+      data-header-photo
+      className="relative grid h-[520px] bg-ground text-white sm:h-[600px] sm:grid-cols-2 desk:h-[760px]"
+    >
       <div className="relative min-h-0 min-w-0">
         <img
           src="/images/home-everyday-men.webp"

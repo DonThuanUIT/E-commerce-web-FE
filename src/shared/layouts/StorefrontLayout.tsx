@@ -8,8 +8,9 @@ import {
 interface StorefrontLayoutProps {
   children: React.ReactNode;
   /**
-   * `overlay` puts the header on top of the first section, which must then be a dark or
-   * shaded photo. `checkout` shows a short header and no footer.
+   * `overlay` puts the header on top of the first section, a dark or shaded photo. Mark every
+   * full-width photo on that page with `data-header-photo`, so the header stays see-through
+   * over it and turns white elsewhere. `checkout` shows a short header and no footer.
    */
   header?: StorefrontHeaderVariant;
 }

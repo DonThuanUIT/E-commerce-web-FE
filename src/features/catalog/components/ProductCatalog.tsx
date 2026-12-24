@@ -280,7 +280,7 @@ export const ProductCatalog: React.FC = () => {
       </div>
 
       <section aria-label={msg('Product results')} className="mt-7 desk:mt-9">
-        <div className="sticky top-0 z-10 border-b border-line bg-white">
+        <div className="sticky top-14 z-10 border-b border-line bg-white desk:top-18">
           <div className="shop-wrap flex min-h-14 items-center justify-between gap-3">
             <p role="status">
               {isLoading ? (

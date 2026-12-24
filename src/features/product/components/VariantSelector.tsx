@@ -231,7 +231,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
   return (
     <>
-      <div className="min-w-0 max-sm:order-1 max-sm:px-4 max-sm:pt-2 sm:sticky sm:top-6 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-start">
+      <div className="min-w-0 max-sm:order-1 max-sm:px-4 max-sm:pt-2 sm:sticky sm:top-20 desk:top-24 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-start">
         <ProductHeading
           product={product}
           price={currentPrice}

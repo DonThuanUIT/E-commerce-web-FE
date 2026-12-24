@@ -190,7 +190,7 @@ export const ShoppingCartView: React.FC = () => {
 
       {actionErrorNotice}
 
-      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-2.5 desk:hidden">
+      <div className="sticky top-14 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-2.5 desk:hidden">
         <p>
           <span className="shop-sub block">{msg('Estimated total')}</span>
           <span className="shop-price text-[22px] leading-[26px]">
@@ -338,7 +338,7 @@ export const ShoppingCartView: React.FC = () => {
 
         <aside
           aria-labelledby="cart-summary"
-          className="mt-6 bg-ground px-5 py-6 desk:sticky desk:top-6 desk:p-7"
+          className="mt-6 bg-ground px-5 py-6 desk:sticky desk:top-24 desk:p-7"
         >
           <h2 id="cart-summary" className="pb-4 text-[22px] leading-[30px]">
             {msg('Cart summary')}

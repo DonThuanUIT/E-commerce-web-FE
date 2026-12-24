@@ -51,6 +51,7 @@ export function HomePromoBannerCarousel({
     <section
       aria-label={msg('Homepage promotions')}
       data-testid="home-promo-banner-carousel"
+      data-header-photo
       className="relative flex min-h-[620px] flex-col justify-end bg-ink text-white sm:min-h-[720px] desk:min-h-[810px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}

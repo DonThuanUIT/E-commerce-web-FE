@@ -30,7 +30,7 @@ export const ReturnSummary: React.FC<ReturnSummaryProps> = ({
   submitting,
   disabled,
 }) => (
-  <aside className="grid gap-4 bg-ground px-4 py-6 sm:p-7 min-[1101px]:sticky min-[1101px]:top-6">
+  <aside className="grid gap-4 bg-ground px-4 py-6 sm:p-7 min-[1101px]:sticky min-[1101px]:top-24">
     <h2 className="text-[22px] leading-[30px]">{msg('Request summary')}</h2>
 
     <dl>

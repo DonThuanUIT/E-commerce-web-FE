@@ -17,7 +17,10 @@ import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { msg } from '../i18n/language.ts';
 import { LanguagePicker } from '../i18n/languagePicker';
 
-/** `overlay` sits on top of a full-bleed photo; `checkout` only leads back to the cart. */
+/**
+ * `overlay` is see-through while a `data-header-photo` section is behind it; `checkout` only
+ * leads back to the cart.
+ */
 export type StorefrontHeaderVariant = 'default' | 'overlay' | 'checkout';
 
 const ACCOUNT_LINKS = [
@@ -39,6 +42,38 @@ const MORE_LINKS = [
 const ICON = { className: 'size-6', strokeWidth: 1.6, 'aria-hidden': true };
 const POPUP_ROW =
   'flex min-h-11 w-full cursor-pointer items-center px-5 text-left hover:bg-ground';
+
+/** Whether the middle of the header is over a section marked `data-header-photo`. */
+function useOverPhoto(enabled: boolean): boolean {
+  // An overlay page opens with a photo at the top.
+  const [overPhoto, setOverPhoto] = useState(true);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const update = () => {
+      const line = window.innerWidth >= 961 ? 36 : 28;
+      setOverPhoto(
+        [...document.querySelectorAll('[data-header-photo]')].some(
+          (section) => {
+            const { top, bottom } = section.getBoundingClientRect();
+            return top <= line && bottom > line;
+          },
+        ),
+      );
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    // Content that loads late moves the sections without a scroll.
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    return () => {
+      window.removeEventListener('scroll', update);
+      observer.disconnect();
+    };
+  }, [enabled]);
+
+  return enabled && overPhoto;
+}
 
 /** Storefront header: brand, category links, search, wishlist, account menu and cart. */
 export function StorefrontHeader({
@@ -135,7 +170,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
   };
 
   // The phone menu is a white panel, so the bar above it turns white too.
-  const onPhoto = overlay && open !== 'menu';
+  const onPhoto = useOverPhoto(overlay) && open !== 'menu';
   const iconButton = `shop-icon-btn relative ${onPhoto ? 'hover:bg-white/20' : ''}`;
   const searchForm = (inPanel: boolean) => (
     <form
@@ -144,7 +179,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
       className={`h-11 min-w-0 items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink ${
         inPanel
           ? 'mb-3 flex w-full bg-ground'
-          : `mr-3 hidden flex-[0_1_280px] desk:flex ${onPhoto ? 'bg-white' : 'bg-ground'}`
+          : `mr-3 hidden flex-[0_1_350px] desk:flex ${onPhoto ? 'bg-white' : 'bg-ground'}`
       }`}
     >
       <input
@@ -169,7 +204,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
   return (
     <header
       ref={root}
-      className={`z-20 ${overlay ? 'absolute inset-x-0 top-0' : 'relative'} ${
+      className={`shop-header top-0 z-20 ${overlay ? 'fixed inset-x-0' : 'sticky'} ${
         onPhoto ? 'text-white' : ''
       }`}
     >
@@ -190,7 +225,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-11 items-center px-3.5 text-base whitespace-nowrap after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:bg-current hover:after:opacity-100 ${
+                  `relative inline-flex min-h-11 items-center px-3.5 text-[15px] whitespace-nowrap uppercase after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:bg-current hover:after:opacity-100 ${
                     isActive ? 'after:opacity-100' : 'after:opacity-0'
                   } ${
                     onPhoto

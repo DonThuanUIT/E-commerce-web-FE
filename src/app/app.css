@@ -177,6 +177,11 @@ body {
  * same element always wins. Design rules: docs/uniqlo-style-design-plan.md
  */
 @layer components {
+  /* Keeps focused fields and scroll targets clear of the fixed header. */
+  html:has(.shop-header) {
+    scroll-padding-top: 5.5rem;
+  }
+
   .storefront-theme {
     font-family: var(--font-storefront);
     font-size: 15px;
