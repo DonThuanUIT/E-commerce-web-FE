@@ -4,7 +4,7 @@
 - Tiến độ: **xong. Nhóm duyệt toàn bộ phần khách (Cổng 2) ngày 24/12/2026.** Bản thiết kế: https://claude.ai/artifact/6guWUp3p4mdffsZnci9mQ2 (riêng tư), 65 khung trên 4 trang. Bước tiếp theo: [uniqlo-style-implementation-plan.md](uniqlo-style-implementation-plan.md).
 - Leader đã chốt ở T2: font giá là Roboto Condensed 700, vì Barlow Semi Condensed không có ký tự `₫`; chữ còn lại dùng Inter.
 - Kết quả của đợt này: một bản thiết kế mới trên canvas. **Không sửa code trong `src/`.**
-- Thay thế hướng "Thước dây" ([ui-redesign-plan.md](ui-redesign-plan.md)) mà nhóm không chọn. Canvas cũ được giữ nguyên để đối chiếu; bản mới nằm ở canvas khác.
+- Thay thế hướng "Thước dây" (tài liệu nằm ở nhánh `feature/ui-redesign`) mà nhóm không chọn. Canvas cũ được giữ nguyên để đối chiếu; bản mới nằm ở canvas khác.
 - Tham khảo: https://www.uniqlo.com/vn/vi/
 
 ## 1. Uniqlo có gì đáng học
@@ -138,7 +138,7 @@ Leader chấm mỗi màn từ 1 đến 5 theo năm tiêu chí. Màn đạt khi k
 ## 7. Rủi ro
 
 - **Ảnh:** xem mục 2. Không có ảnh phù hợp thì bản thử khó thuyết phục nhóm.
-- **Nhánh `feature/ui-redesign`:** đang mang giao diện nhóm không chọn và chưa merge vào `dev`. Nên tạm dừng merge. Nhánh có phần vẫn cần giữ, như chọn cách thanh toán (`f8d13c7`) và thứ tự cỡ (`d696e15`); T13 sẽ ghi cách tách.
+- **Nhánh `feature/ui-redesign`:** mang giao diện nhóm không chọn. Đã chốt ngày 24/12/2026: giữ nguyên, không merge, không lấy code. Phần code làm trên nhánh mới từ `dev`; chọn cách thanh toán và thứ tự cỡ sẽ được viết mới.
 - **Xem canvas:** canvas mới là riêng tư. Bạn tự bật chia sẻ trước Cổng 1 để nhóm xem được. QA cần trình duyệt trong app đã đăng nhập claude.ai; nếu chưa, QA chỉ kiểm tra được trên mã nguồn và sẽ ghi rõ như vậy.
 
 ## 8. Không làm trong đợt này
