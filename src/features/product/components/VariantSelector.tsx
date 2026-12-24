@@ -1,12 +1,14 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Minus, Plus } from 'lucide-react';
+import { bump } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
 import { useCart } from '../../cart';
+import { AddedToCart, type AddedItem } from '../../cart/components/addedToCart';
 import { SizeRecommendationModal } from '../../measurements';
 import { useProductWishlistStatus } from '../../wishlist';
 import {
@@ -87,10 +89,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isSizeRecommendationOpen, setIsSizeRecommendationOpen] =
     useState(false);
-  const [addFeedback, setAddFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [added, setAdded] = useState<AddedItem | null>(null);
+  const hideAdded = useCallback(() => setAdded(null), []);
+  const heart = useRef<SVGSVGElement>(null);
   const [wishlistFeedback, setWishlistFeedback] = useState<string | null>(null);
 
   const { addItem, isAdding } = useCart();
@@ -105,6 +107,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     }
     try {
       await toggleWishlist();
+      if (!isWishlisted) bump(heart.current);
       setWishlistFeedback(
         isWishlisted
           ? msg('Removed from wishlist.')
@@ -148,7 +151,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
   const selectionLabel = [
     attributeLabel(selectedColor),
-    selectedSize && `Size ${selectedSize}`,
+    selectedSize && `${msg('Size')} ${selectedSize}`,
     activeVariant && matchingVariants.length > 1 && variantLabel(activeVariant),
   ]
     .filter(Boolean)
@@ -157,7 +160,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   // Handle Add to Cart / Buy Now
   const handleAddToCart = async (redirectToCheckout = false) => {
     if (isOutOfStock || !activeVariant || isAdding) return;
-    setAddFeedback(null);
+    setAddError(null);
 
     try {
       await addItem({
@@ -171,23 +174,19 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         navigate('/checkout');
         return;
       }
-      setAddFeedback({
-        type: 'success',
-        message: msg(
-          'Added {0} × "{1}"{2} to cart.',
-          clampedQuantity,
-          product.name,
-          selectionLabel ? ' (' + selectionLabel + ')' : '',
-        ),
+      setAdded({
+        name: product.name,
+        selection: selectionLabel,
+        quantity: clampedQuantity,
+        imageUrl: activeVariant.imageUrl || product.images[0]?.imageUrl || null,
       });
     } catch (err) {
-      setAddFeedback({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : msg('Could not add to cart. Try again.'),
-      });
+      setAdded(null);
+      setAddError(
+        err instanceof Error
+          ? err.message
+          : msg('Could not add to cart. Try again.'),
+      );
     }
   };
 
@@ -197,7 +196,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       {wishlistFeedback && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-x-4 bg-ground px-4 py-3 text-sm leading-5"
+          className="shop-in flex flex-wrap items-center justify-between gap-x-4 bg-ground px-4 py-3 text-sm leading-5"
         >
           <p>{wishlistFeedback}</p>
           {!isAuthenticated && (
@@ -207,30 +206,20 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           )}
         </div>
       )}
-      {addFeedback && (
-        <div
-          role={addFeedback.type === 'error' ? 'alert' : 'status'}
-          className={`flex flex-wrap items-center justify-between gap-x-4 px-4 py-3 text-sm leading-5 ${
-            addFeedback.type === 'success'
-              ? 'bg-ground'
-              : 'border border-alert text-alert'
-          }`}
+      {addError && (
+        <p
+          role="alert"
+          className="shop-in border border-alert px-4 py-3 text-sm leading-5 wrap-anywhere text-alert"
         >
-          <p className="min-w-0 flex-1 basis-48 wrap-anywhere">
-            {addFeedback.message}
-          </p>
-          {addFeedback.type === 'success' && (
-            <Link to="/cart" className="shop-link -my-3">
-              {msg('View your cart')}
-            </Link>
-          )}
-        </div>
+          {addError}
+        </p>
       )}
     </>
   );
 
   return (
     <>
+      <AddedToCart item={added} onClose={hideAdded} />
       <div className="min-w-0 max-sm:order-1 max-sm:px-4 max-sm:pt-2 sm:sticky sm:top-20 desk:top-24 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-start">
         <ProductHeading
           product={product}
@@ -392,6 +381,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               className="shop-btn shop-btn-outline gap-2 px-3"
             >
               <Heart
+                ref={heart}
                 className={`size-5 flex-none ${isWishlisted ? 'fill-current' : ''}`}
                 strokeWidth={1.8}
                 aria-hidden
