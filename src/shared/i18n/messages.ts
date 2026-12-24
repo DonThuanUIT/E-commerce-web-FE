@@ -2829,6 +2829,9 @@ export const vietnamese = {
   // --- Storefront redesign: cart, checkout, orders, tracking ---
 
   // --- Storefront redesign: sign-in, registration, recovery, profile ---
+  'No account yet?': 'Chưa có tài khoản?',
+  'Already registered?': 'Đã có tài khoản?',
+  'Signing in…': 'Đang đăng nhập…',
 
   // --- Storefront redesign: addresses, measurements, returns, support ---
 } as const;

@@ -1,5 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { CheckCircle2, Circle } from 'lucide-react';
+import { Check, Minus } from 'lucide-react';
 
 export function PasswordChecklist({ password }: { password: string }) {
   const rules = [
@@ -12,20 +12,16 @@ export function PasswordChecklist({ password }: { password: string }) {
     <ul
       id="password-help"
       aria-label={msg('Password requirements')}
-      className="mt-2 grid grid-cols-2 gap-y-1 text-xs leading-5"
+      className="grid grid-cols-2 gap-x-4 gap-y-1 pt-2.5 text-sm leading-5"
     >
       {rules.map(([label, met]) => {
-        const Icon = met ? CheckCircle2 : Circle;
+        const Icon = met ? Check : Minus;
         return (
           <li
             key={label}
-            className={
-              met
-                ? 'flex items-center gap-2 text-emerald-800'
-                : 'flex items-center gap-2 text-neutral-600'
-            }
+            className={`flex items-center gap-2 ${met ? 'text-ok' : 'text-ink-soft'}`}
           >
-            <Icon aria-hidden size={14} />
+            <Icon aria-hidden size={14} strokeWidth={1.6} />
             <span className="sr-only">{met ? msg('Met') : msg('Not met')}</span>
             {label}
           </li>
