@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link2 } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useOAuthProviders } from '../hooks/useOAuthProviders';
@@ -8,8 +7,7 @@ import type { OAuthProvider } from '../types/auth';
 import { OAUTH_BRANDS } from '../utils/oauthBrands';
 import { rememberOAuthStart } from '../utils/oauthStart';
 
-const BUTTON =
-  'min-h-11 shrink-0 cursor-pointer rounded-md border border-zinc-300 bg-white px-4 text-sm font-medium hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-45';
+const BUTTON = 'shop-btn shop-btn-outline shop-btn-sm shrink-0';
 
 interface LinkedAccountsProps {
   profile: Profile;
@@ -90,22 +88,18 @@ export function LinkedAccounts({
 
   return (
     <section className={className}>
-      <h2 className="flex items-center gap-3 text-xl font-semibold">
-        <Link2 size={20} aria-hidden />
-        {msg('Linked accounts')}
-      </h2>
-      <p className="mt-2 text-sm text-zinc-600">
+      <h2 className="shop-h2">{msg('Linked accounts')}</h2>
+      <p className="shop-sub pt-1">
         {msg('Sign in faster with an account you already have.')}
       </p>
-      <ul className="mt-4 divide-y divide-zinc-200">
+      <ul className="mt-5 max-w-[480px] divide-y divide-line border-y border-line">
         {rows.map(({ provider, linked, option }) => {
-          const { name, icon } = OAUTH_BRANDS[provider];
+          const { name } = OAUTH_BRANDS[provider];
           return (
-            <li key={provider} className="flex items-center gap-3 py-3">
-              {icon}
-              <div className="min-w-0 flex-1 text-sm">
-                <p className="font-medium">{name}</p>
-                <p className="text-zinc-600">
+            <li key={provider} className="flex items-center gap-4 py-4">
+              <div className="min-w-0 flex-1">
+                <p>{name}</p>
+                <p className="shop-sub">
                   {linked ? msg('Linked') : msg('Not linked')}
                 </p>
               </div>
@@ -138,12 +132,15 @@ export function LinkedAccounts({
         })}
       </ul>
       {onlyWayIn && (
-        <p id="only-way-in" className="mt-2 text-sm text-zinc-600">
+        <p id="only-way-in" className="shop-hint max-w-[480px]">
           {msg('This is your only way to sign in, so it cannot be unlinked.')}
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm text-rose-700">
+        <p
+          role="alert"
+          className="shop-note shop-note-alert mt-4 max-w-[480px]"
+        >
           {error}
         </p>
       )}
