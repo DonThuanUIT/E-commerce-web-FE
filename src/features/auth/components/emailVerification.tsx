@@ -1,15 +1,13 @@
-import { LanguagePicker } from '../../../shared/i18n/languagePicker';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Check, Loader2, Mail } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { authService } from '../services/authService';
-import { EditorialHero } from './editorialHero';
+import { AuthShell } from './authShell';
 
-const ACTION =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-black px-5 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60';
+const ACTION = 'shop-btn w-full';
 
 /** Problem with the link itself, or null when the request failed and can be tried again. */
 function linkProblem(error: unknown): string | null {
@@ -48,25 +46,18 @@ export function EmailVerification() {
       verification.error.code === 'EMAIL_ALREADY_VERIFIED');
   const problem = verification.isError ? linkProblem(verification.error) : null;
 
-  let icon = <Mail />;
   let title = msg('Get verification link');
   let body = (
     <ResendForm hint={msg('Enter your registered email for a new link.')} />
   );
   if (token && verification.isFetching) {
-    icon = <Loader2 className="motion-safe:animate-spin" />;
     title = msg('Verifying email');
-    body = (
-      <p role="status" className="mt-4 text-base leading-7 text-neutral-600">
-        {msg('Please wait.')}
-      </p>
-    );
+    body = <p role="status">{msg('Please wait.')}</p>;
   } else if (verified) {
-    icon = <Check />;
     title = msg('Email verified');
     body = (
       <>
-        <p role="status" className="my-6 text-base leading-7 text-neutral-600">
+        <p role="status">
           {msg('Your account is ready. Sign in to continue.')}
         </p>
         <Link className={ACTION} to="/auth/login">
@@ -81,7 +72,7 @@ export function EmailVerification() {
     title = msg('Verification failed');
     body = (
       <>
-        <p role="alert" className="my-6 text-base leading-7">
+        <p role="alert" className="shop-note shop-note-alert">
           {msg('Cannot reach the server. Try again.')}
         </p>
         <button
@@ -96,31 +87,13 @@ export function EmailVerification() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-white lg:flex-row">
-      <EditorialHero />
-      <div className="flex w-full flex-1 flex-col px-6 py-5 sm:px-12 sm:py-7 lg:w-1/2">
-        <div className="flex items-center justify-between gap-2">
-          <Link
-            to="/auth/login"
-            className="inline-flex w-fit items-center gap-2 text-xs font-medium tracking-wider text-neutral-600 uppercase hover:text-black"
-          >
-            <ArrowLeft size={16} aria-hidden />
-            {msg('Back to sign in')}
-          </Link>
-          <LanguagePicker />
-        </div>
-        <section className="m-auto w-full max-w-md py-10">
-          <div
-            aria-hidden
-            className="mb-6 flex h-12 w-12 items-center justify-center rounded-full bg-stone-100"
-          >
-            {icon}
-          </div>
-          <h1 className="text-3xl tracking-tight sm:text-4xl">{title}</h1>
-          {body}
-        </section>
-      </div>
-    </main>
+    <AuthShell title={title}>
+      <div className="grid gap-5">{body}</div>
+      <Link to="/auth/login" className="shop-link mt-6">
+        <ChevronLeft aria-hidden size={16} strokeWidth={1.6} />
+        {msg('Back to sign in')}
+      </Link>
+    </AuthShell>
   );
 }
 
@@ -135,14 +108,20 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
   if (resend.isSuccess) {
     return (
       <>
-        <p role="status" className="my-6 text-base leading-7 text-neutral-600">
+        <p role="status">
           {msg('If')}{' '}
-          <strong className="break-all text-black">{resend.variables}</strong>{' '}
+          <strong className="font-semibold break-all">
+            {resend.variables}
+          </strong>{' '}
           {msg(
             'belongs to an unverified account, you will receive a new link.',
           )}
         </p>
-        <button type="button" className={ACTION} onClick={() => resend.reset()}>
+        <button
+          type="button"
+          className="shop-btn shop-btn-outline w-full"
+          onClick={() => resend.reset()}
+        >
           {msg('Re-enter email')}
         </button>
       </>
@@ -152,22 +131,20 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
   return (
     <>
       {problem && (
-        <p role="alert" className="mt-4 text-base leading-7">
+        <p role="alert" className="shop-note shop-note-alert">
           {problem}
         </p>
       )}
-      {hint && (
-        <p className="mt-4 text-base leading-7 text-neutral-600">{hint}</p>
-      )}
+      {hint && <p>{hint}</p>}
       <form
-        className="mt-6 space-y-5"
+        className="grid gap-5"
         onSubmit={(event: FormEvent) => {
           event.preventDefault();
           resend.mutate(email.trim());
         }}
       >
-        <label className="block text-sm font-medium">
-          {msg('Email address')}
+        <label className="block">
+          <span className="shop-label">{msg('Email address')}</span>
           <input
             type="email"
             name="email"
@@ -177,11 +154,11 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
             placeholder="ten@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-2 block w-full rounded-lg border border-neutral-300 px-3 py-3 text-base focus:ring-1 focus:ring-black"
+            className="shop-input"
           />
         </label>
         {resend.isError && (
-          <p role="alert" className="text-sm text-rose-700">
+          <p role="alert" className="shop-note shop-note-alert">
             {resend.error instanceof ApiRequestError &&
             resend.error.status === 429
               ? msg('Too many requests. Try again later.')
