@@ -54,4 +54,5 @@ export interface CatalogQueryParams {
   maxPrice?: number | null;
   attributeValueIds?: string[];
   inStock?: boolean;
+  keyword?: string;
 }
