@@ -109,6 +109,8 @@ export function CustomerProfile() {
       );
       if (!sameAccount()) return;
       customerTokenStorage.clear();
+      // The header leads on without a page load, so drop this customer's cached data.
+      client.clear();
       setChanged(true);
     } catch (e) {
       const code = e instanceof ApiRequestError ? e.code : '';

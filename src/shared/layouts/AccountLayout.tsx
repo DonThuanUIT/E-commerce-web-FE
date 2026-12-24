@@ -88,7 +88,10 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
               <Link to="/products" className={ROW}>
                 {msg('Back to store')}
               </Link>
-              <CustomerLogoutButton className={ROW} />
+              <CustomerLogoutButton
+                className={ROW}
+                errorClassName="px-5 desk:px-0"
+              />
             </div>
           </div>
         </nav>

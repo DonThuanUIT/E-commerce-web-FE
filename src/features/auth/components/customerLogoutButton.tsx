@@ -4,7 +4,13 @@ import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { authService } from '../services/authService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 
-export function CustomerLogoutButton({ className }: { className: string }) {
+export function CustomerLogoutButton({
+  className,
+  errorClassName = 'px-5',
+}: {
+  className: string;
+  errorClassName?: string;
+}) {
   const logout = useMutation({
     mutationFn: authService.logout,
     networkMode: 'always',
@@ -32,7 +38,7 @@ export function CustomerLogoutButton({ className }: { className: string }) {
         {logout.isPending ? msg('Signing out…') : msg('Sign out')}
       </button>
       {logout.isError && (
-        <p role="alert" className="px-5 py-2 text-sm text-alert desk:px-0">
+        <p role="alert" className={`py-2 text-sm text-alert ${errorClassName}`}>
           {logout.error instanceof ApiRequestError && logout.error.status !== 0
             ? msg('Could not sign out. Try again.')
             : msg('Sign-out not confirmed. Check your connection and retry.')}
