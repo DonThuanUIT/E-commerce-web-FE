@@ -1,6 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, MapPin, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import {
   useAddresses,
@@ -135,116 +134,81 @@ export const AddressBook: React.FC = () => {
     }
   };
 
+  const formError = toast?.type === 'error' ? toast.message : undefined;
+
   return (
     <div>
-      {/* Toast Notification */}
-      {toast && (
-        <div className="fixed right-4 bottom-4 z-50 max-w-sm">
-          <div
-            role="status"
-            className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs font-medium shadow-lg ${
-              toast.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-800'
-            }`}
-          >
-            {toast.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : (
-              <XCircle className="h-4 w-4 shrink-0" />
-            )}
-            <span>{toast.message}</span>
-          </div>
-        </div>
+      <div className="shop-title flex flex-wrap items-end justify-between gap-4">
+        <h1 className="shop-h1">{msg('Address Book')}</h1>
+        <button
+          type="button"
+          onClick={handleOpenCreate}
+          className="shop-btn shop-btn-sm max-sm:w-full"
+        >
+          {msg('Add New Address')}
+        </button>
+      </div>
+
+      {/* A failed save or delete is reported inside its open dialog instead. */}
+      {toast && !isFormOpen && !deletingAddress && (
+        <p
+          role="status"
+          className={`shop-note mt-5 ${
+            toast.type === 'success' ? 'shop-note-ok' : 'shop-note-alert'
+          }`}
+        >
+          {toast.message}
+        </p>
       )}
 
-      {/* Main Address Book Content */}
-      <div className="rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="mb-6 flex flex-col gap-4 border-b border-gray-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">
-              {msg('Client Logistics')}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
-              {msg('Address Book')}
-            </h1>
-            <p className="mt-1 text-sm text-gray-500">
-              {msg(
-                'Pre-registered locations for priority shipping and concierge returns.',
-              )}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-neutral-800 cursor-pointer"
-          >
-            <Plus className="h-4 w-4" />
-            <span>{msg('Add New Address')}</span>
+      {isLoading ? (
+        <div>
+          {[1, 2].map((item) => (
+            <div key={item} className="border-b border-line py-7">
+              <div className="shop-skeleton mb-2.5 h-[18px] w-60 max-w-full" />
+              <div className="shop-skeleton h-[18px] w-[480px] max-w-full" />
+            </div>
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="grid justify-items-start gap-3 pt-8">
+          <p role="alert">
+            {extractErrorMessage(
+              error,
+              msg('Unable to load your delivery addresses.'),
+            )}
+          </p>
+          <button type="button" onClick={() => refetch()} className="shop-btn">
+            {msg('Retry')}
           </button>
         </div>
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {[1, 2].map((item) => (
-              <div
-                key={item}
-                className="h-44 animate-pulse rounded-xl border border-gray-200 bg-gray-100"
-              />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <p className="text-sm font-medium text-rose-800">
-              {extractErrorMessage(
-                error,
-                msg('Unable to load your delivery addresses.'),
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 cursor-pointer"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>{msg('Retry')}</span>
-            </button>
-          </div>
-        ) : sortedAddresses.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
-            <MapPin className="mx-auto h-10 w-10 text-gray-400" />
-            <h2 className="mt-3 text-base font-semibold text-gray-900">
-              {msg('No saved delivery addresses')}
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              {msg('Add your first shipping destination for faster checkout.')}
-            </p>
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-xs font-semibold tracking-wider text-white uppercase hover:bg-neutral-800 cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{msg('Add New Address')}</span>
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {sortedAddresses.map((address) => (
-              <AddressCard
-                key={address.id}
-                address={address}
-                isOnlyAddress={sortedAddresses.length <= 1}
-                isSettingDefault={settingDefaultId === address.id}
-                onEdit={handleOpenEdit}
-                onDelete={setDeletingAddress}
-                onSetDefault={handleSetDefault}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      ) : sortedAddresses.length === 0 ? (
+        <div className="grid justify-items-start gap-3 pt-8">
+          <h2 className="font-semibold">
+            {msg('No saved delivery addresses')}
+          </h2>
+          <p>
+            {msg('Add your first shipping destination for faster checkout.')}
+          </p>
+          <button type="button" onClick={handleOpenCreate} className="shop-btn">
+            {msg('Add New Address')}
+          </button>
+        </div>
+      ) : (
+        <ul>
+          {sortedAddresses.map((address) => (
+            <AddressCard
+              key={address.id}
+              address={address}
+              isOnlyAddress={sortedAddresses.length <= 1}
+              isSettingDefault={settingDefaultId === address.id}
+              onEdit={handleOpenEdit}
+              onDelete={setDeletingAddress}
+              onSetDefault={handleSetDefault}
+            />
+          ))}
+        </ul>
+      )}
 
       {isFormOpen && (
         <AddressFormModal
@@ -253,6 +217,7 @@ export const AddressBook: React.FC = () => {
           editingAddress={editingAddress}
           totalAddressCount={sortedAddresses.length}
           isSubmitting={createMutation.isPending || updateMutation.isPending}
+          submitError={formError}
           onClose={() => {
             setIsFormOpen(false);
             setEditingAddress(null);
@@ -264,6 +229,7 @@ export const AddressBook: React.FC = () => {
       <DeleteAddressModal
         address={deletingAddress}
         isDeleting={deleteMutation.isPending}
+        deleteError={formError}
         onCancel={() => setDeletingAddress(null)}
         onConfirm={handleConfirmDelete}
       />

@@ -2834,4 +2834,13 @@ export const vietnamese = {
   'Signing in…': 'Đang đăng nhập…',
 
   // --- Storefront redesign: addresses, measurements, returns, support ---
+  'Refund method': 'Hình thức hoàn tiền',
+  'Refund payment status': 'Trạng thái thanh toán',
+  'Exchange surcharge': 'Phụ thu đổi hàng',
+  'Create a return or refund request': 'Tạo yêu cầu đổi trả và hoàn tiền',
+  'Request summary': 'Tóm tắt yêu cầu',
+  'Change variant': 'Đổi biến thể',
+  'Choose a replacement variant.': 'Vui lòng chọn biến thể muốn đổi sang.',
+  'Choose the replacement variant again.':
+    'Vui lòng chọn lại biến thể muốn đổi.',
 } as const;

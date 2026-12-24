@@ -2,7 +2,7 @@ import { msg } from '../../../shared/i18n/language.ts';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MeasurementGuide } from './measurementGuide';
-import { Ruler, ChevronDown, CheckCircle2 } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import {
   getMeasurements,
@@ -30,36 +30,38 @@ export function MeasurementForm() {
   });
 
   return (
-    <section className="rounded-xl border border-zinc-200 bg-white p-5 sm:p-8">
-      <div className="flex items-center gap-3">
-        <Ruler aria-hidden size={22} />
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {msg('Body measurements')}
-        </h1>
-      </div>
-      <p className="mt-2 text-sm text-zinc-600">
-        {msg(
-          'Enter all 5 measurements, rounded to the nearest whole number. For 60.5 kg, enter 61.',
-        )}
-      </p>
-      {measurements.isPending ? (
-        <p role="status" className="mt-6 text-sm">
-          {msg('Loading measurements…')}
+    <section className="@container">
+      <div className="shop-title">
+        <h1 className="shop-h1">{msg('Body measurements')}</h1>
+        <p className="max-w-160 pt-2 text-ink-soft">
+          {msg(
+            'Enter all 5 measurements, rounded to the nearest whole number. For 60.5 kg, enter 61.',
+          )}
         </p>
+      </div>
+      {measurements.isPending ? (
+        <div className="grid max-w-80 gap-5 pt-8">
+          <p role="status" className="shop-sub">
+            {msg('Loading measurements…')}
+          </p>
+          {measurementFields.map(([key]) => (
+            <div key={key} className="shop-skeleton h-13" />
+          ))}
+        </div>
       ) : measurements.isError ? (
-        <p role="alert" className="mt-6 text-sm">
-          {msg('Could not load measurements.')}{' '}
+        <div className="grid justify-items-start gap-4 pt-8">
+          <p role="alert">{msg('Could not load measurements.')}</p>
           <button
             type="button"
-            className="underline"
+            className="shop-btn"
             onClick={() => void measurements.refetch()}
           >
             {msg('Retry')}
           </button>
-        </p>
+        </div>
       ) : (
         <form
-          className="mt-6 grid min-w-0 items-start gap-5 md:grid-cols-[2fr_3fr] lg:gap-8"
+          className="grid min-w-0 items-start gap-6 pt-8 @min-[820px]:grid-cols-[320px_minmax(0,1fr)] @min-[820px]:gap-12"
           onChange={() => save.reset()}
           onSubmit={(event) => {
             event.preventDefault();
@@ -78,50 +80,54 @@ export function MeasurementForm() {
             });
           }}
         >
-          <div>
+          <div className="min-w-0 bg-ground @min-[820px]:order-last @min-[820px]:p-6">
             <button
               type="button"
-              className="flex min-h-11 w-full items-center justify-between rounded-lg bg-stone-100 px-4 text-sm font-semibold md:hidden"
+              className="flex h-13 w-full cursor-pointer items-center justify-between px-4 font-medium @min-[820px]:hidden"
               aria-expanded={expanded}
               aria-controls="measure-guide"
               onClick={() => setExpanded(!expanded)}
             >
-              {msg('Measuring guide')}{' '}
-              <ChevronDown size={18} className={expanded ? 'rotate-180' : ''} />
+              {msg('Measuring guide')}
+              <ChevronDown
+                className={`size-4 ${expanded ? 'rotate-180' : ''}`}
+                strokeWidth={1.6}
+                aria-hidden
+              />
             </button>
-            <MeasurementGuide active={active} expanded={expanded} />
-            {expanded && (
-              <div
-                className="mt-2 flex flex-wrap justify-center gap-1 md:hidden"
-                role="group"
-                aria-label={msg('Choose a measurement for instructions')}
-              >
-                {measurementFields.map(([key, label]) => (
-                  <button
-                    type="button"
-                    key={key}
-                    aria-pressed={active === key}
-                    onClick={() => setActive(key)}
-                    className="min-h-11 rounded-md px-2 text-xs font-medium text-stone-700 aria-pressed:bg-stone-900 aria-pressed:text-white"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="min-w-0 self-center">
-            <fieldset
-              disabled={save.isPending}
-              className="grid min-w-0 grid-cols-2 gap-4"
+            <p className="pb-3 text-lg leading-[26px] @max-[820px]:hidden">
+              {msg('Measuring guide')}
+            </p>
+            <div
+              className={`flex flex-wrap gap-2 px-4 @min-[820px]:px-0 ${expanded ? '' : '@max-[820px]:hidden'}`}
+              role="group"
+              aria-label={msg('Choose a measurement for instructions')}
             >
-              {measurementFields.map(([key, label, unit, min, max]) => (
-                <label
+              {measurementFields.map(([key, label]) => (
+                <button
+                  type="button"
                   key={key}
-                  className="min-w-0 text-sm font-medium last:col-span-2"
+                  aria-pressed={active === key}
+                  onClick={() => setActive(key)}
+                  className="h-11 min-w-14 cursor-pointer border border-field bg-white px-4 text-sm aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white"
                 >
                   {label}
-                  <span className="mt-2 flex items-center rounded-md border border-zinc-200 bg-zinc-50 pr-3 focus-within:border-black focus-within:ring-1 focus-within:ring-black">
+                </button>
+              ))}
+            </div>
+            <MeasurementGuide active={active} expanded={expanded} />
+          </div>
+          <div className="grid min-w-0 gap-5">
+            <fieldset disabled={save.isPending} className="grid min-w-0 gap-5">
+              {measurementFields.map(([key, label, unit, min, max]) => (
+                <label key={key} className="block min-w-0">
+                  <span className="shop-label">
+                    {label}
+                    <em>
+                      {min}–{max} {unit}
+                    </em>
+                  </span>
+                  <span className="relative block">
                     <input
                       required
                       type="number"
@@ -139,36 +145,32 @@ export function MeasurementForm() {
                       step={1}
                       defaultValue={measurements.data?.[key] ?? ''}
                       placeholder={`${min}–${max}`}
-                      className="h-12 w-full min-w-0 bg-transparent px-3 text-base font-normal outline-none placeholder:text-zinc-500"
+                      className="shop-input pr-12"
                     />
-                    <span className="text-xs text-zinc-600">{unit}</span>
+                    <span className="pointer-events-none absolute top-[15px] right-3.5 text-ink-soft">
+                      {unit}
+                    </span>
                   </span>
                 </label>
               ))}
             </fieldset>
-            <div className="mt-5 space-y-3">
-              <button
-                type="submit"
-                disabled={save.isPending}
-                className="min-h-12 w-full cursor-pointer rounded-lg bg-black px-8 py-3 text-sm font-semibold text-white hover:bg-zinc-800 disabled:opacity-60"
-              >
-                {save.isPending ? msg('Saving…') : msg('Save measurements')}
-              </button>
-              {save.isSuccess && (
-                <p
-                  role="status"
-                  className="flex items-center gap-2 text-sm text-emerald-800"
-                >
-                  <CheckCircle2 size={16} />{' '}
-                  {msg('Measurements saved to your account.')}
-                </p>
-              )}
-              {save.isError && (
-                <p role="alert" className="text-sm text-rose-700">
-                  {msg('Could not save measurements. Try again.')}
-                </p>
-              )}
-            </div>
+            {save.isSuccess && (
+              <p role="status" className="shop-note shop-note-ok">
+                {msg('Measurements saved to your account.')}
+              </p>
+            )}
+            {save.isError && (
+              <p role="alert" className="shop-note shop-note-alert">
+                {msg('Could not save measurements. Try again.')}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={save.isPending}
+              className="shop-btn w-full"
+            >
+              {save.isPending ? msg('Saving…') : msg('Save measurements')}
+            </button>
           </div>
         </form>
       )}
