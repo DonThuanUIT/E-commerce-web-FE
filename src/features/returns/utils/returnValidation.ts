@@ -146,11 +146,11 @@ export function validateReturnForm(
         const candidateId = item.exchangeVariantId?.trim() || '';
         if (!candidateId) {
           exchangeVariantErrors[item.orderItemId] = msg(
-            'Select or enter a replacement variant UUID.',
+            'Choose a replacement variant.',
           );
         } else if (!UUID_REGEX.test(candidateId)) {
           exchangeVariantErrors[item.orderItemId] = msg(
-            'Invalid replacement UUID.',
+            'Choose the replacement variant again.',
           );
         } else if (
           item.originalVariantId &&
