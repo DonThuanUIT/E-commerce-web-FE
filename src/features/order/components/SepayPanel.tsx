@@ -18,32 +18,32 @@ const phases = {
   pending: {
     title: msg('Awaiting payment'),
     icon: Clock,
-    color: 'bg-mist-light text-warn',
+    color: 'text-warn',
   },
   loading: {
     title: msg('Checking payment'),
     icon: RefreshCw,
-    color: 'bg-mist-light text-info',
+    color: 'text-info',
   },
   unknown: {
     title: msg('Payment not verified'),
     icon: CircleAlert,
-    color: 'bg-mist-light text-danger',
+    color: 'text-danger',
   },
   paid: {
     title: msg('Paid'),
     icon: CheckCircle2,
-    color: 'bg-mist-light text-ok',
+    color: 'text-ok',
   },
   expired: {
     title: msg('Online payment expired'),
     icon: Hourglass,
-    color: 'bg-mist-light text-ink',
+    color: 'text-ink',
   },
   cancelled: {
     title: msg('Order cancelled'),
     icon: CircleX,
-    color: 'bg-mist-light text-ink',
+    color: 'text-ink',
   },
 };
 export function SepayPanel({
@@ -66,57 +66,52 @@ export function SepayPanel({
   const [opened, setOpened] = useState(false);
   const { title, icon: Icon, color } = phases[phase];
   const pending = phase === 'pending';
-  const button =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xs bg-wine px-4 text-sm font-semibold text-white disabled:opacity-50';
   return (
     <section
-      className="overflow-hidden rounded-xs border border-line bg-white text-center"
+      className="-mx-5 bg-mist-light px-5 py-7 lg:mx-0 lg:p-10"
       aria-label={msg('Order payment')}
     >
-      <div className="flex flex-col items-center gap-3 bg-mist-light px-4 py-6">
-        <div className={'grid size-12 place-items-center rounded-xs ' + color}>
-          <Icon size={26} aria-hidden />
-        </div>
-        <h1 aria-live="polite" className="text-2xl font-semibold sm:text-3xl">
+      <div className="flex items-start gap-3">
+        <Icon
+          size={28}
+          strokeWidth={1.6}
+          aria-hidden
+          className={'mt-0.5 shrink-0 lg:mt-1.5 ' + color}
+        />
+        <h2 aria-live="polite" className="type-h2">
           {pending && opened ? msg('Awaiting payment result') : title}
-        </h1>
-        <p className="text-sm text-ink-soft">
-          {msg('Order code')}{' '}
-          <strong className="type-num text-ink">
-            {placed.order.orderCode}
-          </strong>
-        </p>
+        </h2>
       </div>
-      <div className="mx-auto max-w-md space-y-4 p-5 sm:p-7">
-        <p className="text-3xl font-semibold">
-          {formatVND(placed.order.pricing.grandTotal)}
-        </p>
+      <p className="pt-5 text-sm text-ink-soft">{msg('Total due')}</p>
+      <p className="type-h1">{formatVND(placed.order.pricing.grandTotal)}</p>
+      <div className="grid max-w-[560px] justify-items-start gap-4 pt-3">
         {pending && (
-          <div className="flex flex-wrap justify-center gap-x-2 rounded-xs bg-mist-light p-3 text-sm text-warn">
-            {msg('Time left to pay')} <strong>{countdown}</strong>
-          </div>
+          <p className="flex flex-wrap items-baseline gap-x-3 text-warn">
+            {msg('Time left to pay')}{' '}
+            <strong className="text-lg">{countdown}</strong>
+          </p>
         )}
         {(pending || phase === 'expired') && (
-          <p className="text-sm leading-6 text-ink-soft">
+          <p>
             {msg(
               'Without a QR code, your order remains reserved for cash on delivery. If you generate a QR code and miss the payment deadline, the order will be cancelled.',
             )}
           </p>
         )}
         {phase === 'paid' && (
-          <p className="text-sm text-ok">
+          <p className="text-ok">
             {msg('SePay confirmed payment. No further payment is needed.')}
           </p>
         )}
         {phase === 'unknown' && (
-          <p className="text-sm text-danger">
+          <p className="text-danger">
             {msg(
               'Check the status first. If you already paid, do not pay again.',
             )}
           </p>
         )}
         {(phase === 'expired' || phase === 'cancelled') && (
-          <p className="text-sm leading-6">
+          <p>
             {msg(
               'Do not reuse the old QR code. If you paid, contact support with your order number.',
             )}
@@ -131,14 +126,14 @@ export function SepayPanel({
           </p>
         )}
         {pending && checkout.isError && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="font-semibold text-danger">
             {msg(
               'Could not generate QR code. Check payment status before retrying.',
             )}
           </p>
         )}
         {pending && opened && (
-          <div role="status" className="space-y-2 text-sm leading-6">
+          <div role="status">
             <p>
               {msg('This page updates when SePay confirms payment.')}
               <strong className="block">
@@ -148,7 +143,7 @@ export function SepayPanel({
             <button
               type="button"
               disabled={checking}
-              className="min-h-11 underline underline-offset-4 disabled:opacity-60"
+              className="btn btn-text"
               onClick={() => setOpened(false)}
             >
               {msg('Not paid yet? View the QR code again.')}
@@ -169,15 +164,20 @@ export function SepayPanel({
               {Object.entries(checkout.data.fields).map(([name, value]) => (
                 <input key={name} type="hidden" name={name} value={value} />
               ))}
-              <button className={button} type="submit" disabled={checking}>
-                {msg('View QR code on SePay')} <ExternalLink size={16} />
+              <button
+                className="btn btn-primary"
+                type="submit"
+                disabled={checking}
+              >
+                {msg('View QR code on SePay')}{' '}
+                <ExternalLink size={16} aria-hidden />
               </button>
             </form>
           ) : (
             <button
               type="button"
               disabled={checkout.isPending || checking}
-              className={button}
+              className="btn btn-primary"
               onClick={() => checkout.mutate()}
             >
               {checkout.isPending
@@ -196,13 +196,17 @@ export function SepayPanel({
           <button
             type="button"
             disabled={checking || checkout.isPending}
-            className="inline-flex min-h-11 items-center justify-center gap-2 text-sm font-medium disabled:opacity-60"
+            className="btn btn-text"
             onClick={() => {
               if (checkout.isError) checkout.reset();
               refresh();
             }}
           >
-            <RefreshCw size={16} className={checking ? 'animate-spin' : ''} />
+            <RefreshCw
+              size={16}
+              aria-hidden
+              className={checking ? 'animate-spin' : ''}
+            />
             {checking ? msg('Checking…') : msg('Check status')}
           </button>
         )}

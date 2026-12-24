@@ -3,18 +3,6 @@ import { msg } from '../../../shared/i18n/language.ts';
 import { useSandboxEnabled } from '../services/sepay';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  CreditCard,
-  Lock,
-  MapPin,
-  QrCode,
-  ShieldCheck,
-  ShoppingBag,
-  Truck,
-} from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { formatVND } from '../../../shared/utils/formatters';
 import { useAddresses } from '../../address/hooks/useAddresses';
@@ -33,6 +21,7 @@ import {
   type CheckoutFieldErrors,
 } from '../utils/orderValidation';
 import { ProductImage } from '../../../shared/components/ProductImage';
+import { StatusMark } from '../../../shared/components/statusMark';
 
 function formatFullAddress(addr: CustomerAddress): string {
   return [addr.addressLine, addr.ward, addr.district, addr.province]
@@ -185,68 +174,59 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 
   if (isCartLoading) {
     return (
-      <div className="animate-pulse space-y-6">
-        <div className="h-10 w-64 rounded-xs bg-mist" />
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
-            <div className="h-44 rounded-xs bg-mist" />
-            <div className="h-64 rounded-xs bg-mist" />
-          </div>
-          <div className="h-80 rounded-xs bg-mist lg:col-span-5" />
+      <div className="grid animate-pulse grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_480px] xl:gap-24">
+        <div className="space-y-6">
+          <div className="h-32 bg-mist" />
+          <div className="h-80 bg-mist" />
         </div>
+        <div className="h-120 bg-mist-light" />
       </div>
     );
   }
 
   if (items.length === 0) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-xs border border-dashed border-line bg-white px-6 py-16 text-center">
-        <ShoppingBag className="h-10 w-10 text-ink-soft" />
-        <h2 className="mt-4 text-lg font-semibold text-ink">
-          {msg('No items to check out')}
-        </h2>
-        <p className="mt-1.5 max-w-md text-sm text-ink-soft">
+      <div className="border-t border-ink pt-10">
+        <h2 className="type-h2">{msg('No items to check out')}</h2>
+        <p className="max-w-xl pt-2 pb-6 text-ink-soft">
           {msg('Your cart is empty.')}
         </p>
-        <Link
-          to="/products"
-          className="mt-6 inline-flex h-11 items-center gap-2 rounded-xs bg-wine px-6 text-sm font-medium text-white hover:bg-wine-deep"
-        >
-          <span>{msg('Explore store')}</span>
-          <ArrowRight className="h-4 w-4" />
+        <Link to="/products" className="btn btn-primary">
+          {msg('Explore store')}
         </Link>
       </div>
     );
   }
 
+  const invalidFieldCount = Object.keys(fieldErrors).length;
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid grid-cols-1 gap-8 lg:grid-cols-12"
+      className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_480px] xl:gap-24"
     >
-      {/* Left Column: Customer Contact, Address, Payment */}
-      <div className="space-y-6 lg:col-span-7">
-        {submitError && (
-          <div className="rounded-xs border border-danger/40 bg-mist-light px-4 py-3 text-sm text-danger">
-            {submitError}
-          </div>
-        )}
+      <div className="min-w-0">
+        {/* Small screens: the summary sits below the form */}
+        <a
+          href="#checkout-summary"
+          className="mb-6 flex min-h-13 items-center justify-between gap-4 bg-mist-light px-4 py-2 text-sm lg:hidden"
+        >
+          <span>{msg('{0} item(s), view summary', itemCount)}</span>
+          <b className="text-lg whitespace-nowrap">{formatVND(grandTotal)}</b>
+        </a>
 
-        {/* Section 1: Contact Information */}
-        <section className="rounded-xs border border-line bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[13px] font-semibold text-white">
-                1
-              </span>
-              <h2 className="text-sm font-semibold text-ink">
-                {msg('Contact details')}
-              </h2>
-            </div>
+        <section
+          aria-labelledby="checkout-contact-title"
+          className="border-t border-ink pt-6 pb-8 lg:pb-12"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-6 pb-3">
+            <h2 id="checkout-contact-title" className="type-h3">
+              {msg('Contact')}
+            </h2>
             {!isAuthenticated && (
               <Link
                 to={`/auth/login?redirect=${encodeURIComponent('/checkout')}`}
-                className="text-sm font-medium text-ink underline underline-offset-2"
+                className="btn btn-text"
               >
                 {msg('Already registered? Sign in')}
               </Link>
@@ -254,30 +234,18 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           </div>
 
           {isAuthenticated ? (
-            <div className="grid grid-cols-1 gap-3 rounded-xs border border-line bg-mist-light p-4 sm:grid-cols-2">
-              <div>
-                <p className="text-[13px] font-semibold text-ink-soft">
-                  {msg('Customer account')}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-ink">
-                  {customerFullName || msg('ATELIER customer')}
-                </p>
-              </div>
-              <div>
-                <p className="text-[13px] font-semibold text-ink-soft">
-                  {msg('Order confirmation email')}
-                </p>
-                <p className="mt-1 text-sm font-medium text-ink">
-                  {customerEmail}
-                </p>
-              </div>
-            </div>
+            <>
+              <p className="font-semibold">
+                {customerFullName || msg('ATELIER customer')}
+              </p>
+              <p className="pt-2 text-sm text-ink-soft">
+                {msg('Order confirmation email')}
+              </p>
+              <p className="font-semibold wrap-anywhere">{customerEmail}</p>
+            </>
           ) : (
-            <div className="space-y-1.5">
-              <label
-                htmlFor="checkout-guest-email"
-                className="block text-[13px] font-semibold text-ink-soft"
-              >
+            <div>
+              <label htmlFor="checkout-guest-email" className="field-label">
                 {msg('Order notification email')}
               </label>
               <input
@@ -286,93 +254,88 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 value={guestEmail}
                 onChange={(e) => setGuestEmail(e.target.value)}
                 placeholder={msg('customer@example.com')}
-                className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
-                  fieldErrors.guestEmail
-                    ? 'border-danger'
-                    : 'border-line focus:border-wine'
-                }`}
+                aria-invalid={Boolean(fieldErrors.guestEmail)}
+                aria-describedby="checkout-guest-email-error"
+                className="field"
               />
-              {fieldErrors.guestEmail && (
-                <p className="text-sm text-danger">{fieldErrors.guestEmail}</p>
-              )}
-              <p className="text-[13px] text-ink-soft">
+              <p
+                id="checkout-guest-email-error"
+                role="alert"
+                className="field-error empty:hidden"
+              >
+                {fieldErrors.guestEmail}
+              </p>
+              <p className="pt-1.5 text-sm text-ink-soft">
                 {msg('Checkout as a guest. We will email your order details.')}
               </p>
             </div>
           )}
         </section>
 
-        {/* Section 2: Delivery Information */}
-        <section className="rounded-xs border border-line bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[13px] font-semibold text-white">
-                2
-              </span>
-              <h2 className="text-sm font-semibold text-ink">
-                {msg('Shipping address')}
-              </h2>
-            </div>
+        <section
+          aria-labelledby="checkout-address-title"
+          className="border-t border-ink pt-6 pb-8 lg:pb-12"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
+            <h2 id="checkout-address-title" className="type-h3">
+              {msg('Shipping address')}
+            </h2>
             {isAuthenticated && (
-              <Link
-                to="/account/addresses"
-                className="inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink"
-              >
-                <MapPin className="h-3.5 w-3.5" />
-                <span>{msg('Manage address book')}</span>
+              <Link to="/account/addresses" className="btn btn-text">
+                {msg('Manage address book')}
               </Link>
             )}
           </div>
 
           {isAuthenticated && savedAddresses.length > 0 && onSelectAddress && (
-            <div className="mb-5 space-y-2">
-              <p className="text-[13px] font-semibold text-ink-soft">
-                {msg('Choose a saved address')}
+            <>
+              <p className="pt-1 text-sm text-ink-soft">
+                {msg('Choose a saved address, or edit the details below.')}
               </p>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 pt-3 sm:grid-cols-2 xl:grid-cols-3">
                 {savedAddresses.map((addr) => {
                   const selected = selectedAddressId === addr.id;
                   return (
                     <button
                       key={addr.id}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => onSelectAddress(addr)}
-                      className={`cursor-pointer rounded-xs border p-3 text-left transition ${
-                        selected
-                          ? 'border-ink bg-mist-light ring-1 ring-wine'
-                          : 'border-line bg-white hover:border-ink'
-                      }`}
+                      className="flex cursor-pointer items-start gap-3 rounded-xs border border-field p-4 text-left text-sm hover:bg-mist-light aria-pressed:border-wine aria-pressed:ring-1 aria-pressed:ring-wine aria-pressed:ring-inset"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-semibold text-ink">
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full border ${selected ? 'border-wine' : 'border-field'}`}
+                      >
+                        {selected && (
+                          <span className="size-2.5 rounded-full bg-wine" />
+                        )}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold wrap-anywhere">
                           {addr.recipientName}
                         </span>
                         {addr.isDefault && (
-                          <span className="rounded-xs bg-wine px-1.5 py-0.5 text-[13px] font-semibold text-white">
+                          <span className="block font-medium text-wine">
                             {msg('Default')}
                           </span>
                         )}
-                      </div>
-                      <p className="mt-1 text-[13px] text-ink-soft">
-                        {addr.phone}
-                      </p>
-                      <p className="mt-0.5 line-clamp-2 text-[13px] text-ink">
-                        {formatFullAddress(addr)}
-                      </p>
+                        <span className="block">{addr.phone}</span>
+                        <span className="line-clamp-3">
+                          {formatFullAddress(addr)}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            </>
           )}
 
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="checkout-name"
-                  className="block text-[13px] font-semibold text-ink-soft"
-                >
+          <div className="grid gap-4.5 pt-6">
+            <div className="grid grid-cols-1 gap-x-5 gap-y-4.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="checkout-name" className="field-label">
                   {msg('Recipient name *')}
                 </label>
                 <input
@@ -381,24 +344,20 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
                   placeholder="Nguyễn Văn A"
-                  className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
-                    fieldErrors.recipientName
-                      ? 'border-danger'
-                      : 'border-line focus:border-wine'
-                  }`}
+                  aria-invalid={Boolean(fieldErrors.recipientName)}
+                  aria-describedby="checkout-name-error"
+                  className="field"
                 />
-                {fieldErrors.recipientName && (
-                  <p className="text-sm text-danger">
-                    {fieldErrors.recipientName}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="checkout-phone"
-                  className="block text-[13px] font-semibold text-ink-soft"
+                <p
+                  id="checkout-name-error"
+                  role="alert"
+                  className="field-error empty:hidden"
                 >
+                  {fieldErrors.recipientName}
+                </p>
+              </div>
+              <div>
+                <label htmlFor="checkout-phone" className="field-label">
                   {msg('Phone number *')}
                 </label>
                 <input
@@ -407,23 +366,21 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="0912345678"
-                  className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
-                    fieldErrors.phone
-                      ? 'border-danger'
-                      : 'border-line focus:border-wine'
-                  }`}
+                  aria-invalid={Boolean(fieldErrors.phone)}
+                  aria-describedby="checkout-phone-error"
+                  className="field"
                 />
-                {fieldErrors.phone && (
-                  <p className="text-sm text-danger">{fieldErrors.phone}</p>
-                )}
+                <p
+                  id="checkout-phone-error"
+                  role="alert"
+                  className="field-error empty:hidden"
+                >
+                  {fieldErrors.phone}
+                </p>
               </div>
             </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="checkout-address"
-                className="block text-[13px] font-semibold text-ink-soft"
-              >
+            <div>
+              <label htmlFor="checkout-address" className="field-label">
                 {msg('Full shipping address *')}
               </label>
               <input
@@ -432,22 +389,20 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder={msg('House number, street, ward, district, city')}
-                className={`h-11 w-full rounded-xs border px-3 text-sm text-ink focus:outline-none ${
-                  fieldErrors.address
-                    ? 'border-danger'
-                    : 'border-line focus:border-wine'
-                }`}
+                aria-invalid={Boolean(fieldErrors.address)}
+                aria-describedby="checkout-address-error"
+                className="field"
               />
-              {fieldErrors.address && (
-                <p className="text-sm text-danger">{fieldErrors.address}</p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="checkout-note"
-                className="block text-[13px] font-semibold text-ink-soft"
+              <p
+                id="checkout-address-error"
+                role="alert"
+                className="field-error empty:hidden"
               >
+                {fieldErrors.address}
+              </p>
+            </div>
+            <div>
+              <label htmlFor="checkout-note" className="field-label">
                 {msg('Delivery notes (optional)')}
               </label>
               <textarea
@@ -456,160 +411,142 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder={msg('e.g. Deliver during business hours')}
-                className={`w-full rounded-xs border p-3 text-sm text-ink focus:outline-none ${
-                  fieldErrors.note
-                    ? 'border-danger'
-                    : 'border-line focus:border-wine'
-                }`}
+                aria-invalid={Boolean(fieldErrors.note)}
+                aria-describedby="checkout-note-error"
+                className="field"
               />
-              {fieldErrors.note && (
-                <p className="text-sm text-danger">{fieldErrors.note}</p>
-              )}
+              <p
+                id="checkout-note-error"
+                role="alert"
+                className="field-error empty:hidden"
+              >
+                {fieldErrors.note}
+              </p>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Shipping & Payment Method */}
-        <section className="rounded-xs border border-line bg-white p-6">
-          <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-wine text-[13px] font-semibold text-white">
-                3
-              </span>
-              <h2 className="text-sm font-semibold text-ink">
-                {msg('Payment & delivery')}
-              </h2>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[13px] text-ink-soft">
-              <Lock className="h-3 w-3" />
-              <span>{msg('Order security')}</span>
-            </span>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-center justify-between rounded-xs border border-ink bg-mist-light p-4">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-4 w-4 text-ink" />
-                <div>
-                  <p className="text-sm font-semibold text-ink">
-                    {msg('Place order and pay later')}
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-ink-soft">
-                    {msg(
-                      'Stock is reserved immediately. Pay on delivery or follow the transfer instructions.',
-                    )}
-                  </p>
-                </div>
-              </div>
-              <CreditCard className="h-5 w-5 text-ink-soft" />
-            </div>
-
-            {sandbox && (
-              <div className="flex items-center justify-between rounded-xs border border-line bg-white p-4">
-                <div className="flex items-center gap-3">
-                  <QrCode className="h-4 w-4 text-ink-soft" />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-ink">
-                        {msg('Test QR payment')}
-                      </p>
-                      <span className="rounded-xs bg-mist-light px-1.5 py-0.5 text-[13px] font-semibold text-ink-soft">
-                        {msg('SePay Sandbox')}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[13px] text-ink-soft">
-                      {msg('Try SePay after placing your order.')}
-                    </p>
-                  </div>
-                </div>
-              </div>
+        <section
+          aria-labelledby="checkout-payment-title"
+          className="border-t border-ink pt-6"
+        >
+          <h2 id="checkout-payment-title" className="type-h3 pb-3">
+            {msg('How you pay')}
+          </h2>
+          <p className="font-semibold">{msg('Place order and pay later')}</p>
+          <p className="max-w-[600px] pt-1 text-ink-soft">
+            {msg(
+              'Stock is reserved immediately. Pay on delivery or follow the transfer instructions.',
             )}
-          </div>
+          </p>
+
+          {sandbox && (
+            <div className="pt-5">
+              <p className="font-semibold">
+                {msg('Test QR payment')}{' '}
+                <span className="font-normal text-ink-soft">
+                  ({msg('SePay Sandbox')})
+                </span>
+              </p>
+              <p className="pt-1 text-ink-soft">
+                {msg('Try SePay after placing your order.')}
+              </p>
+            </div>
+          )}
         </section>
       </div>
 
-      {/* Right Column: Order Summary */}
-      <aside className="lg:col-span-5">
-        <div className="sticky top-24 space-y-5 rounded-xs border border-line bg-white p-6">
-          <div className="flex items-center justify-between border-b border-line pb-4">
-            <h2 className="text-base font-semibold text-ink">
-              {msg('Your order (')}
-              {itemCount} {msg('items)')}
-            </h2>
-            <Link
-              to="/cart"
-              className="text-sm font-medium text-ink-soft underline underline-offset-2 hover:text-ink"
-            >
-              {msg('Edit cart')}
-            </Link>
-          </div>
+      <aside
+        id="checkout-summary"
+        aria-labelledby="checkout-summary-title"
+        className="-mx-5 bg-mist-light px-5 py-7 lg:sticky lg:top-6 lg:mx-0 lg:p-8"
+      >
+        <div className="flex items-center justify-between gap-4 pb-4">
+          <h2 id="checkout-summary-title" className="type-h3">
+            {msg('Your items')}
+          </h2>
+          <Link to="/cart" className="btn btn-text">
+            {msg('Edit cart')}
+          </Link>
+        </div>
 
-          <div className="max-h-80 space-y-3 overflow-y-auto pr-1">
-            {items.map((item) => {
-              const optionsLabel = item.variant.attributes
-                .map((a) => attributeLabel(a.value))
-                .join(' / ');
+        <ul className="grid gap-4 pb-5 lg:max-h-96 lg:overflow-y-auto">
+          {items.map((item) => {
+            const optionsLabel = item.variant.attributes
+              .map((a) => attributeLabel(a.value))
+              .join(', ');
 
-              return (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 border-b border-line pb-3 last:border-b-0 last:pb-0"
-                >
-                  <div className="flex items-center gap-3">
-                    <ProductImage
-                      src={item.variant.imageUrl}
-                      alt={item.variant.productName}
-                      className="h-16 w-12 shrink-0 bg-mist object-cover"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-ink">
-                        {item.variant.productName}
-                      </p>
-                      <p className="text-[13px] text-ink-soft">
-                        {optionsLabel || item.variant.sku} {msg('• Qty:')}{' '}
-                        {item.quantity}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold text-ink">
-                    {formatVND(item.lineTotal)}
-                  </span>
+            return (
+              <li
+                key={item.id}
+                className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-start gap-4"
+              >
+                <ProductImage
+                  src={item.variant.imageUrl}
+                  alt={item.variant.productName}
+                  className="block aspect-4/5 w-full bg-mist object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="font-semibold">{item.variant.productName}</p>
+                  <p className="text-sm text-ink-soft">
+                    {optionsLabel || item.variant.sku},{' '}
+                    {msg('quantity {0}', item.quantity)}
+                  </p>
                 </div>
-              );
-            })}
-          </div>
+                <p className="whitespace-nowrap">{formatVND(item.lineTotal)}</p>
+              </li>
+            );
+          })}
+        </ul>
 
-          <div className="space-y-2 border-t border-line pt-4 text-sm">
-            <label htmlFor="checkout-coupon" className="font-semibold text-ink">
-              {msg('Coupon')}
-            </label>
-            <div className="flex flex-wrap gap-2">
-              <input
-                id="checkout-coupon"
-                value={couponCode}
-                maxLength={50}
+        <div className="border-t border-line py-5">
+          {couponPricing ? (
+            <div className="flex flex-wrap items-center justify-between gap-x-4">
+              <p role="status">
+                <StatusMark tone="ok">
+                  {msg('Coupon applied')} {couponPricing.couponCode}
+                </StatusMark>
+              </p>
+              <button
+                type="button"
+                onClick={removeCoupon}
                 disabled={
-                  Boolean(couponPricing) ||
-                  couponPreview.isPending ||
-                  placeOrderMutation.isPending
+                  couponPreview.isPending || placeOrderMutation.isPending
                 }
-                onChange={(event) => {
-                  setCouponCode(event.target.value);
-                  setCouponError(null);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== 'Enter') return;
-                  event.preventDefault();
-                  if (
-                    couponCode.trim() &&
-                    !couponPricing &&
-                    !couponPreview.isPending
-                  )
-                    void applyCoupon();
-                }}
-                className="h-10 min-w-0 flex-1 rounded-xs border border-line px-3 text-ink disabled:bg-mist-light"
-              />
-              {!couponPricing && (
+                className="btn btn-text"
+              >
+                {msg('Remove coupon')}
+              </button>
+            </div>
+          ) : (
+            <>
+              <label htmlFor="checkout-coupon" className="field-label">
+                {msg('Coupon')}
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  id="checkout-coupon"
+                  value={couponCode}
+                  maxLength={50}
+                  disabled={
+                    couponPreview.isPending || placeOrderMutation.isPending
+                  }
+                  onChange={(event) => {
+                    setCouponCode(event.target.value);
+                    setCouponError(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter') return;
+                    event.preventDefault();
+                    if (couponCode.trim() && !couponPreview.isPending)
+                      void applyCoupon();
+                  }}
+                  aria-invalid={Boolean(couponError)}
+                  aria-describedby={
+                    couponError ? 'checkout-coupon-error' : undefined
+                  }
+                  className="field min-w-0 flex-1"
+                />
                 <button
                   type="button"
                   onClick={() => void applyCoupon()}
@@ -618,81 +555,85 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                     couponPreview.isPending ||
                     placeOrderMutation.isPending
                   }
-                  className="h-10 rounded-xs border border-line px-3 font-semibold text-ink disabled:opacity-50"
+                  className="btn btn-outline px-5"
                 >
                   {couponPreview.isPending ? msg('Checking…') : msg('Apply')}
                 </button>
-              )}
-              {appliedCoupon && (
-                <button
-                  type="button"
-                  onClick={removeCoupon}
-                  disabled={
-                    couponPreview.isPending || placeOrderMutation.isPending
-                  }
-                  className="h-10 rounded-xs border border-line px-3 font-semibold text-ink disabled:opacity-50"
-                >
-                  {msg('Remove coupon')}
-                </button>
-              )}
-            </div>
-            {couponError ? (
-              <p role="alert" className="text-danger">
-                {couponError}
-              </p>
-            ) : couponStale ? (
-              <p role="status" className="text-ink-soft">
-                {msg('Reapply or remove this coupon.')}
-              </p>
-            ) : couponPricing ? (
-              <p role="status" className="text-ok">
-                {msg('Coupon applied')} {couponPricing.couponCode}.
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-2 border-t border-line pt-4 text-sm">
-            <div className="flex justify-between text-ink-soft">
-              <span>{msg('Subtotal')}</span>
-              <span className="font-medium text-ink">
-                {formatVND(couponPricing?.subtotal ?? subtotal)}
-              </span>
-            </div>
-            <div className="flex justify-between text-ink-soft">
-              <span>{msg('Standard shipping')}</span>
-              <span
-                className={`font-medium ${shippingFee ? 'text-ink' : 'text-ok'}`}
-              >
-                {shippingFee === null
-                  ? '—'
-                  : shippingFee > 0
-                    ? formatVND(shippingFee)
-                    : msg('Free')}
-              </span>
-            </div>
-            {freeShippingGap !== null && (
-              <p className="text-[13px] text-ink-soft">
-                {msg('Spend another')} {formatVND(freeShippingGap)}{' '}
-                {msg('for free shipping.')}
-              </p>
-            )}
-            {couponPricing && (
-              <div className="flex justify-between text-ok">
-                <span>{msg('Discount')}</span>
-                <span>-{formatVND(couponPricing.discountTotal)}</span>
+                {appliedCoupon && (
+                  <button
+                    type="button"
+                    onClick={removeCoupon}
+                    disabled={
+                      couponPreview.isPending || placeOrderMutation.isPending
+                    }
+                    className="btn btn-text"
+                  >
+                    {msg('Remove coupon')}
+                  </button>
+                )}
               </div>
-            )}
-          </div>
+              {couponError ? (
+                <p
+                  id="checkout-coupon-error"
+                  role="alert"
+                  className="field-error"
+                >
+                  {couponError}
+                </p>
+              ) : couponStale ? (
+                <p role="status" className="pt-1.5 text-sm text-ink-soft">
+                  {msg('Reapply or remove this coupon.')}
+                </p>
+              ) : null}
+            </>
+          )}
+        </div>
 
-          <div className="flex items-baseline justify-between border-t border-line pt-4">
-            <span className="text-sm font-semibold text-ink">
-              {msg('Total due')}
-            </span>
-            <span className="text-xl font-bold text-ink">
+        <dl aria-live="polite" className="grid gap-2 border-t border-line pt-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt>{msg('Subtotal')}</dt>
+            <dd className="whitespace-nowrap">
+              {formatVND(couponPricing?.subtotal ?? subtotal)}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt>{msg('Standard shipping')}</dt>
+            <dd className="whitespace-nowrap">
+              {shippingFee === null
+                ? '—'
+                : shippingFee > 0
+                  ? formatVND(shippingFee)
+                  : msg('Free')}
+            </dd>
+          </div>
+          {couponPricing && (
+            <div className="flex items-baseline justify-between gap-4 text-ok">
+              <dt>{msg('Discount')}</dt>
+              <dd className="whitespace-nowrap">
+                -{formatVND(couponPricing.discountTotal)}
+              </dd>
+            </div>
+          )}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 border-t border-ink pt-4">
+            <dt className="font-semibold">{msg('Total due')}</dt>
+            <dd className="type-h2 whitespace-nowrap">
               {formatVND(grandTotal)}
-            </span>
+            </dd>
           </div>
+        </dl>
+        {freeShippingGap !== null && (
+          <p className="pt-2 text-sm text-ink-soft">
+            {msg('Spend another')} {formatVND(freeShippingGap)}{' '}
+            {msg('for free shipping.')}
+          </p>
+        )}
 
+        <div className="pt-6">
+          {submitError && (
+            <p role="alert" className="notice mb-4 bg-white text-danger">
+              {submitError}
+            </p>
+          )}
           <button
             type="submit"
             disabled={
@@ -700,26 +641,24 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
               couponPreview.isPending ||
               couponStale
             }
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-wine text-sm font-semibold text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-primary w-full"
           >
-            <span>
-              {placeOrderMutation.isPending
-                ? msg('PLACING ORDER...')
-                : msg('PLACE ORDER')}
-            </span>
-            <ArrowRight className="h-4 w-4" />
+            {placeOrderMutation.isPending
+              ? msg('Placing order…')
+              : msg('Place order')}
           </button>
-
-          <div className="grid grid-cols-2 gap-3 rounded-xs border border-line bg-mist-light p-3 text-[13px] text-ink-soft">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-ink" />
-              <span>{msg('Automatic stock reservation')}</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Truck className="h-4 w-4 shrink-0 text-ink" />
-              <span>{msg('Delivery in 2–4 days')}</span>
-            </div>
-          </div>
+          {invalidFieldCount > 0 && (
+            <p
+              role="alert"
+              className="pt-3 text-center text-sm font-semibold text-danger"
+            >
+              {msg('Fields to check: {0}', invalidFieldCount)}
+            </p>
+          )}
+          <p className="pt-3 text-center text-sm text-ink-soft">
+            {msg('No payment is needed at this step.')}{' '}
+            {msg('Delivery in 2–4 days')}.
+          </p>
         </div>
       </aside>
     </form>
@@ -745,9 +684,9 @@ const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
 
   if (isLoading) {
     return (
-      <div className="animate-pulse space-y-4">
-        <div className="h-44 rounded-xs bg-mist" />
-        <div className="h-64 rounded-xs bg-mist" />
+      <div className="animate-pulse space-y-6">
+        <div className="h-32 bg-mist" />
+        <div className="h-80 bg-mist" />
       </div>
     );
   }
@@ -767,42 +706,15 @@ const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
 };
 
 /**
- * Checkout Page matching Stitch screen_4_checkout_dynamic_qr ([UI-07]) for US-15.
+ * Checkout for guests and signed-in customers (US-15).
  */
 export const CheckoutView: React.FC = () => {
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
   const customer = customerTokenStorage.getCustomerProfile();
 
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
-      {/* Header & Step Progress */}
-      <div className="mb-8 flex flex-col gap-3 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <Link
-            to="/cart"
-            className="mb-2 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{msg('Back to cart')}</span>
-          </Link>
-          <p className="text-[13px] font-semibold text-ink-soft">
-            {msg('ATELIER CHECKOUT')}
-          </p>
-          <h1 className="mt-1 text-2xl font-medium text-ink sm:text-3xl">
-            {msg('Checkout & delivery')}
-          </h1>
-        </div>
-
-        <nav className="flex items-center gap-3 text-[13px] font-semibold">
-          <Link to="/cart" className="text-ink-soft hover:text-ink">
-            {msg('01 Cart')}
-          </Link>
-          <span className="text-line-muted">/</span>
-          <span className="text-ink">{msg('02 Checkout')}</span>
-          <span className="text-line-muted">/</span>
-          <span className="text-ink-soft">{msg('03 Complete')}</span>
-        </nav>
-      </div>
+    <main className="page-frame pb-18 lg:pb-28">
+      <h1 className="type-h1 pt-7 pb-5 lg:pt-12 lg:pb-7">{msg('Payment')}</h1>
 
       {isAuthenticated ? (
         <AuthenticatedCheckoutWrapper
