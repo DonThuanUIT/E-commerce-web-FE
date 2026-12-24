@@ -1,6 +1,6 @@
 # Plan cải thiện giao diện, đợt 2
 
-- Ngày lập: 25/12/2026. Trạng thái: **chờ duyệt, chưa sửa code.**
+- Ngày lập: 25/12/2026. Trạng thái: **phần A (T1 đến T10) đã xong ngày 25/12/2026, chưa push. Phần B chưa làm.**
 - Tiếp nối [uniqlo-style-implementation-plan.md](uniqlo-style-implementation-plan.md), làm tiếp trên nhánh `feature/ui-uniqlo`.
 - Phạm vi phần A: các trang phía khách trong `E-commerce-web-FE`. Không sửa trang quản trị, `services/`, `stores/`, `src/config`.
 - Phần B (tên tiếng Anh trong database) đụng backend và database chung, nên tách riêng và chỉ làm khi nhóm đồng ý.

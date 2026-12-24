@@ -225,9 +225,15 @@ Customer pages (home, catalog, product, cart, checkout, sign-in, account, suppor
 | Messages and status | `shop-note` and `shop-tag`, with `-alert`, `-ok` or (tag only) `-mute`                              |
 | Products and prices | `shop-grid`, `shop-price` (Roboto Condensed), `shop-skeleton`                                       |
 | Dialogs             | `src/shared/components/Dialog.tsx`: focus, Escape, scroll lock and a `busy` state that blocks close |
+| Lists to pick from  | `src/shared/components/SelectMenu.tsx`, in place of a `<select>`                                    |
+| Motion              | `shop-pop` (small menus), `shop-in`, `shop-expand`, `shop-zoom`, and `Reveal` for home sections     |
 
 - **Breakpoints:** phone up to 640px, tablet from `sm`, desktop from `desk` (961px).
 - **Header:** `StorefrontLayout` takes `header="overlay"` when a photo lies under the header, and `"checkout"` for the short checkout header.
+- **Motion:** CSS only, with the times set once at the top of `app.css`. Move `translate`, `scale` and `opacity`, not sizes; `shop-expand` is the one exception. Shoppers who ask their system for less motion see no movement, and code that animates checks `prefersReducedMotion` from `src/shared/utils/motion.ts`.
+- **Scroll position:** a new page opens at the top and Back returns to the old place (`src/routes/rootLayout.tsx`). Pass `preventScrollReset` when only the query string changes.
+- **Tab title:** taken from the page's `h1` by `StorefrontLayout`, so every customer page needs one.
+- **Category and color names:** the API returns Vietnamese only. Show them through `categoryLabel` and `attributeLabel` from `src/shared/i18n/labels.ts`, and add new names there.
 - **Minimum sizes:** 44px for anything pressed, 13px for text, 4.5:1 for text contrast.
 - **Sizes:** sort them with `sortSizes` from `src/shared/utils/sizeOrder.ts`.
 - **Category pictures:** set in the admin category form. Ready-made cut-out photos are in `public/images/categories/`; enter the path, for example `/images/categories/dam.webp`. Use a transparent 3:4 picture so it fits both the home page and the category strip. Source: [clothing-dataset-small](https://github.com/alexeygrigorev/clothing-dataset-small) (CC0), background removed.
