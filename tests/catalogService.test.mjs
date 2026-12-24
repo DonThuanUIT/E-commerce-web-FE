@@ -50,12 +50,13 @@ test('buildCatalogQueryString omits unset values and serializes repeated attribu
     minPrice: 200000,
     maxPrice: 1500000,
     inStock: true,
+    keyword: 'áo thun',
     attributeValueIds: ['attr-1', 'attr-2'],
   });
 
   assert.equal(
     query,
-    'page=0&size=12&sort=price%2Casc&minPrice=200000&maxPrice=1500000&inStock=true&attributeValueIds=attr-1&attributeValueIds=attr-2',
+    'page=0&size=12&sort=price%2Casc&minPrice=200000&maxPrice=1500000&inStock=true&keyword=%C3%A1o+thun&attributeValueIds=attr-1&attributeValueIds=attr-2',
   );
   assert.equal(query.includes('attributeValueIds[]'), false);
 });

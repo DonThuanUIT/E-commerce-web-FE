@@ -12,10 +12,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import {
-  formatVND,
-  normalizeSearchText,
-} from '../../../shared/utils/formatters';
+import { formatVND } from '../../../shared/utils/formatters';
 import {
   useCatalogProducts,
   useCategoryDetail,
@@ -35,6 +32,8 @@ const SORT_OPTIONS = [
 ];
 
 const DEFAULT_PAGE_SIZE = 12;
+// The API rejects longer keywords.
+const MAX_KEYWORD_LENGTH = 100;
 
 /**
  * Product Catalog & Filtered Browsing view matching Stitch [UI-03] (US-06, US-07).
@@ -44,7 +43,8 @@ export const ProductCatalog: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [gridCols, setGridCols] = useState<2 | 3>(3);
 
-  const searchKeyword = searchParams.get('q')?.trim() || '';
+  const searchKeyword =
+    searchParams.get('q')?.trim().slice(0, MAX_KEYWORD_LENGTH) || '';
   const sort = searchParams.get('sort') || 'createdAt,desc';
   const minPriceParam = searchParams.get('minPrice');
   const maxPriceParam = searchParams.get('maxPrice');
@@ -56,8 +56,8 @@ export const ProductCatalog: React.FC = () => {
 
   const queryParams: CatalogQueryParams = useMemo(
     () => ({
-      page: searchKeyword ? 0 : currentPage,
-      size: searchKeyword ? 50 : DEFAULT_PAGE_SIZE,
+      page: currentPage,
+      size: DEFAULT_PAGE_SIZE,
       sort,
       minPrice:
         minPrice !== null && !Number.isNaN(minPrice) ? minPrice : undefined,
@@ -66,6 +66,7 @@ export const ProductCatalog: React.FC = () => {
       attributeValueIds:
         selectedAttributeIds.length > 0 ? selectedAttributeIds : undefined,
       inStock: inStockOnly,
+      keyword: searchKeyword || undefined,
     }),
     [
       currentPage,
@@ -89,17 +90,7 @@ export const ProductCatalog: React.FC = () => {
     refetch,
   } = useCatalogProducts(categorySlug, queryParams);
 
-  const displayedProducts = useMemo(() => {
-    const rawItems = productPage?.items ?? [];
-    if (!searchKeyword) return rawItems;
-
-    const normalizedQuery = normalizeSearchText(searchKeyword);
-    return rawItems.filter(
-      (item) =>
-        normalizeSearchText(item.name).includes(normalizedQuery) ||
-        normalizeSearchText(item.slug).includes(normalizedQuery),
-    );
-  }, [productPage?.items, searchKeyword]);
+  const displayedProducts = productPage?.items ?? [];
 
   const attributeLabelMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -218,9 +209,7 @@ export const ProductCatalog: React.FC = () => {
       ? msg('Search results: "{0}"', searchKeyword)
       : msg('Atelier collection');
 
-  const totalCount = searchKeyword
-    ? displayedProducts.length
-    : (productPage?.totalElements ?? 0);
+  const totalCount = productPage?.totalElements ?? 0;
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10">
@@ -483,8 +472,7 @@ export const ProductCatalog: React.FC = () => {
                 ))}
               </div>
 
-              {/* Pagination (server-side when not filtering client-side by keyword) */}
-              {!searchKeyword && productPage && productPage.totalPages > 1 && (
+              {productPage && productPage.totalPages > 1 && (
                 <div className="mt-10 flex items-center justify-between border-t border-[#eaeaea] pt-6 text-xs">
                   <span className="text-[#71717a]">
                     {msg('Page')} {productPage.page + 1} /{' '}

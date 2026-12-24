@@ -27,6 +27,9 @@ export function buildCatalogQueryString(
   if (params.inStock) {
     search.set('inStock', 'true');
   }
+  if (params.keyword) {
+    search.set('keyword', params.keyword);
+  }
   if (params.attributeValueIds && params.attributeValueIds.length > 0) {
     for (const id of params.attributeValueIds) {
       if (id) {
