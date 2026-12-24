@@ -176,7 +176,25 @@ export const staffService = {
 
 ## 5. UI/UX & Design System Tokens (Figma Alignment)
 
-The administrative portal adheres strictly to the **Atelier Studio Milano / High-Fashion Minimalist** design aesthetic (identical to the Storefront and Auth modules):
+The admin portal and the customer storefront use two different looks. Do not mix their classes.
+
+- **Admin** (including staff sign-in and staff password setup): the rules under "Admin portal" below. It has not been redesigned yet.
+- **Customer storefront** (shop, checkout, account, customer sign-in): the rules under "Customer storefront" below. The approved scope is in `docs/ui-redesign-implementation-plan.md`.
+
+### Customer storefront
+
+The look is a tailor's measuring tape: wine and ink on white, large wide headings, and a yellow tape for values that can be measured.
+
+- **Scope:** every customer page sits inside `.storefront-theme`, which sets the font, text color and focus ring. `StorefrontLayout` adds it. Pages without that layout, such as `AuthShell`, add it themselves.
+- **Colors:** use the tokens in `src/app/app.css` (`ink`, `ink-soft`, `mist`, `mist-light`, `wine`, `line`, `field`, `ok`, `info`, `warn`, `danger`). Do not write hex values or Tailwind palette colors in customer components.
+- **Yellow (`tape`)** is only for the `Tape` component and measurable data: body sizes, distance to free shipping, delivery progress, return window.
+- **Building blocks:** `page-frame`, `type-display`, `type-h1` to `type-h3`, `type-num`, `btn` with `btn-primary`, `btn-outline`, `btn-text` or `btn-danger`, `btn-icon`, `field`, `field-label`, `field-error`, `notice`, `dialog-panel`, `dialog-scrim`.
+- **Status:** use `StatusMark` (small square plus text) instead of a colored pill.
+- **Shape and size:** 2px corners, 52px buttons and inputs, 44px minimum touch target, 13px minimum text, 4:5 product images on `mist`.
+- **Text:** sentence case, no all-caps labels.
+- **Shared with admin:** `ProductImage`, `LanguagePicker`, `SupportStatusBadge` and the `badgeClass` values keep the admin look. `MessageThread` picks its look from the `viewer` prop.
+
+### Admin portal
 
 ### Layout & Spacing:
 
@@ -279,7 +297,11 @@ Trước khi tạo commit hoặc kết thúc task, AI Agent và lập trình vi�
 
 ## 8. Typography & Font Standards
 
-Toàn bộ ứng dụng sử dụng hệ thống font chuẩn đồng nhất, hỗ trợ 100% tiếng Việt có dấu:
+Trang phía khách và trang quản trị dùng hai bộ font khác nhau, đều hỗ trợ đầy đủ tiếng Việt có dấu.
+
+**Trang phía khách:** chỉ dùng Mona Sans (`--font-atelier`, tải trong `index.html`), do `.storefront-theme` áp dụng. Tiêu đề dùng bản chữ rộng qua `type-h1` đến `type-h3`, số đo và mã dùng bản chữ hẹp qua `type-num`. Không dùng `font-mono` ở trang phía khách.
+
+**Trang quản trị:**
 
 1. **Font giao diện chính (Default Sans-serif):** Inter
    - Cấu hình qua --font-sans và --font-serif (được map về Inter trong pp.css).

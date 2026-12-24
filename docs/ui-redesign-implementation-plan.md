@@ -1,6 +1,6 @@
 # Plan cập nhật UI theo giao diện "Thước dây"
 
-Trạng thái: **đã duyệt ngày 24/12/2026**. Đang thực hiện trên nhánh `feature/ui-redesign`.
+Trạng thái: **đã duyệt ngày 24/12/2026**. Đã thực hiện xong phần giao diện khách trên nhánh `feature/ui-redesign`, chưa merge.
 
 - Thiết kế: https://claude.ai/artifact/XUABTApLSXVPRxcq137z2e
 - Mốc ban đầu trên `dev` (`280e279`): 241/241 test đạt, build đạt, lint đạt, `tsc -b` đạt.
