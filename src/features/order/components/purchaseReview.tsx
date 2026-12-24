@@ -7,6 +7,7 @@ import { axiosInstance } from '../../../config/axios';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { fitLabels } from '../../product/types/product';
 import { productKeys } from '../../product/hooks/productKeys';
+import { StatusMark } from '../../../shared/components/statusMark';
 
 function Preview({ file, remove }: { file: File; remove: () => void }) {
   const image = useRef<HTMLImageElement>(null);
@@ -95,42 +96,49 @@ export function PurchaseReview({
   });
   if (send.isSuccess)
     return (
-      <p role="status" className="text-ok">
+      <p role="status" className="font-medium text-ok">
         {msg('Review submitted.')}{' '}
-        <Link className="underline" to={'/products/' + send.data + '#reviews'}>
+        <Link
+          className="underline underline-offset-4"
+          to={'/products/' + send.data + '#reviews'}
+        >
           {msg('View on product page')}
         </Link>
       </p>
     );
   if (reviewed.isPending)
-    return <p role="status">{msg('Checking reviews…')}</p>;
+    return (
+      <p role="status" className="text-ink-soft">
+        {msg('Checking reviews…')}
+      </p>
+    );
   if (reviewed.isError)
     return (
       <button
         type="button"
-        className="underline"
+        className="btn btn-text"
         onClick={() => void reviewed.refetch()}
       >
         {msg('Could not load reviews. Retry.')}
       </button>
     );
   if (reviewed.data.includes(itemId))
-    return <span className="font-medium text-ok">{msg('Reviewed')}</span>;
+    return <StatusMark tone="ok">{msg('Reviewed')}</StatusMark>;
   if (!open)
     return (
       <button
         type="button"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xs border border-field px-4 py-2 font-semibold hover:border-ink"
+        className="btn btn-outline"
         onClick={() => setOpen(true)}
       >
-        <Star size={15} />
+        <Star size={16} aria-hidden />
         {msg('Write a review')}
       </button>
     );
   return (
     <form
       aria-label={msg('Review ') + name}
-      className="min-w-0 rounded-xs border border-line bg-mist-light p-3 text-sm sm:p-6"
+      className="min-w-0 bg-mist-light p-4 text-sm sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         if (!rating || !fit || !comment.trim()) {
@@ -141,10 +149,8 @@ export function PurchaseReview({
         send.mutate();
       }}
     >
-      <fieldset disabled={send.isPending} className="min-w-0 space-y-4">
-        <legend className="mb-2 text-base font-semibold">
-          {msg('How was this product?')}
-        </legend>
+      <fieldset disabled={send.isPending} className="min-w-0 space-y-5">
+        <legend className="mb-2 type-h3">{msg('How was this product?')}</legend>
         <div className="flex flex-wrap items-center gap-x-3">
           <div className="flex max-w-full">
             {[1, 2, 3, 4, 5].map((n) => (
@@ -154,13 +160,15 @@ export function PurchaseReview({
                 aria-pressed={rating === n}
                 aria-label={n + msg(' stars')}
                 onClick={() => setRating(n)}
-                className="grid size-11 min-w-0 place-items-center rounded-xs transition-colors hover:bg-mist-light focus-visible:ring-2"
+                className="group grid size-11 min-w-0 cursor-pointer place-items-center rounded-xs"
               >
                 <Star
                   size={28}
                   className={
                     'motion-safe:transition-colors ' +
-                    (n <= rating ? 'fill-wine text-wine' : 'text-line')
+                    (n <= rating
+                      ? 'fill-wine text-wine'
+                      : 'fill-white text-ink-mid group-hover:text-wine')
                   }
                 />
               </button>
@@ -180,7 +188,7 @@ export function PurchaseReview({
           </span>
         </div>
         <fieldset>
-          <legend className="mb-2 font-medium">{msg('Fit')}</legend>
+          <legend className="mb-2 font-semibold">{msg('Fit')}</legend>
           <div className="flex flex-wrap gap-2">
             {fitLabels.map((label, i) => (
               <button
@@ -188,14 +196,14 @@ export function PurchaseReview({
                 type="button"
                 aria-pressed={fit === i + 1}
                 onClick={() => setFit(i + 1)}
-                className="min-h-11 rounded-xs border border-field bg-white px-3 py-2 text-sm font-medium transition-colors aria-pressed:bg-wine aria-pressed:text-white"
+                className="min-h-11 cursor-pointer rounded-xs border border-field bg-white px-3.5 text-sm hover:border-ink aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-white"
               >
                 {label}
               </button>
             ))}
           </div>
         </fieldset>
-        <label className="block font-medium">
+        <label className="block font-semibold">
           {msg('Comment')}
           <textarea
             value={comment}
@@ -203,9 +211,9 @@ export function PurchaseReview({
             rows={3}
             maxLength={1500}
             placeholder={msg('Share your thoughts on the fabric and fit...')}
-            className="mt-2 block w-full rounded-xs border border-field bg-white p-3 text-base font-normal"
+            className="field mt-1.5 font-normal"
           />
-          <span className="block text-right text-sm text-ink-soft">
+          <span className="block pt-1 text-right text-sm font-normal text-ink-soft">
             {comment.length}/1500
           </span>
         </label>
@@ -221,8 +229,8 @@ export function PurchaseReview({
             />
           ))}
           {files.length < 3 && (
-            <label className="flex min-h-14 cursor-pointer items-center gap-2 rounded-xs border border-dashed border-field bg-white px-3 py-3 text-sm focus-within:outline">
-              <Camera size={18} />
+            <label className="flex min-h-14 cursor-pointer items-center gap-2 rounded-xs border border-dashed border-field bg-white px-4 py-3 text-sm hover:border-ink focus-within:outline-2 focus-within:outline-wine">
+              <Camera size={18} aria-hidden />
               {msg('Add photos (')}
               {files.length}/3)
               <input
@@ -267,28 +275,25 @@ export function PurchaseReview({
           {msg('Add up to 3 JPG or PNG photos, up to 1 MB each.')}
         </p>
         <details className="text-sm text-ink-soft">
-          <summary className="cursor-pointer py-2">
+          <summary className="cursor-pointer py-3">
             {msg('Photo resolution limits')}
           </summary>
           {msg('Up to 12 megapixels per photo and 6000 px per side.')}
         </details>
         {error && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="font-semibold text-danger">
             {error}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-x-6 gap-y-2">
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="min-h-11 px-3 py-2"
+            className="btn btn-text min-h-13"
           >
             {msg('Collapse')}
           </button>
-          <button
-            type="submit"
-            className="rounded-xs bg-wine px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
-          >
+          <button type="submit" className="btn btn-primary">
             {send.isPending ? msg('Sending…') : msg('Submit review')}
           </button>
         </div>

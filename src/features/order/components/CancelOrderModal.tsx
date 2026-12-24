@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { OrderSummary } from '../types/orderType';
 import { validateCancelReason } from '../utils/orderValidation';
 
@@ -59,52 +59,53 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+      className="dialog-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xs border border-line bg-white p-6 shadow-[0_16px_48px_rgb(36_18_26/0.16)]"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-order-title"
+        className="dialog-panel max-h-full w-full max-w-lg overflow-y-auto p-5 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-line pb-4">
-          <div>
-            <p className="text-[13px] font-semibold text-ink-soft">
-              {msg('Confirm action')}
-            </p>
-            <h3 className="mt-0.5 text-lg font-semibold text-ink">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h3 id="cancel-order-title" className="type-h3 wrap-anywhere">
               {msg('Cancel order #')}
               {orderCode}
             </h3>
+            <p className="pt-1 text-ink-soft">
+              {msg('This cannot be undone.')}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xs p-1 text-ink-soft hover:bg-mist-light hover:text-ink"
+            aria-label={msg('Close dialog')}
+            className="btn-icon -mt-2 -mr-2"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="size-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="grid gap-5 pt-5">
           {isPaid && (
-            <div className="flex items-start gap-2.5 rounded-xs border border-warn/40 bg-mist-light p-3 text-sm text-warn">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                {msg(
-                  'This order is paid. Cancelling will release stock and create a refund request.',
-                )}
-              </span>
-            </div>
+            <p className="notice text-warn">
+              {msg(
+                'This order is paid. Cancelling will release stock and create a refund request.',
+              )}
+            </p>
           )}
 
           {errorMessage && (
-            <div className="rounded-xs border border-danger/40 bg-mist-light p-3 text-sm text-danger">
+            <p role="alert" className="notice text-danger">
               {errorMessage}
-            </div>
+            </p>
           )}
 
-          <div className="space-y-2">
-            <p className="text-[13px] font-semibold text-ink-soft">
+          <div>
+            <p className="pb-2 text-sm font-semibold">
               {msg('Common reasons:')}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -112,15 +113,12 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
                 <button
                   key={item}
                   type="button"
+                  aria-pressed={reason === item}
                   onClick={() => {
                     setReason(item);
                     setValidationError(null);
                   }}
-                  className={`cursor-pointer rounded-xs border px-2.5 py-1 text-[13px] transition ${
-                    reason === item
-                      ? 'border-ink bg-wine text-white'
-                      : 'border-line bg-mist-light text-ink hover:border-ink'
-                  }`}
+                  className="min-h-11 cursor-pointer rounded-xs border border-field px-3.5 text-left text-sm hover:bg-mist-light aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-white"
                 >
                   {item}
                 </button>
@@ -128,11 +126,8 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="cancel-order-reason"
-              className="block text-[13px] font-semibold text-ink-soft"
-            >
+          <div>
+            <label htmlFor="cancel-order-reason" className="field-label">
               {msg('Cancellation reason *')}
             </label>
             <textarea
@@ -141,30 +136,32 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder={msg('Enter a reason (up to 500 characters)...')}
-              className={`w-full rounded-xs border p-3 text-sm text-ink focus:outline-none ${
-                validationError
-                  ? 'border-danger'
-                  : 'border-line focus:border-wine'
-              }`}
+              aria-invalid={Boolean(validationError)}
+              aria-describedby="cancel-order-reason-error"
+              className="field"
             />
-            {validationError && (
-              <p className="text-sm text-danger">{validationError}</p>
-            )}
+            <p
+              id="cancel-order-reason-error"
+              role="alert"
+              className="field-error empty:hidden"
+            >
+              {validationError}
+            </p>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <div className="flex flex-wrap justify-end gap-3">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="h-10 cursor-pointer rounded-xs border border-line bg-white px-4 text-sm font-medium text-ink hover:border-ink"
+              className="btn btn-outline"
             >
               {msg('Close')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="h-10 cursor-pointer rounded-xs bg-danger px-5 text-sm font-semibold text-white transition hover:bg-danger/90 disabled:opacity-60"
+              className="btn btn-danger"
             >
               {isSubmitting
                 ? msg('Cancelling...')

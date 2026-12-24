@@ -1,19 +1,9 @@
 import { variantLabel } from '../../../shared/i18n/labels.ts';
-import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { PurchaseReview } from './purchaseReview';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  MapPin,
-  MessageSquare,
-  RefreshCw,
-  RotateCcw,
-  Truck,
-  XCircle,
-} from 'lucide-react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
 import {
   useCancelOrder,
@@ -24,9 +14,10 @@ import { canRequestOrderReturn } from '../utils/orderValidation';
 import { CancelOrderModal } from './CancelOrderModal';
 import { ShipmentTimelinePanel } from './ShipmentTimelinePanel';
 import { ProductImage } from '../../../shared/components/ProductImage';
+import { OrderStatusMark } from './orderStatusMark';
 
 /**
- * Customer Order Detail View implementing US-21 and inline US-23 cancellation.
+ * One order of the signed-in customer, with tracking, reviews and cancellation (US-21, US-23).
  */
 export const OrderDetailView: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -51,32 +42,31 @@ export const OrderDetailView: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-4 rounded-xs border border-line bg-white p-6">
-        <div className="h-7 w-48 animate-pulse rounded-xs bg-mist" />
-        <div className="h-44 animate-pulse rounded-xs bg-mist" />
+      <div className="animate-pulse space-y-6">
+        <div className="h-10 w-72 max-w-full bg-mist" />
+        <div className="h-9 bg-mist" />
+        <div className="h-44 bg-mist-light" />
       </div>
     );
   }
 
   if (isError || !order) {
     return (
-      <div className="rounded-xs border border-danger/40 bg-mist-light p-8 text-center">
-        <p className="text-sm font-medium text-danger">
+      <div>
+        <h1 className="type-h2">{msg('Order details')}</h1>
+        <p role="alert" className="notice my-6 text-danger">
           {error instanceof Error ? error.message : msg('Order not found')}
         </p>
-        <div className="mt-4 flex justify-center gap-3">
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => refetch()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xs border border-danger/40 bg-white px-4 py-2 text-sm font-semibold text-danger"
+            className="btn btn-primary"
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw aria-hidden="true" className="size-4" />
             <span>{msg('Retry')}</span>
           </button>
-          <Link
-            to="/account/orders"
-            className="rounded-xs bg-wine px-4 py-2 text-sm font-semibold text-white"
-          >
+          <Link to="/account/orders" className="btn btn-outline">
             {msg('Back to orders')}
           </Link>
         </div>
@@ -106,67 +96,56 @@ export const OrderDetailView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 rounded-xs border border-line bg-white p-6">
-      <div className="flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <Link
-            to="/account/orders"
-            className="mb-2 inline-flex items-center gap-1.5 text-sm text-ink-soft hover:text-ink"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{msg('Back to order history')}</span>
-          </Link>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-medium text-ink">
-              {msg('Order #')}
-              {order.orderCode}
-            </h1>
-            <span className="rounded-xs border border-line bg-mist-light px-2.5 py-0.5 text-[13px] font-semibold text-ink">
-              {statusLabel(order.status)}
-            </span>
-            <span className="rounded-xs border border-line bg-mist-light px-2.5 py-0.5 text-[13px] font-semibold text-ink">
-              {statusLabel(order.paymentStatus)}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-ink-soft">
-            {msg('Placed:')} {formatDateTime(order.placedAt)}
-          </p>
-        </div>
+    <div>
+      <Link
+        to="/account/orders"
+        className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium hover:text-wine"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4.5" />
+        <span>{msg('Back to order history')}</span>
+      </Link>
+      <h1 className="type-h2 pt-2 wrap-anywhere">
+        {msg('Order #')}
+        {order.orderCode}
+      </h1>
+      <p className="pt-1 text-ink-soft">
+        {msg('Placed:')} {formatDateTime(order.placedAt)}
+      </p>
+      <div className="flex flex-wrap gap-x-7 gap-y-1 pt-3">
+        <OrderStatusMark status={order.status} />
+        <OrderStatusMark status={order.paymentStatus} />
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-4">
+        {canReturn && (
+          <Link
+            to={`/account/orders/${order.id}/return`}
+            className="btn btn-primary"
+          >
+            {msg('Request return')}
+          </Link>
+        )}
+
+        <div className="-ml-1 flex flex-wrap items-center gap-x-7">
           <Link
             to={
               tracking?.shipment.trackingCode
                 ? `/track-order/${encodeURIComponent(tracking.shipment.trackingCode)}`
                 : '/track-order'
             }
-            className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink hover:border-ink"
+            className="btn btn-text"
           >
-            <Truck className="h-3.5 w-3.5" />
-            <span>
-              {tracking?.shipment.trackingCode
-                ? msg('Track #{0}', tracking.shipment.trackingCode)
-                : msg('Track shipment')}
-            </span>
+            {tracking?.shipment.trackingCode
+              ? msg('Track #{0}', tracking.shipment.trackingCode)
+              : msg('Track shipment')}
           </Link>
 
           <Link
             to={`/support?order=${encodeURIComponent(order.orderCode)}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink hover:border-ink"
+            className="btn btn-text"
           >
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>{msg('Get help')}</span>
+            {msg('Get help')}
           </Link>
-
-          {canReturn && (
-            <Link
-              to={`/account/orders/${order.id}/return`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xs bg-wine px-4 text-sm font-medium text-white hover:bg-wine-deep"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>{msg('Request return')}</span>
-            </Link>
-          )}
 
           {canCancel && (
             <button
@@ -175,28 +154,27 @@ export const OrderDetailView: React.FC = () => {
                 setCancelError(null);
                 setIsCancelOpen(true);
               }}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xs border border-danger/40 bg-mist-light px-3.5 text-sm font-medium text-danger hover:bg-mist-light"
+              className="btn btn-text text-danger"
             >
-              <XCircle className="h-3.5 w-3.5" />
-              <span>{msg('Cancel order')}</span>
+              {msg('Cancel order')}
             </button>
           )}
         </div>
       </div>
 
       {notice && (
-        <div className="rounded-xs border border-ok/40 bg-mist-light px-4 py-3 text-sm text-ok">
+        <p role="status" className="notice mt-6 text-ok">
           {notice}
-        </div>
+        </p>
       )}
 
       {order.cancelledAt && (
-        <div className="rounded-xs border border-danger/40 bg-mist-light p-4 text-sm text-danger">
+        <div className="notice mt-6 text-danger">
           <p className="font-semibold">
             {msg('Order cancelled at')} {formatDateTime(order.cancelledAt)}
           </p>
           {order.cancelReason && (
-            <p className="mt-1 text-danger">
+            <p>
               {msg('Reason:')} {order.cancelReason}
             </p>
           )}
@@ -204,168 +182,165 @@ export const OrderDetailView: React.FC = () => {
       )}
 
       {isCompletedOrder && (
-        <div className="flex items-start gap-2.5 rounded-xs border border-ok/40 bg-mist-light p-4 text-sm text-ok">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok" />
-          <div>
-            <p className="font-semibold">{msg('Order completed.')}</p>
-            <p className="mt-0.5 text-ok">{msg('Return period has ended.')}</p>
-          </div>
+        <div className="notice mt-6 text-ok">
+          <p className="font-semibold">{msg('This order is complete.')}</p>
+          <p>{msg('Return period has ended.')}</p>
         </div>
       )}
 
-      {/* Embedded Shipment Tracking Timeline (US-22) */}
-      <section aria-label={msg('Shipment tracking')} className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-ink-soft">
-            {msg('Tracking & location')}
-          </h2>
-        </div>
+      <div className="grid grid-cols-1 items-start gap-10 pt-8 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-14">
+        <div className="min-w-0 space-y-10">
+          <section
+            aria-labelledby="order-tracking-title"
+            className="border-t border-ink pt-6"
+          >
+            <h2 id="order-tracking-title" className="type-h3 pb-4">
+              {msg('Shipment progress')}
+            </h2>
 
-        {isTrackingLoading ? (
-          <div className="space-y-3 rounded-xs border border-line bg-mist-light p-5">
-            <div className="h-5 w-44 animate-pulse rounded-xs bg-mist" />
-            <div className="h-24 animate-pulse rounded-xs bg-mist" />
-          </div>
-        ) : isTrackingError ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-warn/40 bg-mist-light p-4 text-sm text-warn">
-            <span>{msg('Could not load tracking.')}</span>
-            <button
-              type="button"
-              onClick={() => refetchTracking()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xs border border-warn/40 bg-white px-3 py-1 font-medium text-warn hover:bg-mist-light"
-            >
-              <RefreshCw className="h-3 w-3" />
-              <span>{msg('Reload')}</span>
-            </button>
-          </div>
-        ) : tracking ? (
-          <ShipmentTimelinePanel
-            timeline={tracking}
-            compact
-            showExternalCarrierLink
-            detailLinkToTrackingPage
-          />
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xs border border-dashed border-field bg-mist-light p-4 text-sm text-ink-soft">
-            <div className="flex items-center gap-2.5">
-              <Truck className="h-4 w-4 shrink-0 text-ink-soft" />
-              <span>
-                {order.cancelledAt
-                  ? msg('Order cancelled. No shipment.')
-                  : msg('No tracking number yet. Check again later.')}
-              </span>
-            </div>
-            <Link
-              to="/track-order"
-              className="font-semibold text-ink underline underline-offset-4 hover:text-ink-soft"
-            >
-              {msg('Track another shipment')}
-            </Link>
-          </div>
-        )}
-      </section>
+            {isTrackingLoading ? (
+              <div className="animate-pulse space-y-4">
+                <div className="h-6 w-44 bg-mist" />
+                <div className="h-9 bg-mist" />
+              </div>
+            ) : isTrackingError ? (
+              <div className="notice flex flex-wrap items-center justify-between gap-x-6 text-warn">
+                <span>{msg('Could not load tracking.')}</span>
+                <button
+                  type="button"
+                  onClick={() => refetchTracking()}
+                  className="btn btn-text"
+                >
+                  {msg('Reload')}
+                </button>
+              </div>
+            ) : tracking ? (
+              <ShipmentTimelinePanel
+                timeline={tracking}
+                compact
+                showExternalCarrierLink
+                detailLinkToTrackingPage
+              />
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-x-6">
+                <p className="text-ink-soft">
+                  {order.cancelledAt
+                    ? msg('Order cancelled. No shipment.')
+                    : msg('No tracking number yet. Check again later.')}
+                </p>
+                <Link to="/track-order" className="btn btn-text -ml-1">
+                  {msg('Track another shipment')}
+                </Link>
+              </div>
+            )}
+          </section>
 
-      {/* Recipient & Pricing Info */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-xs border border-line bg-mist-light p-4 text-sm">
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
-            <MapPin className="h-3.5 w-3.5" />
-            <span>{msg('Delivery details')}</span>
-          </p>
-          <p className="mt-2 text-sm font-semibold text-ink">
-            {order.recipient.name}
-          </p>
-          <p className="mt-1 text-ink">
-            {msg('Phone:')} {order.recipient.phone}
-          </p>
-          <p className="mt-1 text-ink">{order.recipient.address}</p>
-          {order.recipient.note && (
-            <p className="mt-2 border-t border-line pt-2 text-ink-soft">
-              {msg('Notes:')} {order.recipient.note}
-            </p>
-          )}
-        </div>
-
-        <div className="rounded-xs border border-line bg-mist-light p-4 text-sm">
-          <p className="text-[13px] font-semibold text-ink-soft">
-            {msg('Payment details')}
-          </p>
-          <div className="mt-2 space-y-1.5">
-            <div className="flex justify-between text-ink-soft">
-              <span>{msg('Subtotal')}</span>
-              <span className="font-medium text-ink">
-                {formatVND(order.pricing.subtotal)}
-              </span>
-            </div>
-            <div className="flex justify-between text-ink-soft">
-              <span>{msg('Discount')}</span>
-              <span className="font-medium text-ink">
-                -{formatVND(order.pricing.discountTotal)}
-              </span>
-            </div>
-            <div className="flex justify-between text-ink-soft">
-              <span>{msg('Shipping')}</span>
-              <span className="font-medium text-ink">
-                {formatVND(order.pricing.shippingFee)}
-              </span>
-            </div>
-            <div className="flex justify-between border-t border-line pt-2 text-sm font-bold text-ink">
-              <span>{msg('Total')}</span>
-              <span>{formatVND(order.pricing.grandTotal)}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Purchased Items List */}
-      <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-ink-soft">
-          {msg('Ordered products (')}
-          {order.items.length})
-        </h2>
-        {statusCode !== 'DELIVERED' && (
-          <p className="mb-3 text-sm text-ink-soft">
-            {msg('You can review items after delivery.')}
-          </p>
-        )}
-        <div className="divide-y divide-line rounded-xs border border-line">
-          {order.items.map((item) => (
-            <div key={item.id} className="min-w-0 space-y-3 p-4 text-sm">
-              <div className="flex items-center justify-between gap-4 text-sm">
-                <div className="flex items-center gap-3.5">
-                  <ProductImage
-                    src={item.imageUrl}
-                    alt={item.productName}
-                    className="h-16 w-12 shrink-0 bg-mist object-cover"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold text-ink">
-                      {item.productName}
-                    </p>
-                    <p className="mt-0.5 text-ink-soft">
-                      SKU: {item.sku}{' '}
-                      {item.attributesSummary
-                        ? `• ${variantLabel(item.attributesSummary)}`
-                        : ''}
-                    </p>
-                    <p className="mt-0.5 text-ink">
-                      {formatVND(item.unitPrice)} × {item.quantity}
+          <section
+            aria-labelledby="order-items-title"
+            className="border-t border-ink pt-6"
+          >
+            <h2 id="order-items-title" className="type-h3">
+              {msg('Ordered products (')}
+              {order.items.length})
+            </h2>
+            {statusCode !== 'DELIVERED' && (
+              <p className="pt-1 text-sm text-ink-soft">
+                {msg('You can review items after delivery.')}
+              </p>
+            )}
+            <ul>
+              {order.items.map((item) => (
+                <li
+                  key={item.id}
+                  className="space-y-4 border-b border-line py-5"
+                >
+                  <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-x-4 gap-y-1 sm:grid-cols-[88px_minmax(0,1fr)_auto] sm:gap-x-5">
+                    <ProductImage
+                      src={item.imageUrl}
+                      alt={item.productName}
+                      className="row-span-2 block aspect-4/5 w-full self-start bg-mist object-cover sm:row-span-1"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-semibold">{item.productName}</p>
+                      {item.attributesSummary && (
+                        <p className="text-sm text-ink-soft">
+                          {variantLabel(item.attributesSummary)}
+                        </p>
+                      )}
+                      <p className="type-num text-sm wrap-anywhere text-ink-soft">
+                        SKU: {item.sku}
+                      </p>
+                      <p className="text-sm">
+                        {formatVND(item.unitPrice)} × {item.quantity}
+                      </p>
+                    </div>
+                    <p className="col-start-2 font-semibold whitespace-nowrap sm:col-start-3">
+                      {formatVND(item.lineTotal)}
                     </p>
                   </div>
-                </div>
-                <span className="text-sm font-bold text-ink">
-                  {formatVND(item.lineTotal)}
-                </span>
+                  {statusCode === 'DELIVERED' && (
+                    <PurchaseReview
+                      orderId={order.id}
+                      itemId={item.id}
+                      name={item.productName}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <div className="-mx-5 bg-mist-light px-5 py-7 lg:mx-0 lg:p-8">
+          <section aria-labelledby="order-payment-title">
+            <h2 id="order-payment-title" className="type-h3">
+              {msg('Payment')}
+            </h2>
+            <dl className="grid gap-2 pt-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <dt>{msg('Subtotal')}</dt>
+                <dd className="whitespace-nowrap">
+                  {formatVND(order.pricing.subtotal)}
+                </dd>
               </div>
-              {statusCode === 'DELIVERED' && (
-                <PurchaseReview
-                  orderId={order.id}
-                  itemId={item.id}
-                  name={item.productName}
-                />
+              <div className="flex items-baseline justify-between gap-4">
+                <dt>{msg('Shipping')}</dt>
+                <dd className="whitespace-nowrap">
+                  {formatVND(order.pricing.shippingFee)}
+                </dd>
+              </div>
+              {order.pricing.discountTotal > 0 && (
+                <div className="flex items-baseline justify-between gap-4 text-ok">
+                  <dt>{msg('Discount')}</dt>
+                  <dd className="whitespace-nowrap">
+                    -{formatVND(order.pricing.discountTotal)}
+                  </dd>
+                </div>
               )}
-            </div>
-          ))}
+              <div className="flex items-baseline justify-between gap-4 border-t border-ink pt-3 font-semibold">
+                <dt>{msg('Total')}</dt>
+                <dd className="text-lg whitespace-nowrap">
+                  {formatVND(order.pricing.grandTotal)}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section aria-labelledby="order-recipient-title" className="pt-8">
+            <h2 id="order-recipient-title" className="type-h3 pb-2">
+              {msg('Ship to')}
+            </h2>
+            <p className="font-semibold">{order.recipient.name}</p>
+            <p>
+              {msg('Phone:')} {order.recipient.phone}
+            </p>
+            <p>{order.recipient.address}</p>
+            {order.recipient.note && (
+              <p className="pt-2 text-ink-soft">
+                {msg('Notes:')} {order.recipient.note}
+              </p>
+            )}
+          </section>
         </div>
       </div>
 
