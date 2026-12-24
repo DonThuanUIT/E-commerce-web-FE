@@ -127,16 +127,12 @@ export const vietnamese = {
   'Signed in': 'Phiên đã xác thực',
   'Back to store': 'Quay lại cửa hàng',
   'All products': 'Tất cả sản phẩm',
-  'Thank you for subscribing to ATELIER collection updates.':
-    'Cảm ơn bạn đã đăng ký nhận tin bộ sưu tập mới từ ATELIER.',
   'Open menu': 'Mở menu',
   'Search products': 'Tìm kiếm sản phẩm',
   'Shopping cart': 'Giỏ hàng',
   Account: 'Tài khoản',
   'Sign in': 'Đăng nhập',
   'Search products...': 'Tìm kiếm sản phẩm...',
-  'Your email': 'Email của bạn',
-  Send: 'Gửi',
   'Track shipment': 'Tra cứu vận đơn',
   'Explore the collection': 'Khám phá bộ sưu tập',
   'Shipping addresses': 'Sổ địa chỉ giao hàng',
@@ -2603,6 +2599,7 @@ export const vietnamese = {
     'Nội dung bạn vừa nhập ở trang này sẽ mất.',
   'Switch and reload': 'Đổi và tải lại',
   'Other pages': 'Trang khác',
+  'Added to cart': 'Đã thêm vào giỏ hàng',
   'Switch to English': 'Chuyển sang tiếng Anh',
   'Switch to Vietnamese': 'Chuyển sang tiếng Việt',
   'Applies to this browser. Changing language reloads this page.':
@@ -2685,7 +2682,6 @@ export const vietnamese = {
   'Account and policies': 'Tài khoản và chính sách',
   'Main navigation': 'Điều hướng chính',
   'Shopping cart, {0} items': 'Giỏ hàng, {0} sản phẩm',
-  'Hear about new products': 'Nhận tin khi có sản phẩm mới',
   'Ho Chi Minh City, Hanoi': 'Hồ Chí Minh, Hà Nội',
 
   // --- Storefront redesign: home, catalog, product, wishlist ---
