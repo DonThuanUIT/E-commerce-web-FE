@@ -2,6 +2,9 @@ import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { msg } from '../i18n/language.ts';
 
+/** Same as `--shop-leave` in app.css. */
+const EXIT_MS = 220;
+
 interface DialogProps {
   title: ReactNode;
   children: ReactNode;
@@ -47,11 +50,23 @@ export function Dialog({
     const dialog = ref.current;
     if (!dialog) return;
     const opener = document.activeElement;
+    const { style } = document.documentElement;
+    // Hiding the page scrollbar would otherwise move the page sideways.
+    style.setProperty(
+      '--shop-scrollbar',
+      `${window.innerWidth - document.documentElement.clientWidth}px`,
+    );
     dialog.showModal();
     (dialog.querySelector<HTMLElement>('[data-autofocus]') ?? dialog).focus();
     return () => {
+      const { scrollTop } = dialog;
+      const theme = dialog.closest('.storefront-theme')?.className ?? '';
       dialog.close();
       if (opener instanceof HTMLElement) opener.focus();
+      queueMicrotask(() => {
+        // Strict mode runs this cleanup once while the dialog stays on the page.
+        if (!dialog.isConnected) playExit(dialog, theme, scrollTop);
+      });
     };
   }, []);
 
@@ -153,6 +168,23 @@ export function Dialog({
       )}
     </dialog>
   );
+}
+
+/**
+ * Slides out a lifeless copy of a closed dialog. The real one is already gone, so the page
+ * can be used at once and every way of closing looks the same.
+ */
+function playExit(dialog: HTMLDialogElement, theme: string, scrollTop: number) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const host = document.createElement('div');
+  host.className = `${theme} shop-leaving`;
+  host.inert = true;
+  const copy = dialog.cloneNode(true) as HTMLDialogElement;
+  copy.setAttribute('open', '');
+  host.append(document.createElement('div'), copy);
+  document.body.append(host);
+  copy.scrollTop = scrollTop;
+  setTimeout(() => host.remove(), EXIT_MS);
 }
 
 /** The backdrop belongs to the dialog element, so tell it apart by position. */
