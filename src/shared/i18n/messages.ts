@@ -2864,6 +2864,58 @@ export const vietnamese = {
   Fashion: 'Thời trang',
 
   // --- Storefront redesign: cart, checkout, orders, tracking ---
+  'Cart summary': 'Tóm tắt đơn hàng',
+  'Choose your first item.': 'Chọn sản phẩm đầu tiên của bạn.',
+  'Orders from {0} ship free.': 'Đơn hàng từ {0} được miễn phí giao hàng.',
+  'Your order ships free.': 'Đơn hàng được miễn phí giao hàng.',
+  'Lower the quantity or remove these items to check out.':
+    'Giảm số lượng hoặc xóa các sản phẩm này để thanh toán.',
+  'Enter your coupon at checkout.': 'Mã giảm giá nhập ở bước thanh toán.',
+  Contact: 'Liên hệ',
+  '{0} items, view summary': '{0} sản phẩm, xem tóm tắt',
+  'Pick a saved address, or edit the details below.':
+    'Chọn từ sổ địa chỉ đã lưu, hoặc sửa thông tin bên dưới.',
+  'How to pay': 'Cách thanh toán',
+  'Cash on delivery': 'Thanh toán khi nhận hàng',
+  'Pay the courier when your order arrives.':
+    'Trả tiền cho nhân viên giao hàng khi nhận được đơn.',
+  'Bank transfer by QR code': 'Chuyển khoản bằng mã QR',
+  'We create the QR code right after you order. If you do not pay in time, the order is cancelled.':
+    'Mã QR được tạo ngay sau khi đặt hàng. Quá hạn mà chưa thanh toán, đơn sẽ tự hủy.',
+  'SePay test mode. Do not send real money.':
+    'SePay thử nghiệm, không chuyển tiền thật.',
+  'Your order': 'Đơn hàng của bạn',
+  'Quantity: {0}': 'Số lượng: {0}',
+  '{0} fields need your attention.': 'Còn {0} mục cần kiểm tra.',
+  'Place your order': 'Xác nhận đặt hàng',
+  'Placing order…': 'Đang đặt hàng…',
+  'Nothing to pay at this step.': 'Chưa cần trả tiền ở bước này.',
+  'You pay by QR code on the next page.':
+    'Trang tiếp theo có mã QR để bạn thanh toán.',
+  'Order placed successfully': 'Đặt hàng thành công',
+  'Thank you. Order': 'Cảm ơn bạn. Mã đơn',
+  'placed at': 'đặt lúc',
+  'Pay by QR code instead': 'Đổi sang chuyển khoản QR',
+  'Once the QR code is created, the order is cancelled if you do not pay in time.':
+    'Khi đã tạo mã QR, đơn sẽ tự hủy nếu bạn không thanh toán đúng hạn.',
+  'Pay before the time runs out, or the order is cancelled.':
+    'Hãy thanh toán trước khi hết giờ, nếu không đơn sẽ tự hủy.',
+  'Deliver to': 'Giao đến',
+  'Order code or product name': 'Mã đơn hoặc tên sản phẩm',
+  'Filter by order status': 'Lọc theo trạng thái',
+  'Placed at {0}, {1} items': 'Đặt lúc {0}, {1} sản phẩm',
+  'You cannot undo this.': 'Thao tác này không thể hoàn tác.',
+  'Your order details': 'Chi tiết đơn hàng',
+  'This order is complete.': 'Đơn hàng đã hoàn tất.',
+  'Tracking number': 'Mã vận đơn',
+  'No shipment to show yet': 'Chưa có vận đơn để hiển thị',
+  'No information for tracking number “{0}”':
+    'Không tìm thấy thông tin cho mã vận đơn “{0}”',
+  Carrier: 'Đơn vị vận chuyển',
+  'Parcel packed': 'Đóng gói',
+  'Given to carrier': 'Bàn giao',
+  'Delivery did not succeed, waiting for another attempt':
+    'Giao hàng chưa thành công, đang chờ giao lại',
 
   // --- Storefront redesign: sign-in, registration, recovery, profile ---
   'No account yet?': 'Chưa có tài khoản?',

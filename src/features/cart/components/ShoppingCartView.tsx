@@ -2,19 +2,7 @@ import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Minus,
-  Plus,
-  RefreshCw,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Trash2,
-  Truck,
-} from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
 import { formatVND } from '../../../shared/utils/formatters';
 import {
   amountUntilFreeShipping,
@@ -25,8 +13,15 @@ import { useCart } from '../hooks/useCart';
 import type { CartItem } from '../types/cartType';
 import { ProductImage } from '../../../shared/components/ProductImage';
 
+const CART_GRID =
+  'desk:grid desk:grid-cols-[minmax(0,1fr)_400px] desk:items-start desk:gap-14';
+const CART_ROW =
+  'grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b border-line py-5 sm:grid-cols-[150px_minmax(0,1fr)] sm:gap-6 sm:py-6';
+const QUANTITY_BUTTON =
+  'inline-flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-line disabled:cursor-default disabled:bg-transparent disabled:text-field';
+
 /**
- * Shopping Cart view matching Stitch screen_3_shopping_cart ([UI-06]) for US-12 and US-13.
+ * Shopping cart (US-12, US-13). Checkout stays locked while any line is short of stock.
  */
 export const ShoppingCartView: React.FC = () => {
   const navigate = useNavigate();
@@ -101,16 +96,23 @@ export const ShoppingCartView: React.FC = () => {
 
   if (isLoading) {
     return (
-      <main className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
-        <div className="animate-pulse space-y-6">
-          <div className="h-8 w-56 rounded bg-[#eeeeee]" />
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-8">
-              <div className="h-32 rounded-md bg-[#eeeeee]" />
-              <div className="h-32 rounded-md bg-[#eeeeee]" />
-            </div>
-            <div className="h-72 rounded-md bg-[#eeeeee] lg:col-span-4" />
+      <main className="shop-wrap shop-page" aria-busy="true">
+        <h1 className="shop-h1 shop-title">{msg('Shopping cart')}</h1>
+        <div className={CART_GRID}>
+          <div>
+            {[0, 1].map((row) => (
+              <div key={row} className={CART_ROW}>
+                <div className="shop-skeleton aspect-3/4" />
+                <div>
+                  <div className="shop-skeleton h-[22px] w-3/5" />
+                  <div className="shop-skeleton mt-3 h-4 w-2/5" />
+                  <div className="shop-skeleton mt-2 h-4 w-1/3" />
+                  <div className="shop-skeleton mt-6 h-13 w-[132px] rounded-full" />
+                </div>
+              </div>
+            ))}
           </div>
+          <div className="shop-skeleton mt-6 h-[380px]" />
         </div>
       </main>
     );
@@ -118,164 +120,169 @@ export const ShoppingCartView: React.FC = () => {
 
   if (isError) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-        <ShoppingBag className="h-10 w-10 text-rose-500" />
-        <h1 className="mt-4 text-xl font-semibold text-black">
-          {msg('Could not load cart')}
-        </h1>
-        <p className="mt-2 text-xs text-[#71717a]">
-          {error instanceof Error
-            ? error.message
-            : msg('Server connection failed.')}
-        </p>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-md bg-black px-5 py-2.5 text-xs font-medium text-white uppercase hover:bg-[#1f1f1f]"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>{msg('Retry')}</span>
-        </button>
+      <main className="shop-wrap shop-page">
+        <h1 className="shop-h1 shop-title">{msg('Could not load cart')}</h1>
+        <div role="alert" className="max-w-[560px] pt-8">
+          <p>
+            {error instanceof Error
+              ? error.message
+              : msg('Server connection failed.')}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="shop-btn mt-6 w-full sm:w-auto sm:min-w-[280px]"
+          >
+            {msg('Retry')}
+          </button>
+        </div>
       </main>
     );
   }
 
-  return (
-    <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
-      {/* Header Title */}
-      <div className="mb-8 flex flex-col gap-3 border-b border-[#eaeaea] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            {msg('ATELIER / SHOPPING BAG')}
-          </p>
-          <div className="mt-1 flex items-baseline gap-3">
-            <h1 className="text-2xl font-medium tracking-tight text-black sm:text-3xl">
-              {msg('Your cart')}
-            </h1>
-            <span className="text-xs text-[#71717a]">
-              ({itemCount} {msg('items)')}
-            </span>
-          </div>
-        </div>
-        <p className="text-xs text-[#71717a]">
-          {msg('Stock is checked at checkout.')}
-        </p>
-      </div>
+  const actionErrorNotice = actionError && (
+    <p role="alert" className="shop-note shop-note-alert mt-5 text-sm">
+      {actionError}
+    </p>
+  );
+  // Free shipping by order value applies only when both the fee and the threshold are set.
+  const freeShippingFrom =
+    storeSettings &&
+    storeSettings.defaultShippingFee > 0 &&
+    storeSettings.freeShippingThreshold > 0
+      ? storeSettings.freeShippingThreshold
+      : null;
 
-      {actionError && (
-        <div className="mb-6 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
-          {actionError}
-        </div>
-      )}
-
-      {items.length === 0 ? (
-        <div className="flex min-h-[48vh] flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-white px-6 py-16 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#fafafa] text-[#71717a]">
-            <ShoppingBag className="h-7 w-7" />
-          </div>
-          <h2 className="mt-4 text-lg font-semibold text-black">
+  if (items.length === 0) {
+    return (
+      <main className="shop-wrap shop-page">
+        <h1 className="shop-h1 shop-title">{msg('Shopping cart')}</h1>
+        {actionErrorNotice}
+        <div className="max-w-[560px] pt-8">
+          <h2 className="text-[22px] leading-[30px]">
             {msg('Your cart is empty')}
           </h2>
-          <p className="mt-2 max-w-md text-xs leading-relaxed text-[#71717a]">
-            {msg('Discover our latest designs.')}
+          <p className="pt-2 pb-6">
+            {msg('Choose your first item.')}{' '}
+            {freeShippingFrom !== null &&
+              msg('Orders from {0} ship free.', formatVND(freeShippingFrom))}
           </p>
           <Link
             to="/products"
-            className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-black px-6 text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
+            className="shop-btn w-full sm:w-auto sm:min-w-[280px]"
           >
-            <Sparkles className="h-4 w-4" />
-            <span>{msg('Explore products')}</span>
+            {msg('Explore products')}
           </Link>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left: Cart Items List */}
-          <div className="space-y-4 lg:col-span-8">
-            {hasInvalidLines && (
-              <div className="flex items-start gap-3 rounded-md border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                <div>
-                  <p className="font-semibold">
-                    {msg(
-                      'Some items are unavailable or have insufficient stock',
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-amber-800">
-                    {msg('These items will be excluded from checkout.')}
-                  </p>
-                </div>
-              </div>
-            )}
+      </main>
+    );
+  }
 
-            <div className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea] bg-white">
-              {items.map((item) => {
-                const isRowBusy =
-                  pendingItemId === item.id || isUpdating || isRemoving;
-                const isUnavailable =
-                  !item.variant.purchasable || item.variant.availableStock <= 0;
-                const exceedsStock =
-                  item.variant.purchasable &&
-                  item.quantity > item.variant.availableStock;
-                const optionsLabel = item.variant.attributes
-                  .map(
-                    (a) =>
-                      `${attributeLabel(a.attributeName)}: ${attributeLabel(a.value)}`,
-                  )
-                  .join(' / ');
+  const checkoutLocked = !hasValidPurchasableItems || hasInvalidLines;
+  const estimatedTotal = formatVND(subtotal + (shippingFee ?? 0));
 
-                return (
-                  <div
-                    key={item.id}
-                    className={`flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${
-                      isUnavailable ? 'bg-[#fafafa] opacity-80' : ''
-                    }`}
+  return (
+    <main className="shop-wrap shop-page">
+      <div className="shop-title flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <h1 className="shop-h1">{msg('Shopping cart')}</h1>
+        <p className="shop-sub">{msg('{0} items', itemCount)}</p>
+      </div>
+
+      {actionErrorNotice}
+
+      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between gap-3 border-b border-line bg-white px-4 py-2.5 desk:hidden">
+        <p>
+          <span className="shop-sub block">{msg('Estimated total')}</span>
+          <span className="shop-price text-[22px] leading-[26px]">
+            {estimatedTotal}
+          </span>
+        </p>
+        <button
+          type="button"
+          disabled={checkoutLocked}
+          onClick={() => navigate('/checkout')}
+          aria-describedby={hasInvalidLines ? 'cart-locked' : undefined}
+          className="shop-btn px-5"
+        >
+          {msg('Checkout')}
+        </button>
+      </div>
+
+      <div className={CART_GRID}>
+        <div>
+          <ul>
+            {items.map((item) => {
+              const isRowBusy =
+                pendingItemId === item.id || isUpdating || isRemoving;
+              const isUnavailable =
+                !item.variant.purchasable || item.variant.availableStock <= 0;
+              const exceedsStock =
+                item.variant.purchasable &&
+                item.quantity > item.variant.availableStock;
+
+              return (
+                <li key={item.id} className={CART_ROW}>
+                  <Link
+                    to={`/products/${item.variant.productSlug}`}
+                    className="block aspect-3/4 bg-ground"
                   >
-                    <div className="flex items-start gap-4">
+                    <ProductImage
+                      src={item.variant.imageUrl}
+                      alt={item.variant.productName}
+                      className="h-full w-full object-cover"
+                    />
+                  </Link>
+
+                  <div className="flex min-w-0 flex-col">
+                    <div className="flex items-start justify-between gap-3">
                       <Link
                         to={`/products/${item.variant.productSlug}`}
-                        className="h-24 w-20 shrink-0 overflow-hidden bg-[#f3f3f3]"
+                        className="-mt-[11px] flex min-h-11 min-w-0 items-center text-base leading-[22px] wrap-anywhere underline-offset-3 hover:underline"
                       >
-                        <ProductImage
-                          src={item.variant.imageUrl}
-                          alt={item.variant.productName}
-                          className="h-full w-full object-cover"
-                        />
+                        {item.variant.productName}
                       </Link>
-
-                      <div className="space-y-1">
-                        <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-                          SKU: {item.variant.sku}
-                        </p>
-                        <Link
-                          to={`/products/${item.variant.productSlug}`}
-                          className="block text-sm font-semibold text-black hover:underline"
-                        >
-                          {item.variant.productName}
-                        </Link>
-                        {optionsLabel && (
-                          <p className="text-xs text-[#71717a]">
-                            {optionsLabel}
-                          </p>
-                        )}
-                        <p className="text-xs font-medium text-[#333333]">
-                          {msg('Unit price:')} {formatVND(item.variant.price)}
-                        </p>
-                        {isUnavailable ? (
-                          <p className="text-[11px] font-semibold text-rose-600">
-                            {msg('Out of stock or discontinued')}
-                          </p>
-                        ) : exceedsStock ? (
-                          <p className="text-[11px] font-semibold text-amber-700">
-                            {msg('Only')} {item.variant.availableStock}{' '}
-                            {msg('available')}
-                          </p>
-                        ) : null}
-                      </div>
+                      <button
+                        type="button"
+                        disabled={isRowBusy}
+                        onClick={() => handleRemoveItem(item.id)}
+                        title={msg('Remove item')}
+                        aria-label={msg('Remove {0}', item.variant.productName)}
+                        className="shop-icon-btn -mt-[11px] -mr-2.5"
+                      >
+                        <X className="size-5" strokeWidth={1.6} aria-hidden />
+                      </button>
                     </div>
 
-                    <div className="flex items-center justify-between gap-4 sm:justify-end sm:gap-6">
-                      {/* Quantity Controls */}
-                      <div className="inline-flex h-9 items-center rounded-md border border-[#eaeaea] bg-white">
+                    <div className="shop-sub wrap-anywhere">
+                      {item.variant.attributes.map((attribute) => (
+                        <p key={attribute.attributeName}>
+                          {attributeLabel(attribute.attributeName)}:{' '}
+                          {attributeLabel(attribute.value)}
+                        </p>
+                      ))}
+                      <p>SKU: {item.variant.sku}</p>
+                    </div>
+                    <p className="shop-price mt-2 text-lg leading-6">
+                      <span className="sr-only">{msg('Unit price:')} </span>
+                      {formatVND(item.variant.price)}
+                    </p>
+                    {isUnavailable ? (
+                      <p className="mt-2 text-sm leading-5 font-medium text-alert">
+                        {msg('Out of stock or discontinued')}
+                      </p>
+                    ) : exceedsStock ? (
+                      <p className="mt-2 text-sm leading-5 font-medium text-alert">
+                        {msg('Only')} {item.variant.availableStock}{' '}
+                        {msg('available')}
+                      </p>
+                    ) : null}
+
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-3">
+                      <div
+                        role="group"
+                        aria-label={`${msg('Quantity')}: ${item.variant.productName}`}
+                        className="flex h-13 w-[132px] items-center justify-between rounded-full bg-ground px-1 sm:w-[148px]"
+                      >
                         <button
                           type="button"
                           disabled={isRowBusy || item.quantity <= 1}
@@ -283,13 +290,17 @@ export const ShoppingCartView: React.FC = () => {
                             handleQuantityChange(item, item.quantity - 1)
                           }
                           aria-label={msg('Decrease quantity')}
-                          className="flex h-full w-8 cursor-pointer items-center justify-center text-[#333333] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-40"
+                          className={QUANTITY_BUTTON}
                         >
-                          <Minus className="h-3.5 w-3.5" />
+                          <Minus
+                            className="size-5"
+                            strokeWidth={1.6}
+                            aria-hidden
+                          />
                         </button>
-                        <span className="min-w-[32px] text-center text-xs font-semibold text-black">
+                        <output className="text-base font-medium">
                           {item.quantity}
-                        </span>
+                        </output>
                         <button
                           type="button"
                           disabled={
@@ -302,127 +313,123 @@ export const ShoppingCartView: React.FC = () => {
                             handleQuantityChange(item, item.quantity + 1)
                           }
                           aria-label={msg('Increase quantity')}
-                          className="flex h-full w-8 cursor-pointer items-center justify-center text-[#333333] hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-40"
+                          className={QUANTITY_BUTTON}
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus
+                            className="size-5"
+                            strokeWidth={1.6}
+                            aria-hidden
+                          />
                         </button>
                       </div>
-
-                      {/* Line Total */}
-                      <div className="min-w-[100px] text-right">
-                        <p className="text-sm font-semibold text-black">
-                          {formatVND(item.lineTotal)}
-                        </p>
-                      </div>
-
-                      {/* Delete Item */}
-                      <button
-                        type="button"
-                        disabled={isRowBusy}
-                        onClick={() => handleRemoveItem(item.id)}
-                        title={msg('Remove item')}
-                        aria-label={msg('Remove {0}', item.variant.productName)}
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#71717a] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <p className="shop-price leading-7 sm:text-[22px]">
+                        {formatVND(item.lineTotal)}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="shop-sub pt-4">
+            {msg('Stock is checked at checkout.')}
+          </p>
+        </div>
 
-            <div className="flex items-center justify-between pt-2">
-              <Link
-                to="/products"
-                className="inline-flex items-center gap-2 text-xs font-medium tracking-wider text-[#333333] uppercase hover:text-black"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                <span>{msg('Continue shopping')}</span>
-              </Link>
-            </div>
-          </div>
+        <aside
+          aria-labelledby="cart-summary"
+          className="mt-6 bg-ground px-5 py-6 desk:sticky desk:top-6 desk:p-7"
+        >
+          <h2 id="cart-summary" className="pb-4 text-[22px] leading-[30px]">
+            {msg('Cart summary')}
+          </h2>
 
-          {/* Right: Order Summary */}
-          <aside className="lg:col-span-4">
-            <div className="sticky top-24 space-y-5 rounded-md border border-[#eaeaea] bg-white p-6">
-              <div className="flex items-center justify-between border-b border-[#eaeaea] pb-4">
-                <h2 className="text-lg font-medium text-black">
-                  {msg('Order summary')}
-                </h2>
-                <span className="rounded border border-[#eaeaea] bg-[#fafafa] px-2 py-0.5 text-[10px] font-semibold text-[#71717a] uppercase">
-                  VND
-                </span>
-              </div>
-
-              <div className="space-y-2.5 border-t border-[#eaeaea] pt-4 text-xs">
-                <div className="flex justify-between text-[#71717a]">
-                  <span>
-                    {msg('Subtotal (')}
-                    {itemCount} {msg('items)')}
-                  </span>
-                  <span className="font-medium text-[#333333]">
-                    {formatVND(subtotal)}
-                  </span>
-                </div>
-                <div className="flex justify-between text-[#71717a]">
-                  <span>{msg('Estimated shipping')}</span>
-                  <span
-                    className={`font-medium ${shippingFee ? 'text-[#333333]' : 'text-emerald-700'}`}
-                  >
-                    {shippingFee === null
-                      ? '—'
-                      : shippingFee > 0
-                        ? formatVND(shippingFee)
-                        : msg('Free')}
-                  </span>
-                </div>
-                {freeShippingGap !== null && (
-                  <p className="text-[11px] text-[#71717a]">
+          {freeShippingFrom !== null && (
+            <div className="pb-2">
+              <p aria-live="polite" className="pb-2.5">
+                {freeShippingGap !== null ? (
+                  <>
                     {msg('Spend another')} {formatVND(freeShippingGap)}{' '}
                     {msg('for free shipping.')}
-                  </p>
+                  </>
+                ) : (
+                  msg('Your order ships free.')
                 )}
-              </div>
-
-              <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
-                <span className="text-xs font-semibold tracking-wider text-black uppercase">
-                  {msg('Estimated total')}
-                </span>
-                <span className="text-xl font-bold text-black">
-                  {formatVND(subtotal + (shippingFee ?? 0))}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                disabled={!hasValidPurchasableItems || hasInvalidLines}
-                onClick={() => navigate('/checkout')}
-                className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f] disabled:cursor-not-allowed disabled:bg-neutral-300"
-              >
-                <span>{msg('Checkout')}</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-
-              <div className="space-y-2 rounded-md border border-[#eaeaea] bg-[#fafafa] p-3.5 text-[11px] text-[#71717a]">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-black" />
-                  <span>
-                    {msg('Stock reserved when you place your order.')}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Truck className="h-4 w-4 shrink-0 text-black" />
-                  <span>
-                    {msg('Returns within')}{' '}
-                    {storeSettings?.returnWindowDays ?? 14} {msg('days')}
-                  </span>
-                </div>
+              </p>
+              <div aria-hidden className="h-1 bg-line">
+                <div
+                  className="h-1 bg-ink"
+                  style={{
+                    width: `${Math.min(100, (subtotal / freeShippingFrom) * 100)}%`,
+                  }}
+                />
               </div>
             </div>
-          </aside>
-        </div>
-      )}
+          )}
+
+          <dl className="shop-totals" aria-live="polite">
+            <div>
+              <dt>{msg('Subtotal')}</dt>
+              <dd>{formatVND(subtotal)}</dd>
+            </div>
+            <div>
+              <dt>{msg('Estimated shipping')}</dt>
+              <dd>
+                {shippingFee === null
+                  ? '—'
+                  : shippingFee > 0
+                    ? formatVND(shippingFee)
+                    : msg('Free')}
+              </dd>
+            </div>
+            <div className="shop-total-end">
+              <dt>{msg('Estimated total')}</dt>
+              <dd>{estimatedTotal}</dd>
+            </div>
+          </dl>
+
+          {hasInvalidLines && (
+            <div
+              id="cart-locked"
+              className="shop-note shop-note-alert mt-3 text-sm leading-5"
+            >
+              <p className="font-semibold">
+                {msg('Some items are unavailable or have insufficient stock')}
+              </p>
+              <p className="text-ink">
+                {msg('Lower the quantity or remove these items to check out.')}
+              </p>
+            </div>
+          )}
+
+          <div className="grid gap-3 pt-5">
+            <button
+              type="button"
+              disabled={checkoutLocked}
+              onClick={() => navigate('/checkout')}
+              aria-describedby={hasInvalidLines ? 'cart-locked' : undefined}
+              className="shop-btn w-full disabled:border-line disabled:bg-white"
+            >
+              {msg('Checkout')}
+            </button>
+            <Link
+              to="/products"
+              className="shop-btn shop-btn-outline w-full bg-ground hover:bg-white"
+            >
+              {msg('Continue shopping')}
+            </Link>
+          </div>
+
+          <ul className="shop-sub mt-5 border-t border-line pt-3 *:py-1">
+            <li>{msg('Enter your coupon at checkout.')}</li>
+            <li>{msg('Stock reserved when you place your order.')}</li>
+            <li>
+              {msg('Returns within')} {storeSettings?.returnWindowDays ?? 14}{' '}
+              {msg('days')}
+            </li>
+          </ul>
+        </aside>
+      </div>
     </main>
   );
 };
