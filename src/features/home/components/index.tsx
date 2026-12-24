@@ -1,24 +1,22 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  Truck,
-} from 'lucide-react';
 import { StorefrontLayout } from '../../../shared/layouts/StorefrontLayout';
 import { HomePromoBannerCarousel } from '../../banner';
 import {
   ProductCard,
+  ProductCardSkeleton,
   useCatalogProducts,
   useCategoryTree,
+  type CategoryTreeNode,
 } from '../../catalog';
+import { ProductImage } from '../../../shared/components/ProductImage';
 
-/**
- * Monochrome Atelier Lookbook Home Page implementing US-06 (public catalog showcase).
- */
+const GRID_CLASS = 'grid grid-cols-2 gap-x-3 gap-y-8 lg:gap-x-5 lg:gap-y-12';
+/** With fewer products than this, a lead product would leave the grid empty. */
+const MIN_LEAD_PRODUCTS = 5;
+
+/** Confirms the sign-out that led here; disappears by itself. */
 function LogoutNotice() {
   const [visible, setVisible] = useState(() => {
     try {
@@ -43,6 +41,52 @@ function LogoutNotice() {
   ) : null;
 }
 
+/** Top-level category as a large word, with its subcategories listed below. */
+function CategoryColumn({ category }: { category: CategoryTreeNode }) {
+  return (
+    <div className="min-w-0">
+      <h3>
+        <Link
+          to={`/categories/${encodeURIComponent(category.slug)}`}
+          className={`block pb-3 font-[450] font-stretch-expanded wrap-break-word hover:text-wine lg:pb-5 ${
+            category.name.length <= 6
+              ? '-ml-[0.05em] text-[clamp(88px,12.5vw,180px)] leading-[1.12] tracking-[-0.05em]'
+              : 'text-[clamp(32px,3.4vw,48px)] leading-tight tracking-[-0.03em]'
+          }`}
+        >
+          {category.name}
+        </Link>
+      </h3>
+      <ul className="border-t border-ink">
+        {category.children.map((child) => (
+          <li key={child.id} className="border-b border-line">
+            <Link
+              className="flex min-h-21 items-center justify-between gap-5 py-2 text-2xl leading-tight font-[450] tracking-[-0.02em] font-stretch-expanded hover:text-wine lg:min-h-24 lg:text-[clamp(24px,2.36vw,34px)]"
+              to={`/categories/${encodeURIComponent(child.slug)}`}
+            >
+              {child.name}
+              {child.imageUrl && (
+                <ProductImage
+                  src={child.imageUrl}
+                  alt=""
+                  loading="lazy"
+                  className="h-16 w-13 shrink-0 bg-mist object-cover lg:h-20 lg:w-16"
+                />
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Storefront home page: promotions, new arrivals, the polo feature, categories
+ * and service notes (US-06).
+ *
+ * @returns {React.JSX.Element} Page inside the storefront layout.
+ */
 const Home = () => {
   const {
     data: categories = [],
@@ -62,176 +106,172 @@ const Home = () => {
 
   const featuredProducts = productPage?.items ?? [];
 
+  const hasLead = featuredProducts.length >= MIN_LEAD_PRODUCTS;
+  const lead = hasLead ? featuredProducts[0] : null;
+  const besideLead = hasLead ? featuredProducts.slice(1, 5) : featuredProducts;
+  const belowLead = hasLead ? featuredProducts.slice(5) : [];
+  const shownCategories = categories.slice(0, 8);
+
+  const arrivalsHeading = (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 px-5 pb-6 lg:px-10 lg:pb-10">
+      <h2 className="type-h1">{msg('New arrivals')}</h2>
+      <Link to="/products" className="btn btn-text px-0">
+        {msg('View all')}
+      </Link>
+    </div>
+  );
+
   return (
     <StorefrontLayout>
       <LogoutNotice />
       <HomePromoBannerCarousel />
 
       <h1 className="sr-only">{msg('Atelier fashion')}</h1>
+
+      <section
+        aria-label={msg('New arrivals')}
+        className="mx-auto mt-14 max-w-[1440px] lg:mt-24"
+      >
+        {lead ? (
+          <>
+            <div className="lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+              {arrivalsHeading}
+              <div className="mb-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mb-0">
+                <ProductCard product={lead} featured />
+              </div>
+              <div
+                className={`${GRID_CLASS} px-5 sm:max-lg:grid-cols-4 lg:px-10`}
+              >
+                {besideLead.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </div>
+            {belowLead.length > 0 && (
+              <div
+                className={`${GRID_CLASS} mt-8 px-5 sm:grid-cols-3 lg:mt-14 lg:px-10 ${
+                  belowLead.length % 2 === 1 ? 'max-sm:*:first:col-span-2' : ''
+                }`}
+              >
+                {belowLead.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            {arrivalsHeading}
+            <div className="px-5 lg:px-10">
+              {isLoading ? (
+                <div className={`${GRID_CLASS} lg:grid-cols-4`}>
+                  {Array.from({ length: 4 }).map((_, idx) => (
+                    <ProductCardSkeleton key={idx} />
+                  ))}
+                </div>
+              ) : isError ? (
+                <div className="flex flex-col items-start gap-5">
+                  <p role="alert" className="notice w-full text-danger">
+                    {msg('Could not connect to the server.')}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    className="btn btn-outline"
+                  >
+                    {msg('Retry')}
+                  </button>
+                </div>
+              ) : featuredProducts.length === 0 ? (
+                <p className="border-t border-line pt-6 text-ink-soft">
+                  {msg('No products available here yet.')}
+                </p>
+              ) : (
+                <div className={`${GRID_CLASS} lg:grid-cols-4`}>
+                  {besideLead.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </section>
+
+      <section className="relative isolate mt-18 overflow-hidden bg-ink text-white lg:mt-28">
+        <img
+          src="/images/atelier-polo.webp"
+          alt=""
+          loading="lazy"
+          className="aspect-390/360 w-full object-cover object-[82%_50%] lg:aspect-auto lg:h-[clamp(440px,38.9vw,640px)] lg:object-[100%_60%]"
+        />
+        <div className="lg:absolute lg:inset-0">
+          <div className="page-frame flex h-full flex-col items-start justify-center gap-7 pt-8 pb-10 lg:py-0 [&_:focus-visible]:outline-white">
+            <h2 className="type-h1 max-w-[12em] lg:max-w-[9em]">
+              {msg('Everyday minimalism')}
+            </h2>
+            <Link
+              to="/products"
+              className="btn bg-white text-ink hover:bg-mist"
+            >
+              {msg('Explore the collection')}
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {(categories.length > 0 || categoryError) && (
         <section
           aria-label={msg('Category')}
-          className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-10"
+          className="page-frame mt-18 lg:mt-28"
         >
+          <h2 className="sr-only">{msg('Category')}</h2>
           {categoryError && (
-            <p role="alert" className="mb-4 text-sm">
-              {msg('Could not load categories.')}{' '}
+            <div className="flex flex-col items-start gap-5">
+              <p role="alert" className="notice w-full text-danger">
+                {msg('Could not load categories.')}
+              </p>
               <button
                 type="button"
                 onClick={() => reloadCategories()}
-                className="underline underline-offset-4"
+                className="btn btn-outline"
               >
                 {msg('Retry')}
               </button>
-            </p>
+            </div>
           )}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:gap-4">
-            {categories.slice(0, 8).map((cat) => (
-              <div
-                key={cat.id}
-                className="rounded-xs border border-line bg-mist-light max-sm:last:odd:col-span-2 px-3 py-2 sm:p-4"
-              >
-                <Link
-                  to={`/categories/${encodeURIComponent(cat.slug)}`}
-                  className="group flex min-h-9 items-center justify-between gap-2 hover:underline"
-                >
-                  <span className="text-sm font-semibold text-ink">
-                    {cat.name}
-                  </span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-ink-soft transition group-hover:translate-x-1"
-                  />
-                </Link>
-                {cat.children.length > 0 && (
-                  <ul className="flex flex-wrap gap-x-3 gap-y-1">
-                    {cat.children.map((child) => (
-                      <li key={child.id}>
-                        <Link
-                          className="inline-block py-1 text-sm text-ink-soft underline-offset-4 hover:underline"
-                          to={`/categories/${encodeURIComponent(child.slug)}`}
-                        >
-                          {child.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+          <div
+            className={`grid gap-x-10 gap-y-14 xl:gap-x-20 ${
+              shownCategories.length % 3 === 0
+                ? 'md:grid-cols-3'
+                : 'md:grid-cols-2'
+            }`}
+          >
+            {shownCategories.map((cat) => (
+              <CategoryColumn key={cat.id} category={cat} />
             ))}
           </div>
         </section>
       )}
 
-      {/* 3. Featured Active Products Grid */}
-      <section className="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-10">
-        <div className="mb-6 flex items-end justify-between border-b border-line pb-4">
-          <div>
-            <p className="text-[13px] font-semibold text-ink-soft">
-              {msg('Atelier / Collection')}
-            </p>
-            <h2 className="mt-1 text-2xl font-medium text-ink">
-              {msg('New arrivals')}
-            </h2>
-          </div>
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:underline"
-          >
-            <span>{msg('View all')}</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+      <section className="page-frame mt-18 grid gap-x-10 gap-y-8 md:grid-cols-3 lg:mt-28 xl:gap-x-20">
+        <div>
+          <h3 className="type-h3">{msg('Fabrics that keep their shape')}</h3>
+          <p className="mt-2 max-w-md text-ink-soft">
+            {msg('Breathable fabrics that hold their shape.')}
+          </p>
         </div>
-
-        {isLoading ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="animate-pulse border border-line bg-white p-3"
-              >
-                <div className="aspect-3/4 bg-mist" />
-                <div className="mt-3 h-4 w-3/4 bg-mist" />
-                <div className="mt-2 h-4 w-1/3 bg-mist" />
-              </div>
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="rounded-xs border border-danger/40 bg-mist-light p-8 text-center">
-            <p className="text-sm text-danger">
-              {msg('Could not connect to the server.')}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-xs border border-danger/40 bg-white px-4 py-2 text-sm font-semibold text-danger"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>{msg('Retry')}</span>
-            </button>
-          </div>
-        ) : featuredProducts.length === 0 ? (
-          <div className="rounded-xs border border-dashed border-line bg-white p-10 text-center text-sm text-ink-soft">
-            {msg('No products available here yet.')}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-6">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="relative isolate mx-auto mt-12 flex min-h-80 max-w-[1440px] flex-col items-start justify-end gap-5 overflow-hidden bg-ink px-6 py-10 text-white sm:justify-center lg:min-h-96 lg:px-16">
-        <img
-          src="/images/atelier-polo.webp"
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 -z-20 size-full object-cover object-[72%_center] sm:object-center"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink/85 to-transparent sm:bg-gradient-to-r sm:from-ink/45 sm:to-transparent" />
-        <span className="text-sm">{msg('Atelier Maison')}</span>
-        <h2 className="max-w-xs text-3xl leading-tight sm:max-w-sm sm:text-4xl">
-          {msg('Everyday minimalism')}
-        </h2>
-        <Link
-          to="/products"
-          className="inline-flex min-h-11 items-center gap-3 border-b text-sm"
-        >
-          {msg('Explore the collection')} <ArrowRight size={16} />
-        </Link>
-      </section>
-
-      <section className="mx-auto max-w-[1440px] px-4 pt-16 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div className="rounded-xs border border-line bg-white p-6">
-            <Sparkles className="h-5 w-5 text-ink" />
-            <h3 className="mt-3 text-sm font-semibold text-ink">
-              {msg('Selected fabrics')}
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-              {msg('Breathable fabrics that hold their shape.')}
-            </p>
-          </div>
-          <div className="rounded-xs border border-line bg-white p-6">
-            <Truck className="h-5 w-5 text-ink" />
-            <h3 className="mt-3 text-sm font-semibold text-ink">
-              {msg('Fast nationwide shipping')}
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-              {msg('Carefully packed to protect every garment.')}
-            </p>
-          </div>
-          <div className="rounded-xs border border-line bg-white p-6">
-            <ShieldCheck className="h-5 w-5 text-ink" />
-            <h3 className="mt-3 text-sm font-semibold text-ink">
-              {msg('14-day returns')}
-            </h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-              {msg('Request an exchange or refund.')}
-            </p>
-          </div>
+        <div>
+          <h3 className="type-h3">{msg('Delivery across the country')}</h3>
+          <p className="mt-2 max-w-md text-ink-soft">
+            {msg('Carefully packed to protect every garment.')}
+          </p>
+        </div>
+        <div>
+          <h3 className="type-h3">{msg('Returns within 14 days')}</h3>
+          <p className="mt-2 max-w-md text-ink-soft">
+            {msg('Request an exchange or refund.')}
+          </p>
         </div>
       </section>
     </StorefrontLayout>

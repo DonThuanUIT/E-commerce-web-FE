@@ -1,6 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import type { ProductDetail } from '../../product/types/product';
 import { useCatalogProducts } from '../hooks/useCatalog';
 import { ProductCard } from './ProductCard';
@@ -22,23 +21,16 @@ export function RelatedProducts({ product }: { product: ProductDetail }) {
   if (related.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="related-products"
-      className="mt-20 border-t border-line pt-12"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-6">
-        <h2 id="related-products" className="text-xl font-bold text-ink">
+    <section aria-labelledby="related-products" className="mt-18 lg:mt-28">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-6 lg:pb-8">
+        <h2 id="related-products" className="type-h2">
           {msg('More in this category')}
         </h2>
-        <Link
-          to={`/categories/${category.slug}`}
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink hover:underline"
-        >
+        <Link to={`/categories/${category.slug}`} className="btn btn-text px-0">
           {msg('View all')} {category.name}
-          <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4 lg:gap-x-5">
         {related.map((item) => (
           <ProductCard key={item.id} product={item} />
         ))}

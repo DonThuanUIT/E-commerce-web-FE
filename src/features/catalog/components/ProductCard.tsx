@@ -9,12 +9,24 @@ import { ProductImage } from '../../../shared/components/ProductImage';
 
 interface ProductCardProps {
   product: ProductSummary;
+  /**
+   * Large version for the lead product of a section. From lg up its photo fills
+   * whatever height the surrounding grid gives it.
+   */
+  featured?: boolean;
 }
 
 /**
- * Editorial monochrome product card matching Stitch [UI-03].
+ * Product photo, name and price without a frame, with a wishlist heart on the
+ * photo. Rating and units sold appear only when the product has them.
+ *
+ * @param {ProductCardProps} props - Product to show and the card size.
+ * @returns {React.JSX.Element} Card linking to the product page.
  */
-export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+export const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  featured = false,
+}) => {
   const navigate = useNavigate();
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
@@ -42,91 +54,121 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   };
 
   return (
-    <article className="group flex flex-col justify-between bg-white">
-      <div>
-        <div className="relative">
-          <Link
-            to={`/products/${product.slug}`}
-            className="relative block aspect-3/4 overflow-hidden bg-mist"
-          >
-            <ProductImage
-              src={product.primaryImageUrl}
-              alt={product.name}
-              loading="lazy"
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-            />
-
-            {/* Top Left Editorial Tag */}
-            <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
-              {product.soldCount > 0 && (
-                <span className="rounded-xs bg-wine px-2 py-0.5 text-[13px] font-semibold text-white">
-                  {msg('Sold')} {product.soldCount}
-                </span>
-              )}
-            </div>
-          </Link>
-          {/* Wishlist Toggle Button */}
-          <button
-            type="button"
-            disabled={isToggling}
-            onClick={handleToggleWishlist}
-            title={
-              isWishlisted
-                ? msg('Remove from favorites')
-                : msg('Add to wishlist')
-            }
-            aria-label={
-              isWishlisted
-                ? msg('Remove from favorites')
-                : msg('Add to wishlist')
-            }
-            className={`absolute top-2.5 right-2.5 flex size-10 cursor-pointer items-center justify-center rounded-xs border transition ${
-              isWishlisted
-                ? 'border-danger bg-mist-light text-danger'
-                : 'border-line bg-white/95 text-ink hover:border-ink hover:text-ink'
-            }`}
-          >
-            <Heart
-              className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-current' : ''}`}
-            />
-          </button>
-        </div>
-
-        <div className="mt-3 space-y-1.5">
-          <Link
-            to={`/products/${product.slug}`}
-            className="block line-clamp-2 text-sm font-medium leading-snug text-ink transition hover:underline"
-          >
-            {product.name}
-          </Link>
-
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-base font-semibold text-ink">
-              {formatVND(displayPrice)}
-            </span>
-            {hasLowerVariantPrice && (
-              <span className="text-sm text-ink-soft line-through">
-                {formatVND(product.basePrice)}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between border-t border-line pt-2.5 text-[13px] text-ink-soft">
-        {product.reviewCount > 0 && product.avgRating !== null && (
-          <div className="flex items-center gap-1">
-            <Star className="size-3 fill-wine text-wine" />
-            {product.avgRating.toFixed(1)} ({product.reviewCount})
-          </div>
-        )}
+    <article
+      className={`group relative min-w-0 ${featured ? 'flex h-full flex-col' : ''}`}
+    >
+      <div
+        className={`relative ${featured ? 'aspect-4/5 sm:aspect-3/2 lg:aspect-auto lg:min-h-0 lg:flex-1' : ''}`}
+      >
         <Link
           to={`/products/${product.slug}`}
-          className="ml-auto text-sm font-medium text-ink hover:underline"
+          className={`block overflow-hidden bg-mist ${featured ? 'absolute inset-0' : 'aspect-4/5'}`}
         >
-          {msg('View details →')}
+          <ProductImage
+            src={product.primaryImageUrl}
+            alt={product.name}
+            loading="lazy"
+            className="size-full object-cover object-center transition-transform duration-600 ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03] motion-reduce:transform-none"
+          />
         </Link>
+        {/* Wishlist Toggle Button */}
+        <button
+          type="button"
+          disabled={isToggling}
+          onClick={handleToggleWishlist}
+          title={
+            isWishlisted ? msg('Remove from favorites') : msg('Add to wishlist')
+          }
+          aria-label={
+            isWishlisted ? msg('Remove from favorites') : msg('Add to wishlist')
+          }
+          className="absolute top-1.5 right-1.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-xs text-ink hover:text-wine disabled:cursor-wait disabled:opacity-60"
+        >
+          <Heart
+            aria-hidden="true"
+            strokeWidth={1.6}
+            className={`size-6 transition-transform active:scale-90 ${
+              isWishlisted ? 'fill-wine stroke-white' : 'fill-white'
+            }`}
+          />
+        </button>
+      </div>
+
+      <div
+        className={`grid gap-x-4 gap-y-0.5 ${
+          featured
+            ? 'grid-cols-[minmax(0,1fr)_auto] px-5 pt-4 lg:pr-10 lg:pl-0'
+            : 'pt-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:pt-3.5'
+        }`}
+      >
+        <Link
+          to={`/products/${product.slug}`}
+          className={`underline-offset-4 group-hover:underline ${
+            featured
+              ? 'type-h2'
+              : 'line-clamp-2 text-[15px] leading-5 font-[550] sm:text-base sm:leading-5.5'
+          }`}
+        >
+          {product.name}
+        </Link>
+
+        <p
+          className={`font-[550] whitespace-nowrap ${
+            featured
+              ? 'self-end text-right text-lg leading-6.5'
+              : 'text-[15px] leading-5 sm:text-right sm:text-base sm:leading-5.5'
+          }`}
+        >
+          {formatVND(displayPrice)}
+          {hasLowerVariantPrice && (
+            <s
+              className={`text-sm leading-5 font-normal text-ink-soft ${featured ? 'block' : 'ml-2 sm:ml-0 sm:block'}`}
+            >
+              {formatVND(product.basePrice)}
+            </s>
+          )}
+        </p>
+
+        {(product.reviewCount > 0 || product.soldCount > 0) && (
+          <p className="flex flex-wrap items-center gap-x-3 text-sm leading-5 text-ink-soft sm:col-start-1">
+            {product.reviewCount > 0 && product.avgRating !== null && (
+              <span className="inline-flex items-center gap-1">
+                <Star aria-hidden="true" className="size-3.5 fill-current" />
+                <span className="sr-only">
+                  {msg(
+                    'Rated {0} out of 5 from {1} reviews',
+                    product.avgRating.toFixed(1),
+                    product.reviewCount,
+                  )}
+                </span>
+                <span aria-hidden="true">
+                  {product.avgRating.toFixed(1)} ({product.reviewCount})
+                </span>
+              </span>
+            )}
+            {product.soldCount > 0 && (
+              <span>
+                {msg('Sold')} {product.soldCount}
+              </span>
+            )}
+          </p>
+        )}
       </div>
     </article>
   );
 };
+
+/**
+ * Placeholder with the proportions of a product card, shown while products load.
+ *
+ * @returns {React.JSX.Element} Pulsing photo and two text lines.
+ */
+export function ProductCardSkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="aspect-4/5 bg-mist" />
+      <div className="mt-3.5 h-4 w-3/4 bg-mist" />
+      <div className="mt-2 h-4 w-1/3 bg-mist" />
+    </div>
+  );
+}
