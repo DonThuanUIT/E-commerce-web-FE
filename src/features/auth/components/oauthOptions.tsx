@@ -34,14 +34,14 @@ export function OAuthOptions() {
   }
 
   return (
-    <div className="mt-6">
-      <div className="flex items-center gap-3 text-sm text-ink-soft">
-        <span aria-hidden className="h-px flex-1 bg-mist" />
+    <div>
+      <div className="flex items-center gap-4 py-5 text-sm text-ink-soft">
+        <span aria-hidden className="h-px flex-1 bg-line" />
         {msg('Or')}
-        <span aria-hidden className="h-px flex-1 bg-mist" />
+        <span aria-hidden className="h-px flex-1 bg-line" />
       </div>
       <div
-        className={`mt-4 grid gap-3 ${options.length > 1 ? 'sm:grid-cols-2' : ''}`}
+        className={`grid gap-3 ${options.length > 1 ? 'sm:grid-cols-2' : ''}`}
       >
         {options.map((option) => (
           <button
@@ -49,7 +49,7 @@ export function OAuthOptions() {
             type="button"
             disabled={leaving}
             onClick={() => start(option)}
-            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xs border border-line bg-white px-3 text-sm font-medium text-ink transition hover:bg-mist-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn btn-outline px-3"
           >
             {OAUTH_BRANDS[option.provider].icon}
             {msg('Continue with {0}', OAUTH_BRANDS[option.provider].name)}

@@ -1,15 +1,13 @@
-import { LanguagePicker } from '../../../shared/i18n/languagePicker';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Check, Loader2, Mail } from 'lucide-react';
+import { Check, Loader2, Mail } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { authService } from '../services/authService';
-import { EditorialHero } from './editorialHero';
+import { AuthShell } from './authShell';
 
-const ACTION =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xs bg-wine px-5 text-sm font-semibold text-white hover:bg-wine-deep disabled:opacity-60';
+const ACTION = 'btn btn-primary w-full';
 
 /** Problem with the link itself, or null when the request failed and can be tried again. */
 function linkProblem(error: unknown): string | null {
@@ -57,7 +55,7 @@ export function EmailVerification() {
     icon = <Loader2 className="motion-safe:animate-spin" />;
     title = msg('Verifying email');
     body = (
-      <p role="status" className="mt-4 text-base leading-7 text-ink-soft">
+      <p role="status" className="mt-4 text-ink-soft">
         {msg('Please wait.')}
       </p>
     );
@@ -66,7 +64,7 @@ export function EmailVerification() {
     title = msg('Email verified');
     body = (
       <>
-        <p role="status" className="my-6 text-base leading-7 text-ink-soft">
+        <p role="status" className="my-6 text-ink-soft">
           {msg('Your account is ready. Sign in to continue.')}
         </p>
         <Link className={ACTION} to="/auth/login">
@@ -81,7 +79,7 @@ export function EmailVerification() {
     title = msg('Verification failed');
     body = (
       <>
-        <p role="alert" className="my-6 text-base leading-7">
+        <p role="alert" className="my-6">
           {msg('Cannot reach the server. Try again.')}
         </p>
         <button
@@ -96,31 +94,13 @@ export function EmailVerification() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-white lg:flex-row">
-      <EditorialHero />
-      <div className="flex w-full flex-1 flex-col px-6 py-5 sm:px-12 sm:py-7 lg:w-1/2">
-        <div className="flex items-center justify-between gap-2">
-          <Link
-            to="/auth/login"
-            className="inline-flex w-fit items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink"
-          >
-            <ArrowLeft size={16} aria-hidden />
-            {msg('Back to sign in')}
-          </Link>
-          <LanguagePicker />
-        </div>
-        <section className="m-auto w-full max-w-md py-10">
-          <div
-            aria-hidden
-            className="mb-6 flex h-12 w-12 items-center justify-center rounded-xs bg-mist-light"
-          >
-            {icon}
-          </div>
-          <h1 className="text-3xl sm:text-4xl">{title}</h1>
-          {body}
-        </section>
+    <AuthShell back={{ to: '/auth/login', label: msg('Back to sign in') }}>
+      <div aria-hidden className="mb-5 text-wine [&>svg]:size-8">
+        {icon}
       </div>
-    </main>
+      <h1 className="type-h2">{title}</h1>
+      {body}
+    </AuthShell>
   );
 }
 
@@ -135,7 +115,7 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
   if (resend.isSuccess) {
     return (
       <>
-        <p role="status" className="my-6 text-base leading-7 text-ink-soft">
+        <p role="status" className="my-6 text-ink-soft">
           {msg('If')}{' '}
           <strong className="break-all text-ink">{resend.variables}</strong>{' '}
           {msg(
@@ -152,11 +132,11 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
   return (
     <>
       {problem && (
-        <p role="alert" className="mt-4 text-base leading-7">
+        <p role="alert" className="mt-4">
           {problem}
         </p>
       )}
-      {hint && <p className="mt-4 text-base leading-7 text-ink-soft">{hint}</p>}
+      {hint && <p className="mt-4 text-ink-soft">{hint}</p>}
       <form
         className="mt-6 space-y-5"
         onSubmit={(event: FormEvent) => {
@@ -164,7 +144,7 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
           resend.mutate(email.trim());
         }}
       >
-        <label className="block text-sm font-medium">
+        <label className="field-label">
           {msg('Email address')}
           <input
             type="email"
@@ -175,11 +155,11 @@ function ResendForm({ hint, problem }: { hint?: string; problem?: string }) {
             placeholder="ten@example.com"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="mt-2 block w-full rounded-xs border border-field px-3 py-3 text-base focus:ring-1 focus:ring-wine"
+            className="field mt-1.5 font-normal"
           />
         </label>
         {resend.isError && (
-          <p role="alert" className="text-sm text-danger">
+          <p role="alert" className="notice text-danger">
             {resend.error instanceof ApiRequestError &&
             resend.error.status === 429
               ? msg('Too many requests. Try again later.')

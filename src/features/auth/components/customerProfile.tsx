@@ -2,7 +2,7 @@ import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Check, LockKeyhole, Info } from 'lucide-react';
+import { Check, Info } from 'lucide-react';
 import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { profileService } from '../services/profileService';
@@ -11,11 +11,9 @@ import { passwordProblem } from '../utils/validation';
 import { LinkedAccounts } from './linkedAccounts';
 import { PasswordFields } from './passwordFields';
 
-const panel = 'rounded-xs border border-line bg-white p-5 sm:p-8';
-const input =
-  'mt-2 block w-full rounded-xs border border-line bg-mist-light px-3 py-3 text-base font-normal focus:ring-1 focus:ring-wine';
-const action =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xs bg-wine px-6 text-sm font-semibold text-white hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-45 sm:w-fit sm:ml-auto';
+const panel = 'border-t border-line pt-8';
+const input = 'field mt-1.5 font-normal';
+const action = 'btn btn-primary w-full sm:w-fit';
 
 function readContact(form: HTMLFormElement) {
   const values = new FormData(form);
@@ -128,11 +126,11 @@ export function CustomerProfile() {
   }
   if (changed)
     return (
-      <main className="flex min-h-screen items-center justify-center bg-mist-light px-5">
-        <section className={panel}>
-          <Check className="mb-4" />
-          <h1 className="text-2xl font-semibold">{msg('Password changed')}</h1>
-          <p role="status" className="my-5 text-sm">
+      <main className="storefront-theme flex min-h-screen items-center justify-center px-5">
+        <section className="w-full max-w-105">
+          <Check className="mb-5 size-8 text-ok" strokeWidth={1.6} />
+          <h1 className="type-h2">{msg('Password changed')}</h1>
+          <p role="status" className="my-6 text-ink-soft">
             {msg('Sign in again with your new password on your devices.')}
           </p>
           <a className={action} href="/auth/login">
@@ -147,16 +145,19 @@ export function CustomerProfile() {
       {profile.isPending ? (
         <p role="status">{msg('Loading profile…')}</p>
       ) : profile.isError ? (
-        <div className={panel} role="alert">
+        <div className="notice text-danger" role="alert">
           {msg('Could not load profile.')}{' '}
           {profile.error instanceof ApiRequestError &&
           profile.error.status === 401 ? (
-            <Link to="/auth/login" className="underline">
+            <Link
+              to="/auth/login"
+              className="btn-text inline-flex items-center"
+            >
               {msg('Sign in again')}
             </Link>
           ) : (
             <button
-              className="underline"
+              className="btn-text cursor-pointer"
               onClick={() => void profile.refetch()}
             >
               {msg('Retry')}
@@ -165,29 +166,17 @@ export function CustomerProfile() {
         </div>
       ) : (
         data && (
-          <div className="space-y-6">
-            <section className={panel}>
-              <div className="flex items-center gap-4 border-b border-line pb-5">
-                <span
-                  aria-hidden
-                  className="grid size-14 shrink-0 place-items-center rounded-full bg-wine text-xl font-semibold text-white"
-                >
-                  {Array.from(data.fullName.trim())[0]?.toLocaleUpperCase('vi')}
-                </span>
-                <div className="min-w-0">
-                  <h1 className="text-xl font-semibold sm:text-2xl">
-                    {msg('My profile')}
-                  </h1>
-                  <p className="mt-1 [overflow-wrap:anywhere] text-sm font-medium">
-                    {data.fullName}
-                  </p>
-                  <p className="[overflow-wrap:anywhere] text-sm text-ink-soft">
-                    {data.email.slice(0, data.email.lastIndexOf('@'))}
-                    <wbr />
-                    {data.email.slice(data.email.lastIndexOf('@'))}
-                  </p>
-                </div>
-              </div>
+          <div className="max-w-2xl space-y-10">
+            <section>
+              <h1 className="type-h1">{msg('My profile')}</h1>
+              <p className="mt-3 font-semibold [overflow-wrap:anywhere]">
+                {data.fullName}
+              </p>
+              <p className="text-sm [overflow-wrap:anywhere] text-ink-soft">
+                {data.email.slice(0, data.email.lastIndexOf('@'))}
+                <wbr />
+                {data.email.slice(data.email.lastIndexOf('@'))}
+              </p>
               <form
                 onSubmit={update}
                 onChange={(event) => {
@@ -201,12 +190,12 @@ export function CustomerProfile() {
                       (fullName !== data.fullName || phone !== data.phone),
                   );
                 }}
-                className="mt-6 space-y-5"
+                className="mt-8 space-y-5"
               >
                 <fieldset
                   key={JSON.stringify([data.fullName, data.phone])}
                   disabled={!!pending}
-                  className="grid gap-5 text-sm font-medium sm:grid-cols-2"
+                  className="grid gap-5 text-sm font-semibold sm:grid-cols-2"
                 >
                   <label>
                     {msg('Full name')}
@@ -236,7 +225,7 @@ export function CustomerProfile() {
                 </fieldset>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   {contactError && (
-                    <p role="alert" className="text-sm text-danger">
+                    <p role="alert" className="field-error">
                       {contactError}
                     </p>
                   )}
@@ -268,10 +257,7 @@ export function CustomerProfile() {
             />
             {data.hasPassword && (
               <section className={panel}>
-                <h2 className="flex items-center gap-3 text-xl font-semibold">
-                  <LockKeyhole size={20} />
-                  {msg('Change password')}
-                </h2>
+                <h2 className="type-h3">{msg('Change password')}</h2>
 
                 <form
                   onSubmit={change}
@@ -291,11 +277,11 @@ export function CustomerProfile() {
                     <PasswordFields current />
                   </fieldset>
                   {passwordError && (
-                    <p role="alert" className="text-sm text-danger">
+                    <p role="alert" className="field-error">
                       {passwordError}
                     </p>
                   )}
-                  <div className="flex items-start gap-2 rounded-xs bg-mist-light p-3 text-sm leading-5 text-ink">
+                  <div className="flex items-start gap-2 text-sm leading-5 text-ink-soft">
                     <Info size={17} className="mt-0.5 shrink-0" />
                     {msg('Sign in again after changing your password.')}
                   </div>

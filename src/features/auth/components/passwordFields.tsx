@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { RevealButton } from './authShell';
 import { PasswordChecklist } from './passwordChecklist';
 
 function PasswordInput({ name, label }: { name: string; label: string }) {
@@ -10,12 +10,12 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
   const current = name === 'currentPassword';
   return (
     <div>
-      <label className="text-sm font-medium" htmlFor={name}>
+      <label className="field-label" htmlFor={name}>
         {label}
       </label>
-      <div className="relative mt-1.5">
+      <div className="relative">
         <input
-          className="w-full rounded-xs border border-field py-3 pl-3 pr-12 text-base focus:ring-1 focus:ring-wine"
+          className="field pr-14 font-normal"
           id={name}
           onChange={guidance ? (e) => setPassword(e.target.value) : undefined}
           name={name}
@@ -26,16 +26,11 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
             name === 'newPassword' ? 'password-help' : undefined
           }
         />
-        <button
-          type="button"
-          aria-label={
-            (visible ? msg('Hide ') : msg('Show ')) + label.toLowerCase()
-          }
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-ink-soft"
+        <RevealButton
+          shown={visible}
+          label={(visible ? msg('Hide ') : msg('Show ')) + label.toLowerCase()}
           onClick={() => setVisible(!visible)}
-        >
-          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-        </button>
+        />
       </div>
       {guidance && <PasswordChecklist password={password} />}
     </div>

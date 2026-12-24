@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link2 } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useOAuthProviders } from '../hooks/useOAuthProviders';
@@ -8,8 +7,7 @@ import type { OAuthProvider } from '../types/auth';
 import { OAUTH_BRANDS } from '../utils/oauthBrands';
 import { rememberOAuthStart } from '../utils/oauthStart';
 
-const BUTTON =
-  'min-h-11 shrink-0 cursor-pointer rounded-xs border border-field bg-white px-4 text-sm font-medium hover:bg-mist-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine disabled:cursor-not-allowed disabled:opacity-45';
+const BUTTON = 'btn btn-outline min-h-11 shrink-0 px-4 text-sm';
 
 interface LinkedAccountsProps {
   profile: Profile;
@@ -90,11 +88,8 @@ export function LinkedAccounts({
 
   return (
     <section className={className}>
-      <h2 className="flex items-center gap-3 text-xl font-semibold">
-        <Link2 size={20} aria-hidden />
-        {msg('Linked accounts')}
-      </h2>
-      <p className="mt-2 text-sm text-ink-soft">
+      <h2 className="type-h3">{msg('Linked accounts')}</h2>
+      <p className="mt-1 text-sm text-ink-soft">
         {msg('Sign in faster with an account you already have.')}
       </p>
       <ul className="mt-4 divide-y divide-line">
