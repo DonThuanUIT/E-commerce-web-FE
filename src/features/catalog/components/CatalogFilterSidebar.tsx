@@ -1,9 +1,11 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
+import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
 import type {
+  AttributeFilterOption,
   CategoryTreeNode,
   ProductFilterOptions,
 } from '../types/catalogType';
@@ -11,15 +13,20 @@ import type {
 interface CatalogFilterSidebarProps {
   categories: CategoryTreeNode[];
   activeCategorySlug?: string;
+  /** Top category whose children are listed when the panel opens. */
+  openCategorySlug?: string;
   filterOptions?: ProductFilterOptions;
   selectedAttributeIds: string[];
   minPrice?: number | null;
   maxPrice?: number | null;
+  /** The applied price range in words, or null when there is none. */
+  priceLabel: string | null;
   inStockOnly: boolean;
   onToggleAttribute: (valueId: string) => void;
   onApplyPriceRange: (min: number | null, max: number | null) => void;
   onToggleInStock: (checked: boolean) => void;
-  onResetFilters: () => void;
+  /** Runs when a category link is followed. */
+  onNavigate: () => void;
 }
 
 interface PriceRangeFormProps {
@@ -33,6 +40,7 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
   initialMax,
   onApply,
 }) => {
+  const id = useId();
   const [minInput, setMinInput] = useState(
     initialMin !== null && initialMin !== undefined ? String(initialMin) : '',
   );
@@ -55,40 +63,40 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2.5">
-      <div className="grid grid-cols-2 gap-2">
-        <div>
-          <label className="mb-1 block text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-            {msg('From (VND)')}
-          </label>
-          <input
-            type="number"
-            min={0}
-            step={10000}
-            value={minInput}
-            onChange={(e) => setMinInput(e.target.value)}
-            placeholder="0"
-            className="h-11 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
-          />
-        </div>
-        <div>
-          <label className="mb-1 block text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-            {msg('To (VND)')}
-          </label>
-          <input
-            type="number"
-            min={0}
-            step={10000}
-            value={maxInput}
-            onChange={(e) => setMaxInput(e.target.value)}
-            placeholder="5.000.000"
-            className="h-11 w-full rounded-md border border-[#eaeaea] bg-white px-2.5 text-xs text-[#333333] focus:border-black focus:outline-none"
-          />
-        </div>
+    <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-3">
+      <div>
+        <label htmlFor={`${id}-min`} className="shop-label">
+          {msg('From (VND)')}
+        </label>
+        <input
+          id={`${id}-min`}
+          type="number"
+          min={0}
+          step={10000}
+          value={minInput}
+          onChange={(e) => setMinInput(e.target.value)}
+          placeholder="0"
+          className="shop-input"
+        />
+      </div>
+      <div>
+        <label htmlFor={`${id}-max`} className="shop-label">
+          {msg('To (VND)')}
+        </label>
+        <input
+          id={`${id}-max`}
+          type="number"
+          min={0}
+          step={10000}
+          value={maxInput}
+          onChange={(e) => setMaxInput(e.target.value)}
+          placeholder="5.000.000"
+          className="shop-input"
+        />
       </div>
       <button
         type="submit"
-        className="h-11 w-full cursor-pointer rounded-md bg-black text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
+        className="shop-btn shop-btn-outline col-span-2 w-full"
       >
         {msg('Apply price')}
       </button>
@@ -96,185 +104,205 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
   );
 };
 
-/**
- * Filter sidebar matching Stitch [UI-03] with category tree, price range,
- * dynamic color swatches & size chips, and stock availability filter.
- */
+const SECTION =
+  'mx-4 border-b border-line py-5 last-of-type:border-b-0 sm:mx-8';
+const CATEGORY_LINK =
+  'flex min-h-11 flex-1 items-center underline-offset-4 hover:underline';
+
+const isColorAttribute = (attr: AttributeFilterOption) =>
+  attr.values.some((v) => Boolean(v.colorHex)) ||
+  attr.name.toLowerCase().includes('màu') ||
+  attr.name.toLowerCase().includes('color');
+
+const isSizeAttribute = (attr: AttributeFilterOption) =>
+  attributeLabel(attr.name) === msg('Size');
+
+function sortedValues(attr: AttributeFilterOption) {
+  if (!isSizeAttribute(attr)) return attr.values;
+  const order = sortSizes(attr.values.map((val) => val.value));
+  return [...attr.values].sort(
+    (a, b) => order.indexOf(a.value) - order.indexOf(b.value),
+  );
+}
+
+/** Content of the filter drawer. Every choice applies at once and is kept in the URL. */
 export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
   categories,
   activeCategorySlug,
+  openCategorySlug,
   filterOptions,
   selectedAttributeIds,
   minPrice,
   maxPrice,
+  priceLabel,
   inStockOnly,
   onToggleAttribute,
   onApplyPriceRange,
   onToggleInStock,
-  onResetFilters,
+  onNavigate,
 }) => {
-  return (
-    <aside className="rounded-md border border-[#eaeaea] bg-white p-5">
-      <div className="mb-5 flex items-center justify-between border-b border-[#eaeaea] pb-3.5">
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.08em] text-black uppercase">
-          <SlidersHorizontal className="h-3.5 w-3.5" />
-          <span>{msg('Filters')}</span>
-        </div>
-        <button
-          type="button"
-          onClick={onResetFilters}
-          className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-[#71717a] transition hover:text-black"
-        >
-          <RotateCcw className="h-3 w-3" />
-          <span>{msg('Reset')}</span>
-        </button>
-      </div>
+  const [openSlug, setOpenSlug] = useState(openCategorySlug);
 
-      <div className="space-y-6">
-        {/* 1. Category Tree */}
-        <section className="space-y-2.5 border-b border-[#eaeaea] pb-5">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            {msg('Clothing categories')}
-          </h3>
-          <ul className="space-y-1 text-xs">
-            <li>
-              <Link
-                to="/products"
-                className={`block rounded-md px-2.5 py-1.5 transition ${
-                  !activeCategorySlug
-                    ? 'bg-black font-semibold text-white'
-                    : 'text-[#333333] hover:bg-[#fafafa] hover:text-black'
-                }`}
-              >
-                {msg('All products')}
-              </Link>
-            </li>
-            {categories.map((cat) => (
-              <li key={cat.id} className="space-y-1">
-                <Link
-                  to={`/categories/${cat.slug}`}
-                  className={`block rounded-md px-2.5 py-1.5 transition ${
-                    activeCategorySlug === cat.slug
-                      ? 'bg-black font-semibold text-white'
-                      : 'font-medium text-[#333333] hover:bg-[#fafafa] hover:text-black'
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-                {cat.children && cat.children.length > 0 && (
-                  <ul className="ml-3 space-y-1 border-l border-[#eaeaea] pl-2.5">
+  const categoryLink = (label: string, slug?: string) => (
+    <Link
+      to={slug ? `/categories/${slug}` : '/products'}
+      onClick={onNavigate}
+      aria-current={activeCategorySlug === slug ? 'page' : undefined}
+      className={`${CATEGORY_LINK} ${
+        activeCategorySlug === slug ? 'font-semibold' : ''
+      }`}
+    >
+      {label}
+    </Link>
+  );
+
+  // Colors first, as shoppers narrow by color before size.
+  const attributes = [...(filterOptions?.attributes ?? [])].sort(
+    (a, b) => Number(isColorAttribute(b)) - Number(isColorAttribute(a)),
+  );
+
+  return (
+    <>
+      <section className={SECTION}>
+        <h3 className="shop-h3 pb-2.5">{msg('Clothing categories')}</h3>
+        <ul>
+          <li className="flex">{categoryLink(msg('All products'))}</li>
+          {categories.map((cat) => {
+            const open = openSlug === cat.slug;
+            return (
+              <li key={cat.id}>
+                <div className="flex items-center">
+                  {categoryLink(cat.name, cat.slug)}
+                  {cat.children.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label={msg('Subcategories: {0}', cat.name)}
+                      aria-expanded={open}
+                      onClick={() => setOpenSlug(open ? undefined : cat.slug)}
+                      className="shop-icon-btn -mr-2.5"
+                    >
+                      {open ? (
+                        <Minus
+                          className="size-5"
+                          strokeWidth={1.6}
+                          aria-hidden
+                        />
+                      ) : (
+                        <Plus
+                          className="size-5"
+                          strokeWidth={1.6}
+                          aria-hidden
+                        />
+                      )}
+                    </button>
+                  )}
+                </div>
+                {open && cat.children.length > 0 && (
+                  <ul className="pl-4">
                     {cat.children.map((child) => (
-                      <li key={child.id}>
-                        <Link
-                          to={`/categories/${child.slug}`}
-                          className={`block rounded-md px-2 py-1 text-xs transition ${
-                            activeCategorySlug === child.slug
-                              ? 'bg-black font-semibold text-white'
-                              : 'text-[#71717a] hover:bg-[#fafafa] hover:text-black'
-                          }`}
-                        >
-                          {child.name}
-                        </Link>
+                      <li key={child.id} className="flex">
+                        {categoryLink(child.name, child.slug)}
                       </li>
                     ))}
                   </ul>
                 )}
               </li>
-            ))}
-          </ul>
-        </section>
+            );
+          })}
+        </ul>
+      </section>
 
-        {/* 2. Price Range */}
-        <section className="space-y-2.5 border-b border-[#eaeaea] pb-5">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            {msg('Price range')}
-          </h3>
-          <PriceRangeForm
-            key={`${minPrice ?? ''}-${maxPrice ?? ''}`}
-            initialMin={minPrice}
-            initialMax={maxPrice}
-            onApply={onApplyPriceRange}
+      <section className={SECTION}>
+        <h3 className="shop-h3 flex justify-between gap-4 pb-2.5">
+          {msg('Price range')}
+          <span className="text-sm font-normal text-ink-soft">
+            {priceLabel ?? msg('Any price')}
+          </span>
+        </h3>
+        <PriceRangeForm
+          key={`${minPrice ?? ''}-${maxPrice ?? ''}`}
+          initialMin={minPrice}
+          initialMax={maxPrice}
+          onApply={onApplyPriceRange}
+        />
+      </section>
+
+      {/* The API only knows the attributes of a chosen category. */}
+      {attributes.map((attr) => {
+        const label = attributeLabel(attr.name);
+        const isColor = isColorAttribute(attr);
+        return (
+          <section key={attr.id} className={SECTION}>
+            <h3 className="shop-h3 pb-2.5">{label}</h3>
+            <div
+              role="group"
+              aria-label={label}
+              className={
+                isColor
+                  ? 'grid grid-cols-2 gap-x-3'
+                  : 'flex flex-wrap gap-3 pt-1 pb-1.5'
+              }
+            >
+              {sortedValues(attr).map((val) => {
+                const active = selectedAttributeIds.includes(val.id);
+                return isColor ? (
+                  <button
+                    key={val.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onToggleAttribute(val.id)}
+                    className={`group flex min-h-12 cursor-pointer items-center gap-3 pl-[5px] text-left ${
+                      active ? 'font-semibold' : ''
+                    }`}
+                  >
+                    {val.colorHex && (
+                      <span
+                        className={`size-7 flex-none rounded-full border border-black/20 ${
+                          active ? 'ring-2 ring-ink ring-offset-3' : ''
+                        }`}
+                        style={{ backgroundColor: val.colorHex }}
+                      />
+                    )}
+                    <span className="min-w-0 underline-offset-4 wrap-anywhere group-hover:underline">
+                      {attributeLabel(val.value)}
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    key={val.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onToggleAttribute(val.id)}
+                    className={`h-12 min-w-15 cursor-pointer border px-3 ${
+                      isSizeAttribute(attr)
+                        ? 'font-price text-lg leading-6 font-bold'
+                        : ''
+                    } ${
+                      active
+                        ? 'border-ink bg-ink text-white ring-2 ring-ink ring-offset-2 focus-visible:outline-ink focus-visible:outline-offset-5'
+                        : 'border-field hover:border-ink'
+                    }`}
+                  >
+                    {attributeLabel(val.value)}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+
+      <section className={SECTION}>
+        <h3 className="shop-h3 pb-2.5">{msg('Availability')}</h3>
+        <label className="shop-check">
+          <input
+            type="checkbox"
+            checked={inStockOnly}
+            onChange={(e) => onToggleInStock(e.target.checked)}
           />
-        </section>
-
-        {/* 3. Dynamic Variant Attributes (available inside a category) */}
-        {filterOptions && filterOptions.attributes.length > 0 && (
-          <div className="space-y-5 border-b border-[#eaeaea] pb-5">
-            {filterOptions.attributes.map((attr) => {
-              const isColorAttr =
-                attr.values.some((v) => Boolean(v.colorHex)) ||
-                attr.name.toLowerCase().includes('màu') ||
-                attr.name.toLowerCase().includes('color');
-
-              return (
-                <section key={attr.id} className="space-y-2.5">
-                  <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                    {attributeLabel(attr.name)}
-                  </h3>
-
-                  <div className="flex flex-wrap gap-2">
-                    {attr.values.map((val) => {
-                      const active = selectedAttributeIds.includes(val.id);
-                      if (isColorAttr && val.colorHex) {
-                        return (
-                          <button
-                            key={val.id}
-                            type="button"
-                            onClick={() => onToggleAttribute(val.id)}
-                            title={attributeLabel(val.value)}
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs transition ${
-                              active
-                                ? 'border-black bg-black text-white'
-                                : 'border-[#eaeaea] bg-white text-[#333333] hover:border-black'
-                            }`}
-                          >
-                            <span
-                              className="h-3 w-3 rounded-full border border-black/15"
-                              style={{ backgroundColor: val.colorHex }}
-                            />
-                            <span>{attributeLabel(val.value)}</span>
-                          </button>
-                        );
-                      }
-
-                      return (
-                        <button
-                          key={val.id}
-                          type="button"
-                          onClick={() => onToggleAttribute(val.id)}
-                          className={`min-w-[40px] cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
-                            active
-                              ? 'border-black bg-black text-white'
-                              : 'border-[#eaeaea] bg-white text-[#333333] hover:border-black'
-                          }`}
-                        >
-                          {attributeLabel(val.value)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
-          </div>
-        )}
-
-        {/* 4. Availability Filter */}
-        <section className="space-y-2">
-          <h3 className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            {msg('Availability')}
-          </h3>
-          <label className="flex cursor-pointer items-center gap-2.5 text-xs text-[#333333] select-none">
-            <input
-              type="checkbox"
-              checked={inStockOnly}
-              onChange={(e) => onToggleInStock(e.target.checked)}
-              className="h-4 w-4 rounded border-[#eaeaea] accent-black"
-            />
-            <span>{msg('In stock only')}</span>
-          </label>
-        </section>
-      </div>
-    </aside>
+          {msg('In stock only')}
+        </label>
+      </section>
+    </>
   );
 };
