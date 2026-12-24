@@ -52,7 +52,7 @@ export function HomePromoBannerCarousel({
       aria-label={msg('Homepage promotions')}
       data-testid="home-promo-banner-carousel"
       data-header-photo
-      className="relative flex min-h-[620px] flex-col justify-end bg-ink text-white sm:min-h-[720px] desk:min-h-[810px]"
+      className="relative flex min-h-[clamp(460px,84svh,620px)] flex-col justify-end bg-ink text-white sm:min-h-[clamp(460px,84svh,720px)] desk:min-h-[clamp(480px,84svh,810px)]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
@@ -76,7 +76,7 @@ export function HomePromoBannerCarousel({
 
       {/* The shade grows with the text: white stays above 4.5:1 even on a white photo. */}
       <div className="relative bg-[linear-gradient(to_top,rgb(0_0_0/0.68),rgb(0_0_0/0.56)_calc(100%-140px),transparent)] pt-[140px]">
-        <div className="shop-wrap pb-8 sm:pb-12 desk:pb-18">
+        <div className="shop-wrap pb-8 sm:pb-12">
           <h2 className="max-w-[480px] text-[28px] leading-9 font-medium text-balance wrap-anywhere sm:text-[40px] sm:leading-12">
             {activeBanner.title}
           </h2>

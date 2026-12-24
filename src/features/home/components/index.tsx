@@ -74,7 +74,7 @@ const Home = () => {
           // Header plus this block is as tall as the banner, so nothing jumps.
           <div
             aria-hidden="true"
-            className="shop-skeleton h-[564px] sm:h-[664px] desk:h-[738px]"
+            className="shop-skeleton h-[calc(clamp(460px,84svh,620px)-3.5rem)] sm:h-[calc(clamp(460px,84svh,720px)-3.5rem)] desk:h-[calc(clamp(480px,84svh,810px)-4.5rem)]"
           />
         ) : (
           <HomePromoBannerCarousel banners={visibleBanners} />
