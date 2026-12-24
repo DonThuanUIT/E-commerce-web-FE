@@ -176,7 +176,7 @@ export const staffService = {
 
 ## 5. UI/UX & Design System Tokens (Figma Alignment)
 
-The administrative portal adheres strictly to the **Atelier Studio Milano / High-Fashion Minimalist** design aesthetic (identical to the Storefront and Auth modules):
+The administrative portal adheres strictly to the **Atelier Studio Milano / High-Fashion Minimalist** design aesthetic. The storefront, sign-in and account pages use their own look, described under [Storefront](#storefront).
 
 ### Layout & Spacing:
 
@@ -211,6 +211,27 @@ The administrative portal adheres strictly to the **Atelier Studio Milano / High
 2. Provide an **Empty State** with informative icon and Vietnamese text when no items match the filter.
 3. Provide an **Error State** with retry button when queries fail.
 4. Pagination controls must show current range: "Trang 1 / 8 (Tổng cộng 142 nhân viên)".
+
+### Storefront
+
+Customer pages (home, catalog, product, cart, checkout, sign-in, account, support) use the tokens and `shop-*` classes in `src/app/app.css`. The classes only work inside `.storefront-theme`, which `StorefrontLayout` sets. Do not use them in admin pages, and do not write colors directly in customer pages. Product swatches, which come from data, and the Google logo are the exceptions.
+
+| Need                | Use                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| Text and lines      | `ink`, `ink-soft`, `line`, `field` (input borders), `ground` (grey panels), `link`, `alert`, `ok`   |
+| Page frame          | `shop-wrap`, `shop-page`, `shop-title`, `shop-h1` to `shop-h3`, `shop-sub`                          |
+| Buttons and links   | `shop-btn`, `shop-btn-outline`, `shop-btn-sm`, `shop-link`, `shop-icon-btn`                         |
+| Forms               | `shop-label`, `shop-input`, `shop-hint`, `shop-error`, `shop-check`, `shop-option`                  |
+| Messages and status | `shop-note` and `shop-tag`, with `-alert`, `-ok` or (tag only) `-mute`                              |
+| Products and prices | `shop-grid`, `shop-price` (Roboto Condensed), `shop-skeleton`                                       |
+| Dialogs             | `src/shared/components/Dialog.tsx`: focus, Escape, scroll lock and a `busy` state that blocks close |
+
+- **Breakpoints:** phone up to 640px, tablet from `sm`, desktop from `desk` (961px).
+- **Header:** `StorefrontLayout` takes `header="overlay"` when a photo lies under the header, and `"checkout"` for the short checkout header.
+- **Minimum sizes:** 44px for anything pressed, 13px for text, 4.5:1 for text contrast.
+- **Sizes:** sort them with `sortSizes` from `src/shared/utils/sizeOrder.ts`.
+- **Category pictures:** set in the admin category form. Ready-made drawings are in `public/images/categories/`; enter the path, for example `/images/categories/dam.webp`.
+- **Payment choice at checkout:** cash on delivery or QR is stored in the browser only (`paymentChoice.ts`). The order request does not contain it, and the payment status from the server always wins.
 
 ## 6. Development & Quality Gate Rules
 
@@ -287,3 +308,4 @@ Toàn bộ ứng dụng sử dụng hệ thống font chuẩn đồng nhất, h�
    - **Tuyệt đối không dùng class ont-serif** hoặc các font không hỗ trợ đầy đủ bộ ký tự tiếng Việt (tránh lỗi vỡ dấu thanh trên Windows/trình duyệt).
 2. **Font kỹ thuật (Monospace):** JetBrains Mono
    - Dùng cho UUID, ID, IP address, mã nguồn, timestamps và JSON diff viewer qua class ont-mono.
+3. **Font giá tiền ở trang khách hàng:** Roboto Condensed, qua class `shop-price` hoặc `font-price`.
