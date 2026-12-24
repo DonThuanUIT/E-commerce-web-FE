@@ -1,7 +1,7 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, MessageSquare, Plus, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatDateTime } from '../../../shared/utils/formatters';
 import {
   useMySupportTicket,
@@ -10,7 +10,10 @@ import {
 } from '../hooks/useSupport';
 import { getSupportError, MESSAGE_MAX_LENGTH } from '../utils/supportForm';
 import { MessageThread } from './messageThread';
-import { SupportStatusBadge } from './supportStatusBadge';
+import {
+  SUPPORT_STATUS_META,
+  type SupportTicketStatus,
+} from '../types/supportType';
 
 /** Customer's own support tickets; `?id=` opens one conversation (US-27). */
 export const SupportTicketsView: React.FC = () => {
@@ -23,70 +26,77 @@ export const SupportTicketsView: React.FC = () => {
   );
 };
 
+/** Storefront tag with the same label as the admin status badge. */
+const StatusTag: React.FC<{ status: SupportTicketStatus }> = ({ status }) => (
+  <span
+    className={`shop-tag flex-none ${
+      status === 'RESOLVED'
+        ? 'shop-tag-ok'
+        : status === 'CLOSED'
+          ? 'shop-tag-mute'
+          : ''
+    }`}
+  >
+    {SUPPORT_STATUS_META[status].label}
+  </span>
+);
+
 const TicketList: React.FC = () => {
   const [page, setPage] = useState(0);
   const { data, isLoading, isError, error, refetch } =
     useMySupportTickets(page);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#eaeaea] pb-5">
+    <div>
+      <div className="shop-title flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-medium tracking-tight text-black">
-            {msg('Support requests')}
-          </h1>
-          <p className="mt-1 text-xs text-[#71717a]">
+          <h1 className="shop-h1">{msg('Support requests')}</h1>
+          <p className="shop-sub pt-1">
             {msg('Track questions, complaints and replies.')}
           </p>
         </div>
-        <Link
-          to="/support"
-          className="inline-flex h-10 items-center gap-2 rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222]"
-        >
-          <Plus aria-hidden="true" className="h-3.5 w-3.5" />
+        <Link to="/support" className="shop-btn shop-btn-sm max-sm:w-full">
           {msg('New request')}
         </Link>
       </div>
 
       {isLoading && (
-        <div
-          role="status"
-          aria-label={msg('Loading requests')}
-          className="h-40 animate-pulse rounded-md bg-[#fafafa]"
-        />
+        <div role="status" aria-label={msg('Loading requests')}>
+          {[1, 2].map((item) => (
+            <div key={item} className="border-b border-line py-6">
+              <div className="shop-skeleton mb-2.5 h-4 w-45" />
+              <div className="shop-skeleton h-4 w-80 max-w-full" />
+            </div>
+          ))}
+        </div>
       )}
       {isError && <LoadError error={error} onRetry={() => refetch()} />}
       {data?.items.length === 0 && (
-        <div className="rounded-md border border-[#eaeaea] bg-[#fafafa] px-6 py-16 text-center">
-          <MessageSquare
-            aria-hidden="true"
-            className="mx-auto h-9 w-9 text-[#a1a1aa]"
-          />
-          <p className="mt-4 text-sm font-medium text-black">
-            {msg('No requests yet.')}
-          </p>
-        </div>
+        <p className="pt-8">{msg('No requests yet.')}</p>
       )}
       {data && data.items.length > 0 && (
-        <ul className="divide-y divide-[#eaeaea] rounded-md border border-[#eaeaea] bg-white">
+        <ul>
           {data.items.map((ticket) => (
-            <li key={ticket.id}>
+            <li key={ticket.id} className="border-b border-line">
               <Link
                 to={`/account/support?id=${ticket.id}`}
-                className="flex items-start justify-between gap-3 p-4 hover:bg-[#fafafa]"
+                className="flex items-center gap-4 py-5 hover:bg-ground"
               >
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium break-words text-black">
-                    {ticket.subject}
-                  </span>
-                  <span className="mt-1 block text-xs text-[#71717a]">
+                <span className="min-w-0 flex-1 wrap-anywhere">
+                  <span className="block font-semibold">{ticket.subject}</span>
+                  <span className="shop-sub block">
                     {ticket.ticketCode}
                     {ticket.orderCode &&
                       msg(' · Order {0}', ticket.orderCode)}{' '}
                     {msg('· Updated')} {formatDateTime(ticket.lastMessageAt)}
                   </span>
                 </span>
-                <SupportStatusBadge status={ticket.status} />
+                <StatusTag status={ticket.status} />
+                <ChevronRight
+                  className="size-4 flex-none"
+                  strokeWidth={1.6}
+                  aria-hidden
+                />
               </Link>
             </li>
           ))}
@@ -95,24 +105,24 @@ const TicketList: React.FC = () => {
       {data && data.totalPages > 1 && (
         <nav
           aria-label={msg('Pagination')}
-          className="flex items-center justify-between text-xs"
+          className="flex items-center justify-between gap-2 pt-6"
         >
           <button
             type="button"
             disabled={data.first}
             onClick={() => setPage(page - 1)}
-            className="cursor-pointer rounded-md border border-[#eaeaea] px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="shop-btn shop-btn-outline shop-btn-sm max-sm:px-4"
           >
             {msg('Previous page')}
           </button>
-          <span className="text-[#71717a]">
+          <span className="shop-sub">
             {msg('Page')} {data.page + 1} / {data.totalPages}
           </span>
           <button
             type="button"
             disabled={data.last}
             onClick={() => setPage(page + 1)}
-            className="cursor-pointer rounded-md border border-[#eaeaea] px-3 py-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="shop-btn shop-btn-outline shop-btn-sm max-sm:px-4"
           >
             {msg('Next page')}
           </button>
@@ -128,19 +138,16 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
   const ticket = data?.ticket;
 
   return (
-    <div className="space-y-6">
-      <Link
-        to="/account/support"
-        className="inline-flex items-center gap-2 text-xs text-[#71717a] hover:text-black"
-      >
-        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
+    <div>
+      <Link to="/account/support" className="shop-link">
+        <ChevronLeft className="size-4" strokeWidth={1.6} aria-hidden />
         {msg('All requests')}
       </Link>
       {isLoading && (
         <div
           role="status"
           aria-label={msg('Loading conversation')}
-          className="h-64 animate-pulse rounded-md bg-[#fafafa]"
+          className="shop-skeleton h-64"
         />
       )}
       {isError && !data && (
@@ -148,31 +155,30 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
       )}
       {data && ticket && (
         <>
-          <header className="border-b border-[#eaeaea] pb-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="min-w-0 text-2xl font-medium tracking-tight break-words text-black">
-                {ticket.subject}
-              </h1>
-              <SupportStatusBadge status={ticket.status} />
+          <header className="shop-title">
+            <h1 className="shop-h1 wrap-anywhere">{ticket.subject}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2">
+              <StatusTag status={ticket.status} />
+              <p className="shop-sub">
+                {ticket.ticketCode} {msg('· Sent')}{' '}
+                {formatDateTime(ticket.createdAt)}
+                {ticket.orderId && (
+                  <>
+                    {' '}
+                    {msg('· Order')}{' '}
+                    <Link
+                      to={`/account/orders/${ticket.orderId}`}
+                      className="text-link underline underline-offset-2"
+                    >
+                      {ticket.orderCode}
+                    </Link>
+                  </>
+                )}
+              </p>
             </div>
-            <p className="mt-2 text-xs text-[#71717a]">
-              {ticket.ticketCode} {msg('· Sent')}{' '}
-              {formatDateTime(ticket.createdAt)}
-              {ticket.orderId && (
-                <>
-                  {' '}
-                  {msg('· Order')}{' '}
-                  <Link
-                    to={`/account/orders/${ticket.orderId}`}
-                    className="text-black underline underline-offset-2"
-                  >
-                    {ticket.orderCode}
-                  </Link>
-                </>
-              )}
-            </p>
           </header>
           <MessageThread
+            storefront
             messages={data.messages}
             viewer="customer"
             authorOf={(message) =>
@@ -180,9 +186,9 @@ const TicketConversation: React.FC<{ ticketId: string }> = ({ ticketId }) => {
             }
           />
           {ticket.status === 'CLOSED' ? (
-            <p className="rounded-md bg-[#fafafa] px-4 py-3 text-sm text-[#71717a]">
+            <p className="shop-note mt-6 max-w-170">
               {msg('This request is closed.')}{' '}
-              <Link to="/support" className="text-black underline">
+              <Link to="/support" className="text-link underline">
                 {msg('New request')}
               </Link>{' '}
               {msg('if you need more help.')}
@@ -208,7 +214,7 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
 
   return (
     <form
-      className="space-y-3 border-t border-[#eaeaea] pt-5"
+      className="grid max-w-170 gap-3 pt-6"
       onSubmit={(event) => {
         event.preventDefault();
         sendMessage.mutate(
@@ -218,28 +224,28 @@ const MessageForm: React.FC<{ ticketId: string; isResolved: boolean }> = ({
       }}
     >
       {isResolved && (
-        <p className="text-xs text-[#71717a]">
+        <p className="shop-note">
           {msg('Marked resolved. Send another message to reopen the request.')}
         </p>
       )}
       <textarea
         aria-label={msg('Message')}
         placeholder={msg('Type a message')}
-        rows={3}
+        rows={4}
         value={message}
         maxLength={MESSAGE_MAX_LENGTH}
         onChange={(event) => setMessage(event.target.value)}
-        className="w-full rounded-md border border-[#eaeaea] px-3 py-2.5 text-sm focus:border-black focus:outline-none"
+        className="shop-input"
       />
       {sendMessage.isError && (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" className="shop-error">
           {getSupportError(sendMessage.error)}
         </p>
       )}
       <button
         type="submit"
         disabled={sendMessage.isPending || !message.trim()}
-        className="inline-flex h-10 cursor-pointer items-center rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50"
+        className="shop-btn shop-btn-sm justify-self-end max-sm:w-full"
       >
         {sendMessage.isPending ? msg('Sending…') : msg('Send message')}
       </button>
@@ -251,17 +257,9 @@ const LoadError: React.FC<{ error: unknown; onRetry: () => void }> = ({
   error,
   onRetry,
 }) => (
-  <div
-    role="alert"
-    className="rounded-md border border-rose-200 bg-rose-50 p-6 text-center text-sm text-rose-700"
-  >
-    <p>{getSupportError(error)}</p>
-    <button
-      type="button"
-      onClick={onRetry}
-      className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-black bg-white px-4 py-2 text-xs font-medium text-black"
-    >
-      <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
+  <div className="grid justify-items-start gap-3 pt-8">
+    <p role="alert">{getSupportError(error)}</p>
+    <button type="button" onClick={onRetry} className="shop-btn">
       {msg('Retry')}
     </button>
   </div>

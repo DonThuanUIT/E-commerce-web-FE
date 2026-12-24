@@ -1,7 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useId, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2 } from 'lucide-react';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import { useCreateSupportTicket } from '../hooks/useSupport';
 import {
@@ -13,9 +12,6 @@ import {
   type SupportFormErrors,
   type SupportFormValues,
 } from '../utils/supportForm';
-
-const FIELD_CLASS =
-  'mt-1.5 w-full rounded-md border border-[#eaeaea] bg-white px-3 py-2.5 text-sm text-[#333333] placeholder-[#71717a] focus:border-black focus:outline-none aria-invalid:border-rose-500';
 
 /**
  * Question or complaint form for guests and customers (US-27).
@@ -50,26 +46,16 @@ export const SupportForm: React.FC = () => {
 
   if (created) {
     return (
-      <div
-        role="status"
-        className="rounded-md border border-[#eaeaea] bg-white p-8 text-center"
-      >
-        <CheckCircle2
-          aria-hidden="true"
-          className="mx-auto h-9 w-9 text-emerald-700"
-        />
-        <h2 className="mt-4 text-lg font-medium text-black">
+      <div role="status" className="grid justify-items-start gap-4">
+        <h2 className="shop-h3 wrap-anywhere">
           {msg('Request received')} {created.ticketCode}
         </h2>
-        <p className="mt-2 text-sm break-words text-[#71717a]">
+        <p className="wrap-anywhere">
           {msg('Replies will go to')} {created.contactEmail}.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:flex-col">
           {!isGuest && (
-            <Link
-              to={`/account/support?id=${created.id}`}
-              className="inline-flex h-10 items-center rounded-md bg-black px-5 text-xs font-medium text-white hover:bg-[#222222]"
-            >
+            <Link to={`/account/support?id=${created.id}`} className="shop-btn">
               {msg('Track request')}
             </Link>
           )}
@@ -84,7 +70,7 @@ export const SupportForm: React.FC = () => {
               }));
               createTicket.reset();
             }}
-            className="inline-flex h-10 cursor-pointer items-center rounded-md border border-[#eaeaea] bg-white px-5 text-xs font-medium text-black hover:border-black"
+            className="shop-btn shop-btn-outline"
           >
             {msg('Send another request')}
           </button>
@@ -94,13 +80,9 @@ export const SupportForm: React.FC = () => {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-md border border-[#eaeaea] bg-white p-5 sm:p-8"
-    >
+    <form noValidate onSubmit={handleSubmit} className="grid gap-5">
       {isGuest && (
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5">
           <Field label={msg('Full name')} error={errors.name}>
             {(field) => (
               <input
@@ -161,17 +143,14 @@ export const SupportForm: React.FC = () => {
         )}
       </Field>
       {createTicket.isError && (
-        <p
-          role="alert"
-          className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
-        >
+        <p role="alert" className="shop-note shop-note-alert">
           {getSupportError(createTicket.error)}
         </p>
       )}
       <button
         type="submit"
         disabled={createTicket.isPending}
-        className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-md bg-black px-6 text-sm font-medium text-white hover:bg-[#222222] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        className="shop-btn justify-self-start max-sm:w-full sm:min-w-60"
       >
         {createTicket.isPending ? msg('Sending…') : msg('Submit request')}
       </button>
@@ -196,20 +175,17 @@ const Field: React.FC<FieldProps> = ({ label, error, hint, children }) => {
   const note = error ?? hint;
   return (
     <div>
-      <label htmlFor={id} className="text-xs font-medium text-[#333333]">
+      <label htmlFor={id} className="shop-label">
         {label}
       </label>
       {children({
         id,
-        className: FIELD_CLASS,
+        className: 'shop-input',
         'aria-invalid': Boolean(error),
         'aria-describedby': note ? `${id}-note` : undefined,
       })}
       {note && (
-        <p
-          id={`${id}-note`}
-          className={`mt-1 text-xs ${error ? 'text-rose-700' : 'text-[#71717a]'}`}
-        >
+        <p id={`${id}-note`} className={error ? 'shop-error' : 'shop-hint'}>
           {note}
         </p>
       )}
