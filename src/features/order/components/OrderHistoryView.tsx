@@ -236,7 +236,7 @@ export const OrderHistoryView: React.FC = () => {
                     <h2 className="shop-h3 wrap-anywhere">{order.orderCode}</h2>
                     <p className="shop-sub">
                       {msg(
-                        'Placed at {0}, {1} items',
+                        'Placed at {0}, items: {1}',
                         formatDateTime(order.placedAt),
                         order.totalItems,
                       )}

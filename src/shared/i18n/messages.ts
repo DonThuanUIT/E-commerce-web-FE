@@ -2730,7 +2730,7 @@ export const vietnamese = {
   'Deliver to': 'Giao đến',
   'Order code or product name': 'Mã đơn hoặc tên sản phẩm',
   'Filter by order status': 'Lọc theo trạng thái',
-  'Placed at {0}, {1} items': 'Đặt lúc {0}, {1} sản phẩm',
+  'Placed at {0}, items: {1}': 'Đặt lúc {0}, {1} sản phẩm',
   'You cannot undo this.': 'Thao tác này không thể hoàn tác.',
   'Your order details': 'Chi tiết đơn hàng',
   'This order is complete.': 'Đơn hàng đã hoàn tất.',
