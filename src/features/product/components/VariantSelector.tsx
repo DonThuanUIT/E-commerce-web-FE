@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Minus, Plus, Star } from 'lucide-react';
 import { StatusMark } from '../../../shared/components/statusMark';
+import { sortBySize } from '../../../shared/utils/sizeOrder';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
 import { useCart } from '../../cart';
 import { SizeRecommendationModal } from '../../measurements';
@@ -77,7 +78,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       const sizeAttr = sizeOf(v);
       if (sizeAttr) set.add(sizeAttr.value);
     });
-    return Array.from(set);
+    return sortBySize(Array.from(set), (size) => size);
   }, [product.variants]);
 
   // Initial selections: Pick first available in-stock variant or default

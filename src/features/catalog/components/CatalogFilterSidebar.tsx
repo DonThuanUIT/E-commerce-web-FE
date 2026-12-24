@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Minus, Plus } from 'lucide-react';
 import { Tape } from '../../../shared/components/tape';
 import { formatVND } from '../../../shared/utils/formatters';
+import { sortBySize } from '../../../shared/utils/sizeOrder';
 import type {
   CategoryTreeNode,
   ProductFilterOptions,
@@ -295,7 +296,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                     : 'grid grid-cols-4 pt-px pl-px'
                 }
               >
-                {attr.values.map((val) => {
+                {sortBySize(attr.values, ({ value }) => value).map((val) => {
                   const active = selectedAttributeIds.includes(val.id);
                   if (isColorAttr && val.colorHex) {
                     return (
