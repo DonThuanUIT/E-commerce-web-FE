@@ -187,11 +187,14 @@ const viewsOf = (input) =>
   );
 const allSepay = Object.fromEntries(PHASES.map((phase) => [phase, 'sepay']));
 
-test('COD offers the switch only while payment is open and yields to the server', () => {
+test('COD offers the switch only while payment is open and never expires', () => {
   assert.deepEqual(viewsOf({ choice: 'cod' }), {
-    ...allSepay,
     pending: 'cod-switch',
     loading: 'cod',
+    unknown: 'cod',
+    expired: 'cod',
+    paid: 'sepay',
+    cancelled: 'sepay',
   });
 });
 

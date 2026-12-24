@@ -106,8 +106,8 @@ export function getPaymentPhase({
 }
 
 /**
- * Picks the payment block of the confirmation page. What the server reports always wins over
- * the shopper's choice, which only decides between the blocks while payment is still open.
+ * Picks the payment block of the confirmation page. A payment or cancellation reported by the
+ * server always wins over the shopper's choice.
  *
  * - `cod`: pay on delivery.
  * - `cod-switch`: pay on delivery, with the button that changes to QR.
@@ -127,10 +127,8 @@ export function getPaymentView({
   if (phase === 'paid' || phase === 'cancelled') return 'sepay';
   // An order with a QR code is cancelled when unpaid, so it is not safe to promise COD.
   if (sepayEnabled === false) return qrRequested ? 'sepay' : 'cod';
-  if (choice === 'cod') {
-    if (phase === 'pending') return 'cod-switch';
-    if (phase === 'loading') return 'cod';
-  }
+  // The payment deadline only applies to orders with a QR code, so COD never expires.
+  if (choice === 'cod') return phase === 'pending' ? 'cod-switch' : 'cod';
   return 'sepay';
 }
 

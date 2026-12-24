@@ -127,7 +127,8 @@ export const OrderSuccessView: React.FC = () => {
     sepayEnabled: config.data,
     remainingMs,
   });
-  const paid = phase === 'paid';
+  // Read apart from the phase: a paid order that was cancelled is both.
+  const paid = matched && payment.paymentStatus === 'PAID';
   const cancelled = phase === 'cancelled';
 
   // Storage comes first: navigation state survives a reload but misses a later switch to QR.
