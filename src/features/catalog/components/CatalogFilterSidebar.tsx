@@ -1,4 +1,4 @@
-import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { categoryLabel, attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -172,11 +172,14 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
             return (
               <li key={cat.id}>
                 <div className="flex items-center">
-                  {categoryLink(cat.name, cat.slug)}
+                  {categoryLink(categoryLabel(cat.name), cat.slug)}
                   {cat.children.length > 0 && (
                     <button
                       type="button"
-                      aria-label={msg('Subcategories: {0}', cat.name)}
+                      aria-label={msg(
+                        'Subcategories: {0}',
+                        categoryLabel(cat.name),
+                      )}
                       aria-expanded={open}
                       onClick={() => setOpenSlug(open ? undefined : cat.slug)}
                       className="shop-icon-btn -mr-2.5"
@@ -201,7 +204,7 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                   <ul className="pl-4">
                     {cat.children.map((child) => (
                       <li key={child.id} className="flex">
-                        {categoryLink(child.name, child.slug)}
+                        {categoryLink(categoryLabel(child.name), child.slug)}
                       </li>
                     ))}
                   </ul>

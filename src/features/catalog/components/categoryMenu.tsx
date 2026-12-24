@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Dialog } from '../../../shared/components/Dialog';
+import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { LanguageMenu } from '../../../shared/i18n/languageMenu';
 import { useCategoryTree } from '../hooks/useCatalog';
@@ -71,7 +72,7 @@ export function CategoryMenu({
                     : 'text-ink-soft after:hidden'
                 }`}
               >
-                {category.name}
+                {categoryLabel(category.name)}
               </button>
             ))}
           </div>
@@ -114,14 +115,14 @@ export function CategoryMenu({
 
         {active && (
           <ul
-            aria-label={active.name}
+            aria-label={categoryLabel(active.name)}
             className="-mx-2 grid grid-cols-3 gap-x-1 gap-y-2 sm:mx-0 sm:grid-cols-6 sm:gap-x-2 sm:gap-y-4"
           >
             {listHomeCategories([active]).map((category) => (
               <CategoryTile
                 key={category.id}
                 to={categoryPath(category)}
-                label={category.name}
+                label={categoryLabel(category.name)}
               >
                 <CategoryImage
                   src={category.imageUrl}
@@ -132,7 +133,7 @@ export function CategoryMenu({
             {active.children.length > 0 && (
               <CategoryWordTile
                 to={categoryPath(active)}
-                label={msg('View all {0}', active.name)}
+                label={msg('View all {0}', categoryLabel(active.name))}
                 word={msg('All')}
               />
             )}

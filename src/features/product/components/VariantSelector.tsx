@@ -275,7 +275,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 onClick={() => setIsSizeRecommendationOpen(true)}
                 className="shop-link"
               >
-                {msg('Size guide')}
+                {msg('Find your fit')}
               </button>
             </div>
           </>

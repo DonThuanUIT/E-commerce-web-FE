@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useCategoryTree } from '../../catalog';
 import { CategoryImage } from '../../catalog/components/categoryImage';
@@ -58,7 +59,7 @@ export function CategoryTiles() {
               <CategoryTile
                 key={category.id}
                 to={`/categories/${encodeURIComponent(category.slug)}`}
-                label={category.name}
+                label={categoryLabel(category.name)}
               >
                 <CategoryImage
                   src={category.imageUrl}

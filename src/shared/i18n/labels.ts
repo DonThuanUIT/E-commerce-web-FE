@@ -1,4 +1,4 @@
-import { msg } from './language.ts';
+import { language, msg } from './language.ts';
 const statuses = new Map([
   ['FAILED', msg('Payment failed')],
   ['SUCCESS', msg('Payment successful')],
@@ -45,6 +45,22 @@ const attributes = new Map([
   ['đen', msg('Black')],
   ['white', msg('White')],
   ['trắng', msg('White')],
+  ['kem', msg('Cream')],
+  ['be', msg('Beige')],
+  ['nâu', msg('Brown')],
+  ['xám', msg('Gray')],
+  ['xanh navy', msg('Navy')],
+  ['xanh rêu', msg('Moss green')],
+  ['xanh nhạt', msg('Light blue')],
+  ['xanh bạc hà', msg('Mint')],
+  ['xanh cổ vịt', msg('Teal')],
+  ['đỏ rượu', msg('Burgundy')],
+  ['cam đất', msg('Terracotta')],
+  ['hồng nâu', msg('Dusty rose')],
+  ['tím nhạt', msg('Lilac')],
+  ['vàng', msg('Yellow')],
+  ['xanh denim', msg('Denim blue')],
+  ['xanh ô liu', msg('Olive')],
 ]);
 export function attributeLabel(value: string) {
   return attributes.get(value.toLowerCase()) ?? value;
@@ -83,4 +99,27 @@ export function paymentMethodLabel(code: string, name: string) {
     : code === 'BANK_TRANSFER'
       ? msg('Bank transfer')
       : name;
+}
+
+// The API has one name per category. Categories missing here keep it.
+const categories = new Map([
+  ['nữ', msg('Women')],
+  ['nam', msg('Men')],
+  ['áo khoác & blazer', msg('Coats & Blazers')],
+  ['sơ mi & áo kiểu', msg('Shirts & Blouses')],
+  ['áo len', msg('Knitwear')],
+  ['đầm', msg('Dresses')],
+  ['quần nữ', msg("Women's Trousers")],
+  ['áo polo nam', msg("Men's Polo Shirts")],
+  ['áo thun nam', msg("Men's T-Shirts")],
+  ['quần short nam', msg("Men's Shorts")],
+  ['áo khoác & blazer nam', msg("Men's Coats & Blazers")],
+  ['sơ mi nam', msg("Men's Shirts")],
+  ['quần dài nam', msg("Men's Trousers")],
+  ['áo polo basic', msg('Basic Polo Shirts')],
+]);
+export function categoryLabel(name: string) {
+  return language === 'en'
+    ? (categories.get(name.toLowerCase()) ?? name)
+    : name;
 }

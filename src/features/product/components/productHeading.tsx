@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
+import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import { useCategoryTree } from '../../catalog/hooks/useCatalog';
@@ -41,13 +42,13 @@ export function ProductHeading({
               to={`/categories/${parent.slug}`}
               className={`${CRUMB} -mx-3.5 px-3.5`}
             >
-              {parent.name}
+              {categoryLabel(parent.name)}
             </Link>
           </>
         )}
         <span aria-hidden="true">/</span>
         <Link to={`/categories/${category.slug}`} className={CRUMB}>
-          {category.name}
+          {categoryLabel(category.name)}
         </Link>
       </nav>
 

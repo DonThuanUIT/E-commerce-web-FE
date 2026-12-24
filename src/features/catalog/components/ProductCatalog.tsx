@@ -1,4 +1,4 @@
-import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { categoryLabel, attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -204,7 +204,7 @@ export const ProductCatalog: React.FC = () => {
           : `${formatVND(minPrice)} – ${formatVND(maxPrice)}`;
 
   const pageTitle = categoryDetail
-    ? categoryDetail.name
+    ? categoryLabel(categoryDetail.name)
     : searchKeyword
       ? msg('Search results: "{0}"', searchKeyword)
       : msg('All products');
@@ -231,7 +231,7 @@ export const ProductCatalog: React.FC = () => {
           ...(group?.children ?? listHomeCategories(categories)).map(
             (category) => ({
               to: categoryUrl(category.slug),
-              label: category.name,
+              label: categoryLabel(category.name),
               imageUrl: category.imageUrl,
               current: category.slug === categorySlug,
             }),
@@ -263,11 +263,11 @@ export const ProductCatalog: React.FC = () => {
               <span aria-hidden="true">/</span>
               {index === crumbs.length - 1 ? (
                 <span aria-current="page" className="text-ink">
-                  {category.name}
+                  {categoryLabel(category.name)}
                 </span>
               ) : (
                 <Link to={categoryUrl(category.slug)} className={CRUMB}>
-                  {category.name}
+                  {categoryLabel(category.name)}
                 </Link>
               )}
             </React.Fragment>

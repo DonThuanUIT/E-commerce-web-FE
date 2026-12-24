@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { Link } from 'react-router-dom';
 import type { ProductDetail } from '../../product/types/product';
@@ -33,7 +34,7 @@ export function RelatedProducts({ product }: { product: ProductDetail }) {
           to={`/categories/${category.slug}`}
           className="shop-link text-[15px] leading-[22px]"
         >
-          {msg('View all')} {category.name}
+          {msg('View all')} {categoryLabel(category.name)}
         </Link>
       </div>
       <div className="shop-grid">

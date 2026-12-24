@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -103,7 +104,9 @@ export const WishlistGrid: React.FC = () => {
                 </Link>
                 <div className="flex-1 pt-3 pr-11 max-sm:pt-2.5 max-sm:pl-3">
                   <p className="shop-sub max-sm:text-[13px] max-sm:leading-[18px]">
-                    {item.categoryName || msg('Fashion')}
+                    {item.categoryName
+                      ? categoryLabel(item.categoryName)
+                      : msg('Fashion')}
                   </p>
                   <Link
                     to={productPath}

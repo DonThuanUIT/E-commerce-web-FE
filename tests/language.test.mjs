@@ -1,5 +1,6 @@
 import {
   attributeLabel,
+  categoryLabel,
   auditLabel,
   paymentMethodLabel,
   variantLabel,
@@ -200,6 +201,9 @@ test('localize display labels but preserve arbitrary data and identifiers', () =
   assert.equal(msg('ACTIVE'), 'Đang bán');
   assert.equal(statusLabel({ code: 'PACKING' }), 'Đang đóng gói');
   assert.equal(attributeLabel('White'), 'Trắng');
+  assert.equal(attributeLabel('Xanh bạc hà'), 'Xanh bạc hà');
+  assert.equal(categoryLabel('ÁO LEN tên riêng'), 'ÁO LEN tên riêng');
+  assert.equal(categoryLabel('Nữ'), 'Nữ');
   assert.equal(
     variantLabel('Color: Black | Size: M'),
     'Màu sắc: Đen | Kích cỡ: M',

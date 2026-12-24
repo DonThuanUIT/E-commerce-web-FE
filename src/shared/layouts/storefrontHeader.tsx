@@ -13,6 +13,7 @@ import { customerTokenStorage } from '../../features/auth/utils/customerTokenSto
 import { useCart } from '../../features/cart/hooks/useCart';
 import { CategoryMenu } from '../../features/catalog/components/categoryMenu';
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
+import { categoryLabel } from '../i18n/labels.ts';
 import { msg } from '../i18n/language.ts';
 import { LanguageMenu } from '../i18n/languageMenu';
 
@@ -120,7 +121,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
   const navLinks = [
     { label: msg('All products'), to: '/products', extra: false },
     ...categoryTree.slice(0, 4).map((category) => ({
-      label: category.name,
+      label: categoryLabel(category.name),
       to: `/categories/${category.slug}`,
       extra: false,
     })),
