@@ -18,7 +18,7 @@ export interface ShipmentTimelineMilestone {
 
 export const SHIPMENT_TIMELINE_MILESTONES: readonly ShipmentTimelineMilestone[] =
   [
-    { code: 'READY', label: msg('Packed') },
+    { code: 'READY', label: msg('Parcel packed') },
     { code: 'PICKED_UP', label: msg('Picked up') },
     { code: 'IN_TRANSIT', label: msg('In transit') },
     { code: 'DELIVERING', label: msg('Out for delivery') },
