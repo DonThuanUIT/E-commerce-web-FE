@@ -5,7 +5,7 @@ import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 const AccountSupportPage = () => {
   return (
     <CustomerProtectedRoute>
-      <AccountLayout contentFirstOnMobile>
+      <AccountLayout>
         <SupportTicketsView />
       </AccountLayout>
     </CustomerProtectedRoute>

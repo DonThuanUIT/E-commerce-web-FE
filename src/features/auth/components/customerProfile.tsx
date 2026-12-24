@@ -143,7 +143,7 @@ export function CustomerProfile() {
     );
 
   return (
-    <AccountLayout contentFirstOnMobile>
+    <AccountLayout>
       {profile.isPending ? (
         <p role="status">{msg('Loading profile…')}</p>
       ) : profile.isError ? (
