@@ -106,7 +106,7 @@ const Login: React.FC = () => {
         )}
         <div>
           <label htmlFor="login-email" className="field-label">
-            {msg('Email Address')}
+            {msg('Email address')}
           </label>
           <input
             id="login-email"
@@ -143,7 +143,7 @@ const Login: React.FC = () => {
             to="/auth/forgot-password"
             className="btn-text absolute -top-4.5 right-0 inline-flex items-end pb-1.5 text-sm"
           >
-            {msg('Forgot Password?')}
+            {msg('Forgot password?')}
           </Link>
         </div>
 

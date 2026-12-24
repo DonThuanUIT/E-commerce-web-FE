@@ -1,4 +1,6 @@
 export const vietnamese = {
+  'Suggest a size': 'Gợi ý chọn kích cỡ',
+  'Filter by request type': 'Lọc theo loại yêu cầu',
   'No information for tracking number “{0}”':
     'Không tìm thấy thông tin cho mã vận đơn “{0}”',
   'Add to cart': 'Thêm vào giỏ hàng',
@@ -1981,7 +1983,7 @@ export const vietnamese = {
   'No images available for this piece': 'Sản phẩm chưa có ảnh',
   'Atelier Artisanal Archive • Milan Edition':
     'Bộ sưu tập thủ công Atelier • Milano',
-  'Zoom image': 'Phóng to toàn cảnh',
+  'Zoom image': 'Phóng to ảnh',
   '{0} - Detail': '{0} - Góc chụp chi tiết',
   '01 — Full view': 'Fig. 01 — Góc chụp toàn thân (Full Silhouette)',
   '02 — Fabric detail': 'Fig. 02 — Cận cảnh chi tiết dệt (Weave & Texture)',

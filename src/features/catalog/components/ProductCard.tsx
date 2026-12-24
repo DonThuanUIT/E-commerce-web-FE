@@ -79,9 +79,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           title={
             isWishlisted ? msg('Remove from favorites') : msg('Add to wishlist')
           }
-          aria-label={
-            isWishlisted ? msg('Remove from favorites') : msg('Add to wishlist')
-          }
+          aria-label={`${isWishlisted ? msg('Remove from favorites') : msg('Add to wishlist')}: ${product.name}`}
           className="absolute top-1.5 right-1.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-xs text-ink hover:text-wine disabled:cursor-wait disabled:opacity-60"
         >
           <Heart

@@ -109,7 +109,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                       onChange(opt.name);
                       setIsOpen(false);
                     }}
-                    className={`min-h-11 w-full px-3.5 py-2 text-left text-sm transition hover:bg-mist-light cursor-pointer ${
+                    className={`min-h-11 w-full px-3.5 py-2 text-left text-sm -outline-offset-2 transition hover:bg-mist-light cursor-pointer ${
                       value === opt.name
                         ? 'bg-mist-light font-semibold text-ink'
                         : 'text-ink'

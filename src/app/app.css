@@ -450,7 +450,13 @@ body {
 
 .storefront-theme :focus-visible {
   outline: 2px solid var(--color-wine);
-  outline-offset: 2px;
+}
+
+/* Layered so that a utility can pull the ring inside a clipped container. */
+@layer base {
+  .storefront-theme :focus-visible {
+    outline-offset: 2px;
+  }
 }
 
 .storefront-theme label:has(> [data-language-picker]) {

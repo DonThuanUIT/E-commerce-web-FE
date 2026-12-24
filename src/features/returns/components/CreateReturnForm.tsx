@@ -180,6 +180,7 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                 <button
                   key={prod.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedSlug(prod.slug)}
                   className={`min-h-11 cursor-pointer rounded-xs border bg-white px-3 text-sm ${
                     active
@@ -222,6 +223,7 @@ const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                     <button
                       key={variant.id}
                       type="button"
+                      aria-pressed={isChosen}
                       onClick={() =>
                         onSelectVariant(variant, productDetail.name)
                       }
@@ -533,7 +535,11 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           </div>
         )}
 
-        {submitError && <div className="notice text-danger">{submitError}</div>}
+        {submitError && (
+          <div role="alert" className="notice text-danger">
+            {submitError}
+          </div>
+        )}
 
         {/* Section 1: Return Type */}
         <section className="border-t border-line pt-6">
@@ -541,6 +547,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <button
               type="button"
+              aria-pressed={type === 'REFUND'}
               onClick={() => setType('REFUND')}
               className={`cursor-pointer rounded-xs border p-4 text-left ${
                 type === 'REFUND'
@@ -556,6 +563,7 @@ const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
             <button
               type="button"
+              aria-pressed={type === 'EXCHANGE'}
               onClick={() => {
                 setType('EXCHANGE');
                 if (reasonCategory === 'DEFECTIVE') {

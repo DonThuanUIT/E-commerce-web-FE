@@ -128,7 +128,7 @@ export function HomePromoBannerCarousel() {
                       banner.title,
                     )}
                     onClick={() => setActiveIndex(idx)}
-                    className="group flex h-11 w-9 cursor-pointer items-center px-1"
+                    className="group flex h-11 w-11 cursor-pointer items-center px-1"
                   >
                     <span
                       aria-hidden="true"

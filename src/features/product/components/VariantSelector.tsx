@@ -277,7 +277,6 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           disabled={isToggling}
           onClick={handleToggleWishlist}
           title={wishlistLabel}
-          aria-label={wishlistLabel}
           className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium hover:text-wine disabled:cursor-wait disabled:opacity-60"
         >
           <Heart
@@ -450,7 +449,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             onClick={() => setIsSizeRecommendationOpen(true)}
             className="btn btn-text mt-1 px-0 text-sm font-medium"
           >
-            {msg('Size guide')}
+            {msg('Suggest a size')}
           </button>
         </div>
       )}

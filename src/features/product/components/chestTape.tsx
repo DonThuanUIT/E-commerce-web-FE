@@ -80,10 +80,6 @@ export function ChestTape({
       : chest < min || chest > max
         ? msg('Your chest {0} cm, outside this chart', chest)
         : msg('Your chest {0} cm', chest);
-  const chestAt = chest === undefined ? 0 : share(chest);
-  // The name of the scale moves to whichever side the customer's text leaves free.
-  const nameOnRight =
-    chestText !== null && (chestAt <= 35 || (chestAt > 60 && chestAt <= 75));
 
   const label = [
     msg(
@@ -99,24 +95,14 @@ export function ChestTape({
     .join(' ');
 
   return (
-    <div className="relative pt-6.5 text-sm leading-5">
-      <div aria-hidden="true">
-        <span
-          className={`absolute top-0 text-ink-soft ${nameOnRight ? 'right-0' : 'left-0'}`}
-        >
-          {msg('Chest (cm)')}
-        </span>
+    <div className="text-sm leading-5">
+      <div
+        aria-hidden="true"
+        className="flex flex-wrap justify-between gap-x-3 pb-1.5"
+      >
+        <span className="text-ink-soft">{msg('Chest (cm)')}</span>
         {chestText && (
-          <span
-            className="absolute top-0 font-semibold whitespace-nowrap text-wine"
-            style={
-              chestAt > 60
-                ? { right: `${100 - chestAt}%` }
-                : { left: `${chestAt}%` }
-            }
-          >
-            {chestText}
-          </span>
+          <span className="font-semibold text-wine">{chestText}</span>
         )}
       </div>
       <div className="relative">

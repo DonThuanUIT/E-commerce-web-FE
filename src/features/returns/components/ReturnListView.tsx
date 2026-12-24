@@ -36,12 +36,12 @@ const TYPE_TABS = [
 ];
 
 const STATUS_TONES: Record<string, StatusTone> = {
-  REQUESTED: 'warn',
+  REQUESTED: 'neutral',
   APPROVED: 'info',
   RECEIVED: 'info',
   COMPLETED: 'ok',
   REJECTED: 'danger',
-  CANCELLED: 'neutral',
+  CANCELLED: 'danger',
 };
 
 function ReturnStatus({ status }: { status: string }) {
@@ -118,19 +118,20 @@ export const ReturnListView: React.FC = () => {
       )}
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-x-6 border-b border-line">
+      <div
+        role="group"
+        aria-label={msg('Filter by request type')}
+        className="flex flex-wrap gap-x-6 border-b border-ink"
+      >
         {TYPE_TABS.map((tab) => {
           const active = typeFilter === tab.code;
           return (
             <button
               key={tab.code}
               type="button"
+              aria-pressed={active}
               onClick={() => setTypeFilter(tab.code)}
-              className={`-mb-px min-h-11 min-w-11 cursor-pointer border-b-2 text-sm ${
-                active
-                  ? 'border-wine font-semibold text-wine'
-                  : 'border-transparent hover:text-wine'
-              }`}
+              className="min-h-11 min-w-11 cursor-pointer border-b-3 border-transparent text-sm font-medium whitespace-nowrap text-ink-soft -outline-offset-2 hover:text-ink aria-pressed:border-wine aria-pressed:font-semibold aria-pressed:text-ink"
             >
               {tab.label}
             </button>
@@ -281,13 +282,17 @@ export const ReturnListView: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
+          aria-labelledby="return-detail-title"
           className="dialog-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div className="dialog-panel max-h-[90vh] w-full max-w-3xl overflow-y-auto p-5 sm:p-8">
             <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
               <div className="min-w-0">
                 <p className="text-sm text-ink-soft">{msg('Return details')}</p>
-                <h2 className="type-h3 mt-1 break-words">
+                <h2
+                  id="return-detail-title"
+                  className="type-h3 mt-1 break-words"
+                >
                   {detail
                     ? msg('Order {0}', detail.orderCode)
                     : msg('Loading…')}
@@ -415,11 +420,9 @@ export const ReturnListView: React.FC = () => {
                       </div>
                     )}
                     {detail.staffNote && (
-                      <div className="notice text-sm">
-                        <p className="font-semibold text-info">
-                          {msg('Store response')}
-                        </p>
-                        <p className="mt-1 whitespace-pre-line text-info">
+                      <div className="notice text-sm text-info">
+                        <p className="font-semibold">{msg('Store response')}</p>
+                        <p className="mt-1 whitespace-pre-line">
                           {detail.staffNote}
                         </p>
                       </div>

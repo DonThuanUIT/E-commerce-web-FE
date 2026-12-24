@@ -105,7 +105,7 @@ export const OrderHistoryView: React.FC = () => {
   if (isError) {
     return (
       <div>
-        <h1 className="type-h2">{msg('Order history')}</h1>
+        <h1 className="type-h1">{msg('Order history')}</h1>
         <p role="alert" className="notice my-6 text-danger">
           {error instanceof Error
             ? error.message

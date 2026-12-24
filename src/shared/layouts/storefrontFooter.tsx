@@ -154,6 +154,9 @@ export function StorefrontFooter() {
               ticks={returnDays}
               labels={[
                 { at: 0, text: msg('Delivery day') },
+                ...(returnDays >= 6 && returnDays % 2 === 0
+                  ? [{ at: returnDays / 2, text: String(returnDays / 2) }]
+                  : []),
                 {
                   at: returnDays,
                   text: msg('Day {0}', returnDays),

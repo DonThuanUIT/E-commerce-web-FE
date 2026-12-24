@@ -146,9 +146,11 @@ export const WishlistGrid: React.FC = () => {
 
                 {/* Product Details */}
                 <div className="flex-1 pt-3 pb-4">
-                  <p className="text-sm leading-5 text-ink-soft">
-                    {item.categoryName || msg('FASHION')}
-                  </p>
+                  {item.categoryName && (
+                    <p className="text-sm leading-5 text-ink-soft">
+                      {item.categoryName}
+                    </p>
+                  )}
                   <Link
                     to={`/products/${item.slug}`}
                     className="line-clamp-2 text-[15px] leading-5.5 font-[550] underline-offset-4 hover:underline sm:text-base"
@@ -161,9 +163,11 @@ export const WishlistGrid: React.FC = () => {
                   {item.inStock ? (
                     <StatusMark tone="ok">{msg('In stock')}</StatusMark>
                   ) : (
-                    <StatusMark tone="danger" hollow>
-                      {msg('Temporarily unavailable')}
-                    </StatusMark>
+                    <div className="[&>span]:whitespace-normal">
+                      <StatusMark tone="danger" hollow>
+                        {msg('Temporarily unavailable')}
+                      </StatusMark>
+                    </div>
                   )}
                 </div>
 
