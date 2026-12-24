@@ -70,6 +70,18 @@
   --spacing-margin: 2rem;
   --spacing-margin-mobile: 1rem;
   --spacing-gutter-mobile: 0.75rem;
+
+  /* Storefront only. The tokens above belong to the admin area. */
+  --breakpoint-desk: 60.0625rem;
+  --color-ink: #111111;
+  --color-ink-soft: #6a6a6a;
+  --color-line: #dadada;
+  --color-field: #8c8c8c;
+  --color-ground: #f4f4f4;
+  --color-link: #0b57a4;
+  --color-alert: #d0021b;
+  --color-ok: #1b6b3a;
+  --font-price: 'Roboto Condensed', 'Inter', Arial, sans-serif;
 }
 
 @utility font-headline-xl {
@@ -160,9 +172,503 @@ body {
   color: var(--color-on-surface, #191c1e);
 }
 
-/* Monochrome Atelier customer storefront theme */
-.storefront-theme {
-  font-family: var(--font-storefront);
-  background-color: #fafafa;
-  color: #333333;
+/*
+ * Customer storefront. Classes sit in the components layer, so a Tailwind utility on the
+ * same element always wins. Design rules: docs/uniqlo-style-design-plan.md
+ */
+@layer components {
+  .storefront-theme {
+    font-family: var(--font-storefront);
+    font-size: 15px;
+    line-height: 22px;
+    background-color: #ffffff;
+    color: var(--color-ink);
+  }
+
+  .storefront-theme :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Page frame: 1192px of content inside a 1240px box. */
+  .shop-wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  .shop-page {
+    padding-block: 24px 56px;
+  }
+
+  /* Headings */
+  .shop-h1 {
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 400;
+  }
+
+  .shop-h2 {
+    font-size: 22px;
+    line-height: 30px;
+    font-weight: 400;
+  }
+
+  .shop-h3 {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  .shop-title {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .shop-sub {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-ink-soft);
+  }
+
+  /* Prices. Set the size with a utility where 20px does not fit. */
+  .shop-price {
+    font-family: var(--font-price);
+    font-size: 20px;
+    line-height: 24px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Buttons */
+  .shop-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding-inline: 28px;
+    border: 1px solid var(--color-ink);
+    border-radius: 999px;
+    background-color: var(--color-ink);
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .shop-btn:hover {
+    background-color: #333333;
+  }
+
+  .shop-btn:focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  .shop-btn-outline {
+    background-color: #ffffff;
+    color: var(--color-ink);
+  }
+
+  .shop-btn-outline:hover {
+    background-color: var(--color-ground);
+  }
+
+  .shop-btn-sm {
+    min-height: 44px;
+    padding-inline: 24px;
+  }
+
+  .shop-btn:disabled {
+    border-color: var(--color-ground);
+    background-color: var(--color-ground);
+    color: var(--color-ink-soft);
+    cursor: default;
+  }
+
+  .shop-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--color-link);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .shop-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .shop-link:disabled {
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    cursor: default;
+  }
+
+  .shop-icon-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .shop-icon-btn:hover {
+    background-color: rgb(0 0 0 / 0.06);
+  }
+
+  .shop-icon-btn:disabled {
+    background: none;
+    color: var(--color-field);
+    cursor: default;
+  }
+
+  /* Forms */
+  .shop-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+
+  .shop-label em {
+    color: var(--color-ink-soft);
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .shop-input {
+    display: block;
+    width: 100%;
+    height: 52px;
+    padding-inline: 14px;
+    border: 1px solid var(--color-field);
+    border-radius: 0;
+    background-color: #ffffff;
+    color: var(--color-ink);
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  textarea.shop-input {
+    height: auto;
+    padding-block: 12px;
+    resize: vertical;
+  }
+
+  .shop-input::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+
+  .storefront-theme .shop-input:focus {
+    outline: 2px solid var(--color-ink);
+    outline-offset: -2px;
+  }
+
+  .shop-input[aria-invalid='true'] {
+    border-color: var(--color-alert);
+  }
+
+  .shop-input:disabled {
+    background-color: var(--color-ground);
+    color: var(--color-ink-soft);
+  }
+
+  .shop-hint,
+  .shop-error {
+    padding-top: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-ink-soft);
+  }
+
+  .shop-error {
+    color: var(--color-alert);
+  }
+
+  /* Checkbox or radio with its text; the whole row is the target. */
+  .shop-check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .shop-check input,
+  .shop-option input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-ink);
+  }
+
+  /* Bordered choice: saved address, payment method, return reason. */
+  .shop-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    min-height: 56px;
+    padding: 16px;
+    border: 1px solid var(--color-field);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .shop-option:hover {
+    border-color: var(--color-ink);
+  }
+
+  .shop-option:is(
+    [aria-pressed='true'],
+    [aria-checked='true'],
+    :has(input:checked)
+  ) {
+    border-color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+
+  /* Status label */
+  .shop-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    background-color: #ffffff;
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .shop-tag-ok {
+    border-color: var(--color-ok);
+    color: var(--color-ok);
+  }
+
+  .shop-tag-alert {
+    border-color: var(--color-alert);
+    color: var(--color-alert);
+  }
+
+  .shop-tag-mute {
+    border-color: var(--color-field);
+    color: var(--color-ink-soft);
+  }
+
+  /* Message inside a page */
+  .shop-note {
+    padding: 16px 20px;
+    background-color: var(--color-ground);
+  }
+
+  .shop-note-alert {
+    border: 1px solid var(--color-alert);
+    background-color: #ffffff;
+    color: var(--color-alert);
+  }
+
+  .shop-note-ok {
+    color: var(--color-ok);
+  }
+
+  /* Tab row that scrolls sideways when it does not fit. */
+  .shop-tabs {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-line);
+    scrollbar-width: none;
+  }
+
+  .shop-tab {
+    flex: none;
+    min-height: 48px;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .shop-tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .shop-tab:is(
+    [aria-selected='true'],
+    [aria-pressed='true'],
+    [aria-current='page']
+  ) {
+    border-color: var(--color-ink);
+    font-weight: 600;
+  }
+
+  /* Label and value rows separated by lines */
+  .shop-rows > * {
+    display: grid;
+    gap: 2px 16px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .shop-rows dt {
+    color: var(--color-ink-soft);
+  }
+
+  .shop-rows dd {
+    overflow-wrap: anywhere;
+  }
+
+  /* Order totals: label left, price right */
+  .shop-totals > * {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 10px;
+  }
+
+  .shop-totals dd {
+    font-family: var(--font-price);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .shop-totals > .shop-total-end {
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .shop-total-end dt {
+    font-weight: 600;
+  }
+
+  .shop-totals .shop-total-end dd {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  /* Product grid; use inside .shop-wrap. Phones run edge to edge. */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 2px;
+    margin-inline: -16px;
+  }
+
+  /* Placeholder block while loading. It does not move. */
+  .shop-skeleton {
+    background-color: var(--color-ground);
+  }
+
+  /* Native dialog, see shared/components/Dialog.tsx */
+  .shop-dialog {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 56px);
+    margin: 0;
+    padding: 20px 16px 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: #ffffff;
+    color: var(--color-ink);
+    outline: 0;
+  }
+
+  /* The dialog takes focus when it opens; a ring around the whole panel says nothing. */
+  .storefront-theme .shop-dialog:focus-visible {
+    outline: 0;
+  }
+
+  .shop-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+  }
+
+  .shop-dialog-drawer {
+    inset: 0;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+  }
+
+  html:has(.shop-dialog[open]) {
+    overflow: hidden;
+  }
+
+  @media (width >= 40rem) {
+    .shop-h1 {
+      font-size: 32px;
+      line-height: 40px;
+    }
+
+    .shop-h2 {
+      font-size: 26px;
+      line-height: 34px;
+    }
+
+    .shop-dialog {
+      inset: 0;
+      width: calc(100% - 48px);
+      max-width: 560px;
+      height: fit-content;
+      max-height: calc(100dvh - 64px);
+      margin: auto;
+      padding: 28px 32px 32px;
+      box-shadow: 0 8px 32px rgb(0 0 0 / 0.16);
+    }
+
+    .shop-dialog-wide {
+      max-width: 720px;
+    }
+
+    .shop-dialog-drawer {
+      inset: 0 0 0 auto;
+      width: 440px;
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .shop-grid {
+      margin-inline: 0;
+      gap: 48px 4px;
+    }
+  }
+
+  @media (width >= 60.0625rem) {
+    .shop-wrap {
+      padding-inline: 24px;
+    }
+
+    .shop-page {
+      padding-block: 40px 88px;
+    }
+
+    .shop-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
 }
