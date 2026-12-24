@@ -1,186 +1,175 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useActiveBanners } from '../hooks/useActiveBanners';
+import type { PublicBanner } from '../types/bannerType';
 import {
   isExternalBannerUrl,
   isSafeBannerImageUrl,
-  isSafeBannerLinkUrl,
 } from '../utils/bannerHelpers';
 
-export function HomePromoBannerCarousel() {
-  const { data: banners = [], isLoading, isError } = useActiveBanners();
+/**
+ * Full-bleed home banners. The page passes only banners that are safe to show, because it also
+ * decides from them whether the header lies on top of the photo.
+ */
+export function HomePromoBannerCarousel({
+  banners,
+}: {
+  banners: PublicBanner[];
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const visibleBanners = banners.filter(
-    (banner) =>
-      isSafeBannerImageUrl(banner.imageUrl, true) &&
-      isSafeBannerLinkUrl(banner.linkUrl),
-  );
-
   useEffect(() => {
-    if (visibleBanners.length <= 1 || isPaused) {
+    if (banners.length <= 1 || isPaused) {
       return;
     }
     const intervalId = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % visibleBanners.length);
+      setActiveIndex((prev) => (prev + 1) % banners.length);
     }, 6000);
     return () => window.clearInterval(intervalId);
-  }, [visibleBanners.length, isPaused]);
+  }, [banners.length, isPaused]);
 
-  if (isLoading || isError || visibleBanners.length === 0) {
+  if (banners.length === 0) {
     return null;
   }
 
-  const safeIndex = activeIndex % visibleBanners.length;
-  const activeBanner = visibleBanners[safeIndex];
+  const safeIndex = activeIndex % banners.length;
+  const activeBanner = banners[safeIndex];
   const ctaText = activeBanner.ctaLabel?.trim() || msg('Explore now');
-  const hasMultiple = visibleBanners.length > 1;
+  const hasMultiple = banners.length > 1;
   const safeMobileSrc =
     activeBanner.mobileImageUrl &&
     isSafeBannerImageUrl(activeBanner.mobileImageUrl, false)
       ? activeBanner.mobileImageUrl
       : undefined;
 
-  const ctaContent = (
-    <>
-      <span>{ctaText}</span>
-      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-    </>
-  );
-
   const ctaClassName =
-    'group inline-flex w-fit items-center gap-2 rounded-sm bg-white px-6 py-3 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#111111] transition-colors hover:bg-neutral-200';
+    'shop-btn border-white bg-white text-ink hover:bg-ground focus-visible:outline-white';
 
   return (
     <section
       aria-label={msg('Homepage promotions')}
       data-testid="home-promo-banner-carousel"
-      className="border-b border-[#eaeaea] bg-[#141414] text-white"
+      className="relative flex min-h-[620px] flex-col justify-end bg-ink text-white sm:min-h-[720px] desk:min-h-[810px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
-      <div className="relative mx-auto max-w-[1440px] overflow-hidden">
-        <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-[400px]">
-          <picture>
-            {safeMobileSrc && (
-              <source media="(max-width: 639px)" srcSet={safeMobileSrc} />
-            )}
-            <img
-              src={activeBanner.imageUrl}
-              alt={activeBanner.title}
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-          </picture>
+      <picture>
+        {safeMobileSrc && (
+          <source media="(max-width: 639px)" srcSet={safeMobileSrc} />
+        )}
+        <img
+          src={activeBanner.imageUrl}
+          alt={activeBanner.title}
+          className="absolute inset-0 size-full object-cover object-[50%_12%]"
+        />
+      </picture>
+      {/* The white header lies on this part of the photo. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-40 bg-[linear-gradient(rgb(0_0_0/0.42)_56px,transparent)]"
+      />
 
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#111111]/90 via-[#111111]/60 to-[#111111]/15"
-          />
+      {/* The shade grows with the text: white stays above 4.5:1 even on a white photo. */}
+      <div className="relative bg-[linear-gradient(to_top,rgb(0_0_0/0.68),rgb(0_0_0/0.56)_calc(100%-140px),transparent)] pt-[140px]">
+        <div className="shop-wrap pb-8 sm:pb-12 desk:pb-18">
+          <h2 className="max-w-[480px] text-[28px] leading-9 font-medium text-balance wrap-anywhere sm:text-[40px] sm:leading-12">
+            {activeBanner.title}
+          </h2>
 
-          <div className="relative z-10 flex min-h-[260px] max-w-2xl flex-col justify-end px-4 py-8 sm:min-h-[340px] sm:px-6 sm:py-10 lg:min-h-[400px] lg:justify-center lg:px-10">
-            <div className="inline-flex w-fit items-center gap-2 border border-white/25 bg-black/35 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-100 backdrop-blur-xs">
-              <span>{msg('Featured campaign')}</span>
-              {hasMultiple && (
-                <span className="text-neutral-300">
-                  {String(safeIndex + 1).padStart(2, '0')}/
-                  {String(visibleBanners.length).padStart(2, '0')}
-                </span>
-              )}
-            </div>
+          {activeBanner.subtitle && (
+            <p className="mt-2 max-w-[460px] sm:mt-3 sm:text-base sm:leading-6">
+              {activeBanner.subtitle}
+            </p>
+          )}
 
-            <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.12]">
-              {activeBanner.title}
-            </h2>
-
-            {activeBanner.subtitle && (
-              <p className="mt-3 max-w-xl font-sans text-sm leading-relaxed text-neutral-200 sm:text-base">
-                {activeBanner.subtitle}
-              </p>
-            )}
-
-            <div className="mt-6">
-              {isExternalBannerUrl(activeBanner.linkUrl) ? (
-                <a
-                  href={activeBanner.linkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-testid="home-promo-banner-cta"
-                  className={ctaClassName}
-                >
-                  {ctaContent}
-                </a>
-              ) : (
-                <Link
-                  to={activeBanner.linkUrl}
-                  data-testid="home-promo-banner-cta"
-                  className={ctaClassName}
-                >
-                  {ctaContent}
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {hasMultiple && (
-            <div className="absolute right-4 bottom-4 z-10 flex items-center gap-3 sm:right-6 sm:bottom-6 lg:right-10">
-              <div
-                className="flex items-center gap-1.5"
-                role="tablist"
-                aria-label={msg('Promotional banners')}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-7">
+            {isExternalBannerUrl(activeBanner.linkUrl) ? (
+              <a
+                href={activeBanner.linkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="home-promo-banner-cta"
+                className={ctaClassName}
               >
-                {visibleBanners.map((banner, idx) => (
-                  <button
-                    key={banner.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === safeIndex}
-                    aria-label={msg(
-                      'Select banner {0}: {1}',
-                      idx + 1,
-                      banner.title,
-                    )}
-                    onClick={() => setActiveIndex(idx)}
-                    className={`h-1.5 rounded-full transition-all ${
-                      idx === safeIndex
-                        ? 'w-6 bg-white'
-                        : 'w-2 bg-white/45 hover:bg-white/75'
-                    }`}
-                  />
-                ))}
-              </div>
+                {ctaText}
+              </a>
+            ) : (
+              <Link
+                to={activeBanner.linkUrl}
+                data-testid="home-promo-banner-cta"
+                className={ctaClassName}
+              >
+                {ctaText}
+              </Link>
+            )}
 
-              <div className="flex items-center gap-1.5">
+            {hasMultiple && (
+              <div className="-mr-2.5 ml-auto flex items-center">
+                <div
+                  className="flex flex-wrap sm:mr-3"
+                  role="tablist"
+                  aria-label={msg('Promotional banners')}
+                >
+                  {banners.map((banner, idx) => (
+                    <button
+                      key={banner.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={idx === safeIndex}
+                      aria-label={msg(
+                        'Select banner {0}: {1}',
+                        idx + 1,
+                        banner.title,
+                      )}
+                      onClick={() => setActiveIndex(idx)}
+                      className="group flex size-11 cursor-pointer items-center justify-center"
+                    >
+                      <span
+                        className={`w-7 bg-current group-hover:opacity-100 sm:w-8 ${
+                          idx === safeIndex ? 'h-1' : 'h-0.5 opacity-75'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+
                 <button
                   type="button"
                   aria-label={msg('Previous banner')}
                   onClick={() =>
                     setActiveIndex(
-                      (safeIndex - 1 + visibleBanners.length) %
-                        visibleBanners.length,
+                      (safeIndex - 1 + banners.length) % banners.length,
                     )
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-sm border border-white/30 bg-black/45 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  className="shop-icon-btn hover:bg-white/20 max-sm:hidden"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft
+                    className="size-6"
+                    strokeWidth={1.6}
+                    aria-hidden
+                  />
                 </button>
                 <button
                   type="button"
                   aria-label={msg('Next banner')}
                   onClick={() =>
-                    setActiveIndex((safeIndex + 1) % visibleBanners.length)
+                    setActiveIndex((safeIndex + 1) % banners.length)
                   }
-                  className="flex h-8 w-8 items-center justify-center rounded-sm border border-white/30 bg-black/45 text-white transition-colors hover:bg-white hover:text-[#111111]"
+                  className="shop-icon-btn hover:bg-white/20 max-sm:hidden"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight
+                    className="size-6"
+                    strokeWidth={1.6}
+                    aria-hidden
+                  />
                 </button>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     </section>
