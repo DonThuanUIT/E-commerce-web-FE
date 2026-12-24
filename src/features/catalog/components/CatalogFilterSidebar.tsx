@@ -201,13 +201,15 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
                   )}
                 </div>
                 {open && cat.children.length > 0 && (
-                  <ul className="pl-4">
-                    {cat.children.map((child) => (
-                      <li key={child.id} className="flex">
-                        {categoryLink(categoryLabel(child.name), child.slug)}
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="shop-expand">
+                    <ul className="pl-4">
+                      {cat.children.map((child) => (
+                        <li key={child.id} className="flex">
+                          {categoryLink(categoryLabel(child.name), child.slug)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </li>
             );

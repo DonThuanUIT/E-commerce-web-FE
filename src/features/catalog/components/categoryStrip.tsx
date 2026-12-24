@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { msg } from '../../../shared/i18n/language.ts';
+import { prefersReducedMotion } from '../../../shared/utils/motion.ts';
 import { CategoryImage } from './categoryImage';
+import { CategoryWord } from './categoryTile';
 
 export interface CategoryStripTile {
   to: string;
   label: string;
-  imageUrl: string | null;
+  /** Without a photo the label is shown as a word on black. */
+  imageUrl?: string | null;
   current: boolean;
 }
 
@@ -51,9 +54,7 @@ export function CategoryStrip({ title, tiles, isLoading }: CategoryStripProps) {
   const slide = (direction: 1 | -1) =>
     row.current?.scrollBy({
       left: direction * 576,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? 'auto'
-        : 'smooth',
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     });
 
   return (
@@ -107,10 +108,14 @@ export function CategoryStrip({ title, tiles, isLoading }: CategoryStripProps) {
                         tile.current ? 'ring-1 ring-ink ring-offset-1' : ''
                       }`}
                     >
-                      <CategoryImage
-                        src={tile.imageUrl}
-                        className="size-full object-cover object-[50%_30%] mix-blend-multiply"
-                      />
+                      {tile.imageUrl === undefined ? (
+                        <CategoryWord>{tile.label}</CategoryWord>
+                      ) : (
+                        <CategoryImage
+                          src={tile.imageUrl}
+                          className="shop-zoom size-full object-cover object-[50%_30%] mix-blend-multiply"
+                        />
+                      )}
                     </span>
                     <span
                       className={`block px-0.5 pt-2.5 pb-1 underline-offset-4 wrap-anywhere group-hover:underline ${

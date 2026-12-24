@@ -16,6 +16,7 @@ import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { categoryLabel } from '../i18n/labels.ts';
 import { msg } from '../i18n/language.ts';
 import { LanguageMenu } from '../i18n/languageMenu';
+import { bump } from '../utils/motion.ts';
 
 /**
  * `overlay` is see-through while a `data-header-photo` section is behind it; `checkout` only
@@ -116,7 +117,15 @@ function FullHeader({ overlay }: { overlay: boolean }) {
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
   const customer = customerTokenStorage.getCustomerProfile();
   const { data: categoryTree = [] } = useCategoryTree();
-  const { itemCount: cartItemCount } = useCart();
+  const { itemCount: cartItemCount, isLoading: cartLoading } = useCart();
+  const badge = useRef<HTMLSpanElement>(null);
+  const lastCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (cartLoading) return;
+    if (lastCount.current !== null && cartItemCount > lastCount.current)
+      bump(badge.current);
+    lastCount.current = cartItemCount;
+  }, [cartItemCount, cartLoading]);
 
   const navLinks = [
     { label: msg('All products'), to: '/products', extra: false },
@@ -167,14 +176,15 @@ function FullHeader({ overlay }: { overlay: boolean }) {
 
   return (
     <header
-      className={`shop-header top-0 z-20 ${overlay ? 'fixed inset-x-0' : 'sticky'} ${
+      className={`shop-header top-0 z-20 transition-colors duration-250 ${overlay ? 'fixed inset-x-0' : 'sticky'} ${
         onPhoto ? 'text-white' : ''
       }`}
     >
       <div
-        className={
-          onPhoto ? 'bg-linear-to-b from-black/55 to-transparent' : 'bg-white'
-        }
+        // The shade over a photo is a layer of its own, because gradients cannot fade.
+        className={`isolate transition-colors duration-250 before:absolute before:inset-0 before:-z-10 before:bg-linear-to-b before:from-black/55 before:to-transparent before:transition-opacity before:duration-250 ${
+          onPhoto ? '' : 'bg-white before:opacity-0'
+        }`}
       >
         <div className="shop-wrap flex h-14 items-center justify-between gap-3 desk:h-18 desk:gap-8">
           <Brand />
@@ -189,8 +199,8 @@ function FullHeader({ overlay }: { overlay: boolean }) {
                 to={item.to}
                 end
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-3.5 text-[15px] whitespace-nowrap uppercase after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:bg-current hover:after:opacity-100 ${
-                    isActive ? 'after:opacity-100' : 'after:opacity-0'
+                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-3.5 text-[15px] whitespace-nowrap uppercase after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 ${
+                    isActive ? '' : 'after:scale-x-0'
                   } ${
                     onPhoto
                       ? ''
@@ -316,6 +326,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
               <ShoppingBag {...ICON} />
               {cartItemCount > 0 && (
                 <span
+                  ref={badge}
                   className={`absolute top-[3px] right-px h-[18px] min-w-[18px] rounded-full px-[5px] text-center text-xs leading-[18px] font-semibold ${
                     onPhoto ? 'bg-white text-ink' : 'bg-ink text-white'
                   }`}

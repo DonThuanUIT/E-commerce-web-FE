@@ -1,8 +1,9 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React from 'react';
+import React, { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Star } from 'lucide-react';
 import { useProductWishlistStatus } from '../../wishlist';
+import { bump } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import type { ProductSummary } from '../types/catalogType';
 import { ProductImage } from '../../../shared/components/ProductImage';
@@ -14,6 +15,7 @@ interface ProductCardProps {
 /** Product in a grid: photo, name, price, rating and a wishlist button beside the name. */
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const navigate = useNavigate();
+  const heart = useRef<SVGSVGElement>(null);
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
 
@@ -36,6 +38,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
     try {
       await toggleWishlist();
+      if (!isWishlisted) bump(heart.current);
     } catch {
       // Errors are surfaced cleanly by the wishlist status query/mutation state
     }
@@ -49,7 +52,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             src={product.primaryImageUrl}
             alt={product.name}
             loading="lazy"
-            className="size-full object-cover mix-blend-multiply"
+            className="shop-zoom size-full object-cover mix-blend-multiply"
           />
         </div>
         <div className="pt-3 pr-12 @max-[240px]:pt-2.5 @max-[240px]:pr-11 @max-[240px]:pl-3">
@@ -103,6 +106,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         className="shop-icon-btn absolute top-[calc(100cqw*4/3+4px)] -right-0.5 @max-[240px]:right-0"
       >
         <Heart
+          ref={heart}
           className={`size-6 ${isWishlisted ? 'fill-current' : ''}`}
           strokeWidth={1.6}
           aria-hidden

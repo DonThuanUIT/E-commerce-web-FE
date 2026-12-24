@@ -57,7 +57,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
           >
             {current?.label ?? msg('My account')}
             <ChevronDown
-              className={`size-4 ${menuOpen ? 'rotate-180' : ''}`}
+              className={`size-4 transition-transform duration-200 ${menuOpen ? 'rotate-180' : ''}`}
               strokeWidth={1.6}
               aria-hidden
             />
@@ -66,7 +66,7 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({ children }) => {
           <div
             id="account-menu"
             className={`max-desk:border max-desk:border-t-0 max-desk:border-field max-desk:px-3.5 max-desk:py-1 desk:block desk:border-t desk:border-line ${
-              menuOpen ? '' : 'hidden'
+              menuOpen ? 'max-desk:animate-[shop-fade_200ms]' : 'hidden'
             }`}
           >
             <ul>

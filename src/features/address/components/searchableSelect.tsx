@@ -100,7 +100,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
           {value || placeholder}
         </span>
         <ChevronDown
-          className="size-4 flex-none"
+          className={`size-4 flex-none transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           strokeWidth={1.6}
           aria-hidden
         />
@@ -109,7 +109,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       {isOpen && !disabled && (
         <div
           ref={(node) => node?.scrollIntoView({ block: 'nearest' })}
-          className="border border-t-0 border-ink"
+          className="shop-in border border-t-0 border-ink"
         >
           <input
             type="text"

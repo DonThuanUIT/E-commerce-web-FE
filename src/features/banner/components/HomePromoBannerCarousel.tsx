@@ -18,6 +18,8 @@ export function HomePromoBannerCarousel({
   banners: PublicBanner[];
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  // The first banner is there from the start; only later ones move in.
+  const [moved, setMoved] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
@@ -26,6 +28,7 @@ export function HomePromoBannerCarousel({
     }
     const intervalId = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % banners.length);
+      setMoved(true);
     }, 6000);
     return () => window.clearInterval(intervalId);
   }, [banners.length, isPaused]);
@@ -34,16 +37,14 @@ export function HomePromoBannerCarousel({
     return null;
   }
 
+  const show = (index: number) => {
+    setActiveIndex((index + banners.length) % banners.length);
+    setMoved(true);
+  };
   const safeIndex = activeIndex % banners.length;
   const activeBanner = banners[safeIndex];
   const ctaText = activeBanner.ctaLabel?.trim() || msg('Explore now');
   const hasMultiple = banners.length > 1;
-  const safeMobileSrc =
-    activeBanner.mobileImageUrl &&
-    isSafeBannerImageUrl(activeBanner.mobileImageUrl, false)
-      ? activeBanner.mobileImageUrl
-      : undefined;
-
   const ctaClassName =
     'shop-btn border-white bg-white text-ink hover:bg-ground focus-visible:outline-white';
 
@@ -58,16 +59,25 @@ export function HomePromoBannerCarousel({
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
-      <picture>
-        {safeMobileSrc && (
-          <source media="(max-width: 639px)" srcSet={safeMobileSrc} />
-        )}
-        <img
-          src={activeBanner.imageUrl}
-          alt={activeBanner.title}
-          className="absolute inset-0 size-full object-cover object-[50%_12%]"
-        />
-      </picture>
+      {/* All photos lie on top of each other and fade, so none loads in view. */}
+      {banners.map((banner, index) => {
+        const active = index === safeIndex;
+        const mobileImageUrl = banner.mobileImageUrl;
+        return (
+          <picture key={banner.id} aria-hidden={!active}>
+            {mobileImageUrl && isSafeBannerImageUrl(mobileImageUrl, false) && (
+              <source media="(max-width: 639px)" srcSet={mobileImageUrl} />
+            )}
+            <img
+              src={banner.imageUrl}
+              alt={active ? banner.title : ''}
+              className={`absolute inset-0 size-full object-cover object-[50%_12%] transition-opacity duration-700 ${
+                active ? '' : 'opacity-0'
+              }`}
+            />
+          </picture>
+        );
+      })}
       {/* The white header lies on this part of the photo. */}
       <div
         aria-hidden="true"
@@ -77,15 +87,17 @@ export function HomePromoBannerCarousel({
       {/* The shade grows with the text: white stays above 4.5:1 even on a white photo. */}
       <div className="relative bg-[linear-gradient(to_top,rgb(0_0_0/0.68),rgb(0_0_0/0.56)_calc(100%-140px),transparent)] pt-[140px]">
         <div className="shop-wrap pb-8 sm:pb-12">
-          <h2 className="max-w-[480px] text-[28px] leading-9 font-medium text-balance wrap-anywhere sm:text-[40px] sm:leading-12">
-            {activeBanner.title}
-          </h2>
+          <div key={activeBanner.id} className={moved ? 'shop-in' : ''}>
+            <h2 className="max-w-[480px] text-[28px] leading-9 font-medium text-balance wrap-anywhere sm:text-[40px] sm:leading-12">
+              {activeBanner.title}
+            </h2>
 
-          {activeBanner.subtitle && (
-            <p className="mt-2 max-w-[460px] sm:mt-3 sm:text-base sm:leading-6">
-              {activeBanner.subtitle}
-            </p>
-          )}
+            {activeBanner.subtitle && (
+              <p className="mt-2 max-w-[460px] sm:mt-3 sm:text-base sm:leading-6">
+                {activeBanner.subtitle}
+              </p>
+            )}
+          </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mt-7">
             {isExternalBannerUrl(activeBanner.linkUrl) ? (
@@ -126,11 +138,11 @@ export function HomePromoBannerCarousel({
                         idx + 1,
                         banner.title,
                       )}
-                      onClick={() => setActiveIndex(idx)}
+                      onClick={() => show(idx)}
                       className="group flex size-11 cursor-pointer items-center justify-center"
                     >
                       <span
-                        className={`w-7 bg-current group-hover:opacity-100 sm:w-8 ${
+                        className={`w-7 bg-current transition-[height] duration-200 group-hover:opacity-100 sm:w-8 ${
                           idx === safeIndex ? 'h-1' : 'h-0.5 opacity-75'
                         }`}
                       />
@@ -141,11 +153,7 @@ export function HomePromoBannerCarousel({
                 <button
                   type="button"
                   aria-label={msg('Previous banner')}
-                  onClick={() =>
-                    setActiveIndex(
-                      (safeIndex - 1 + banners.length) % banners.length,
-                    )
-                  }
+                  onClick={() => show(safeIndex - 1)}
                   className="shop-icon-btn hover:bg-white/20 max-sm:hidden"
                 >
                   <ChevronLeft
@@ -157,9 +165,7 @@ export function HomePromoBannerCarousel({
                 <button
                   type="button"
                   aria-label={msg('Next banner')}
-                  onClick={() =>
-                    setActiveIndex((safeIndex + 1) % banners.length)
-                  }
+                  onClick={() => show(safeIndex + 1)}
                   className="shop-icon-btn hover:bg-white/20 max-sm:hidden"
                 >
                   <ChevronRight

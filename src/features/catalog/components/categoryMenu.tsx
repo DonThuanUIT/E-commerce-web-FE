@@ -115,8 +115,9 @@ export function CategoryMenu({
 
         {active && (
           <ul
+            key={active.id}
             aria-label={categoryLabel(active.name)}
-            className="-mx-2 grid grid-cols-3 gap-x-1 gap-y-2 sm:mx-0 sm:grid-cols-6 sm:gap-x-2 sm:gap-y-4"
+            className="shop-in -mx-2 grid grid-cols-3 gap-x-1 gap-y-2 sm:mx-0 sm:grid-cols-6 sm:gap-x-2 sm:gap-y-4"
           >
             {listHomeCategories([active]).map((category) => (
               <CategoryTile

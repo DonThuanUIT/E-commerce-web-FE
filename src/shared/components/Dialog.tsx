@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { msg } from '../i18n/language.ts';
+import { prefersReducedMotion } from '../utils/motion.ts';
 
 /** Same as `--shop-leave` in app.css. */
 const EXIT_MS = 220;
@@ -175,7 +176,7 @@ export function Dialog({
  * can be used at once and every way of closing looks the same.
  */
 function playExit(dialog: HTMLDialogElement, theme: string, scrollTop: number) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (prefersReducedMotion()) return;
   const host = document.createElement('div');
   host.className = `${theme} shop-leaving`;
   host.inert = true;

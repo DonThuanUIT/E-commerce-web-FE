@@ -204,6 +204,77 @@ body {
     }
   }
 
+  @keyframes shop-expand {
+    from {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  @keyframes shop-clip {
+    from,
+    to {
+      overflow: hidden;
+    }
+  }
+
+  @keyframes shop-pulse {
+    to {
+      opacity: 0.55;
+    }
+  }
+
+  .storefront-theme
+    :is(a, button, .shop-input, .shop-option, .shop-pop-row, .shop-tab) {
+    transition:
+      color var(--shop-fast),
+      background-color var(--shop-fast),
+      border-color var(--shop-fast),
+      opacity var(--shop-fast);
+  }
+
+  /* New content in a place that is already on screen. */
+  .shop-in {
+    --shop-from: 0 8px;
+    --shop-from-opacity: 0;
+    animation: shop-enter 250ms var(--shop-ease);
+  }
+
+  /* Opens downwards. It needs one child, which is clipped until the end. */
+  .shop-expand {
+    display: grid;
+    grid-template-rows: 1fr;
+    animation: shop-expand 220ms var(--shop-ease);
+  }
+
+  .shop-expand > * {
+    min-width: 0;
+    min-height: 0;
+    animation: shop-clip 220ms;
+  }
+
+  /* Photo inside a clipped frame, in a link with the `group` class. */
+  .shop-zoom {
+    transition: scale 500ms var(--shop-ease);
+  }
+
+  @media (hover: hover) {
+    .group:hover .shop-zoom {
+      scale: 1.03;
+    }
+  }
+
+  /* Home sections below the fold, see shared/components/Reveal.tsx. */
+  [data-reveal='wait'] {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  [data-reveal='in'] {
+    transition:
+      opacity 500ms ease-out,
+      translate 500ms var(--shop-ease);
+  }
+
   .storefront-theme {
     font-family: var(--font-storefront);
     font-size: 15px;
@@ -289,6 +360,10 @@ body {
 
   .shop-btn:hover {
     background-color: #333333;
+  }
+
+  .shop-btn:active:not(:disabled) {
+    scale: 0.98;
   }
 
   .shop-btn:focus-visible {
@@ -601,29 +676,39 @@ body {
     margin-inline: -16px;
   }
 
-  /* Placeholder block while loading. It does not move. */
+  /* Placeholder block while loading. */
   .shop-skeleton {
     background-color: var(--color-ground);
+    animation: shop-pulse 900ms ease-in-out infinite alternate;
   }
 
-  /* Small menu under its button. Closed menus stay on the page, hidden from everyone. */
+  /*
+   * Small menu under its button. `display` waits for the way out, so a closed menu takes no
+   * room and nobody can reach it.
+   */
   .shop-pop {
-    visibility: hidden;
+    display: none;
     opacity: 0;
     translate: 0 -8px;
     transition:
       opacity 120ms ease-in,
       translate 120ms ease-in,
-      visibility 0s 120ms;
+      display 120ms allow-discrete;
   }
 
   .shop-pop[data-open='true'] {
-    visibility: visible;
+    display: block;
     opacity: 1;
     translate: 0 0;
     transition:
       opacity var(--shop-menu) ease-out,
-      translate var(--shop-menu) var(--shop-ease);
+      translate var(--shop-menu) var(--shop-ease),
+      display var(--shop-menu) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -8px;
+    }
   }
 
   .shop-pop-box {
@@ -812,6 +897,7 @@ body {
     .storefront-theme :is(*, ::before, ::after, ::backdrop) {
       animation-duration: 0.01ms !important;
       animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       transition-delay: 0s !important;
       scroll-behavior: auto !important;

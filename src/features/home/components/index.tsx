@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Reveal } from '../../../shared/components/Reveal';
 import { msg } from '../../../shared/i18n/language.ts';
 import { StorefrontLayout } from '../../../shared/layouts/StorefrontLayout';
 import {
@@ -80,76 +81,82 @@ const Home = () => {
           <HomePromoBannerCarousel banners={visibleBanners} />
         )}
 
-        <CategoryTiles />
+        <Reveal>
+          <CategoryTiles />
+        </Reveal>
 
-        <section
-          aria-labelledby="home-new"
-          className="shop-wrap py-14 sm:py-18 desk:py-22"
-        >
-          <div className="flex items-center justify-between gap-4 pb-[19px]">
-            <h2 id="home-new" className="shop-h2">
-              {msg('New arrivals')}
-            </h2>
-            <Link
-              to="/products"
-              className="shop-link justify-end text-[15px] leading-[22px]"
-            >
-              {msg('View all')}
-            </Link>
-          </div>
-
-          {isLoading ? (
-            <ProductGridSkeleton count={4} />
-          ) : isError ? (
-            <div role="alert" className="border-t border-line pt-6">
-              <p>{msg('Could not connect to the server.')}</p>
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="shop-btn shop-btn-outline mt-5"
+        <Reveal>
+          <section
+            aria-labelledby="home-new"
+            className="shop-wrap py-14 sm:py-18 desk:py-22"
+          >
+            <div className="flex items-center justify-between gap-4 pb-[19px]">
+              <h2 id="home-new" className="shop-h2">
+                {msg('New arrivals')}
+              </h2>
+              <Link
+                to="/products"
+                className="shop-link justify-end text-[15px] leading-[22px]"
               >
-                {msg('Retry')}
-              </button>
+                {msg('View all')}
+              </Link>
             </div>
-          ) : featuredProducts.length === 0 ? (
-            <p className="border-t border-line pt-6">
-              {msg('No products available here yet.')}
-            </p>
-          ) : (
-            <div className="shop-grid">
-              {featuredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
-        </section>
+
+            {isLoading ? (
+              <ProductGridSkeleton count={4} />
+            ) : isError ? (
+              <div role="alert" className="border-t border-line pt-6">
+                <p>{msg('Could not connect to the server.')}</p>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="shop-btn shop-btn-outline mt-5"
+                >
+                  {msg('Retry')}
+                </button>
+              </div>
+            ) : featuredProducts.length === 0 ? (
+              <p className="border-t border-line pt-6">
+                {msg('No products available here yet.')}
+              </p>
+            ) : (
+              <div className="shop-grid">
+                {featuredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+          </section>
+        </Reveal>
 
         <EverydayBand />
 
-        <section aria-label={msg('Services')} className="bg-ground">
-          <div className="shop-wrap grid gap-6 py-10 sm:grid-cols-3 desk:gap-10 desk:py-12">
-            <div>
-              <h3 className="shop-h3">
-                {msg('Fabrics that keep their shape')}
-              </h3>
-              <p className="shop-sub mt-1.5 sm:max-w-[340px]">
-                {msg('Breathable fabrics that hold their shape.')}
-              </p>
+        <Reveal>
+          <section aria-label={msg('Services')} className="bg-ground">
+            <div className="shop-wrap grid gap-6 py-10 sm:grid-cols-3 desk:gap-10 desk:py-12">
+              <div>
+                <h3 className="shop-h3">
+                  {msg('Fabrics that keep their shape')}
+                </h3>
+                <p className="shop-sub mt-1.5 sm:max-w-[340px]">
+                  {msg('Breathable fabrics that hold their shape.')}
+                </p>
+              </div>
+              <div>
+                <h3 className="shop-h3">{msg('Nationwide delivery')}</h3>
+                <p className="shop-sub mt-1.5 sm:max-w-[340px]">
+                  {msg('Carefully packed to protect every garment.')}
+                </p>
+              </div>
+              <div>
+                <h3 className="shop-h3">{msg('Returns within 14 days')}</h3>
+                <p className="shop-sub mt-1.5 sm:max-w-[340px]">
+                  {msg('Request an exchange or refund.')}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="shop-h3">{msg('Nationwide delivery')}</h3>
-              <p className="shop-sub mt-1.5 sm:max-w-[340px]">
-                {msg('Carefully packed to protect every garment.')}
-              </p>
-            </div>
-            <div>
-              <h3 className="shop-h3">{msg('Returns within 14 days')}</h3>
-              <p className="shop-sub mt-1.5 sm:max-w-[340px]">
-                {msg('Request an exchange or refund.')}
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
+        </Reveal>
       </main>
     </StorefrontLayout>
   );
