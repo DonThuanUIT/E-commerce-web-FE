@@ -1,4 +1,3 @@
-import { LanguagePicker } from '../i18n/languagePicker';
 import { msg } from '../i18n/language.ts';
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
@@ -56,8 +55,8 @@ const ACCOUNT_NAV_ITEMS = [
 ];
 
 /**
- * Shared Customer Account Portal layout matching Stitch Screens 6, 7, 9.
- * Composes StorefrontLayout with a persistent left sidebar for account sections.
+ * Customer account pages: StorefrontLayout with the account sections on the left,
+ * or above the content on small screens.
  */
 export const AccountLayout: React.FC<AccountLayoutProps> = ({
   children,
@@ -67,81 +66,66 @@ export const AccountLayout: React.FC<AccountLayoutProps> = ({
 
   return (
     <StorefrontLayout>
-      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Left Account Portal Sidebar */}
-          <aside className="lg:col-span-3">
-            <div className="sticky top-24 rounded-md border border-[#eaeaea] bg-white p-5">
-              <div className="mb-4 border-b border-[#eaeaea] pb-4">
-                <p className="text-[10px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-                  {msg('Customer area')}
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-black">
-                  {msg('My account')}
-                </p>
-              </div>
+      <div className="page-frame grid grid-cols-1 gap-10 py-8 lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-16 lg:py-14">
+        <aside className="min-w-0">
+          <div className="lg:sticky lg:top-28">
+            <div className="min-w-0 pb-4">
+              <p className="truncate font-semibold">
+                {customer?.fullName || msg('ATELIER customer')}
+              </p>
+              <p className="truncate text-sm text-ink-soft">
+                {customer?.email || msg('Signed in')}
+              </p>
+            </div>
 
-              <div className="mb-5 flex items-center gap-3 border-b border-[#eaeaea] pb-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-white">
-                  <User className="h-4 w-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#1a1c1c]">
-                    {customer?.fullName || msg('ATELIER customer')}
-                  </p>
-                  <p className="truncate text-[11px] text-[#71717a]">
-                    {customer?.email || msg('Signed in')}
-                  </p>
-                </div>
-              </div>
-
-              <nav className="space-y-1 text-xs font-medium">
-                {ACCOUNT_NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      className={({ isActive }) =>
-                        `flex items-center gap-2.5 rounded-md px-3.5 py-2.5 transition ${
-                          isActive
-                            ? 'bg-black text-white'
-                            : 'text-[#333333] hover:bg-[#fafafa] hover:text-black'
-                        }`
-                      }
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </NavLink>
-                  );
-                })}
-              </nav>
-
-              <div className="mt-5 space-y-2 border-t border-[#eaeaea] pt-4 text-xs">
-                <Link
-                  to="/products"
-                  className="flex items-center gap-2 px-1 py-1 text-[#71717a] transition hover:text-black"
+            <nav
+              aria-label={msg('Account')}
+              className="grid grid-cols-2 gap-x-4 border-t border-line pt-2 lg:grid-cols-1"
+            >
+              {ACCOUNT_NAV_ITEMS.map(({ label, to, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  className="flex min-h-11 items-center gap-3 text-[15px] leading-5 hover:text-wine aria-[current=page]:font-semibold aria-[current=page]:text-wine"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>{msg('Back to store')}</span>
-                </Link>
-                <LanguagePicker />
-                <CustomerLogoutButton className="flex w-full cursor-pointer items-center gap-2 rounded-md px-1 py-1 text-left text-rose-600 transition hover:text-rose-700" />
+                  <Icon
+                    aria-hidden="true"
+                    className="size-4.5 shrink-0"
+                    strokeWidth={1.6}
+                  />
+                  <span>{label}</span>
+                </NavLink>
+              ))}
+            </nav>
+
+            <div className="mt-2 grid grid-cols-2 items-center gap-x-4 border-t border-line pt-2 text-[15px] lg:grid-cols-1">
+              <Link
+                to="/products"
+                className="flex min-h-11 items-center gap-3 hover:text-wine"
+              >
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="size-4.5"
+                  strokeWidth={1.6}
+                />
+                <span>{msg('Back to store')}</span>
+              </Link>
+              <div>
+                <CustomerLogoutButton className="flex w-full cursor-pointer items-center gap-3 text-left hover:text-wine" />
               </div>
             </div>
-          </aside>
+          </div>
+        </aside>
 
-          {/* Main Account Panel */}
-          <main
-            className={
-              contentFirstOnMobile
-                ? 'order-first lg:order-none lg:col-span-9'
-                : 'lg:col-span-9'
-            }
-          >
-            {children}
-          </main>
-        </div>
+        <main
+          className={
+            contentFirstOnMobile
+              ? 'order-first min-w-0 lg:order-none'
+              : 'min-w-0'
+          }
+        >
+          {children}
+        </main>
       </div>
     </StorefrontLayout>
   );

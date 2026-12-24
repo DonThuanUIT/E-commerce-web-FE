@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { CustomerLogoutButton } from '../../features/auth/components/customerLogoutButton';
 import {
+  ArrowLeft,
   Heart,
   MapPin,
   Menu,
@@ -17,33 +18,53 @@ import {
 } from 'lucide-react';
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
 import { useCart } from '../../features/cart/hooks/useCart';
-import { useStoreSettings } from '../../features/systemSettings/hooks/useSystemSettings';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
+import { MeasurementTape } from '../../features/measurements';
+import { StorefrontFooter } from './storefrontFooter';
 
 interface StorefrontLayoutProps {
   children: React.ReactNode;
+  /** `checkout` keeps only the logo, the language picker and a way back to the cart. */
+  variant?: 'full' | 'checkout';
 }
 
+const ACCOUNT_LINKS = [
+  { label: msg('My profile'), to: '/account/profile', icon: User },
+  { label: msg('Body measurements'), to: '/account/measurements', icon: Ruler },
+  { label: msg('Address book'), to: '/account/addresses', icon: MapPin },
+  { label: msg('Order history'), to: '/account/orders', icon: Package },
+  { label: msg('Returns & refunds'), to: '/account/returns', icon: RotateCcw },
+  { label: msg('Wishlist'), to: '/account/wishlist', icon: Heart },
+];
+
+const LOGO_CLASS =
+  'inline-flex min-h-11 items-center text-[21px] font-[650] tracking-[-0.03em] text-ink font-stretch-expanded lg:text-[25px]';
+const SEARCH_CLASS =
+  'relative flex h-11 items-center rounded-xs border border-transparent bg-mist-light focus-within:border-wine focus-within:bg-white';
+const SEARCH_INPUT_CLASS =
+  'h-full w-full min-w-0 bg-transparent pr-3 pl-10 text-sm text-ink placeholder:text-ink-soft focus:outline-none';
+
 /**
- * Shared customer storefront shell following the Monochrome Atelier design system.
- * Includes sticky top navigation, search bar, account menu, cart/wishlist badges, and 4-column footer.
+ * Shared customer storefront shell: measuring tape, sticky navigation with
+ * search, account menu and cart badge, the page itself and the footer.
+ *
+ * @param {StorefrontLayoutProps} props - Page content and header variant.
+ * @returns {React.JSX.Element} Page inside the storefront theme.
  */
 export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
   children,
+  variant = 'full',
 }) => {
   const navigate = useNavigate();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterNotice, setNewsletterNotice] = useState<string | null>(null);
 
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
   const customer = customerTokenStorage.getCustomerProfile();
   const { data: categoryTree = [] } = useCategoryTree();
   const { itemCount: cartItemCount } = useCart();
-  const { data: storeSettings } = useStoreSettings();
 
   const headerNavLinks = [
     { label: msg('All products'), to: '/products' },
@@ -65,100 +86,114 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
     }
   };
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setNewsletterNotice(
-      msg('Thank you for subscribing to ATELIER collection updates.'),
+  if (variant === 'checkout') {
+    return (
+      <div className="storefront-theme flex min-h-screen flex-col">
+        <header className="border-b border-line bg-white">
+          <div className="page-frame flex h-15 items-center justify-between gap-3 lg:h-19">
+            <Link to="/" className={LOGO_CLASS}>
+              ATELIER
+            </Link>
+            <div className="flex items-center gap-3 lg:gap-6">
+              <Link
+                to="/cart"
+                className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium hover:text-wine"
+              >
+                <ArrowLeft aria-hidden="true" className="size-4.5" />
+                {msg('Back to cart')}
+              </Link>
+              <LanguagePicker />
+            </div>
+          </div>
+        </header>
+        <div className="flex-1">{children}</div>
+      </div>
     );
-    setNewsletterEmail('');
-    setTimeout(() => setNewsletterNotice(null), 4000);
-  };
+  }
 
   return (
     <div className="storefront-theme flex min-h-screen flex-col">
-      {/* Top Header Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#eaeaea] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-1 px-2 min-[360px]:px-3 sm:gap-4 sm:px-6 lg:px-10">
-          {/* Left: Mobile toggle + Brand Logo + Primary Nav */}
-          <div className="flex items-center gap-1.5 min-[390px]:gap-3 sm:gap-6 lg:gap-8">
+      <MeasurementTape />
+      <header className="sticky top-0 z-40 bg-white">
+        <div className="mx-auto flex h-15 w-full max-w-[1440px] items-center justify-between gap-2 px-2 sm:px-5 lg:h-19 lg:px-10">
+          <div className="flex min-w-0 items-center gap-1 xl:gap-8">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-              aria-label={msg('Open menu')}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[#eaeaea] text-[#333333] hover:border-black lg:hidden"
+              aria-label={
+                isMobileMenuOpen ? msg('Close menu') : msg('Open menu')
+              }
+              aria-expanded={isMobileMenuOpen}
+              className="btn-icon xl:hidden"
             >
               {isMobileMenuOpen ? (
-                <X className="h-4 w-4" />
+                <X aria-hidden="true" className="size-5.5" strokeWidth={1.6} />
               ) : (
-                <Menu className="h-4 w-4" />
+                <Menu
+                  aria-hidden="true"
+                  className="size-5.5"
+                  strokeWidth={1.6}
+                />
               )}
             </button>
 
-            <Link
-              to="/"
-              className="text-base font-bold tracking-[0.14em] text-black uppercase min-[390px]:text-lg min-[390px]:tracking-[0.22em]"
-            >
+            <Link to="/" className={LOGO_CLASS}>
               ATELIER
             </Link>
 
-            <nav className="hidden items-center gap-6 lg:flex">
+            <nav
+              aria-label={msg('Main navigation')}
+              className="hidden items-center gap-1 xl:flex"
+            >
               {headerNavLinks.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  className={({ isActive }) =>
-                    `text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors ${
-                      isActive
-                        ? 'text-black'
-                        : 'text-[#71717a] hover:text-black'
-                    }`
-                  }
+                  className="group flex h-11 items-center px-2.5 text-[15px] font-medium whitespace-nowrap"
                 >
-                  {item.label}
+                  <span className="border-b-2 border-transparent py-1 group-hover:border-line-muted group-aria-[current=page]:border-wine">
+                    {item.label}
+                  </span>
                 </NavLink>
               ))}
             </nav>
           </div>
 
-          <div className="ml-auto mr-2 hidden xl:block">
-            <LanguagePicker />
-          </div>
-          <div className="flex items-center gap-0.5 min-[390px]:gap-1.5 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-0.5">
             <form
               onSubmit={handleSearchSubmit}
-              className="relative hidden md:block"
+              role="search"
+              className={`${SEARCH_CLASS} mr-2 hidden w-56 min-w-0 shrink md:flex`}
             >
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#71717a]" />
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 size-4.5"
+                strokeWidth={1.6}
+              />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={msg('Search collections...')}
+                placeholder={msg('Search products...')}
                 aria-label={msg('Search products')}
-                className="h-9 w-56 rounded-md border border-[#eaeaea] bg-[#fafafa] pr-3 pl-9 text-xs text-[#333333] placeholder-[#71717a] transition focus:border-black focus:bg-white focus:outline-none lg:w-64"
+                className={SEARCH_INPUT_CLASS}
               />
             </form>
+            <div className="mr-1 hidden xl:block">
+              <LanguagePicker />
+            </div>
 
             <Link
               to="/account/wishlist"
               title={msg('Wishlist')}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-[#333333] transition hover:border-[#eaeaea] hover:bg-[#fafafa] hover:text-black"
+              aria-label={msg('Wishlist')}
+              className="btn-icon"
             >
-              <Heart className="h-4 w-4" />
-            </Link>
-
-            <Link
-              to="/cart"
-              title={msg('Shopping cart')}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-transparent text-[#333333] transition hover:border-[#eaeaea] hover:bg-[#fafafa] hover:text-black"
-            >
-              <ShoppingBag className="h-4 w-4" />
-              {cartItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-black px-1 text-[10px] font-semibold text-white">
-                  {cartItemCount > 99 ? '99+' : cartItemCount}
-                </span>
-              )}
+              <Heart
+                aria-hidden="true"
+                className="size-5.5"
+                strokeWidth={1.6}
+              />
             </Link>
 
             {isAuthenticated ? (
@@ -168,275 +203,152 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
                   aria-label={msg('Account')}
                   aria-expanded={isAccountMenuOpen}
                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
-                  className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-[#eaeaea] bg-white px-2 text-xs font-medium text-[#333333] transition hover:border-black"
+                  className="btn-icon"
                 >
-                  <User className="h-3.5 w-3.5" />
-                  <span className="hidden max-w-[110px] truncate sm:inline">
-                    {customer?.fullName || msg('Account')}
-                  </span>
+                  <User
+                    aria-hidden="true"
+                    className="size-5.5"
+                    strokeWidth={1.6}
+                  />
                 </button>
 
                 {isAccountMenuOpen && (
                   <div
                     onMouseLeave={() => setIsAccountMenuOpen(false)}
-                    className="absolute right-0 mt-2 max-h-[calc(100dvh-6rem)] w-56 overflow-y-auto rounded-lg border border-[#eaeaea] bg-white p-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.06)]"
+                    className="absolute right-0 mt-2 max-h-[calc(100dvh-6rem)] w-66 overflow-y-auto bg-white py-2.5 shadow-[0_16px_48px_rgb(36_18_26/0.16)]"
                   >
-                    <div className="border-b border-[#eaeaea] px-3 py-2">
-                      <p className="truncate text-xs font-semibold text-black">
+                    <div className="px-5 pt-2.5 pb-3 text-sm text-ink-soft">
+                      <p className="truncate font-semibold text-ink">
                         {customer?.fullName || msg('ATELIER customer')}
                       </p>
-                      <p className="truncate text-[11px] text-[#71717a]">
-                        {customer?.email}
-                      </p>
+                      <p className="truncate">{customer?.email}</p>
                     </div>
-                    <Link
-                      to="/account/profile"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
-                    >
-                      <User className="h-3.5 w-3.5" />
-                      <span>{msg('My profile')}</span>
-                    </Link>
-                    <Link
-                      to="/account/addresses"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      className="mt-1 flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
-                    >
-                      <MapPin className="h-3.5 w-3.5" />
-                      <span>{msg('Address book')}</span>
-                    </Link>
-                    <Link
-                      to="/account/measurements"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
-                    >
-                      <Ruler className="h-3.5 w-3.5" />
-                      <span>{msg('Body measurements')}</span>
-                    </Link>
-                    <Link
-                      to="/account/orders"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
-                    >
-                      <Package className="h-3.5 w-3.5" />
-                      <span>{msg('Order history')}</span>
-                    </Link>
-                    <Link
-                      to="/account/returns"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      <span>{msg('Returns & refunds')}</span>
-                    </Link>
-                    <Link
-                      to="/account/wishlist"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-md px-3 py-2 text-xs text-[#333333] hover:bg-[#fafafa] hover:text-black"
-                    >
-                      <Heart className="h-3.5 w-3.5" />
-                      <span>{msg('Wishlist')}</span>
-                    </Link>
-                    <CustomerLogoutButton className="mt-2 flex w-full cursor-pointer items-center gap-2.5 rounded-md bg-rose-50 px-3 py-2 text-left text-sm text-rose-800 hover:bg-rose-100" />
+                    {ACCOUNT_LINKS.map(({ label, to, icon: Icon }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        onClick={() => setIsAccountMenuOpen(false)}
+                        className="flex min-h-11 items-center gap-3 px-5 text-[15px] hover:bg-mist-light"
+                      >
+                        <Icon
+                          aria-hidden="true"
+                          className="size-4.5"
+                          strokeWidth={1.6}
+                        />
+                        <span>{label}</span>
+                      </Link>
+                    ))}
+                    <CustomerLogoutButton className="flex w-full cursor-pointer items-center gap-3 px-5 text-left text-[15px] hover:bg-mist-light" />
                   </div>
                 )}
               </div>
             ) : (
               <Link
                 to="/auth/login"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-black px-2 text-xs font-medium tracking-wide whitespace-nowrap text-white transition hover:bg-[#1f1f1f] sm:px-3.5"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xs px-2 text-[15px] font-medium whitespace-nowrap hover:bg-mist-light"
               >
-                <User className="hidden h-3.5 w-3.5 min-[390px]:block" />
-                <span>{msg('Sign in')}</span>
+                <User
+                  aria-hidden="true"
+                  className="size-5.5"
+                  strokeWidth={1.6}
+                />
+                <span className="sr-only sm:not-sr-only">{msg('Sign in')}</span>
               </Link>
             )}
+
+            <Link
+              to="/cart"
+              title={msg('Shopping cart')}
+              aria-label={
+                cartItemCount > 0
+                  ? msg('Shopping cart, {0} items', cartItemCount)
+                  : msg('Shopping cart')
+              }
+              className="btn-icon"
+            >
+              <ShoppingBag
+                aria-hidden="true"
+                className="size-5.5"
+                strokeWidth={1.6}
+              />
+              {cartItemCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-[3px] right-px h-[19px] min-w-[19px] rounded-full bg-wine px-[5px] text-center text-xs leading-[19px] font-semibold text-white"
+                >
+                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                </span>
+              )}
+            </Link>
           </div>
         </div>
 
-        {/* Mobile Dropdown Navigation */}
         {isMobileMenuOpen && (
-          <div className="border-t border-[#eaeaea] bg-white px-4 py-4 lg:hidden">
-            <form onSubmit={handleSearchSubmit} className="relative mb-3">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#71717a]" />
+          <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.75rem)] overflow-y-auto bg-white px-5 pt-4 pb-7 shadow-[0_16px_48px_rgb(36_18_26/0.16)] xl:hidden">
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className={`${SEARCH_CLASS} mb-3 md:hidden`}
+            >
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 size-4.5"
+                strokeWidth={1.6}
+              />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={msg('Search products...')}
-                className="h-10 w-full rounded-md border border-[#eaeaea] bg-[#fafafa] pr-3 pl-9 text-xs text-[#333333] focus:border-black focus:bg-white focus:outline-none"
+                aria-label={msg('Search products')}
+                className={SEARCH_INPUT_CLASS}
               />
             </form>
-            <div className="mt-3">
-              <LanguagePicker />
-            </div>
-            <div className="flex flex-col space-y-1">
+            <nav aria-label={msg('Main navigation')}>
               {headerNavLinks.map((item) => (
-                <Link
+                <NavLink
                   key={item.to}
                   to={item.to}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="rounded-md px-3 py-2 text-xs font-semibold tracking-wider text-[#333333] uppercase hover:bg-[#fafafa]"
+                  className="type-h3 flex min-h-13 items-center aria-[current=page]:text-wine"
                 >
                   {item.label}
-                </Link>
+                </NavLink>
               ))}
-              <Link
-                to="/cart"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="rounded-md px-3 py-2 text-xs font-semibold tracking-wider text-[#333333] uppercase hover:bg-[#fafafa]"
-              >
-                {msg('Shopping cart')}
-              </Link>
+              <div className="mt-2.5 grid grid-cols-2 gap-x-4 border-t border-line pt-3 text-[15px]">
+                <Link
+                  to="/cart"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center"
+                >
+                  {msg('Shopping cart')}
+                </Link>
+                <Link
+                  to="/account/measurements"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center"
+                >
+                  {msg('Body measurements')}
+                </Link>
+                <Link
+                  to="/support"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex min-h-11 items-center"
+                >
+                  {msg('Contact support')}
+                </Link>
+              </div>
+            </nav>
+            <div className="mt-3">
+              <LanguagePicker />
             </div>
           </div>
         )}
       </header>
 
-      {/* Main Page Content */}
       <div className="flex-1">{children}</div>
 
-      {/* Editorial 4-Column Footer */}
-      <footer className="mt-20 border-t border-[#eaeaea] bg-white">
-        <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
-          <div className="mb-8">
-            <LanguagePicker settings />
-          </div>
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-            {/* Newsletter Column */}
-            <div className="space-y-3 md:col-span-4">
-              <p className="text-[11px] font-semibold tracking-[0.08em] text-black uppercase">
-                {msg('ATELIER NEWSLETTER')}
-              </p>
-              <p className="text-xs leading-relaxed text-[#71717a]">
-                {msg(
-                  'Get early access to new collections and member benefits.',
-                )}
-              </p>
-              <form onSubmit={handleNewsletterSubmit} className="flex gap-2">
-                <input
-                  type="email"
-                  value={newsletterEmail}
-                  onChange={(e) => setNewsletterEmail(e.target.value)}
-                  placeholder={msg('Your email')}
-                  className="h-10 flex-1 rounded-md border border-[#eaeaea] bg-white px-3 text-xs text-[#333333] placeholder-[#71717a] focus:border-black focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="h-10 cursor-pointer rounded-md bg-black px-4 text-xs font-medium tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
-                >
-                  {msg('Send')}
-                </button>
-              </form>
-              {newsletterNotice && (
-                <p className="text-[11px] text-emerald-700">
-                  {newsletterNotice}
-                </p>
-              )}
-            </div>
-
-            {/* Client Care */}
-            <div className="space-y-3 md:col-span-3 md:col-start-6">
-              <p className="text-[11px] font-semibold tracking-[0.08em] text-black uppercase">
-                {msg('CUSTOMER CARE')}
-              </p>
-              <ul className="space-y-2 text-xs text-[#71717a]">
-                <li>
-                  <Link
-                    to="/track-order"
-                    className="transition hover:text-black"
-                  >
-                    {msg('Track shipment')}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/account/orders"
-                    className="transition hover:text-black"
-                  >
-                    {msg('Order history')}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/account/returns"
-                    className="transition hover:text-black"
-                  >
-                    {msg('Returns & refunds')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/support" className="transition hover:text-black">
-                    {msg('Contact support')}
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/products" className="transition hover:text-black">
-                    {msg('Explore the collection')}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* The Maison */}
-            <div className="space-y-3 md:col-span-2">
-              <p className="text-[11px] font-semibold tracking-[0.08em] text-black uppercase">
-                {msg('ATELIER MAISON')}
-              </p>
-              <ul className="space-y-2 text-xs text-[#71717a]">
-                <li>
-                  <Link to="/products" className="transition hover:text-black">
-                    {msg('Featured products')}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/account/wishlist"
-                    className="transition hover:text-black"
-                  >
-                    {msg('Wishlist')}
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/account/addresses"
-                    className="transition hover:text-black"
-                  >
-                    {msg('Shipping addresses')}
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div className="space-y-3 md:col-span-3">
-              <p className="text-[11px] font-semibold tracking-[0.08em] text-black uppercase">
-                {msg('POLICIES & PRIVACY')}
-              </p>
-              <ul className="space-y-2 text-xs text-[#71717a]">
-                <li>
-                  {storeSettings
-                    ? msg(
-                        '{0}-day return policy',
-                        storeSettings.returnWindowDays,
-                      )
-                    : msg('Return policy')}
-                </li>
-                <li>{msg('Terms of service')}</li>
-                <li>{msg('Customer privacy')}</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#eaeaea] pt-6 text-[11px] text-[#71717a] sm:flex-row">
-            <p>
-              {msg('© 2026 ATELIER MAISON. Disciplined Monochrome Minimalism.')}
-            </p>
-            <p className="tracking-[0.08em] uppercase">
-              {msg('HO CHI MINH CITY • HANOI')}
-            </p>
-          </div>
-        </div>
-      </footer>
+      <StorefrontFooter />
     </div>
   );
 };

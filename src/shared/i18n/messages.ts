@@ -1,4 +1,22 @@
 export const vietnamese = {
+  'Close menu': 'Đóng menu',
+  'Main navigation': 'Điều hướng chính',
+  'Shopping cart, {0} items': 'Giỏ hàng, {0} sản phẩm',
+  'Hear about new arrivals': 'Nhận tin khi có sản phẩm mới',
+  Shop: 'Mua sắm',
+  'Customer care': 'Chăm sóc khách hàng',
+  'Account and policies': 'Tài khoản và chính sách',
+  'Return window of {0} days, counted from delivery':
+    'Thước {0} ngày đổi trả, tính từ ngày nhận hàng',
+  'Delivery day': 'Nhận hàng',
+  'Day {0}': 'Ngày {0}',
+  'Ho Chi Minh City, Hanoi': 'Hồ Chí Minh, Hà Nội',
+  'Know your measurements, pick a size with ease.':
+    'Biết số đo, chọn kích cỡ dễ hơn.',
+  'Saved measurements (cm)': 'Số đo đã lưu (cm)',
+  'Edit measurements': 'Sửa số đo',
+  'Saved measurements: chest {0} cm, waist {1} cm, hips {2} cm':
+    'Số đo đã lưu: ngực {0} cm, eo {1} cm, hông {2} cm',
   'No image available': 'Chưa có ảnh',
   'More in this category': 'Sản phẩm cùng danh mục',
   '{0} - Image {1}': '{0} - Ảnh {1}',
