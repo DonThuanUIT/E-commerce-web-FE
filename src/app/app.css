@@ -56,6 +56,25 @@
   --font-mono: 'JetBrains Mono', monospace;
   --font-storefront: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
+  /* Storefront ("Thước dây") tokens. Admin pages keep the tokens above. */
+  --font-atelier:
+    'Mona Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --color-ink: #24121a;
+  --color-ink-soft: #66545b;
+  --color-ink-mid: #53424a;
+  --color-mist: #d6e1e7;
+  --color-mist-light: #edf2f4;
+  --color-wine: #5c1529;
+  --color-wine-deep: #430c1c;
+  --color-tape: #f2de8a;
+  --color-line: #cbd5da;
+  --color-field: #7d8a91;
+  --color-line-muted: #a9bdc8;
+  --color-ok: #1f6a4a;
+  --color-info: #2b5c82;
+  --color-warn: #8a5200;
+  --color-danger: #b3261e;
+
   --radius-DEFAULT: 0.125rem;
   --radius-lg: 0.25rem;
   --radius-xl: 0.5rem;
@@ -160,9 +179,295 @@ body {
   color: var(--color-on-surface, #191c1e);
 }
 
-/* Monochrome Atelier customer storefront theme */
+/*
+ * Storefront building blocks. They only use the storefront tokens, so a page
+ * needs `.storefront-theme` on its root element.
+ */
+
+/* Centred page column: 1440px at most, 20px side padding, 40px from lg up. */
+@utility page-frame {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: 20px;
+  @media (width >= 64rem) {
+    padding-inline: 40px;
+  }
+}
+
+/* Heading scale, set in the wide cut of Mona Sans. */
+@utility type-display {
+  font-stretch: 125%;
+  font-weight: 450;
+  font-size: clamp(38px, 4.2vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@utility type-h1 {
+  font-stretch: 125%;
+  font-weight: 450;
+  font-size: 32px;
+  line-height: 39px;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  @media (width >= 64rem) {
+    font-size: 52px;
+    line-height: 60px;
+  }
+}
+
+@utility type-h2 {
+  font-stretch: 125%;
+  font-weight: 450;
+  font-size: 26px;
+  line-height: 33px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  @media (width >= 64rem) {
+    font-size: 34px;
+    line-height: 42px;
+  }
+}
+
+@utility type-h3 {
+  font-stretch: 125%;
+  font-weight: 450;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  @media (width >= 64rem) {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}
+
+/* Narrow cut for SKUs, order codes and dense numbers; keeps the font size. */
+@utility type-num {
+  font-stretch: 75%;
+}
+
+/* Shared shape of every button; combine with one of the looks below. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.16s,
+    border-color 0.16s,
+    color 0.16s;
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-primary {
+  background-color: var(--color-wine);
+  color: #fff;
+  &:hover {
+    background-color: var(--color-wine-deep);
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    background-color: transparent;
+    border-color: var(--color-line-muted);
+    color: var(--color-ink-soft);
+  }
+}
+
+@utility btn-outline {
+  background-color: #fff;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  &:hover {
+    background-color: var(--color-mist-light);
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    background-color: transparent;
+    border-color: var(--color-line-muted);
+    color: var(--color-ink-soft);
+  }
+}
+
+@utility btn-text {
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  &:hover {
+    color: var(--color-wine);
+    text-decoration-thickness: 2px;
+  }
+  &:disabled {
+    color: var(--color-ink-soft);
+  }
+}
+
+@utility btn-danger {
+  background-color: var(--color-danger);
+  color: #fff;
+  &:hover {
+    background-color: #8f1c16;
+  }
+  &:disabled {
+    background-color: transparent;
+    border-color: var(--color-line-muted);
+    color: var(--color-ink-soft);
+  }
+}
+
+/* 44px square target for icon-only buttons and links. */
+@utility btn-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 2px;
+  color: var(--color-ink);
+  cursor: pointer;
+  &:hover {
+    background-color: var(--color-mist-light);
+  }
+  &:disabled {
+    color: var(--color-line-muted);
+    cursor: not-allowed;
+  }
+}
+
+/* Text input, select or textarea. Mark errors with aria-invalid. */
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 13px 14px;
+  border: 1px solid var(--color-field);
+  border-radius: 2px;
+  background-color: #fff;
+  color: var(--color-ink);
+  font-size: 16px;
+  line-height: 24px;
+  &::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &:focus {
+    border-color: var(--color-wine);
+    outline: 2px solid var(--color-wine);
+    outline-offset: -1px;
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  &:disabled {
+    border-color: var(--color-line-muted);
+    background-color: var(--color-mist-light);
+    color: var(--color-ink-soft);
+    cursor: not-allowed;
+  }
+}
+
+@utility field-label {
+  display: block;
+  padding-bottom: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+@utility field-error {
+  padding-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-danger);
+}
+
+/* Boxed message; pair with text-ok, text-info, text-warn or text-danger. */
+@utility notice {
+  border-left: 3px solid currentColor;
+  background-color: var(--color-mist-light);
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* White surface of a dialog or modal. */
+@utility dialog-panel {
+  border-radius: 2px;
+  background-color: #fff;
+  color: var(--color-ink);
+  box-shadow: 0 16px 48px rgb(36 18 26 / 0.16);
+  &::backdrop {
+    background-color: rgb(36 18 26 / 0.45);
+  }
+}
+
+/* Backdrop of a modal drawn with a fixed element instead of <dialog>. */
+@utility dialog-scrim {
+  background-color: rgb(36 18 26 / 0.45);
+}
+
+/* Customer pages: Mona Sans, white paper, ink text and wine focus rings. */
 .storefront-theme {
-  font-family: var(--font-storefront);
-  background-color: #fafafa;
-  color: #333333;
+  font-family: var(--font-atelier);
+  font-size: 16px;
+  line-height: 24px;
+  background-color: #fff;
+  color: var(--color-ink);
+
+  /*
+   * Badges, message bubbles and the language picker are also used by admin and
+   * keep their own classes, so the storefront look reaches them through these.
+   */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --color-neutral-200: var(--color-field);
+  --color-neutral-600: var(--color-ink-soft);
+  --color-neutral-900: var(--color-ink);
+}
+
+.storefront-theme :focus-visible {
+  outline: 2px solid var(--color-wine);
+  outline-offset: 2px;
+}
+
+.storefront-theme label:has(> [data-language-picker]) {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+body:has(.storefront-theme) {
+  background-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-theme *,
+  .storefront-theme ::before,
+  .storefront-theme ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
