@@ -2564,6 +2564,15 @@ export const vietnamese = {
   'Atelier Cryptographic Verification': 'Xác minh tài khoản Atelier',
   Language: 'Ngôn ngữ',
   'Language settings': 'Cài đặt ngôn ngữ',
+  Vietnamese: 'Tiếng Việt',
+  // Country and language in use, on the language button.
+  'VN-EN': 'VN-VI',
+  English: 'Tiếng Anh',
+  'Switch language': 'Đổi ngôn ngữ',
+  'What you typed on this page will be lost.':
+    'Nội dung bạn vừa nhập ở trang này sẽ mất.',
+  'Switch and reload': 'Đổi và tải lại',
+  'Other pages': 'Trang khác',
   'Switch to English': 'Chuyển sang tiếng Anh',
   'Switch to Vietnamese': 'Chuyển sang tiếng Việt',
   'Applies to this browser. Changing language reloads this page.':
@@ -2645,7 +2654,6 @@ export const vietnamese = {
   'Customer care': 'Chăm sóc khách hàng',
   'Account and policies': 'Tài khoản và chính sách',
   'Main navigation': 'Điều hướng chính',
-  'Close menu': 'Đóng menu',
   'Shopping cart, {0} items': 'Giỏ hàng, {0} sản phẩm',
   'Hear about new products': 'Nhận tin khi có sản phẩm mới',
   'Ho Chi Minh City, Hanoi': 'Hồ Chí Minh, Hà Nội',

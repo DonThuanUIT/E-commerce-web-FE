@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useStoreSettings } from '../../features/systemSettings/hooks/useSystemSettings';
 import { msg } from '../i18n/language.ts';
-import { LanguagePicker } from '../i18n/languagePicker';
+import { LanguageMenu } from '../i18n/languageMenu';
 
 const GROUPS = [
   {
@@ -127,9 +127,8 @@ export function StorefrontFooter() {
           <span>
             © 2026 <span>ATELIER</span>
           </span>
-          <div className="flex items-center gap-2.5 max-desk:w-full max-desk:justify-between desk:ml-auto">
-            <span aria-hidden>{msg('Language')}</span>
-            <LanguagePicker storefront />
+          <div className="-mx-2.5 desk:ml-auto">
+            <LanguageMenu className="text-ink hover:bg-ground" />
           </div>
         </div>
       </div>

@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Search } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Dialog } from '../../../shared/components/Dialog';
 import { msg } from '../../../shared/i18n/language.ts';
-import { LanguagePicker } from '../../../shared/i18n/languagePicker';
+import { LanguageMenu } from '../../../shared/i18n/languageMenu';
+import { useCategoryTree } from '../hooks/useCatalog';
 import type { CategoryTreeNode } from '../types/catalogType';
 import { listHomeCategories } from '../utils/homeCategories';
 import { CategoryImage } from './categoryImage';
@@ -12,14 +13,27 @@ import { CategoryTile, CategoryWordTile } from './categoryTile';
 const categoryPath = (category: CategoryTreeNode) =>
   `/categories/${encodeURIComponent(category.slug)}`;
 
-/** Sheet from the top of the screen: one top category at a time, with a search box. */
+const MORE_LINKS = [
+  { label: msg('All products'), to: '/products' },
+  { label: msg('Track order'), to: '/track-order' },
+  { label: msg('Wishlist'), to: '/account/wishlist' },
+  { label: msg('Body measurements'), to: '/account/measurements' },
+  { label: msg('Contact support'), to: '/support' },
+];
+
+/**
+ * The store menu, a sheet from the top of the screen: one top category at a time, a search box
+ * and links to other pages.
+ */
 export function CategoryMenu({
-  tree,
+  focusSearch = false,
   onClose,
 }: {
-  tree: readonly CategoryTreeNode[];
+  /** Starts in the search box. */
+  focusSearch?: boolean;
   onClose: () => void;
 }) {
+  const { data: tree = [] } = useCategoryTree();
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState(tree[0]?.id);
   const [query, setQuery] = useState('');
@@ -28,6 +42,7 @@ export function CategoryMenu({
   const handleSearch = (event: FormEvent) => {
     event.preventDefault();
     const trimmed = query.trim();
+    onClose();
     navigate(
       trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : '/products',
     );
@@ -61,12 +76,19 @@ export function CategoryMenu({
             ))}
           </div>
           <div className="max-sm:hidden">
-            <LanguagePicker storefront />
+            <LanguageMenu className="text-ink hover:bg-ground" />
           </div>
         </>
       }
     >
-      <div className="mx-auto max-w-[928px] px-4 pt-3 pb-8 sm:pt-4 sm:pb-10">
+      <div
+        className="mx-auto max-w-[928px] px-4 pt-3 pb-8 sm:pt-4 sm:pb-10"
+        // The link has already handled a plain click; other clicks open a new tab.
+        onClick={(event) => {
+          if (event.defaultPrevented && (event.target as Element).closest('a'))
+            onClose();
+        }}
+      >
         <form
           role="search"
           onSubmit={handleSearch}
@@ -74,6 +96,7 @@ export function CategoryMenu({
         >
           <input
             type="search"
+            data-autofocus={focusSearch || undefined}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={msg('Search products...')}
@@ -120,6 +143,24 @@ export function CategoryMenu({
             />
           </ul>
         )}
+
+        <nav
+          aria-label={msg('Other pages')}
+          className="mt-6 border-t border-line pt-3 sm:mt-8 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-8"
+        >
+          {MORE_LINKS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className="flex min-h-11 items-center underline-offset-4 hover:underline"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="-mx-2.5 pt-2 sm:hidden">
+          <LanguageMenu className="text-ink hover:bg-ground" />
+        </div>
       </div>
     </Dialog>
   );

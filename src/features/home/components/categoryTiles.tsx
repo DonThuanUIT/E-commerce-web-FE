@@ -80,9 +80,7 @@ export function CategoryTiles() {
           >
             {msg('View all product categories')}
           </button>
-          {menuOpen && (
-            <CategoryMenu tree={tree} onClose={() => setMenuOpen(false)} />
-          )}
+          {menuOpen && <CategoryMenu onClose={() => setMenuOpen(false)} />}
         </>
       ) : (
         !isError && (
