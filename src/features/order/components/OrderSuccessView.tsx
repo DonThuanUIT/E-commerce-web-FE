@@ -1,28 +1,28 @@
-import { variantLabel } from '../../../shared/i18n/labels.ts';
-import { statusLabel } from '../../../shared/i18n/labels.ts';
+import { statusLabel, variantLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useQuery } from '@tanstack/react-query';
 import { getPayment, useSandboxConfig } from '../services/sepay';
 import { SepayPanel } from './SepayPanel';
 import { matchesOrder, shouldPollPayment } from '../utils/sepayStatus';
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import {
-  ArrowRight,
-  CheckCircle2,
-  MapPin,
-  Package,
-  PackageCheck,
-  ShoppingBag,
-} from 'lucide-react';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import type { PlacedOrder } from '../types/orderType';
 import { placedOrderStorage } from '../utils/placedOrderStorage';
-import { ProductImage } from '../../../shared/components/ProductImage';
+import {
+  getPaymentPhase,
+  getPaymentView,
+  parsePaymentChoice,
+  paymentChoiceStorage,
+  shouldRequestQr,
+} from '../utils/paymentChoice';
+import { PaymentBlock } from './paymentBlock';
+import { SummaryItem } from './summaryItem';
 
 interface LocationState {
   placedOrder?: PlacedOrder;
+  paymentChoice?: unknown;
 }
 
 function formatCountdown(remainingMs: number): string {
@@ -37,9 +37,7 @@ function formatCountdown(remainingMs: number): string {
   );
 }
 
-/**
- * Order Confirmation Page matching Stitch screen_5_order_success ([UI-08]) for US-15.
- */
+/** Order confirmation page with the payment status (US-15). */
 export const OrderSuccessView: React.FC = () => {
   const location = useLocation();
   const state = (location.state as LocationState | null) ?? null;
@@ -47,6 +45,8 @@ export const OrderSuccessView: React.FC = () => {
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
+  const [switchedToQr, setSwitchedToQr] = useState(false);
+  const paymentRef = useRef<HTMLDivElement>(null);
 
   // Checkout submits from the bottom of a long form. Show the confirmation first.
   useLayoutEffect(() => {
@@ -87,29 +87,28 @@ export const OrderSuccessView: React.FC = () => {
   });
   if (!placedOrder) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-4 text-center">
-        <ShoppingBag className="h-10 w-10 text-[#71717a]" />
-        <h1 className="mt-4 text-xl font-semibold text-black">
+      <main className="shop-wrap shop-page">
+        <h1 className="shop-h1 shop-title">
           {msg('Could not find this order.')}
         </h1>
-        <p className="mt-2 text-xs text-[#71717a]">
-          {msg('Check your orders or contact support.')}
-        </p>
-        <div className="mt-6 flex gap-3">
-          {isAuthenticated && (
+        <div className="max-w-[560px] pt-8">
+          <p>{msg('Check your orders or contact support.')}</p>
+          <div className="flex flex-wrap gap-3 pt-6">
             <Link
-              to="/account/orders"
-              className="rounded-md border border-[#eaeaea] bg-white px-5 py-2.5 text-xs font-semibold text-black uppercase hover:border-black"
+              to="/products"
+              className="shop-btn w-full sm:w-auto sm:min-w-[260px]"
             >
-              {msg('My orders')}
+              {msg('Shop now')}
             </Link>
-          )}
-          <Link
-            to="/products"
-            className="rounded-md bg-black px-5 py-2.5 text-xs font-semibold text-white uppercase hover:bg-[#1f1f1f]"
-          >
-            {msg('Shop now')}
-          </Link>
+            {isAuthenticated && (
+              <Link
+                to="/account/orders"
+                className="shop-btn shop-btn-outline w-full sm:w-auto sm:min-w-[260px]"
+              >
+                {msg('Order history')}
+              </Link>
+            )}
+          </div>
         </div>
       </main>
     );
@@ -120,191 +119,192 @@ export const OrderSuccessView: React.FC = () => {
   const remainingMs = Math.max(0, expiresAtMs - nowMs);
   const payment = status.data;
   const matched = matchesOrder(payment, order);
-  const paid = matched && payment.paymentStatus === 'PAID';
-  const cancelled = matched && payment.orderStatus === 'CANCELLED';
+  const phase = getPaymentPhase({
+    status: payment,
+    order,
+    isLoading: config.isLoading || status.isLoading,
+    isError: status.isError,
+    sepayEnabled: config.data,
+    remainingMs,
+  });
+  const paid = phase === 'paid';
+  const cancelled = phase === 'cancelled';
 
-  function paymentPhase() {
-    if (cancelled) return 'cancelled';
-    if (paid) return 'paid';
-    if (config.isLoading || status.isLoading) return 'loading';
-    if (
-      !sandbox ||
-      status.isError ||
-      !matched ||
-      payment.orderStatus !== 'PENDING' ||
-      payment.paymentStatus !== 'UNPAID'
-    )
-      return 'unknown';
-    return remainingMs > 0 ? 'pending' : 'expired';
-  }
+  // Storage comes first: navigation state survives a reload but misses a later switch to QR.
+  const saved = paymentChoiceStorage.read(order.id);
+  const choice = switchedToQr
+    ? 'qr'
+    : (saved?.choice ?? parsePaymentChoice(state?.paymentChoice));
+  const view = getPaymentView({
+    choice,
+    qrRequested: saved?.qrRequested ?? false,
+    sepayEnabled: config.data,
+    phase,
+  });
+
+  const switchToQr = () => {
+    paymentChoiceStorage.save(order.id, 'qr');
+    setSwitchedToQr(true);
+    // The button disappears, so hand focus to the block that replaces it.
+    paymentRef.current?.focus();
+  };
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-12">
-      {config.data === false ? (
-        <>
-          <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-8 w-8" />
-            </div>
-            <p className="mt-4 text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-              {msg('ORDER PLACED')}
-            </p>
-            <h1 className="mt-1 text-3xl font-medium tracking-tight text-black">
-              {msg('Thank you for your order!')}
-            </h1>
-            <p className="mt-2 text-xs text-[#71717a]">
-              {msg('Orders')}{' '}
-              <strong className="text-black">#{order.orderCode}</strong>{' '}
-              {msg('is awaiting confirmation.')}
-            </p>
-          </div>
-
-          <div className="mt-6 flex items-center gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
-            <PackageCheck className="h-4 w-4 shrink-0" />
-            <span>{msg('Items reserved. Pay on delivery.')}</span>
-          </div>
-        </>
-      ) : (
-        <SepayPanel
-          key={order.id}
-          placed={placedOrder}
-          phase={paymentPhase()}
-          countdown={formatCountdown(remainingMs)}
-          checking={config.isFetching || status.isFetching}
-          refresh={() => {
-            if (sandbox) void status.refetch();
-            else void config.refetch();
-          }}
-        />
-      )}
-      {/* Order Specification Card */}
-      <div className="mt-6 rounded-md border border-[#eaeaea] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaeaea] pb-4">
-          <div>
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              {msg('Order number')}
-            </p>
-            <p className="text-sm font-bold text-black">#{order.orderCode}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-semibold text-amber-800 uppercase">
-              {cancelled
-                ? msg('Cancelled')
-                : paid
-                  ? status.data?.orderStatus === 'CONFIRMED'
-                    ? msg('Confirmed')
-                    : statusLabel({ code: status.data?.orderStatus })
-                  : statusLabel(order.status)}
-            </span>
-            <span
-              className={`rounded border px-2.5 py-1 text-[10px] font-semibold uppercase ${paid ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}
-            >
-              {paid
-                ? msg('Paid')
-                : config.data !== false && (!matched || status.isError)
-                  ? msg('Unverified')
-                  : statusLabel(order.paymentStatus)}
-            </span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 border-b border-[#eaeaea] py-4 text-xs sm:grid-cols-2">
-          <div>
-            <p className="text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              {msg('Order date')}
-            </p>
-            <p className="mt-1 font-medium text-black">
-              {formatDateTime(order.placedAt)}
-            </p>
-          </div>
-          <div>
-            <p className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-[#71717a] uppercase">
-              <MapPin className="h-3 w-3" />
-              <span>{msg('Recipient & address')}</span>
-            </p>
-            <p className="mt-1 font-medium text-black">
-              {order.recipient.name} • {order.recipient.phone}
-            </p>
-            <p className="mt-0.5 text-[#71717a]">{order.recipient.address}</p>
-          </div>
-        </div>
-
-        <div className="divide-y divide-[#f3f3f3] py-2">
-          {order.items.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between gap-4 py-3 text-xs"
-            >
-              <div className="flex items-center gap-3">
-                <ProductImage
-                  src={item.imageUrl}
-                  alt={item.productName}
-                  className="h-16 w-12 bg-[#f3f3f3] object-cover"
-                />
-                <div>
-                  <p className="font-semibold text-black">{item.productName}</p>
-                  <p className="text-[11px] text-[#71717a]">
-                    {(item.attributesSummary &&
-                      variantLabel(item.attributesSummary)) ||
-                      item.sku}{' '}
-                    {msg('• Qty:')} {item.quantity}
-                  </p>
-                </div>
-              </div>
-              <span className="font-semibold text-black">
-                {formatVND(item.lineTotal)}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {order.pricing.couponCode && (
-          <div className="flex justify-between border-t border-[#eaeaea] pt-4 text-xs text-emerald-700">
-            <span>
-              {msg('Discount (')}
-              {order.pricing.couponCode})
-            </span>
-            <span>-{formatVND(order.pricing.discountTotal)}</span>
-          </div>
-        )}
-        <div className="flex items-baseline justify-between border-t border-[#eaeaea] pt-4">
-          <span className="text-xs font-semibold tracking-wider text-[#71717a] uppercase">
-            {msg('Total due')}
-          </span>
-          <span className="text-xl font-bold text-black">
-            {formatVND(order.pricing.grandTotal)}
-          </span>
-        </div>
+    <main className="shop-wrap shop-page">
+      <h1 className="shop-h1 shop-title">
+        {cancelled ? msg('Order cancelled') : msg('Order placed successfully')}
+      </h1>
+      <p className="pt-5 pb-3">
+        {msg('Thank you. Order')}{' '}
+        <strong className="font-semibold">{order.orderCode}</strong>{' '}
+        {msg('placed at')} {formatDateTime(order.placedAt)}.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <span className={`shop-tag ${cancelled ? 'shop-tag-alert' : ''}`}>
+          {cancelled
+            ? msg('Cancelled')
+            : paid
+              ? status.data?.orderStatus === 'CONFIRMED'
+                ? msg('Confirmed')
+                : statusLabel({ code: status.data?.orderStatus })
+              : statusLabel(order.status)}
+        </span>
+        <span className={`shop-tag ${paid ? 'shop-tag-ok' : 'shop-tag-mute'}`}>
+          {paid
+            ? msg('Paid')
+            : config.data !== false && (!matched || status.isError)
+              ? msg('Unverified')
+              : statusLabel(order.paymentStatus)}
+        </span>
       </div>
 
-      {/* CTAs */}
-      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        {isAuthenticated ? (
-          <Link
-            to={`/account/orders/${order.id}`}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
-          >
-            <Package className="h-4 w-4" />
-            <span>{msg('View order details')}</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        ) : (
-          <Link
-            to="/track-order"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
-          >
-            <Package className="h-4 w-4" />
-            <span>{msg('Track shipment')}</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        )}
+      <div className="grid gap-10 pt-8 desk:grid-cols-[minmax(0,1fr)_420px] desk:items-start desk:gap-14">
+        <div>
+          <div ref={paymentRef} tabIndex={-1} className="outline-none">
+            {view === 'sepay' ? (
+              <SepayPanel
+                key={order.id}
+                placed={placedOrder}
+                phase={phase}
+                countdown={formatCountdown(remainingMs)}
+                checking={config.isFetching || status.isFetching}
+                autoRequest={shouldRequestQr(choice, phase)}
+                refresh={() => {
+                  if (sandbox) void status.refetch();
+                  else void config.refetch();
+                }}
+              />
+            ) : (
+              <PaymentBlock
+                title={msg('Cash on delivery')}
+                amount={order.pricing.grandTotal}
+              >
+                <p>{msg('Items reserved. Pay on delivery.')}</p>
+                {view === 'cod-switch' && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={switchToQr}
+                      aria-describedby="switch-to-qr-note"
+                      className="shop-btn shop-btn-outline w-full sm:w-fit sm:min-w-[260px]"
+                    >
+                      {msg('Pay by QR code instead')}
+                    </button>
+                    <p id="switch-to-qr-note" className="shop-sub">
+                      {msg(
+                        'Once the QR code is created, the order is cancelled if you do not pay in time.',
+                      )}
+                    </p>
+                  </>
+                )}
+              </PaymentBlock>
+            )}
+          </div>
 
-        <Link
-          to="/products"
-          className="inline-flex h-11 items-center justify-center rounded-md border border-[#eaeaea] bg-white px-6 text-xs font-semibold tracking-wider text-black uppercase hover:border-black"
+          <div className="mt-10 flex flex-wrap gap-3 border-t border-line pt-8">
+            {isAuthenticated ? (
+              <Link
+                to={`/account/orders/${order.id}`}
+                className="shop-btn shop-btn-outline max-sm:w-full"
+              >
+                {msg('View order details')}
+              </Link>
+            ) : (
+              <Link
+                to="/track-order"
+                className="shop-btn shop-btn-outline max-sm:w-full"
+              >
+                {msg('Track shipment')}
+              </Link>
+            )}
+            <Link
+              to="/products"
+              className="shop-btn shop-btn-outline max-sm:w-full"
+            >
+              {msg('Continue shopping')}
+            </Link>
+          </div>
+        </div>
+
+        <aside
+          aria-labelledby="order-summary-title"
+          className="bg-ground px-5 py-6 sm:p-7"
         >
-          {msg('Continue shopping')}
-        </Link>
+          <h2
+            id="order-summary-title"
+            className="pb-3 text-[22px] leading-[30px]"
+          >
+            {msg('Your order')}
+          </h2>
+          <ul className="border-t border-line">
+            {order.items.map((item) => (
+              <SummaryItem
+                key={item.id}
+                imageUrl={item.imageUrl}
+                name={item.productName}
+                options={
+                  (item.attributesSummary &&
+                    variantLabel(item.attributesSummary)) ||
+                  item.sku
+                }
+                quantity={item.quantity}
+                lineTotal={item.lineTotal}
+              />
+            ))}
+          </ul>
+          <dl className="shop-totals pt-2">
+            <div>
+              <dt>{msg('Subtotal')}</dt>
+              <dd>{formatVND(order.pricing.subtotal)}</dd>
+            </div>
+            <div>
+              <dt>{msg('Shipping')}</dt>
+              <dd>
+                {order.pricing.shippingFee > 0
+                  ? formatVND(order.pricing.shippingFee)
+                  : msg('Free')}
+              </dd>
+            </div>
+            {order.pricing.couponCode && (
+              <div>
+                <dt>
+                  {msg('Discount')} ({order.pricing.couponCode})
+                </dt>
+                <dd>−{formatVND(order.pricing.discountTotal)}</dd>
+              </div>
+            )}
+            <div className="shop-total-end">
+              <dt>{msg('Total due')}</dt>
+              <dd>{formatVND(order.pricing.grandTotal)}</dd>
+            </div>
+          </dl>
+          <div className="mt-6 border-t border-line pt-5 wrap-anywhere">
+            <h3 className="shop-h3 pb-1.5">{msg('Deliver to')}</h3>
+            <p>{order.recipient.name}</p>
+            <p className="shop-sub">{order.recipient.phone}</p>
+            <p className="shop-sub">{order.recipient.address}</p>
+          </div>
+        </aside>
       </div>
     </main>
   );
