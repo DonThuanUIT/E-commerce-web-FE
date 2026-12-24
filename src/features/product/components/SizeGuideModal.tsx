@@ -1,217 +1,122 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useEffect } from 'react';
-import { X, Ruler, Info, CheckCircle2 } from 'lucide-react';
+import { Dialog } from '../../../shared/components/Dialog';
 import { buildSizeChartTable, usePublicSizeChart } from '../../sizeChart';
 
-/** Product shown in the size guide and the dialog's visibility. */
 interface SizeGuideModalProps {
-  isOpen: boolean;
   /** Runs on Escape, the backdrop or either close button. */
   onClose: () => void;
   productName: string;
   /** Size chart assigned to the product, or null when it has none. */
   sizeChartId: string | null;
+  /** Its row stands out in the table. */
+  selectedSize: string;
 }
 
-/**
- * Size & Fit Guide Modal component.
- *
- * Shows the size chart assigned to the product, how to take measurements and
- * fit advice. The chart is requested when the modal first opens.
- *
- * @param {SizeGuideModalProps} props - Product, its size chart and visibility.
- * @returns {React.JSX.Element | null} Modal, or null while closed.
- */
-export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({
-  isOpen,
+const HOW_TO = [
+  [
+    msg('Chest'),
+    msg(
+      'Measure around the fullest part of your chest, keeping the tape level.',
+    ),
+  ],
+  [
+    msg('Waist'),
+    msg('Measure your natural waist without tightening the tape.'),
+  ],
+  [
+    msg('Hips'),
+    msg('Stand with feet together and measure the fullest part of your hips.'),
+  ],
+];
+
+/** Size chart of the product and how to take measurements. Mount it only while open. */
+export function SizeGuideModal({
   onClose,
   productName,
   sizeChartId,
-}) => {
-  // Support closing with Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
+  selectedSize,
+}: SizeGuideModalProps) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs transition-opacity duration-300"
-      onClick={onClose}
-    >
-      <div
-        className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+    <Dialog title={msg('Size & Fit Guide')} variant="wide" onClose={onClose}>
+      <p className="shop-sub -mt-3 pb-5 wrap-anywhere">{productName}</p>
+      <SizeChartSection sizeChartId={sizeChartId} selectedSize={selectedSize} />
+
+      <h3 className="shop-h3 pt-6 pb-2">{msg('How to take measurements')}</h3>
+      <dl className="text-sm leading-5">
+        {HOW_TO.map(([area, text]) => (
+          <div
+            key={area}
+            className="grid grid-cols-[72px_minmax(0,1fr)] gap-2 py-1"
+          >
+            <dt className="font-medium">{area}</dt>
+            <dd className="text-ink-soft">{text}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <button
+        type="button"
+        onClick={onClose}
+        className="shop-btn mt-6 max-sm:w-full"
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-neutral-900">
-              <Ruler className="h-4 w-4" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold tracking-tight text-neutral-900 uppercase">
-                {msg('Size conversion & selection')}
-              </h3>
-              <p className="text-xs text-neutral-500">
-                {msg('Atelier measuring guide')} {productName}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Modal Content */}
-        <div className="space-y-6 overflow-y-auto px-6 py-5">
-          {/* Section 1: Size Measurement Table */}
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
-                {msg('Size chart (cm)')}
-              </span>
-              <span className="text-[11px] font-medium text-neutral-400">
-                {msg('Four-way stretch')}
-              </span>
-            </div>
-
-            <SizeChartSection sizeChartId={sizeChartId} />
-          </div>
-
-          {/* Section 2: How to Measure */}
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
-            <h4 className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-neutral-900 uppercase">
-              <Info className="h-3.5 w-3.5 text-neutral-700" />
-              <span>{msg('How to measure')}</span>
-            </h4>
-
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
-                <span className="text-[11px] font-bold text-neutral-800">
-                  {msg('1. Chest')}
-                </span>
-                <p className="text-[11px] leading-relaxed text-neutral-600">
-                  {msg('Measure around the fullest part of your chest.')}
-                </p>
-              </div>
-
-              <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
-                <span className="text-[11px] font-bold text-neutral-800">
-                  {msg('2. Waist')}
-                </span>
-                <p className="text-[11px] leading-relaxed text-neutral-600">
-                  {msg('Measure around the narrowest part of your waist.')}
-                </p>
-              </div>
-
-              <div className="space-y-1 rounded-lg bg-white p-3 shadow-xs">
-                <span className="text-[11px] font-bold text-neutral-800">
-                  {msg('3. Back length')}
-                </span>
-                <p className="text-[11px] leading-relaxed text-neutral-600">
-                  {msg('Measure from the top of the shoulder seam to the hem.')}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Section 3: Silhouette & Fit Recommendation */}
-          <div className="flex items-start gap-3 rounded-xl border border-neutral-900/10 bg-neutral-900/5 p-4 text-xs text-neutral-800">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-neutral-900" />
-            <div className="space-y-1">
-              <span className="font-semibold text-neutral-900">
-                {msg('Fit recommendation')}
-              </span>
-              <p className="text-neutral-600">{msg('Polo shirt fit guide')}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Footer */}
-        <div className="flex items-center justify-end border-t border-neutral-100 bg-neutral-50 px-6 py-3.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg bg-neutral-900 px-5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-neutral-800"
-          >
-            {msg('Back to size selection')}
-          </button>
-        </div>
-      </div>
-    </div>
+        {msg('Back to size selection')}
+      </button>
+    </Dialog>
   );
-};
+}
 
-/**
- * Loads and prints one product's size chart.
- *
- * Mount it only while the guide is open; mounting starts the request.
- *
- * @param {{ sizeChartId: string | null }} props - Chart assigned to the product.
- * @returns {React.JSX.Element} Table, or a loading, error or "no chart" message.
- * A chart without rows counts as no chart.
- */
-function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
+/** Table, or a loading, error or "no chart" message. A chart without rows is no chart. */
+function SizeChartSection({
+  sizeChartId,
+  selectedSize,
+}: {
+  sizeChartId: string | null;
+  selectedSize: string;
+}) {
   const chart = usePublicSizeChart(sizeChartId);
 
   if (!sizeChartId || chart.data?.rows.length === 0) {
-    return (
-      <p className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600">
-        {msg('No size chart available.')}
-      </p>
-    );
+    return <p className="shop-note">{msg('No size chart available.')}</p>;
   }
 
   if (chart.data) {
     const { columns, rows } = buildSizeChartTable(chart.data.rows);
+    const isSelected = (size: string) =>
+      size.trim().toLowerCase() === selectedSize.trim().toLowerCase();
     return (
-      <div className="overflow-x-auto rounded-xl border border-neutral-200">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-700">
+      <div className="overflow-x-auto">
+        <table className="w-full text-center text-sm leading-5 tabular-nums">
+          <caption className="pb-3 text-left text-[15px] font-medium">
+            {chart.data.name}
+          </caption>
+          <thead className="border-y border-line text-ink-soft">
             <tr>
-              {['Size', ...columns].map((label) => (
+              {[msg('Size'), ...columns].map((label) => (
                 <th
                   key={label}
                   scope="col"
-                  className="px-4 py-3 font-semibold uppercase"
+                  className="px-2 py-2.5 align-bottom font-normal"
                 >
                   {label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-neutral-100">
+          <tbody>
             {rows.map(({ size, cells }) => (
               <tr
                 key={size}
-                className="transition-colors hover:bg-neutral-50/80"
+                className={`border-b border-line ${
+                  isSelected(size) ? 'bg-ground font-semibold' : ''
+                }`}
               >
-                <td className="px-4 py-3 font-bold text-neutral-900">{size}</td>
+                <th scope="row" className="px-2 py-3 font-semibold">
+                  {size}
+                </th>
                 {cells.map((cell, index) => (
                   <td
                     key={columns[index]}
-                    className="px-4 py-3 text-neutral-600"
+                    className="px-2 py-3 whitespace-nowrap"
                   >
                     {cell}
                   </td>
@@ -228,14 +133,14 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-neutral-200 px-4 py-6 text-center text-xs text-neutral-600"
+        className="shop-note flex flex-wrap items-center justify-between gap-x-4 py-2"
       >
         <p>{msg('Could not load size chart.')}</p>
         <button
           type="button"
           disabled={chart.isFetching}
           onClick={() => void chart.refetch()}
-          className="mt-2 min-h-11 cursor-pointer px-3 font-semibold text-neutral-900 underline underline-offset-2 disabled:opacity-60"
+          className="shop-link"
         >
           {chart.isFetching ? msg('Loading…') : msg('Retry')}
         </button>
@@ -244,10 +149,7 @@ function SizeChartSection({ sizeChartId }: { sizeChartId: string | null }) {
   }
 
   return (
-    <p
-      role="status"
-      className="rounded-xl border border-neutral-200 px-4 py-8 text-center text-xs text-neutral-600"
-    >
+    <p role="status" className="shop-note">
       {msg('Loading size chart…')}
     </p>
   );
