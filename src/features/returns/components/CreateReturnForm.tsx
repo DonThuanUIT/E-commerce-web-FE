@@ -3,6 +3,7 @@ import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
+import { SelectMenu } from '../../../shared/components/SelectMenu';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
 import { useMyOrders, useOrderDetail } from '../../order/hooks/useOrders';
 import { canRequestOrderReturn } from '../../order/utils/orderValidation';
@@ -57,7 +58,11 @@ export const CreateReturnForm: React.FC = () => {
       {/* Order Picker (only when opened via /account/returns/new) */}
       {!routeOrderId && (
         <div className="mb-6 min-[1101px]:mr-85">
-          <label htmlFor="return-order-select" className="shop-label">
+          <label
+            id="return-order-label"
+            htmlFor="return-order-select"
+            className="shop-label"
+          >
             {msg('Select an eligible order')}
           </label>
 
@@ -77,19 +82,16 @@ export const CreateReturnForm: React.FC = () => {
               .
             </p>
           ) : (
-            <select
+            <SelectMenu
               id="return-order-select"
+              labelledBy="return-order-label"
+              options={eligibleOrders.map((order) => ({
+                value: order.id,
+                label: `${order.orderCode} • ${formatDateTime(order.placedAt)} • ${formatVND(order.grandTotal)} (${statusLabel(order.status)})`,
+              }))}
               value={activeOrderId}
-              onChange={(e) => setSelectedOrderId(e.target.value)}
-              className="shop-input"
-            >
-              {eligibleOrders.map((ord) => (
-                <option key={ord.id} value={ord.id}>
-                  {ord.orderCode} • {formatDateTime(ord.placedAt)} •{' '}
-                  {formatVND(ord.grandTotal)} ({statusLabel(ord.status)})
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedOrderId}
+            />
           )}
         </div>
       )}

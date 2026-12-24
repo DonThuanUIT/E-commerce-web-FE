@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownWideNarrow, SlidersHorizontal } from 'lucide-react';
 import { Dialog } from '../../../shared/components/Dialog';
+import { SelectMenu } from '../../../shared/components/SelectMenu';
 import { formatVND } from '../../../shared/utils/formatters';
 import { listHomeCategories } from '../utils/homeCategories';
 import {
@@ -293,30 +294,27 @@ export const ProductCatalog: React.FC = () => {
               )}
             </p>
             <div className="flex flex-none gap-3.5 sm:gap-5">
-              {/* The select covers its own label, so the native list opens from the text. */}
-              <div className="relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap underline-offset-4 hover:underline has-focus-visible:outline-2 has-focus-visible:outline-offset-2 sm:gap-2">
+              <SelectMenu
+                id="catalog-sort"
+                label={msg('Sort by')}
+                options={SORT_OPTIONS}
+                value={sort}
+                onChange={handleSortChange}
+                compact
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap underline-offset-4 hover:underline sm:gap-2"
+              >
                 <ArrowDownWideNarrow
                   className="size-[22px]"
                   strokeWidth={1.6}
                   aria-hidden
                 />
-                <label htmlFor="catalog-sort">{msg('Sort by')}</label>
-                <span aria-hidden="true" className="-ml-2 max-sm:hidden">
-                  : {SORT_OPTIONS.find((opt) => opt.value === sort)?.label}
+                <span>
+                  {msg('Sort by')}
+                  <span className="max-sm:sr-only">
+                    : {SORT_OPTIONS.find((opt) => opt.value === sort)?.label}
+                  </span>
                 </span>
-                <select
-                  id="catalog-sort"
-                  value={sort}
-                  onChange={(e) => handleSortChange(e.target.value)}
-                  className="absolute inset-0 w-full cursor-pointer text-base opacity-0"
-                >
-                  {SORT_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              </SelectMenu>
               <button
                 type="button"
                 aria-haspopup="dialog"

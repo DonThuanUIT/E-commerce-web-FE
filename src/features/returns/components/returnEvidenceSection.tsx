@@ -1,6 +1,7 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { Trash2 } from 'lucide-react';
+import { SelectMenu } from '../../../shared/components/SelectMenu';
 import { RETURN_REASON_OPTIONS } from '../types/returnType';
 import {
   RETURN_IMAGE_LIMIT,
@@ -59,25 +60,24 @@ export const ReturnEvidenceSection: React.FC<ReturnEvidenceSectionProps> = ({
       </h2>
 
       <div>
-        <label htmlFor="return-reason" className="shop-label">
+        <label
+          id="return-reason-label"
+          htmlFor="return-reason"
+          className="shop-label"
+        >
           {msg('Reason *')}
         </label>
-        <select
+        <SelectMenu
           id="return-reason"
+          labelledBy="return-reason-label"
+          options={RETURN_REASON_OPTIONS}
           value={reasonCategory}
-          onChange={(e) => onReason(e.target.value)}
-          aria-invalid={Boolean(errors.reasonCategory)}
-          aria-describedby={
+          onChange={onReason}
+          invalid={Boolean(errors.reasonCategory)}
+          describedBy={
             errors.reasonCategory ? 'return-reason-error' : undefined
           }
-          className="shop-input"
-        >
-          {RETURN_REASON_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
+        />
         {errors.reasonCategory && (
           <p id="return-reason-error" className="shop-error">
             {errors.reasonCategory}

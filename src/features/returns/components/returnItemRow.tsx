@@ -3,6 +3,7 @@ import { msg } from '../../../shared/i18n/language.ts';
 import React, { useRef } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { ProductImage } from '../../../shared/components/ProductImage';
+import { SelectMenu } from '../../../shared/components/SelectMenu';
 import { formatVND } from '../../../shared/utils/formatters';
 import type { OrderItemSummary } from '../../order/types/orderType';
 import { RETURN_CONDITION_OPTIONS } from '../types/returnType';
@@ -109,21 +110,20 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
             </div>
 
             <div>
-              <label htmlFor={`cond-${item.id}`} className="shop-label">
+              <label
+                id={`cond-${item.id}-label`}
+                htmlFor={`cond-${item.id}`}
+                className="shop-label"
+              >
                 {msg('Condition')}
               </label>
-              <select
+              <SelectMenu
                 id={`cond-${item.id}`}
+                labelledBy={`cond-${item.id}-label`}
+                options={RETURN_CONDITION_OPTIONS}
                 value={draft.itemCondition}
-                onChange={(e) => onChange({ itemCondition: e.target.value })}
-                className="shop-input"
-              >
-                {RETURN_CONDITION_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(itemCondition) => onChange({ itemCondition })}
+              />
             </div>
           </div>
 
