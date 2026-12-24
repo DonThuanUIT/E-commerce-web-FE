@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { msg } from '../../../shared/i18n/language.ts';
@@ -24,7 +24,18 @@ const TILE = 'w-24 flex-none sm:w-28 desk:w-33';
 /** Page title with arrows, above a row of category photos that scrolls sideways. */
 export function CategoryStrip({ title, tiles, isLoading }: CategoryStripProps) {
   const row = useRef<HTMLUListElement>(null);
+  const [overflows, setOverflows] = useState(false);
   const currentTo = tiles.find((tile) => tile.current)?.to;
+
+  useEffect(() => {
+    const list = row.current;
+    if (!list) return;
+    const observer = new ResizeObserver(() =>
+      setOverflows(list.scrollWidth > list.clientWidth),
+    );
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [tiles.length, isLoading]);
 
   // A chosen category far to the right must not stay out of view.
   useEffect(() => {
@@ -49,7 +60,7 @@ export function CategoryStrip({ title, tiles, isLoading }: CategoryStripProps) {
     <>
       <div className="flex min-h-11 items-center justify-between gap-4 pt-1">
         <h1 className="shop-h1 wrap-anywhere">{title}</h1>
-        {tiles.length > 8 && (
+        {overflows && (
           <div className="-mr-2.5 flex flex-none max-desk:hidden">
             <button
               type="button"
