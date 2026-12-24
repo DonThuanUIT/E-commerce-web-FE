@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
-import { Check, MapPin, Pencil, Phone, Trash2 } from 'lucide-react';
+import { StatusMark } from '../../../shared/components/statusMark';
 import type { CustomerAddress } from '../types/addressType';
 
 interface AddressCardProps {
@@ -13,7 +13,7 @@ interface AddressCardProps {
 }
 
 /**
- * Displays a single customer delivery address card matching Stitch Screen 6.
+ * Displays one saved delivery address as a row of the address book.
  */
 export const AddressCard: React.FC<AddressCardProps> = ({
   address,
@@ -26,78 +26,52 @@ export const AddressCard: React.FC<AddressCardProps> = ({
   const disableDelete = address.isDefault && isOnlyAddress;
 
   return (
-    <div
-      className={`flex flex-col justify-between rounded-xs border bg-white p-5 transition ${
-        address.isDefault ? 'border-ink ring-1 ring-wine' : 'border-line'
-      }`}
-    >
-      <div>
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div>
-            <h3 className="text-base font-semibold text-ink">
-              {address.recipientName}
-            </h3>
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-ink-soft">
-              <Phone className="h-3.5 w-3.5 text-ink-soft" />
-              <span className="type-num">{address.phone}</span>
-            </p>
-          </div>
+    <div className="flex flex-col gap-3 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h3 className="font-semibold">{address.recipientName}</h3>
+          <span className="type-num text-ink-soft">{address.phone}</span>
           {address.isDefault && (
-            <span className="inline-flex items-center gap-1 rounded-xs bg-wine px-2.5 py-1 type-num text-[13px] font-semibold text-white">
-              <Check className="h-3 w-3" />
-              {msg('Default')}
-            </span>
+            <StatusMark tone="ok">{msg('Default')}</StatusMark>
           )}
         </div>
-
-        <div className="mt-3 flex items-start gap-2 text-sm text-ink-soft">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-ink-soft" />
-          <p className="leading-relaxed">
-            {address.addressLine}, {address.ward}, {address.district},{' '}
-            {address.province}
-          </p>
-        </div>
+        <p className="mt-1 break-words text-ink-soft">
+          {address.addressLine}, {address.ward}, {address.district},{' '}
+          {address.province}
+        </p>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
-        <div>
-          {!address.isDefault && (
-            <button
-              type="button"
-              disabled={isSettingDefault}
-              onClick={() => onSetDefault(address.id)}
-              className="rounded-xs border border-field bg-white px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-mist-light disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-            >
-              {isSettingDefault ? msg('Updating...') : msg('Set as Default')}
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-5 text-sm">
+        {!address.isDefault && (
           <button
             type="button"
-            onClick={() => onEdit(address)}
-            className="inline-flex items-center gap-1.5 rounded-xs border border-line px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-mist-light cursor-pointer"
+            disabled={isSettingDefault}
+            onClick={() => onSetDefault(address.id)}
+            className="btn-text cursor-pointer disabled:cursor-not-allowed"
           >
-            <Pencil className="h-3.5 w-3.5" />
-            <span>{msg('Edit')}</span>
+            {isSettingDefault ? msg('Updating…') : msg('Set as default')}
           </button>
-
-          <button
-            type="button"
-            disabled={disableDelete}
-            title={
-              disableDelete
-                ? msg('Cannot delete your only default address')
-                : msg('Delete address')
-            }
-            onClick={() => onDelete(address)}
-            className="inline-flex items-center gap-1.5 rounded-xs border border-danger/40 px-3 py-1.5 text-sm font-medium text-danger transition hover:bg-mist-light disabled:cursor-not-allowed disabled:border-line disabled:text-ink-soft disabled:hover:bg-transparent cursor-pointer"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>{msg('Delete')}</span>
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={() => onEdit(address)}
+          className="btn-text cursor-pointer"
+        >
+          {msg('Edit')}
+        </button>
+        <button
+          type="button"
+          disabled={disableDelete}
+          title={
+            disableDelete
+              ? msg('Cannot delete your only default address')
+              : msg('Delete address')
+          }
+          onClick={() => onDelete(address)}
+          className="btn-text cursor-pointer text-danger disabled:cursor-not-allowed"
+        >
+          {msg('Delete')}
+        </button>
       </div>
     </div>
   );

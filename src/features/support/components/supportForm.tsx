@@ -14,8 +14,7 @@ import {
   type SupportFormValues,
 } from '../utils/supportForm';
 
-const FIELD_CLASS =
-  'mt-1.5 w-full rounded-xs border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none aria-invalid:border-danger';
+const FIELD_CLASS = 'field';
 
 /**
  * Question or complaint form for guests and customers (US-27).
@@ -50,22 +49,23 @@ export const SupportForm: React.FC = () => {
 
   if (created) {
     return (
-      <div
-        role="status"
-        className="rounded-xs border border-line bg-white p-8 text-center"
-      >
-        <CheckCircle2 aria-hidden="true" className="mx-auto h-9 w-9 text-ok" />
-        <h2 className="mt-4 text-lg font-medium text-ink">
+      <div role="status">
+        <CheckCircle2
+          aria-hidden="true"
+          className="size-8 text-ok"
+          strokeWidth={1.6}
+        />
+        <h2 className="type-h3 mt-4 break-words">
           {msg('Request received')} {created.ticketCode}
         </h2>
-        <p className="mt-2 text-sm break-words text-ink-soft">
+        <p className="mt-2 break-words text-ink-soft">
           {msg('Replies will go to')} {created.contactEmail}.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           {!isGuest && (
             <Link
               to={`/account/support?id=${created.id}`}
-              className="inline-flex h-10 items-center rounded-xs bg-wine px-5 text-sm font-medium text-white hover:bg-wine-deep"
+              className="btn btn-primary"
             >
               {msg('Track request')}
             </Link>
@@ -81,7 +81,7 @@ export const SupportForm: React.FC = () => {
               }));
               createTicket.reset();
             }}
-            className="inline-flex h-10 cursor-pointer items-center rounded-xs border border-line bg-white px-5 text-sm font-medium text-ink hover:border-ink"
+            className="btn btn-outline"
           >
             {msg('Send another request')}
           </button>
@@ -91,11 +91,7 @@ export const SupportForm: React.FC = () => {
   }
 
   return (
-    <form
-      noValidate
-      onSubmit={handleSubmit}
-      className="space-y-5 rounded-xs border border-line bg-white p-5 sm:p-8"
-    >
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       {isGuest && (
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label={msg('Full name')} error={errors.name}>
@@ -158,17 +154,14 @@ export const SupportForm: React.FC = () => {
         )}
       </Field>
       {createTicket.isError && (
-        <p
-          role="alert"
-          className="rounded-xs border border-danger/40 bg-mist-light px-3 py-2 text-sm text-danger"
-        >
+        <p role="alert" className="notice text-danger">
           {getSupportError(createTicket.error)}
         </p>
       )}
       <button
         type="submit"
         disabled={createTicket.isPending}
-        className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xs bg-wine px-6 text-sm font-medium text-white hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        className="btn btn-primary w-full sm:w-auto"
       >
         {createTicket.isPending ? msg('Sending…') : msg('Submit request')}
       </button>
@@ -193,7 +186,7 @@ const Field: React.FC<FieldProps> = ({ label, error, hint, children }) => {
   const note = error ?? hint;
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="field-label">
         {label}
       </label>
       {children({
@@ -205,7 +198,7 @@ const Field: React.FC<FieldProps> = ({ label, error, hint, children }) => {
       {note && (
         <p
           id={`${id}-note`}
-          className={`mt-1 text-sm ${error ? 'text-danger' : 'text-ink-soft'}`}
+          className={error ? 'field-error' : 'mt-1.5 text-sm text-ink-soft'}
         >
           {note}
         </p>

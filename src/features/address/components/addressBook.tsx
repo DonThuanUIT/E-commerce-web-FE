@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, MapPin, Plus, RefreshCw, XCircle } from 'lucide-react';
+import { CheckCircle2, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import {
   useAddresses,
@@ -23,7 +23,7 @@ interface ToastState {
 }
 
 /**
- * Customer Address Book screen matching Stitch Screen 6 (My Account & Address Book).
+ * Customer address book: saved delivery addresses as a ruled list.
  */
 export const AddressBook: React.FC = () => {
   const {
@@ -142,98 +142,75 @@ export const AddressBook: React.FC = () => {
         <div className="fixed right-4 bottom-4 z-50 max-w-sm">
           <div
             role="status"
-            className={`flex items-center gap-2.5 rounded-xs border px-4 py-3 text-sm font-medium shadow-[0_16px_48px_rgb(36_18_26/0.16)] ${
-              toast.type === 'success'
-                ? 'border-ok/40 bg-mist-light text-ok'
-                : 'border-danger/40 bg-mist-light text-danger'
+            className={`notice flex items-center gap-2.5 shadow-[0_16px_48px_rgb(36_18_26/0.16)] ${
+              toast.type === 'success' ? 'text-ok' : 'text-danger'
             }`}
           >
             {toast.type === 'success' ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <CheckCircle2 className="size-4 shrink-0" />
             ) : (
-              <XCircle className="h-4 w-4 shrink-0" />
+              <XCircle className="size-4 shrink-0" />
             )}
             <span>{toast.message}</span>
           </div>
         </div>
       )}
 
-      {/* Main Address Book Content */}
-      <div className="rounded-xs border border-line bg-white p-6">
-        <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="type-num text-[13px] text-ink-soft">
-              {msg('Client Logistics')}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold text-ink">
-              {msg('Address Book')}
-            </h1>
-            <p className="mt-1 text-sm text-ink-soft">
-              {msg(
-                'Pre-registered locations for priority shipping and concierge returns.',
-              )}
-            </p>
-          </div>
+      <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="type-h1">{msg('Address book')}</h1>
+        <button
+          type="button"
+          onClick={handleOpenCreate}
+          className="btn btn-primary"
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          <span>{msg('Add new address')}</span>
+        </button>
+      </div>
 
+      {isLoading ? (
+        <div className="space-y-4 py-6">
+          {[1, 2].map((item) => (
+            <div key={item} className="h-24 animate-pulse bg-mist-light" />
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="notice mt-6 text-danger">
+          <p>
+            {extractErrorMessage(
+              error,
+              msg('Unable to load your delivery addresses.'),
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="btn-text mt-2 inline-flex cursor-pointer items-center gap-2"
+          >
+            <RefreshCw aria-hidden="true" className="size-4" />
+            <span>{msg('Retry')}</span>
+          </button>
+        </div>
+      ) : sortedAddresses.length === 0 ? (
+        <div className="py-12">
+          <h2 className="type-h3">{msg('No saved delivery addresses')}</h2>
+          <p className="mt-2 text-ink-soft">
+            {msg('Add your first shipping destination for faster checkout.')}
+          </p>
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-2 rounded-xs bg-wine px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-wine-deep cursor-pointer"
+            className="btn btn-outline mt-6"
           >
-            <Plus className="h-4 w-4" />
-            <span>{msg('Add New Address')}</span>
+            <Plus aria-hidden="true" className="size-4" />
+            <span>{msg('Add new address')}</span>
           </button>
         </div>
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {[1, 2].map((item) => (
-              <div
-                key={item}
-                className="h-44 animate-pulse rounded-xs border border-line bg-mist-light"
-              />
-            ))}
-          </div>
-        ) : isError ? (
-          <div className="rounded-xs border border-danger/40 bg-mist-light p-6 text-center">
-            <p className="text-sm font-medium text-danger">
-              {extractErrorMessage(
-                error,
-                msg('Unable to load your delivery addresses.'),
-              )}
-            </p>
-            <button
-              type="button"
-              onClick={() => refetch()}
-              className="mt-4 inline-flex items-center gap-2 rounded-xs border border-danger/40 bg-white px-4 py-2 text-sm font-semibold text-danger hover:bg-mist-light cursor-pointer"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>{msg('Retry')}</span>
-            </button>
-          </div>
-        ) : sortedAddresses.length === 0 ? (
-          <div className="rounded-xs border border-dashed border-field bg-mist-light px-6 py-12 text-center">
-            <MapPin className="mx-auto h-10 w-10 text-ink-soft" />
-            <h2 className="mt-3 text-base font-semibold text-ink">
-              {msg('No saved delivery addresses')}
-            </h2>
-            <p className="mt-1 text-sm text-ink-soft">
-              {msg('Add your first shipping destination for faster checkout.')}
-            </p>
-            <button
-              type="button"
-              onClick={handleOpenCreate}
-              className="mt-5 inline-flex items-center gap-2 rounded-xs bg-wine px-4 py-2.5 text-sm font-semibold text-white hover:bg-wine-deep cursor-pointer"
-            >
-              <Plus className="h-4 w-4" />
-              <span>{msg('Add New Address')}</span>
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {sortedAddresses.map((address) => (
+      ) : (
+        <ul>
+          {sortedAddresses.map((address) => (
+            <li key={address.id} className="border-b border-line">
               <AddressCard
-                key={address.id}
                 address={address}
                 isOnlyAddress={sortedAddresses.length <= 1}
                 isSettingDefault={settingDefaultId === address.id}
@@ -241,10 +218,10 @@ export const AddressBook: React.FC = () => {
                 onDelete={setDeletingAddress}
                 onSetDefault={handleSetDefault}
               />
-            ))}
-          </div>
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {isFormOpen && (
         <AddressFormModal

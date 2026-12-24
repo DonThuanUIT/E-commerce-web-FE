@@ -118,46 +118,31 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+      className="dialog-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="address-modal-title"
     >
-      <div className="w-full max-w-lg rounded-xs border border-line bg-white shadow-[0_16px_48px_rgb(36_18_26/0.16)]">
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
-          <div>
-            <p className="type-num text-[13px] text-ink-soft">
-              {isEditing
-                ? msg('Update Destination')
-                : msg('Register Destination')}
-            </p>
-            <h2
-              id="address-modal-title"
-              className="text-lg font-semibold text-ink"
-            >
-              {isEditing
-                ? msg('Edit Delivery Address')
-                : msg('Add New Address')}
-            </h2>
-          </div>
+      <div className="dialog-panel max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto">
+        <div className="flex items-center justify-between gap-3 px-6 pt-5">
+          <h2 id="address-modal-title" className="type-h3">
+            {isEditing ? msg('Edit delivery address') : msg('Add new address')}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xs p-1.5 text-ink-soft transition hover:bg-mist-light hover:text-ink cursor-pointer"
+            className="btn-icon"
             aria-label={msg('Close modal')}
           >
-            <X className="h-5 w-5" />
+            <X aria-hidden="true" className="size-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 px-6 py-5">
+        <form onSubmit={handleSubmit} className="space-y-4 px-6 pt-4 pb-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label
-                htmlFor="address-recipient"
-                className="mb-1.5 block text-[13px] font-semibold text-ink"
-              >
-                {msg('Recipient Name')}
+              <label htmlFor="address-recipient" className="field-label">
+                {msg('Recipient name')}
               </label>
               <input
                 id="address-recipient"
@@ -168,23 +153,17 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                   setErrors((prev) => ({ ...prev, recipientName: undefined }));
                 }}
                 placeholder={msg('Nguyen Van A')}
-                className={`w-full rounded-xs border px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none ${
-                  errors.recipientName ? 'border-danger/40' : 'border-field'
-                }`}
+                aria-invalid={Boolean(errors.recipientName)}
+                className="field"
               />
               {errors.recipientName && (
-                <p className="mt-1 text-sm text-danger">
-                  {errors.recipientName}
-                </p>
+                <p className="field-error">{errors.recipientName}</p>
               )}
             </div>
 
             <div>
-              <label
-                htmlFor="address-phone"
-                className="mb-1.5 block text-[13px] font-semibold text-ink"
-              >
-                {msg('Phone Number')}
+              <label htmlFor="address-phone" className="field-label">
+                {msg('Phone number')}
               </label>
               <input
                 id="address-phone"
@@ -195,13 +174,10 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                   setErrors((prev) => ({ ...prev, phone: undefined }));
                 }}
                 placeholder="0912345678"
-                className={`w-full rounded-xs border px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none ${
-                  errors.phone ? 'border-danger/40' : 'border-field'
-                }`}
+                aria-invalid={Boolean(errors.phone)}
+                className="field"
               />
-              {errors.phone && (
-                <p className="mt-1 text-sm text-danger">{errors.phone}</p>
-              )}
+              {errors.phone && <p className="field-error">{errors.phone}</p>}
             </div>
           </div>
 
@@ -241,11 +217,8 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
           </div>
 
           <div>
-            <label
-              htmlFor="address-line"
-              className="mb-1.5 block text-[13px] font-semibold text-ink"
-            >
-              {msg('Street Address')}
+            <label htmlFor="address-line" className="field-label">
+              {msg('Street address')}
             </label>
             <textarea
               id="address-line"
@@ -256,23 +229,22 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
                 setErrors((prev) => ({ ...prev, addressLine: undefined }));
               }}
               placeholder={msg('1 Vo Van Ngan Street, Apt 4B')}
-              className={`w-full rounded-xs border px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-wine focus:outline-none ${
-                errors.addressLine ? 'border-danger/40' : 'border-field'
-              }`}
+              aria-invalid={Boolean(errors.addressLine)}
+              className="field"
             />
             {errors.addressLine && (
-              <p className="mt-1 text-sm text-danger">{errors.addressLine}</p>
+              <p className="field-error">{errors.addressLine}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-between rounded-xs border border-line bg-mist-light px-4 py-3">
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink select-none">
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm select-none">
               <input
                 type="checkbox"
                 checked={isOnlyAddress ? true : isDefault}
                 disabled={isOnlyAddress}
                 onChange={(e) => setIsDefault(e.target.checked)}
-                className="h-4 w-4 rounded-xs border-field accent-wine disabled:cursor-not-allowed disabled:opacity-60"
+                className="size-5 accent-wine disabled:cursor-not-allowed"
               />
               <span>{msg('Set as default delivery address')}</span>
             </label>
@@ -283,25 +255,25 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-xs border border-field bg-white px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-mist-light cursor-pointer"
+              className="btn btn-outline"
             >
               {msg('Cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-xs bg-wine px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-wine-deep disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="btn btn-primary"
             >
               {isSubmitting
-                ? msg('Saving...')
+                ? msg('Saving…')
                 : isEditing
-                  ? msg('Save Changes')
-                  : msg('Save Address')}
+                  ? msg('Save changes')
+                  : msg('Save address')}
             </button>
           </div>
         </form>
