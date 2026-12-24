@@ -1,5 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import {
   useAddresses,
@@ -45,6 +45,14 @@ export const AddressBook: React.FC = () => {
     useState<CustomerAddress | null>(null);
   const [settingDefaultId, setSettingDefaultId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
+  /** Why the open dialog could not save or delete; stays until it is retried or closed. */
+  const [dialogError, setDialogError] = useState<string>();
+  const toastRef = useRef<HTMLParagraphElement>(null);
+
+  // The message sits above the list, which can be longer than the screen.
+  useEffect(() => {
+    toastRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [toast]);
 
   const sortedAddresses = useMemo(() => {
     return [...addresses].sort(
@@ -77,16 +85,24 @@ export const AddressBook: React.FC = () => {
   };
 
   const handleOpenCreate = () => {
+    setDialogError(undefined);
     setEditingAddress(null);
     setIsFormOpen(true);
   };
 
   const handleOpenEdit = (address: CustomerAddress) => {
+    setDialogError(undefined);
     setEditingAddress(address);
     setIsFormOpen(true);
   };
 
+  const handleOpenDelete = (address: CustomerAddress) => {
+    setDialogError(undefined);
+    setDeletingAddress(address);
+  };
+
   const handleFormSubmit = async (payload: CreateAddressPayload) => {
+    setDialogError(undefined);
     try {
       if (editingAddress) {
         await updateMutation.mutateAsync({ id: editingAddress.id, payload });
@@ -98,8 +114,7 @@ export const AddressBook: React.FC = () => {
       setIsFormOpen(false);
       setEditingAddress(null);
     } catch (err) {
-      showToast(
-        'error',
+      setDialogError(
         extractErrorMessage(err, msg('Failed to save delivery address.')),
       );
     }
@@ -107,13 +122,13 @@ export const AddressBook: React.FC = () => {
 
   const handleConfirmDelete = async () => {
     if (!deletingAddress) return;
+    setDialogError(undefined);
     try {
       await deleteMutation.mutateAsync(deletingAddress.id);
       showToast('success', msg('Delivery address removed.'));
       setDeletingAddress(null);
     } catch (err) {
-      showToast(
-        'error',
+      setDialogError(
         extractErrorMessage(err, msg('Failed to delete delivery address.')),
       );
     }
@@ -134,8 +149,6 @@ export const AddressBook: React.FC = () => {
     }
   };
 
-  const formError = toast?.type === 'error' ? toast.message : undefined;
-
   return (
     <div>
       <div className="shop-title flex flex-wrap items-end justify-between gap-4">
@@ -150,8 +163,9 @@ export const AddressBook: React.FC = () => {
       </div>
 
       {/* A failed save or delete is reported inside its open dialog instead. */}
-      {toast && !isFormOpen && !deletingAddress && (
+      {toast && (
         <p
+          ref={toastRef}
           role="status"
           className={`shop-note mt-5 ${
             toast.type === 'success' ? 'shop-note-ok' : 'shop-note-alert'
@@ -203,7 +217,7 @@ export const AddressBook: React.FC = () => {
               isOnlyAddress={sortedAddresses.length <= 1}
               isSettingDefault={settingDefaultId === address.id}
               onEdit={handleOpenEdit}
-              onDelete={setDeletingAddress}
+              onDelete={handleOpenDelete}
               onSetDefault={handleSetDefault}
             />
           ))}
@@ -217,7 +231,7 @@ export const AddressBook: React.FC = () => {
           editingAddress={editingAddress}
           totalAddressCount={sortedAddresses.length}
           isSubmitting={createMutation.isPending || updateMutation.isPending}
-          submitError={formError}
+          submitError={dialogError}
           onClose={() => {
             setIsFormOpen(false);
             setEditingAddress(null);
@@ -229,7 +243,7 @@ export const AddressBook: React.FC = () => {
       <DeleteAddressModal
         address={deletingAddress}
         isDeleting={deleteMutation.isPending}
-        deleteError={formError}
+        deleteError={dialogError}
         onCancel={() => setDeletingAddress(null)}
         onConfirm={handleConfirmDelete}
       />
