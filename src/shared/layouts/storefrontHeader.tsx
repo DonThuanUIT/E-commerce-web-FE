@@ -54,7 +54,7 @@ export function StorefrontHeader({
           <div className="flex items-center gap-3 desk:gap-5">
             <Link
               to="/cart"
-              className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 min-[375px]:whitespace-nowrap hover:underline"
             >
               <ChevronLeft className="size-4" strokeWidth={1.6} aria-hidden />
               {msg('Back to cart')}
