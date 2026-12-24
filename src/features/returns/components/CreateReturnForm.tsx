@@ -108,7 +108,11 @@ export const CreateReturnForm: React.FC = () => {
       )}
 
       {orderDetail && (
-        <CreateReturnFormBody key={orderDetail.id} order={orderDetail} />
+        <CreateReturnFormBody
+          key={orderDetail.id}
+          order={orderDetail}
+          topLine={!routeOrderId}
+        />
       )}
     </div>
   );

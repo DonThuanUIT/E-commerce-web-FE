@@ -42,10 +42,13 @@ function buildInitialDrafts(
 
 interface CreateReturnFormBodyProps {
   order: OrderDetail;
+  /** Draws a line above the first section, to part it from the order picker. */
+  topLine: boolean;
 }
 
 export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
   order,
+  topLine,
 }) => {
   const navigate = useNavigate();
   const createMutation = useCreateReturnRequest();
@@ -310,7 +313,9 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         )}
 
         {/* Section 1: Return Type */}
-        <section className="grid gap-4 border-t border-line pt-8">
+        <section
+          className={`grid gap-4 ${topLine ? 'border-t border-line pt-8' : ''}`}
+        >
           <h2 id="return-type-title" className="text-[22px] leading-[30px]">
             {msg('1. Choose an option')}
           </h2>

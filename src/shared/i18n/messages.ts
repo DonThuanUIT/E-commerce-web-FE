@@ -2004,8 +2004,7 @@ export const vietnamese = {
     'Chọn biến thể mới cùng sản phẩm để đổi',
   'Search catalog...': 'Tìm tên sản phẩm trong catalog...',
   'Loading products...': 'Đang tải danh sách sản phẩm...',
-  'No matching products.':
-    'Không tìm thấy sản phẩm khớp từ khoá. Bạn vẫn có thể dán trực tiếp UUID biến thể ở ô bên dưới.',
+  'No matching products.': 'Không tìm thấy sản phẩm phù hợp. Thử từ khóa khác.',
   'Loading variants...': 'Đang tải các biến thể...',
   'No alternative variants available.':
     'Không còn biến thể nào khác đang còn tồn kho cho sản phẩm này.',

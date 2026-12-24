@@ -29,7 +29,12 @@ export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
   const [searchKeyword, setSearchKeyword] = useState(orderItem.productName);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
 
-  const { data: productPage, isLoading: loadingProducts } = useQuery({
+  const {
+    data: productPage,
+    isLoading: loadingProducts,
+    isError: productsFailed,
+    refetch: reloadProducts,
+  } = useQuery({
     queryKey: ['returns', 'exchange-catalog'],
     queryFn: ({ signal }) =>
       catalogService.getProducts({ page: 0, size: 50, inStock: true }, signal),
@@ -93,6 +98,17 @@ export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
 
       {loadingProducts ? (
         <p className="shop-sub px-3.5 pb-3">{msg('Loading products...')}</p>
+      ) : productsFailed ? (
+        <div role="alert" className="px-3.5 pb-3">
+          <p>{msg('Could not load products')}</p>
+          <button
+            type="button"
+            onClick={() => void reloadProducts()}
+            className="shop-link"
+          >
+            {msg('Retry')}
+          </button>
+        </div>
       ) : matchingProducts.length === 0 ? (
         <p className="shop-sub px-3.5 pb-3">{msg('No matching products.')}</p>
       ) : (
