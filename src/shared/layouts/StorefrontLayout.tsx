@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { StorefrontFooter } from './storefrontFooter';
 import {
   StorefrontHeader,
@@ -20,10 +21,15 @@ export const StorefrontLayout: React.FC<StorefrontLayoutProps> = ({
   children,
   header = 'default',
 }) => {
+  const content = useRef<HTMLDivElement>(null);
+  usePageTitle(content);
+
   return (
     <div className="storefront-theme relative flex min-h-screen flex-col">
       <StorefrontHeader variant={header} />
-      <div className="flex-1">{children}</div>
+      <div ref={content} className="flex-1">
+        {children}
+      </div>
       {header !== 'checkout' && <StorefrontFooter />}
     </div>
   );

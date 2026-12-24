@@ -1,5 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
 import { RelatedProducts } from '../../../features/catalog';
 import { useProductDetail } from '../../../features/product/hooks/useProductDetail';
@@ -26,11 +26,7 @@ export const ProductDetailPage: React.FC = () => {
     refetch,
   } = useProductDetail(targetSlug);
 
-  // Related products link to this same page, so the browser keeps the old scroll position.
   const showReviews = location.hash === '#reviews';
-  useEffect(() => {
-    if (!showReviews) window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [targetSlug, showReviews]);
 
   if (isLoading) {
     return (

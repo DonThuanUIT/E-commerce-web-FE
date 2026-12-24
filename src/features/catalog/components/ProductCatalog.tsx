@@ -1,10 +1,11 @@
 import { categoryLabel, attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownWideNarrow, SlidersHorizontal } from 'lucide-react';
 import { Dialog } from '../../../shared/components/Dialog';
 import { SelectMenu } from '../../../shared/components/SelectMenu';
+import { prefersReducedMotion } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import { listHomeCategories } from '../utils/homeCategories';
 import {
@@ -100,6 +101,7 @@ export const ProductCatalog: React.FC = () => {
   const {
     data: productPage,
     isLoading,
+    isPlaceholderData,
     isError,
     error,
     refetch,
@@ -123,7 +125,7 @@ export const ProductCatalog: React.FC = () => {
   const updateParams = (mutate: (next: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams);
     mutate(next);
-    setSearchParams(next);
+    setSearchParams(next, { preventScrollReset: true });
   };
 
   const handleSortChange = (nextSort: string) => {
@@ -175,7 +177,7 @@ export const ProductCatalog: React.FC = () => {
   };
 
   const handleResetFilters = () => {
-    setSearchParams(new URLSearchParams());
+    setSearchParams(new URLSearchParams(), { preventScrollReset: true });
   };
 
   const handlePageChange = (targetPage: number) => {
@@ -183,16 +185,16 @@ export const ProductCatalog: React.FC = () => {
       if (targetPage <= 0) next.delete('page');
       else next.set('page', String(targetPage));
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   const filterCount =
     Number(minPrice !== null || maxPrice !== null) +
     Number(inStockOnly) +
     selectedAttributeIds.length;
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [categorySlug]);
 
   const priceLabel =
     minPrice === null && maxPrice === null
@@ -222,10 +224,6 @@ export const ProductCatalog: React.FC = () => {
           {
             to: group ? categoryUrl(group.slug) : '/products',
             label: msg('All'),
-            imageUrl:
-              group?.imageUrl ??
-              categories.find((category) => category.imageUrl)?.imageUrl ??
-              null,
             current: group ? group.slug === categorySlug : !categorySlug,
           },
           ...(group?.children ?? listHomeCategories(categories)).map(
@@ -407,7 +405,12 @@ export const ProductCatalog: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="shop-grid sm:pt-4">
+              <div
+                aria-busy={isPlaceholderData}
+                className={`shop-grid transition-opacity duration-200 sm:pt-4 ${
+                  isPlaceholderData ? 'opacity-40' : ''
+                }`}
+              >
                 {displayedProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
