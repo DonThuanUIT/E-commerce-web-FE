@@ -1,100 +1,135 @@
-import { RouteLoading } from './routeLoading';
-import React from 'react';
 import type { RouteObject } from 'react-router-dom';
-import AdminIndexPage from '../pages/admin/index/page';
-import { AdminCustomerDetailPage } from '../pages/admin/customers/detail/page';
-import { AdminCustomersPage } from '../pages/admin/customers/page';
-import { AdminOrdersPage } from '../pages/admin/orders/page';
-import { AdminOrderDetailPage } from '../pages/admin/orders/detail/page';
-import { AdminOverviewPage } from '../pages/admin/overview/page';
-import { AdminReturnsPage } from '../pages/admin/returns/page';
-import { StaffAdminPage } from '../pages/admin/staff/page';
-import { AdminSupportPage } from '../pages/admin/support/page';
-import { CouponAdminPage } from '../pages/admin/marketing/page';
-import { AdminBannersPage } from '../pages/admin/banners/page';
-import { SizeChartAdminPage } from '../pages/admin/size-charts/page';
-import { AdminCategoriesPage } from '../pages/admin/categories/page';
-import { StaffAdminLoginPage } from '../pages/admin/login/page';
-import { StaffSetPasswordPage } from '../pages/auth/staff/setPassword/page';
-import { AdminSettingsPage } from '../pages/admin/settings/page';
+import { lazyPage } from './lazyPage';
 
 /**
  * Route definitions for Staff Management, Authentication, Password Setup, and Admin Operations.
  */
 export const staffRoutes: RouteObject[] = [
-  { path: '/admin', Component: AdminIndexPage },
+  {
+    path: '/admin',
+    ...lazyPage(
+      async () => (await import('../pages/admin/index/page')).default,
+    ),
+  },
   {
     path: '/admin/login',
-    element: React.createElement(StaffAdminLoginPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/login/page')).StaffAdminLoginPage,
+    ),
   },
   {
     path: '/admin/staff',
-    element: React.createElement(StaffAdminPage),
+    ...lazyPage(
+      async () => (await import('../pages/admin/staff/page')).StaffAdminPage,
+    ),
   },
   {
     path: '/set-password',
-    element: React.createElement(StaffSetPasswordPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/auth/staff/setPassword/page'))
+          .StaffSetPasswordPage,
+    ),
   },
   // Executive Sales Report & Overview (US-41)
   {
     path: '/admin/overview',
-    element: React.createElement(AdminOverviewPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/overview/page')).AdminOverviewPage,
+    ),
   },
   {
     path: '/admin/reports',
-    element: React.createElement(AdminOverviewPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/overview/page')).AdminOverviewPage,
+    ),
   },
   // Category tree management (US-30)
   {
     path: '/admin/categories',
-    Component: AdminCategoriesPage,
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/categories/page')).AdminCategoriesPage,
+    ),
   },
   {
     path: '/admin/size-charts',
-    element: React.createElement(SizeChartAdminPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/size-charts/page')).SizeChartAdminPage,
+    ),
   },
   {
     path: '/admin/inventory',
-    HydrateFallback: RouteLoading,
-    lazy: {
-      Component: async () =>
-        (await import('../pages/admin/inventory/page')).InventoryPage,
-    },
+    ...lazyPage(
+      async () => (await import('../pages/admin/inventory/page')).InventoryPage,
+    ),
   },
   {
     path: '/admin/orders',
-    element: React.createElement(AdminOrdersPage),
+    ...lazyPage(
+      async () => (await import('../pages/admin/orders/page')).AdminOrdersPage,
+    ),
   },
   {
     path: '/admin/orders/:orderId',
-    element: React.createElement(AdminOrderDetailPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/orders/detail/page'))
+          .AdminOrderDetailPage,
+    ),
   },
   {
     path: '/admin/returns',
-    element: React.createElement(AdminReturnsPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/returns/page')).AdminReturnsPage,
+    ),
   },
   {
     path: '/admin/support',
-    element: React.createElement(AdminSupportPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/support/page')).AdminSupportPage,
+    ),
   },
   {
     path: '/admin/customers',
-    element: React.createElement(AdminCustomersPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/customers/page')).AdminCustomersPage,
+    ),
   },
   {
     path: '/admin/customers/:customerId',
-    element: React.createElement(AdminCustomerDetailPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/customers/detail/page'))
+          .AdminCustomerDetailPage,
+    ),
   },
   {
     path: '/admin/marketing',
-    Component: CouponAdminPage,
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/marketing/page')).CouponAdminPage,
+    ),
   },
   {
     path: '/admin/banners',
-    Component: AdminBannersPage,
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/banners/page')).AdminBannersPage,
+    ),
   },
   {
     path: '/admin/settings',
-    element: React.createElement(AdminSettingsPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/settings/page')).AdminSettingsPage,
+    ),
   },
 ];

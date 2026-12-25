@@ -1,6 +1,5 @@
-import React from 'react';
 import type { RouteObject } from 'react-router-dom';
-import { AuditLogAdminPage } from '../pages/admin/audit-logs/page';
+import { lazyPage } from './lazyPage';
 
 /**
  * Route definitions for Administrative Audit Logs query portal.
@@ -8,6 +7,9 @@ import { AuditLogAdminPage } from '../pages/admin/audit-logs/page';
 export const auditLogRoutes: RouteObject[] = [
   {
     path: '/admin/audit-logs',
-    element: React.createElement(AuditLogAdminPage),
+    ...lazyPage(
+      async () =>
+        (await import('../pages/admin/audit-logs/page')).AuditLogAdminPage,
+    ),
   },
 ];
