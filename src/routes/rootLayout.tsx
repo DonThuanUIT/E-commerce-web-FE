@@ -9,7 +9,14 @@ export function RootLayout() {
   return (
     <>
       <Outlet />
-      {!isAdmin && <ScrollRestoration />}
+      {!isAdmin && (
+        <ScrollRestoration
+          // Every full page load has the key "default", so those are told apart by address.
+          getKey={({ key, pathname, search }) =>
+            key === 'default' ? pathname + search : key
+          }
+        />
+      )}
     </>
   );
 }

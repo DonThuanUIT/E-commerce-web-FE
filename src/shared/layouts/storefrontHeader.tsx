@@ -191,7 +191,12 @@ function FullHeader({ overlay }: { overlay: boolean }) {
 
           <nav
             aria-label={msg('Main navigation')}
-            className="-ml-3.5 hidden desk:flex"
+            // Links with no room wrap to a second row that is cut off. The category menu has them
+            // too. Keyboard focus scrolls that row into view, and leaving it scrolls back.
+            onBlur={(event) => {
+              event.currentTarget.scrollTop = 0;
+            }}
+            className="-ml-3.5 hidden h-11 min-w-0 flex-wrap overflow-hidden desk:flex"
           >
             {navLinks.map((item) => (
               <NavLink
@@ -199,7 +204,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
                 to={item.to}
                 end
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-3.5 text-[15px] whitespace-nowrap uppercase after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 ${
+                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-3.5 text-[15px] whitespace-nowrap uppercase focus-visible:-outline-offset-2 after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 ${
                     isActive ? '' : 'after:scale-x-0'
                   } ${
                     onPhoto
@@ -215,11 +220,11 @@ function FullHeader({ overlay }: { overlay: boolean }) {
             ))}
           </nav>
 
-          <div className="-mr-2.5 flex min-w-0 flex-1 items-center justify-end desk:gap-1">
+          <div className="-mr-2.5 flex flex-1 items-center justify-end desk:gap-1">
             <form
               role="search"
               onSubmit={handleSearchSubmit}
-              className={`mr-3 hidden h-11 min-w-0 flex-[0_1_350px] items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink desk:flex ${
+              className={`mr-3 hidden h-11 min-w-55 flex-[0_1_350px] items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink desk:flex ${
                 onPhoto ? 'bg-white' : 'bg-ground'
               }`}
             >
@@ -229,7 +234,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder={msg('Search products...')}
                 aria-label={msg('Search products')}
-                className="h-11 min-w-0 flex-1 bg-transparent pl-[18px] outline-none placeholder:text-ink-soft placeholder:opacity-100 focus-visible:outline-none"
+                className="h-11 w-0 min-w-0 flex-1 bg-transparent pl-[18px] outline-none placeholder:text-ink-soft placeholder:opacity-100 focus-visible:outline-none"
               />
               <button
                 type="submit"
