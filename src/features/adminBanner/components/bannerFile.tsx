@@ -36,6 +36,7 @@ function durationOf(file: File, signal: AbortSignal) {
 interface Props {
   slot: Slot;
   label: string;
+  removable?: boolean;
   url: string;
   disabled: boolean;
   onChange: (url: string) => void;
@@ -44,6 +45,7 @@ interface Props {
 export function BannerFile({
   slot,
   label,
+  removable,
   url,
   disabled,
   onChange,
@@ -85,12 +87,10 @@ export function BannerFile({
     } catch (e) {
       if (!controller.signal.aborted) {
         if (e instanceof RangeError)
-          setError(msg('Choose a playable H.264 MP4 up to 15 seconds.'));
+          setError(msg('Try another MP4 video up to 15 seconds long.'));
         else {
           setRetry(file);
-          setError(
-            msg('Upload failed. Check the connection or Cloudinary settings.'),
-          );
+          setError(msg('Upload failed. Check your connection and try again.'));
         }
       }
     } finally {
@@ -100,11 +100,35 @@ export function BannerFile({
     }
   }
   return (
-    <div className="mt-2 min-w-0 text-xs">
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 font-medium text-neutral-800 hover:bg-neutral-50 focus-within:ring-2 has-disabled:opacity-50">
+    <div className="min-w-0 rounded-xl border border-neutral-200 p-3 text-xs">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+        <span className="text-sm font-medium">{label}</span>
+        {url && (slot !== 'IMAGE' || removable) && (
+          <button
+            type="button"
+            disabled={disabled}
+            className="text-neutral-600 underline underline-offset-2"
+            onClick={() => {
+              onChange('');
+              setError('');
+              setRetry(null);
+            }}
+          >
+            {slot === 'IMAGE' ? msg('Remove cover') : msg('Remove video')}
+          </button>
+        )}
+      </div>
+      <div className="space-y-2">
+        <label className="flex min-h-10 w-full cursor-pointer justify-center items-center gap-2 rounded-md border border-neutral-300 bg-neutral-50 px-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 focus-within:ring-2 has-disabled:opacity-50">
           <Upload size={14} />
-          {label}
+          <span className="sr-only">{label} </span>
+          {slot === 'IMAGE'
+            ? url
+              ? msg('Change photo')
+              : msg('Choose photo')
+            : url
+              ? msg('Change video')
+              : msg('Choose video')}
           <input
             type="file"
             disabled={disabled}
@@ -119,23 +143,12 @@ export function BannerFile({
             }}
           />
         </label>
-        <span className="text-neutral-500">
-          {slot === 'IMAGE' ? msg('JPG, PNG, WebP') : msg('MP4 H.264 · 15 s')} ·{' '}
-          {msg('{0} MB', limits[slot])}
+        <span className="block text-neutral-600">
+          {slot === 'IMAGE'
+            ? msg('JPG, PNG, WebP')
+            : msg('MP4 up to 15 seconds')}{' '}
+          · {msg('{0} MB', limits[slot])}
         </span>
-        {slot !== 'IMAGE' && url && (
-          <button
-            type="button"
-            disabled={disabled}
-            className="underline"
-            onClick={() => {
-              onChange('');
-              setError('');
-            }}
-          >
-            {msg('Remove video')}
-          </button>
-        )}
       </div>
       {progress !== null && (
         <div className="mt-2 flex items-center gap-2">

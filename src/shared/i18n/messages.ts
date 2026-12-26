@@ -1,32 +1,45 @@
 export const vietnamese = {
+  'Banner preview': 'Xem trước',
+  'Text on the banner': 'Nội dung trên ảnh bìa',
+  'Display schedule': 'Lịch hiển thị',
+  'Lower numbers appear first. Start at 0.':
+    'Số nhỏ hơn sẽ hiện trước. Bắt đầu từ 0.',
+  'Cover images': 'Ảnh hiển thị khi video chưa phát',
+  'Banner images': 'Ảnh trên trang chủ',
+  'Use a sample or paste an image link': 'Dùng ảnh mẫu hoặc dán liên kết ảnh',
+  'Remove cover': 'Gỡ ảnh',
+  'Change photo': 'Thay ảnh',
+  'Choose photo': 'Chọn ảnh',
+  'Change video': 'Thay video',
+  'Choose video': 'Chọn video',
   Video: 'Video nền',
   'Still image': 'Hình ảnh',
-  'Desktop video *': 'Video máy tính *',
-  'Mobile video': 'Video điện thoại',
+  'Desktop video *': 'Máy tính *',
+  'Mobile video': 'Điện thoại',
   'Images serve as posters. Without a mobile video, phones show the poster.':
-    'Ảnh bìa sẽ hiển thị trong lúc chờ video. Nếu không có video riêng cho điện thoại, điện thoại chỉ hiển thị ảnh.',
+    'Nếu bạn không chọn video cho điện thoại, khách dùng điện thoại sẽ thấy ảnh bìa.',
   'Upload a desktop video first.':
     'Vui lòng tải video máy tính lên trước khi lưu.',
   'Saving as an image removes the video from this banner.':
     'Khi lưu dạng ảnh, video sẽ được gỡ khỏi ảnh bìa này.',
-  'Upload desktop image': 'Tải ảnh máy tính',
-  'Upload mobile image': 'Tải ảnh điện thoại',
-  'Phone preview': 'Xem trên điện thoại',
-  'Desktop preview': 'Xem trên máy tính',
+  'Upload desktop image': 'Máy tính *',
+  'Upload mobile image': 'Điện thoại',
+  'Phone preview': 'Điện thoại',
+  'Desktop preview': 'Máy tính',
   'Video ready': 'Đã có video',
   'Remove video': 'Gỡ video',
-  'Upload failed. Check the connection or Cloudinary settings.':
-    'Tải lên thất bại. Kiểm tra kết nối hoặc cấu hình Cloudinary.',
-  'Choose a playable H.264 MP4 up to 15 seconds.':
-    'Chọn video MP4 dùng H.264, phát được và dài tối đa 15 giây.',
+  'Upload failed. Check your connection and try again.':
+    'Chưa tải được tệp. Hãy kiểm tra kết nối rồi thử lại.',
+  'Try another MP4 video up to 15 seconds long.':
+    'Hãy thử một video MP4 khác dài tối đa 15 giây.',
   'Choose a non-empty file up to {0} MB.':
     'Chọn tệp có dữ liệu và dung lượng tối đa {0} MB.',
   'Unsupported file type.': 'Định dạng tệp chưa được hỗ trợ.',
   'Play banner': 'Phát ảnh bìa',
   'Pause banner': 'Tạm dừng ảnh bìa',
   'Retry video': 'Thử phát lại video',
-  'JPG, PNG, WebP': 'Ảnh JPG, PNG hoặc WebP',
-  'MP4 H.264 · 15 s': 'MP4 H.264 · 15 giây',
+  'JPG, PNG, WebP': 'Ảnh JPG, PNG, WebP',
+  'MP4 up to 15 seconds': 'MP4 · 15 giây trở xuống',
   '{0} MB': 'Tối đa {0} MB',
   'No image available': 'Chưa có ảnh',
   'More in this category': 'Sản phẩm cùng danh mục',
@@ -265,13 +278,13 @@ export const vietnamese = {
   'Edit homepage banner': 'Chỉnh sửa ảnh bìa trang chủ',
   'Create homepage banner': 'Tạo ảnh bìa trang chủ',
   'Choose images, destination and display dates.':
-    'Cấu hình ảnh, liên kết điều hướng và khung thời gian hiệu lực hiển thị ngoài trang chủ.',
+    'Chọn ảnh hoặc video, nhập nội dung và đặt lịch. Mục có dấu * là bắt buộc.',
   'Close banner form': 'Đóng biểu mẫu ảnh bìa',
   'Preview banner': 'Xem trước ảnh bìa',
   'Position: #': 'Thứ tự: #',
   'Could not load preview from this URL':
     'Không tải được ảnh xem trước từ đường dẫn này',
-  'Enter a valid image URL to preview': 'Nhập URL ảnh hợp lệ để xem trước',
+  'Enter a valid image URL to preview': 'Chọn ảnh để xem trước',
   'Promotion title': 'Tiêu đề chương trình khuyến mãi',
   'Banner title *': 'Tiêu đề ảnh bìa *',
   'e.g. Fall 2026 — Members save up to 30%':
@@ -279,20 +292,21 @@ export const vietnamese = {
   Subtitle: 'Mô tả phụ',
   'Briefly describe the offer or terms':
     'Mô tả ngắn gọn ưu đãi hoặc điều kiện áp dụng',
-  'Desktop image URL *': 'Đường dẫn ảnh (Desktop) *',
+  'Desktop image URL *': 'Liên kết ảnh cho máy tính *',
   'Example:': 'Mẫu:',
   '/images/atelier-hero.png or https://...':
     '/images/atelier-hero.png hoặc https://...',
-  'Mobile image URL (optional)': 'Đường dẫn ảnh Mobile (tùy chọn)',
-  'Leave blank to use the desktop image': 'Để trống nếu dùng chung ảnh Desktop',
-  'Destination link *': 'Liên kết điều hướng *',
+  'Mobile image URL (optional)': 'Liên kết ảnh cho điện thoại',
+  'Leave blank to use the desktop image':
+    'Nếu không chọn ảnh riêng cho điện thoại, cả hai sẽ dùng chung ảnh máy tính.',
+  'Destination link *': 'Trang mở khi bấm nút *',
   '/products or https://...': '/products hoặc https://...',
-  'Button label': 'Nhãn nút CTA',
+  'Button label': 'Chữ trên nút',
   'Display order': 'Thứ tự hiển thị',
   'Start time *': 'Thời gian bắt đầu *',
   'End time *': 'Thời gian kết thúc *',
   'Enable banner during the scheduled period':
-    'Kích hoạt ảnh bìa (hiển thị trên trang chủ khi nằm trong khung thời gian hiệu lực)',
+    'Hiển thị trên trang chủ theo lịch đã chọn',
   'Saving...': 'Đang lưu...',
   'Save changes': 'Lưu thay đổi',
   'Create banner': 'Tạo ảnh bìa',
@@ -304,7 +318,7 @@ export const vietnamese = {
   'Change the status filter or create a new promotional banner.':
     'Thử đổi bộ lọc trạng thái hoặc tạo ảnh bìa mới để quảng bá chương trình khuyến mãi.',
   Banner: 'Ảnh bìa',
-  'Link & button': 'Liên kết & CTA',
+  'Link & button': 'Liên kết và nút bấm',
   'Display period': 'Thời gian hiển thị',
   Position: 'Thứ tự',
   Status: 'Trạng thái',
@@ -1282,13 +1296,12 @@ export const vietnamese = {
   'Enter a banner title.': 'Tiêu đề ảnh bìa không được để trống.',
   'Title cannot exceed 150 characters.': 'Tiêu đề ảnh bìa tối đa 150 ký tự.',
   'Subtitle cannot exceed 300 characters.': 'Mô tả phụ tối đa 300 ký tự.',
-  'Button label cannot exceed 60 characters.': 'Nhãn nút CTA tối đa 60 ký tự.',
+  'Button label cannot exceed 60 characters.': 'Chữ trên nút tối đa 60 ký tự.',
   'Use a valid relative or HTTP image URL.':
-    'Đường dẫn ảnh phải bắt đầu bằng /, http:// hoặc https:// (không chứa khoảng trắng).',
+    'Hãy chọn ảnh cho máy tính hoặc kiểm tra liên kết ảnh.',
   'Use a valid mobile image URL.':
-    'Ảnh mobile phải là đường dẫn /..., http:// hoặc https://.',
-  'Use a valid destination URL.':
-    'Liên kết điều hướng phải là đường dẫn nội bộ (/...) hoặc URL http(s) hợp lệ.',
+    'Hãy chọn lại ảnh cho điện thoại hoặc kiểm tra liên kết ảnh.',
+  'Use a valid destination URL.': 'Nhập địa chỉ trang hợp lệ, ví dụ /products.',
   'Enter a nonnegative integer.':
     'Thứ tự hiển thị phải là số nguyên từ 0 trở lên.',
   'Set start and end times.':
