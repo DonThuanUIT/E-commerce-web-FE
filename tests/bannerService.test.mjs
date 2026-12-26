@@ -255,3 +255,24 @@ test('banner HTTP contracts cover public active list, admin CRUD/toggle, and 400
     (err) => err instanceof ApiRequestError && err.code === 'FORBIDDEN',
   );
 });
+
+test('video requires a desktop source and keeps the image fallback mandatory', () => {
+  const form = {
+    title: 'Sale',
+    subtitle: '',
+    linkUrl: '/products',
+    displayOrder: '0',
+    ctaLabel: '',
+    imageUrl: '/cover.webp',
+    mobileImageUrl: '',
+    videoMode: true,
+    mobileVideoUrl: 'https://example.com/phone.mp4',
+    startsAtLocal: '2026-01-01T00:00',
+    endsAtLocal: '2026-01-02T00:00',
+  };
+  assert.ok(validateBannerForm(form).videoUrl);
+  assert.deepEqual(validateBannerForm({ ...form, videoMode: false }), {});
+  const video = { ...form, videoUrl: 'https://example.com/desktop.mp4' };
+  assert.deepEqual(validateBannerForm(video), {});
+  assert.ok(validateBannerForm({ ...video, imageUrl: '' }).imageUrl);
+});
