@@ -1,9 +1,9 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, CheckCircle2, Ruler, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { axiosInstance } from '../../../config/axios';
+import { Dialog } from '../../../shared/components/Dialog';
 import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
 import { getMeasurements } from '../services/measurementService';
 import {
@@ -53,7 +53,7 @@ export function SizeRecommendationModal({
   onApply,
   onClose,
 }: SizeRecommendationModalProps) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
   const location = useLocation();
   const [edited, setEdited] = useState(false);
   const signedIn = Boolean(customerTokenStorage.getAccessToken());
@@ -86,13 +86,6 @@ export function SizeRecommendationModal({
   const error = custom.error ?? (edited || custom.data ? null : saved.error);
   const calculating = custom.isPending || (saved.isLoading && !edited);
 
-  // Closing before React detaches the dialog lets the browser restore focus.
-  useLayoutEffect(() => {
-    const node = dialog.current;
-    node?.showModal();
-    return () => node?.close();
-  }, []);
-
   /**
    * Requests a recommendation for the entered values.
    * @param {FormEvent<HTMLFormElement>} event - Submission that passed native validation.
@@ -105,144 +98,103 @@ export function SizeRecommendationModal({
   }
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="size-recommendation-title"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      className="fixed inset-0 m-auto max-h-[94dvh] w-[min(94vw,480px)] rounded-xl bg-white text-sm text-neutral-900 shadow-2xl backdrop:bg-black/60"
-    >
-      <div className="p-5 sm:p-7">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-neutral-600">
-              <Ruler aria-hidden size={14} /> {msg('Size guide')}
-            </p>
-            <h2
-              id="size-recommendation-title"
-              className="mt-1 text-xl font-semibold tracking-tight"
-            >
-              {msg('Find your fit')}
-            </h2>
-            <p className="mt-1 break-words text-neutral-600">{productName}</p>
-          </div>
-          <button
-            type="button"
-            aria-label={msg('Close')}
-            onClick={onClose}
-            className="-mt-2 -mr-2 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-600 hover:bg-neutral-100"
-          >
-            <X size={18} />
-          </button>
-        </div>
+    <Dialog title={msg('Find your fit')} onClose={onClose}>
+      <p className="shop-sub -mt-3 pb-5 wrap-anywhere">{productName}</p>
 
-        {measurements.isLoading ? (
-          <p role="status" className="py-10 text-center text-neutral-600">
-            {msg('Loading your measurements…')}
-          </p>
-        ) : (
-          <form
-            className="mt-5"
-            onSubmit={submit}
-            onChange={() => {
-              setEdited(true);
-              custom.reset();
-            }}
-          >
-            {measurements.isError && (
-              <p role="alert" className="mb-4 text-amber-800">
-                {msg('Could not load saved measurements. Enter them manually.')}
-              </p>
-            )}
-            <fieldset
-              disabled={custom.isPending}
-              className="grid min-w-0 grid-cols-2 gap-3"
-            >
-              <legend className="sr-only">{msg('Body measurements')}</legend>
-              {measurementFields.map(([key, label, unit, min, max]) => (
-                <label
-                  key={key}
-                  className="min-w-0 font-medium last:col-span-2"
-                >
-                  {label}
-                  {key === 'hip' && (
-                    <span className="font-normal text-neutral-600">
-                      {' '}
-                      {msg('(optional)')}
-                    </span>
-                  )}
-                  <span className="mt-1.5 flex items-center rounded-md bg-neutral-100 pr-3 focus-within:ring-2 focus-within:ring-neutral-900">
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      name={key}
-                      required={key !== 'hip'}
-                      min={min}
-                      max={max}
-                      step={1}
-                      defaultValue={measurements.data?.[key] ?? ''}
-                      placeholder={`${min}–${max}`}
-                      className="h-11 w-full min-w-0 bg-transparent px-3 text-base font-normal outline-none placeholder:text-neutral-500"
-                    />
-                    <span className="text-xs text-neutral-600">{unit}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <button
-              type="submit"
-              disabled={calculating}
-              className="mt-5 flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-black px-6 font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
-            >
-              {calculating ? msg('Calculating…') : msg('Find my size')}
-              {!calculating && <ArrowRight aria-hidden size={16} />}
-            </button>
-          </form>
-        )}
-
-        <div aria-live="polite">
-          {result && (
-            <RecommendationCard
-              result={result}
-              productSize={findProductSize(sizes, result.recommendedSize)}
-              isSizeInStock={isSizeInStock}
-              onApply={onApply}
-            />
-          )}
-          {error && (
-            <p className="mt-4 text-rose-700">
-              {getSizeRecommendationErrorMessage(error)}
-            </p>
-          )}
-        </div>
-
-        <p className="mt-5 text-xs text-neutral-600">
-          {signedIn ? (
-            <>
-              {msg('These measurements will not be saved.')}{' '}
-              <Link to="/account/measurements" className="underline">
-                {msg('Update account measurements')}
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link
-                to={`/auth/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
-                className="underline"
-              >
-                {msg('Sign in')}
-              </Link>{' '}
-              {msg('to use your saved measurements.')}
-            </>
-          )}
+      {measurements.isLoading ? (
+        <p role="status" className="shop-note">
+          {msg('Loading your measurements…')}
         </p>
+      ) : (
+        <form
+          onSubmit={submit}
+          onChange={() => {
+            setEdited(true);
+            custom.reset();
+          }}
+        >
+          {measurements.isError && (
+            <p role="alert" className="shop-note mb-5">
+              {msg('Could not load saved measurements. Enter them manually.')}
+            </p>
+          )}
+          <fieldset
+            disabled={custom.isPending}
+            className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3.5 sm:gap-4"
+          >
+            <legend className="sr-only">{msg('Body measurements')}</legend>
+            {measurementFields.map(([key, label, unit, min, max]) => (
+              <div key={key} className="min-w-0 last:col-span-2">
+                <label htmlFor={`${id}-${key}`} className="shop-label">
+                  <span>
+                    {label}{' '}
+                    <span className="font-normal text-ink-soft">({unit})</span>
+                  </span>
+                  {key === 'hip' && <em>{msg('(optional)')}</em>}
+                </label>
+                <input
+                  id={`${id}-${key}`}
+                  type="number"
+                  inputMode="numeric"
+                  name={key}
+                  required={key !== 'hip'}
+                  min={min}
+                  max={max}
+                  step={1}
+                  defaultValue={measurements.data?.[key] ?? ''}
+                  placeholder={`${min}–${max}`}
+                  className="shop-input"
+                />
+              </div>
+            ))}
+          </fieldset>
+          <button
+            type="submit"
+            disabled={calculating}
+            className="shop-btn mt-5 max-sm:w-full"
+          >
+            {calculating ? msg('Calculating…') : msg('Find my size')}
+          </button>
+        </form>
+      )}
+
+      <div aria-live="polite">
+        {result && (
+          <RecommendationCard
+            result={result}
+            productSize={findProductSize(sizes, result.recommendedSize)}
+            isSizeInStock={isSizeInStock}
+            onApply={onApply}
+          />
+        )}
+        {error && (
+          <p className="shop-error pt-4">
+            {getSizeRecommendationErrorMessage(error)}
+          </p>
+        )}
       </div>
-    </dialog>
+
+      <p className="shop-sub mt-3 flex flex-wrap items-center gap-x-1.5">
+        {signedIn ? (
+          <>
+            {msg('These measurements will not be saved.')}{' '}
+            <Link to="/account/measurements" className="shop-link">
+              {msg('Update account measurements')}
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link
+              to={`/auth/login?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+              className="shop-link min-w-0"
+            >
+              {msg('Sign in')}
+            </Link>{' '}
+            {msg('to use your saved measurements.')}
+          </>
+        )}
+      </p>
+    </Dialog>
   );
 }
 
@@ -270,38 +222,40 @@ function RecommendationCard({
 }: RecommendationCardProps) {
   const fits = describeFit(result);
   return (
-    <section className="mt-5 rounded-lg bg-emerald-50 p-4 text-emerald-950">
-      <h3 className="flex items-center gap-2 text-base font-semibold">
-        <CheckCircle2 aria-hidden size={18} className="text-emerald-700" />
-        {msg('Recommended size:')} {result.recommendedSize}
+    <section className="shop-note mt-5 py-5">
+      <h3 className="flex items-baseline gap-2.5">
+        {msg('Recommended size:')}{' '}
+        <span className="shop-price text-[32px] leading-[38px]">
+          {result.recommendedSize}
+        </span>
       </h3>
-      <p className="mt-2">
+      <p className="pt-1.5">
         {result.fitSummary}. {result.advice}
       </p>
       {fits.length > 0 && (
-        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+        <dl className="flex flex-wrap gap-x-6 gap-y-1 pt-2 text-sm leading-5">
           {fits.map(({ area, label }) => (
             <div key={area} className="flex gap-1.5">
-              <dt>{area}:</dt>
-              <dd className="font-semibold">{label}</dd>
+              <dt className="text-ink-soft">{area}:</dt>
+              <dd className="font-medium">{label}</dd>
             </div>
           ))}
         </dl>
       )}
       {productSize === undefined ? (
-        <p className="mt-3 font-medium">
+        <p className="pt-3 font-medium">
           {msg('This size is currently unavailable.')} {result.recommendedSize}.
         </p>
       ) : isSizeInStock(productSize) ? (
         <button
           type="button"
           onClick={() => onApply(productSize)}
-          className="mt-4 flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-black px-5 font-semibold text-white hover:bg-neutral-800"
+          className="shop-btn mt-4 max-sm:w-full"
         >
-          {msg('Select size')} {productSize} <Check aria-hidden size={16} />
+          {msg('Select size')} {productSize}
         </button>
       ) : (
-        <p className="mt-3 font-medium">
+        <p className="pt-3 font-medium">
           {msg('Size')} {productSize} {msg('is sold out in this color.')}
         </p>
       )}

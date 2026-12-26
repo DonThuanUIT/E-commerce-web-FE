@@ -44,6 +44,11 @@ export function useCatalogProducts(
       categorySlug
         ? catalogService.getCategoryProducts(categorySlug, params, signal)
         : catalogService.getProducts(params, signal),
+    // Sorting, filters and paging keep the old products on screen until the new ones arrive.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[2] === (categorySlug ?? 'all')
+        ? previous
+        : undefined,
     staleTime: 1000 * 30,
     retry: 1,
   });

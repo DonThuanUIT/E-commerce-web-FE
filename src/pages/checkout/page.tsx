@@ -7,7 +7,7 @@ import { StorefrontLayout } from '../../shared/layouts/StorefrontLayout';
  */
 const CheckoutPage: React.FC = () => {
   return (
-    <StorefrontLayout>
+    <StorefrontLayout header="checkout">
       <CheckoutView />
     </StorefrontLayout>
   );

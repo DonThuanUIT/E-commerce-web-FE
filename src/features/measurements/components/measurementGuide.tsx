@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { Scale } from 'lucide-react';
 import type { Measurements } from '../services/measurementService';
+import { measurementFields } from '../utils/measurementFields';
 
 const tips = {
   heightCm: msg(
@@ -17,11 +17,14 @@ const tips = {
     'Stand with feet together and measure the fullest part of your hips.',
   ),
 };
-const bands = [
-  ['chest', 88, 31, msg('Chest')],
-  ['waist', 122, 22, msg('Waistline')],
-  ['hip', 155, 33, msg('Hips')],
-] as const;
+/** Line drawn on the figure for each measurement, and where its name goes. */
+const marks = {
+  heightCm: ['M24 10V315M16 10h16M16 315h16', 29, 52],
+  weightKg: ['M70 318h84v9H70z', 162, 322],
+  chest: ['M82 90c0 8 60 8 60 0s-60-8-60 0M142 90h40', 186, 95],
+  waist: ['M87 130c0 7 50 7 50 0s-50-7-50 0M137 130h45', 186, 135],
+  hip: ['M79 165c0 9 66 9 66 0s-66-9-66 0M145 165h37', 186, 170],
+} as const;
 
 export function MeasurementGuide({
   active,
@@ -30,73 +33,34 @@ export function MeasurementGuide({
   active: keyof Measurements;
   expanded: boolean;
 }) {
+  const [mark, textX, textY] = marks[active];
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl bg-stone-100 px-4 py-3 sm:px-6 md:py-5">
+    <div className="px-4 py-4 text-center @min-[820px]:px-0 @min-[820px]:pb-0">
       <svg
         id="measure-guide"
         viewBox="0 0 244 330"
-        className={`h-44 w-full md:block md:h-72 ${expanded ? 'block' : 'hidden'}`}
+        className={`mb-5 h-75 w-full @min-[820px]:block @min-[820px]:h-90 ${expanded ? 'block' : 'hidden'}`}
         aria-hidden="true"
       >
-        <g
-          stroke="#89847b"
+        <path
+          d="M112 10C95 10 93 24 97 38L104 50V55Q103 59 83 64Q72 66 70 84L65 119L53 163Q49 175 55 183L61 172L64 161L78 123L84 98Q94 119 85 137Q76 154 80 182L91 232Q89 254 99 299L91 312Q90 316 105 315L108 308V238L112 177L116 238V308L119 315Q134 316 133 312L125 299Q135 254 133 232L144 182Q148 154 139 137Q130 119 140 98L146 123L160 161L163 172L169 183Q175 175 171 163L159 119L154 84Q152 66 141 64Q121 59 120 55V50L127 38C131 24 129 10 112 10Z"
+          className="fill-white stroke-field"
           strokeWidth="1.3"
-          fill="#e6e1d9"
           strokeLinejoin="round"
+        />
+        <path d={mark} fill="none" className="stroke-ink" strokeWidth="2" />
+        <text
+          x={textX}
+          y={textY}
+          fontSize="14"
+          fontWeight="600"
+          className="fill-ink"
         >
-          <path d="M112 10 C95 10 93 24 97 38 L104 50 L104 55 Q103 59 83 64 Q72 66 70 84 L65 119 L53 163 Q49 175 55 183 L61 172 L64 161 L78 123 L84 98 Q94 119 85 137 Q76 154 80 182 L91 232 Q89 254 99 299 L91 312 Q90 316 105 315 L108 308 L108 238 L112 177 L116 238 L116 308 L119 315 Q134 316 133 312 L125 299 Q135 254 133 232 L144 182 Q148 154 139 137 Q130 119 140 98 L146 123 L160 161 L163 172 L169 183 Q175 175 171 163 L159 119 L154 84 Q152 66 141 64 Q121 59 120 55 L120 50 L127 38 C131 24 129 10 112 10Z" />
-          <path
-            d="M92 66 Q112 76 132 66 M112 76V153 M85 143 Q112 151 139 143"
-            fill="none"
-            strokeDasharray="3 4"
-          />
-        </g>
-        <g
-          stroke={active === 'heightCm' ? '#171717' : '#b6afa5'}
-          strokeWidth={active === 'heightCm' ? 2 : 1}
-        >
-          <path d="M24 10V315M17 10H31M17 315H31" />
-          <path d="M31 10H103M31 315H93" strokeDasharray="3 5" />
-        </g>
-        {bands.map(([key, y, r, label]) => {
-          const selected = key === active;
-          return (
-            <g key={key} fill={selected ? '#854d0e' : '#57534e'}>
-              <ellipse
-                cx="112"
-                cy={y}
-                rx={r}
-                ry="5"
-                fill={selected ? '#fde68a' : 'none'}
-                stroke="currentColor"
-                className={selected ? 'text-yellow-800' : 'text-stone-500'}
-                strokeWidth={selected ? 2 : 1}
-              />
-              <path
-                d={'M' + (112 + r) + ' ' + y + 'H187'}
-                stroke={selected ? '#854d0e' : '#a8a29e'}
-              />
-              <circle cx="187" cy={y} r={selected ? 4 : 2} />
-              <text
-                x="196"
-                y={y + 5}
-                fontSize="14"
-                fontWeight={selected ? 700 : 400}
-              >
-                {label}
-              </text>
-            </g>
-          );
-        })}
-        {active === 'weightKg' && (
-          <>
-            <rect x="74" y="316" width="76" height="9" rx="4" fill="#292524" />
-            <Scale x={164} y={295} size={26} />
-          </>
-        )}
+          {measurementFields.find(([key]) => key === active)?.[1]}
+        </text>
       </svg>
       <p
-        className="max-w-sm text-center text-sm leading-5 text-stone-700 md:mt-3 md:leading-6"
+        className="mx-auto min-h-11 max-w-90"
         id="measure-tip"
         aria-live="polite"
       >

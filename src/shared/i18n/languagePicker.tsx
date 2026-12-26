@@ -1,24 +1,31 @@
 import { Languages } from 'lucide-react';
 import { useState } from 'react';
-import { language, languageKey, msg, type Language } from './language.ts';
+import {
+  hasUnsavedForm,
+  language,
+  msg,
+  switchLanguage,
+  type Language,
+} from './language.ts';
 
-export function LanguagePicker({ settings = false }: { settings?: boolean }) {
+interface LanguagePickerProps {
+  /** Card with a title and an explanation, for the admin settings page. */
+  settings?: boolean;
+}
+
+/** Language setting of the admin area. The storefront has its own, `LanguageMenu`. */
+export function LanguagePicker({ settings = false }: LanguagePickerProps) {
   const [failed, setFailed] = useState(false);
   function choose(next: Language) {
     if (next === language) return;
     if (
-      document.querySelector('form[data-language-dirty]') &&
+      hasUnsavedForm() &&
       !window.confirm(
         msg('Save your changes before switching languages. Reload now?'),
       )
     )
       return;
-    try {
-      localStorage.setItem(languageKey, next);
-      window.location.reload();
-    } catch {
-      setFailed(true);
-    }
+    if (!switchLanguage(next)) setFailed(true);
   }
   const title = msg('Language settings');
   return (

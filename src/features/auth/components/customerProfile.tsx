@@ -2,20 +2,17 @@ import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { Check, LockKeyhole, Info } from 'lucide-react';
 import { AccountLayout } from '../../../shared/layouts/AccountLayout';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { profileService } from '../services/profileService';
 import { customerTokenStorage } from '../utils/customerTokenStorage';
 import { passwordProblem } from '../utils/validation';
+import { AuthShell } from './authShell';
 import { LinkedAccounts } from './linkedAccounts';
 import { PasswordFields } from './passwordFields';
 
-const panel = 'rounded-xl border border-zinc-200 bg-white p-5 sm:p-8';
-const input =
-  'mt-2 block w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-3 text-base font-normal focus:ring-1 focus:ring-black';
-const action =
-  'flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-black px-6 text-sm font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-45 sm:w-fit sm:ml-auto';
+const section = 'border-b border-line pt-8 pb-12 last:border-b-0 last:pb-0';
+const action = 'shop-btn w-full sm:w-60';
 
 function readContact(form: HTMLFormElement) {
   const values = new FormData(form);
@@ -112,6 +109,8 @@ export function CustomerProfile() {
       );
       if (!sameAccount()) return;
       customerTokenStorage.clear();
+      // The header leads on without a page load, so drop this customer's cached data.
+      client.clear();
       setChanged(true);
     } catch (e) {
       const code = e instanceof ApiRequestError ? e.code : '';
@@ -128,35 +127,42 @@ export function CustomerProfile() {
   }
   if (changed)
     return (
-      <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-5 font-sans">
-        <section className={panel}>
-          <Check className="mb-4" />
-          <h1 className="text-2xl font-semibold">{msg('Password changed')}</h1>
-          <p role="status" className="my-5 text-sm">
+      <AuthShell title={msg('Password changed')}>
+        <div className="grid gap-5">
+          <p role="status">
             {msg('Sign in again with your new password on your devices.')}
           </p>
-          <a className={action} href="/auth/login">
+          <a className="shop-btn w-full" href="/auth/login">
             {msg('Sign in')}
           </a>
-        </section>
-      </main>
+        </div>
+      </AuthShell>
     );
 
   return (
-    <AccountLayout contentFirstOnMobile>
+    <AccountLayout>
+      <h1 className="shop-h1 shop-title">{msg('My profile')}</h1>
       {profile.isPending ? (
-        <p role="status">{msg('Loading profile…')}</p>
+        <div className="grid max-w-[480px] gap-4 pt-8">
+          <p role="status" className="shop-sub">
+            {msg('Loading profile…')}
+          </p>
+          <div aria-hidden className="shop-skeleton h-13" />
+          <div aria-hidden className="shop-skeleton h-13" />
+          <div aria-hidden className="shop-skeleton h-13" />
+        </div>
       ) : profile.isError ? (
-        <div className={panel} role="alert">
-          {msg('Could not load profile.')}{' '}
+        <div className="grid justify-items-start gap-4 pt-8" role="alert">
+          <p>{msg('Could not load profile.')}</p>
           {profile.error instanceof ApiRequestError &&
           profile.error.status === 401 ? (
-            <Link to="/auth/login" className="underline">
+            <Link to="/auth/login" className="shop-btn">
               {msg('Sign in again')}
             </Link>
           ) : (
             <button
-              className="underline"
+              type="button"
+              className="shop-btn"
               onClick={() => void profile.refetch()}
             >
               {msg('Retry')}
@@ -165,29 +171,16 @@ export function CustomerProfile() {
         </div>
       ) : (
         data && (
-          <div className="space-y-6">
-            <section className={panel}>
-              <div className="flex items-center gap-4 border-b border-zinc-200 pb-5">
-                <span
-                  aria-hidden
-                  className="grid size-14 shrink-0 place-items-center rounded-full bg-stone-900 text-xl font-semibold text-white"
-                >
-                  {Array.from(data.fullName.trim())[0]?.toLocaleUpperCase('vi')}
-                </span>
-                <div className="min-w-0">
-                  <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                    {msg('My profile')}
-                  </h1>
-                  <p className="mt-1 [overflow-wrap:anywhere] text-sm font-medium">
-                    {data.fullName}
-                  </p>
-                  <p className="[overflow-wrap:anywhere] text-sm text-zinc-600">
-                    {data.email.slice(0, data.email.lastIndexOf('@'))}
-                    <wbr />
-                    {data.email.slice(data.email.lastIndexOf('@'))}
-                  </p>
-                </div>
-              </div>
+          <>
+            <section className={section}>
+              <dl className="grid gap-1 pb-5 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
+                <dt className="text-ink-soft">{msg('Email address')}</dt>
+                <dd className="wrap-anywhere">
+                  {data.email.slice(0, data.email.lastIndexOf('@'))}
+                  <wbr />
+                  {data.email.slice(data.email.lastIndexOf('@'))}
+                </dd>
+              </dl>
               <form
                 onSubmit={update}
                 onChange={(event) => {
@@ -201,17 +194,17 @@ export function CustomerProfile() {
                       (fullName !== data.fullName || phone !== data.phone),
                   );
                 }}
-                className="mt-6 space-y-5"
+                className="grid max-w-[480px] gap-5"
               >
                 <fieldset
                   key={JSON.stringify([data.fullName, data.phone])}
                   disabled={!!pending}
-                  className="grid gap-5 text-sm font-medium sm:grid-cols-2"
+                  className="grid gap-5"
                 >
-                  <label>
-                    {msg('Full name')}
+                  <label className="block">
+                    <span className="shop-label">{msg('Full name')}</span>
                     <input
-                      className={input}
+                      className="shop-input"
                       name="fullName"
                       autoComplete="name"
                       defaultValue={data.fullName}
@@ -219,13 +212,12 @@ export function CustomerProfile() {
                       maxLength={255}
                     />
                   </label>
-                  <label>
-                    {msg('Phone number')}{' '}
-                    <span className="text-xs font-normal text-zinc-500">
-                      {msg('(optional)')}
+                  <label className="block">
+                    <span className="shop-label">
+                      {msg('Phone number')} <em>{msg('(optional)')}</em>
                     </span>
                     <input
-                      className={input}
+                      className="shop-input"
                       name="phone"
                       type="tel"
                       autoComplete="tel"
@@ -234,44 +226,43 @@ export function CustomerProfile() {
                     />
                   </label>
                 </fieldset>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  {contactError && (
-                    <p role="alert" className="text-sm text-rose-700">
-                      {contactError}
-                    </p>
-                  )}
-                  {saved && (
-                    <p role="status" className="text-sm text-emerald-800">
-                      {msg('Profile saved.')}
-                    </p>
-                  )}
+                {contactError && (
+                  <p role="alert" className="shop-note shop-note-alert">
+                    {contactError}
+                  </p>
+                )}
+                {saved && (
+                  <p role="status" className="shop-note shop-note-ok">
+                    {msg('Profile saved.')}
+                  </p>
+                )}
+                <div>
                   <button
                     type="submit"
                     disabled={!!pending || !canSaveContact}
                     className={action}
                   >
-                    <Check size={16} />
                     {pending === 'contact'
                       ? msg('Saving…')
                       : msg('Save profile')}
                   </button>
+                  {!canSaveContact && !contactError && !saved && !pending && (
+                    <p className="shop-hint">{msg('No changes.')}</p>
+                  )}
                 </div>
               </form>
             </section>
             <LinkedAccounts
               profile={data}
-              className={panel}
+              className={section}
               sameAccount={sameAccount}
               onUpdated={(updated) =>
                 client.setQueryData(['customer-profile', data.id], updated)
               }
             />
             {data.hasPassword && (
-              <section className={panel}>
-                <h2 className="flex items-center gap-3 text-xl font-semibold">
-                  <LockKeyhole size={20} />
-                  {msg('Change password')}
-                </h2>
+              <section className={section}>
+                <h2 className="shop-h2">{msg('Change password')}</h2>
 
                 <form
                   onSubmit={change}
@@ -285,24 +276,23 @@ export function CustomerProfile() {
                       values.get('confirmPassword') ? (issue ?? '') : '',
                     );
                   }}
-                  className="mt-5 space-y-5"
+                  className="mt-5 grid max-w-[480px] gap-5"
                 >
-                  <fieldset disabled={!!pending} className="space-y-4">
+                  <fieldset disabled={!!pending} className="grid gap-5">
                     <PasswordFields current />
                   </fieldset>
                   {passwordError && (
-                    <p role="alert" className="text-sm text-rose-700">
+                    <p role="alert" className="shop-note shop-note-alert">
                       {passwordError}
                     </p>
                   )}
-                  <div className="flex items-start gap-2 rounded-lg bg-stone-100 p-3 text-sm leading-5 text-stone-700">
-                    <Info size={17} className="mt-0.5 shrink-0" />
+                  <p className="shop-sub">
                     {msg('Sign in again after changing your password.')}
-                  </div>
+                  </p>
                   <button
                     type="submit"
                     disabled={!!pending || !passwordReady}
-                    className={action}
+                    className={`${action} shop-btn-outline`}
                   >
                     {pending === 'password'
                       ? msg('Changing…')
@@ -311,7 +301,7 @@ export function CustomerProfile() {
                 </form>
               </section>
             )}
-          </div>
+          </>
         )
       )}
     </AccountLayout>

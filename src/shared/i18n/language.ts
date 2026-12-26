@@ -20,3 +20,22 @@ export function msg(
   const template = language === 'vi' ? vietnamese[key] : key;
   return template.replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)]));
 }
+
+/** Saves the choice and reloads the page. Returns false when the browser blocks storage. */
+export function switchLanguage(next: Language): boolean {
+  try {
+    localStorage.setItem(languageKey, next);
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
+
+/** Whether something was typed in a form, search boxes aside. */
+export function hasUnsavedForm(): boolean {
+  return (
+    document.querySelector('form[data-language-dirty]:not([role="search"])') !==
+    null
+  );
+}

@@ -1,5 +1,8 @@
 import type { CatalogQueryParams } from '../types/catalogType';
 
+/** The API rejects longer keywords. */
+export const MAX_KEYWORD_LENGTH = 100;
+
 /**
  * Serializes catalog filters using repeated `attributeValueIds` params so Spring MVC
  * binds `List<UUID>` cleanly without bracket notation.
@@ -28,7 +31,7 @@ export function buildCatalogQueryString(
     search.set('inStock', 'true');
   }
   if (params.keyword) {
-    search.set('keyword', params.keyword);
+    search.set('keyword', params.keyword.slice(0, MAX_KEYWORD_LENGTH));
   }
   if (params.attributeValueIds && params.attributeValueIds.length > 0) {
     for (const id of params.attributeValueIds) {

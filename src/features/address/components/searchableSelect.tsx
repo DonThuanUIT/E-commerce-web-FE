@@ -1,6 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 interface OptionItem {
   code: string;
@@ -34,6 +34,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleOutside = (event: MouseEvent) => {
@@ -44,8 +45,10 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         setIsOpen(false);
       }
     };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
+    // `click`, not `mousedown`: the list is in the page flow, so closing it earlier would
+    // move the pressed control away before the click lands.
+    document.addEventListener('click', handleOutside);
+    return () => document.removeEventListener('click', handleOutside);
   }, []);
 
   const filteredOptions = useMemo(() => {
@@ -62,47 +65,64 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     });
   };
 
+  const close = () => {
+    setIsOpen(false);
+    triggerRef.current?.focus();
+  };
+
   return (
-    <div ref={containerRef} className="relative">
-      <label
-        htmlFor={id}
-        className="mb-1.5 block text-[11px] font-semibold tracking-wider text-gray-700 uppercase"
-      >
+    <div
+      ref={containerRef}
+      className="min-w-0"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !isOpen) return;
+        // Close the list only, not the dialog around it.
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+      }}
+    >
+      <label htmlFor={id} className="shop-label">
         {label}
       </label>
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         disabled={disabled}
         onClick={handleToggle}
-        className={`flex w-full items-center justify-between rounded-lg border px-3.5 py-2.5 text-left text-sm transition ${
-          disabled
-            ? 'cursor-not-allowed border-gray-200 bg-gray-100 text-gray-400'
-            : 'cursor-pointer border-gray-300 bg-white text-gray-900 hover:border-gray-400 focus:border-black focus:outline-none'
-        } ${error ? 'border-rose-400' : ''}`}
+        aria-expanded={isOpen && !disabled}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className="shop-input flex cursor-pointer items-center justify-between gap-2 text-left disabled:cursor-default"
       >
-        <span className={value ? 'text-gray-900' : 'text-gray-400'}>
+        <span className={`truncate ${value ? '' : 'text-ink-soft'}`}>
           {value || placeholder}
         </span>
-        <ChevronDown className="h-4 w-4 text-gray-400" />
+        <ChevronDown
+          className={`size-4 flex-none transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          strokeWidth={1.6}
+          aria-hidden
+        />
       </button>
 
       {isOpen && !disabled && (
-        <div className="absolute z-50 mt-1.5 w-full rounded-lg border border-gray-200 bg-white shadow-lg">
-          <div className="flex items-center gap-2 border-b border-gray-100 px-3 py-2">
-            <Search className="h-3.5 w-3.5 text-gray-400" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={msg('Search {0}...', label.toLowerCase())}
-              autoFocus
-              className="w-full text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none"
-            />
-          </div>
-          <ul className="max-h-48 overflow-y-auto py-1">
+        <div
+          ref={(node) => node?.scrollIntoView({ block: 'nearest' })}
+          className="shop-in border border-t-0 border-ink"
+        >
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={msg('Search {0}...', label.toLowerCase())}
+            aria-label={msg('Search {0}...', label.toLowerCase())}
+            autoFocus
+            className="shop-input h-11 border-0 border-b border-line"
+          />
+          <ul className="max-h-55 overflow-y-auto">
             {filteredOptions.length === 0 ? (
-              <li className="px-3.5 py-2 text-xs text-gray-400">
+              <li className="px-3.5 py-3 text-ink-soft">
                 {msg('No matching results')}
               </li>
             ) : (
@@ -110,15 +130,12 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 <li key={opt.code}>
                   <button
                     type="button"
+                    aria-pressed={value === opt.name}
                     onClick={() => {
                       onChange(opt.name);
-                      setIsOpen(false);
+                      close();
                     }}
-                    className={`w-full px-3.5 py-2 text-left text-xs transition hover:bg-gray-100 cursor-pointer ${
-                      value === opt.name
-                        ? 'bg-gray-50 font-semibold text-black'
-                        : 'text-gray-700'
-                    }`}
+                    className="block min-h-11 w-full cursor-pointer px-3.5 py-2 text-left hover:bg-ground aria-pressed:bg-ground"
                   >
                     {opt.name}
                   </button>
@@ -129,7 +146,11 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         </div>
       )}
 
-      {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="shop-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 };

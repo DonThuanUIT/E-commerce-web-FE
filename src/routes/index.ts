@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import NotFoundPage from '../pages/not-found/page';
+import { RootLayout } from './rootLayout';
 import { RouteError } from './routeError';
 import { measurementRoutes } from './measurementRoutes';
 import { addressRoutes } from './addressRoutes';
@@ -21,6 +22,7 @@ import { wishlistRoutes } from './wishlistRoutes';
  */
 export const router = createBrowserRouter([
   {
+    Component: RootLayout,
     ErrorBoundary: RouteError,
     children: [
       ...homeRoutes,

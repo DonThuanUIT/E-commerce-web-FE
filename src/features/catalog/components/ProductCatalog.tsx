@@ -1,27 +1,29 @@
-import { attributeLabel } from '../../../shared/i18n/labels.ts';
+import { categoryLabel, attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useMemo, useState, useRef, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import {
-  ChevronLeft,
-  ChevronRight,
-  LayoutGrid,
-  Columns2,
-  RefreshCw,
-  SearchX,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { ArrowDownWideNarrow, SlidersHorizontal } from 'lucide-react';
+import { Dialog } from '../../../shared/components/Dialog';
+import { SelectMenu } from '../../../shared/components/SelectMenu';
+import { prefersReducedMotion } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
+import { listHomeCategories } from '../utils/homeCategories';
 import {
   useCatalogProducts,
   useCategoryDetail,
   useCategoryFilters,
   useCategoryTree,
 } from '../hooks/useCatalog';
-import type { CatalogQueryParams } from '../types/catalogType';
+import { MAX_KEYWORD_LENGTH } from '../utils/catalogQuery';
+import type {
+  CatalogQueryParams,
+  CategoryTreeNode,
+} from '../types/catalogType';
 import { CatalogFilterSidebar } from './CatalogFilterSidebar';
+import { CategoryStrip, type CategoryStripTile } from './categoryStrip';
+import { FilterChip } from './filterChip';
 import { ProductCard } from './ProductCard';
+import { ProductGridSkeleton } from './productGridSkeleton';
 
 const SORT_OPTIONS = [
   { value: 'createdAt,desc', label: msg('Newest') },
@@ -32,16 +34,28 @@ const SORT_OPTIONS = [
 ];
 
 const DEFAULT_PAGE_SIZE = 12;
-// The API rejects longer keywords.
-const MAX_KEYWORD_LENGTH = 100;
 
-/**
- * Product Catalog & Filtered Browsing view matching Stitch [UI-03] (US-06, US-07).
- */
+/** Categories from the top of the tree down to `slug`, or an empty list. */
+function findCategoryPath(
+  nodes: CategoryTreeNode[],
+  slug: string | undefined,
+): CategoryTreeNode[] {
+  if (!slug) return [];
+  for (const node of nodes) {
+    if (node.slug === slug) return [node];
+    const rest = findCategoryPath(node.children, slug);
+    if (rest.length > 0) return [node, ...rest];
+  }
+  return [];
+}
+
+const categoryUrl = (slug: string) => `/categories/${slug}`;
+
+/** All products or one category, with search, filters, sorting and pages (US-06, US-07). */
 export const ProductCatalog: React.FC = () => {
   const { slug: categorySlug } = useParams<{ slug?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [gridCols, setGridCols] = useState<2 | 3>(3);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const searchKeyword =
     searchParams.get('q')?.trim().slice(0, MAX_KEYWORD_LENGTH) || '';
@@ -79,12 +93,14 @@ export const ProductCatalog: React.FC = () => {
     ],
   );
 
-  const { data: categories = [] } = useCategoryTree();
+  const { data: categories = [], isLoading: categoriesLoading } =
+    useCategoryTree();
   const { data: categoryDetail } = useCategoryDetail(categorySlug);
   const { data: filterOptions } = useCategoryFilters(categorySlug);
   const {
     data: productPage,
     isLoading,
+    isPlaceholderData,
     isError,
     error,
     refetch,
@@ -92,14 +108,14 @@ export const ProductCatalog: React.FC = () => {
 
   const displayedProducts = productPage?.items ?? [];
 
-  const attributeLabelMap = useMemo(() => {
-    const map = new Map<string, string>();
+  const attributeMap = useMemo(() => {
+    const map = new Map<string, { label: string; colorHex: string | null }>();
     for (const attr of filterOptions?.attributes ?? []) {
       for (const val of attr.values) {
-        map.set(
-          val.id,
-          `${attributeLabel(attr.name)}: ${attributeLabel(val.value)}`,
-        );
+        map.set(val.id, {
+          label: `${attributeLabel(attr.name)}: ${attributeLabel(val.value)}`,
+          colorHex: val.colorHex,
+        });
       }
     }
     return map;
@@ -108,7 +124,7 @@ export const ProductCatalog: React.FC = () => {
   const updateParams = (mutate: (next: URLSearchParams) => void) => {
     const next = new URLSearchParams(searchParams);
     mutate(next);
-    setSearchParams(next);
+    setSearchParams(next, { preventScrollReset: true });
   };
 
   const handleSortChange = (nextSort: string) => {
@@ -160,7 +176,7 @@ export const ProductCatalog: React.FC = () => {
   };
 
   const handleResetFilters = () => {
-    setSearchParams(new URLSearchParams());
+    setSearchParams(new URLSearchParams(), { preventScrollReset: true });
   };
 
   const handlePageChange = (targetPage: number) => {
@@ -168,294 +184,220 @@ export const ProductCatalog: React.FC = () => {
       if (targetPage <= 0) next.delete('page');
       else next.set('page', String(targetPage));
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   const filterCount =
-    Number(Boolean(searchKeyword)) +
     Number(minPrice !== null || maxPrice !== null) +
     Number(inStockOnly) +
     selectedAttributeIds.length;
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [categorySlug]);
 
-  const sheet = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    const close = () => sheet.current?.close();
-    desktop.addEventListener('change', close);
-    return () => desktop.removeEventListener('change', close);
-  }, []);
-  const filters = (
-    <CatalogFilterSidebar
-      categories={categories}
-      activeCategorySlug={categorySlug}
-      filterOptions={filterOptions}
-      selectedAttributeIds={selectedAttributeIds}
-      minPrice={minPrice}
-      maxPrice={maxPrice}
-      inStockOnly={inStockOnly}
-      onToggleAttribute={handleToggleAttribute}
-      onApplyPriceRange={handleApplyPriceRange}
-      onToggleInStock={handleToggleInStock}
-      onResetFilters={handleResetFilters}
-    />
-  );
+  const priceLabel =
+    minPrice === null && maxPrice === null
+      ? null
+      : minPrice === null
+        ? msg('Up to {0}', formatVND(maxPrice ?? 0))
+        : maxPrice === null
+          ? msg('From {0}', formatVND(minPrice))
+          : `${formatVND(minPrice)} – ${formatVND(maxPrice)}`;
 
   const pageTitle = categoryDetail
-    ? categoryDetail.name
+    ? categoryLabel(categoryDetail.name)
     : searchKeyword
       ? msg('Search results: "{0}"', searchKeyword)
-      : msg('Atelier collection');
+      : msg('All products');
 
   const totalCount = productPage?.totalElements ?? 0;
 
+  const categoryPath = findCategoryPath(categories, categorySlug);
+  // A top category lists its children; anything deeper lists its siblings.
+  const group =
+    categoryPath.length > 1 ? categoryPath.at(-2) : categoryPath.at(0);
+  const tiles: CategoryStripTile[] =
+    categories.length === 0
+      ? []
+      : [
+          {
+            to: group ? categoryUrl(group.slug) : '/products',
+            label: msg('All'),
+            current: group ? group.slug === categorySlug : !categorySlug,
+          },
+          ...(group?.children ?? listHomeCategories(categories)).map(
+            (category) => ({
+              to: categoryUrl(category.slug),
+              label: categoryLabel(category.name),
+              imageUrl: category.imageUrl,
+              current: category.slug === categorySlug,
+            }),
+          ),
+        ];
+  const crumbs =
+    categoryPath.length > 0
+      ? categoryPath
+      : categoryDetail
+        ? [categoryDetail]
+        : [];
+
   return (
-    <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-10">
-      {/* Breadcrumb & Count */}
-      <div className="mb-4 flex flex-col gap-4 border-b border-[#eaeaea] pb-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <nav className="mb-2 flex items-center gap-2 text-xs text-[#71717a]">
-            <Link to="/" className="hover:text-black">
-              {msg('Home')}
-            </Link>
-            <span>/</span>
-            <Link to="/products" className="hover:text-black">
-              {msg('Product')}
-            </Link>
-            {categoryDetail && (
-              <>
-                <span>/</span>
-                <span className="font-semibold text-black">
-                  {categoryDetail.name}
+    <main className="pb-14 sm:pb-18 desk:pb-22">
+      <div className="shop-wrap">
+        <nav
+          aria-label={msg('Breadcrumb')}
+          className="shop-sub flex flex-wrap items-center gap-x-2.5 pt-1 sm:pt-3"
+        >
+          <Link to="/" className={CRUMB}>
+            {msg('Home')}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/products" className={CRUMB}>
+            {msg('Product')}
+          </Link>
+          {crumbs.map((category, index) => (
+            <React.Fragment key={category.slug}>
+              <span aria-hidden="true">/</span>
+              {index === crumbs.length - 1 ? (
+                <span aria-current="page" className="text-ink">
+                  {categoryLabel(category.name)}
                 </span>
-              </>
-            )}
-          </nav>
-
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-            ATELIER
-          </p>
-          <h1 className="mt-1 text-2xl font-medium tracking-tight text-black sm:text-3xl">
-            {pageTitle}
-          </h1>
-          <p className="mt-1.5 text-xs text-[#71717a]">
-            {totalCount} {msg('products')}
-          </p>
-        </div>
-
-        {/* Sort & Grid Density Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => sheet.current?.showModal()}
-            className="flex h-11 items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm lg:hidden"
-          >
-            <SlidersHorizontal size={16} /> {msg('Filters')}
-            {filterCount > 0 && ' (' + filterCount + ')'}
-          </button>
-          <dialog
-            ref={sheet}
-            aria-label={msg('Product filters')}
-            className="fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[88dvh] w-full max-w-xl overscroll-contain [&_aside]:border-0 [&_aside]:pt-0 rounded-t-2xl backdrop:bg-black/50 open:starting:translate-y-full motion-safe:transition-transform"
-            onClick={(e) => {
-              if (
-                e.target === e.currentTarget ||
-                (e.target instanceof Element && e.target.closest('a'))
-              )
-                sheet.current?.close();
-            }}
-          >
-            <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-5 py-1">
-              <strong>{msg('Choose filters')}</strong>
-              <button
-                aria-label={msg('Close filters')}
-                type="button"
-                className="grid size-11 place-items-center"
-                onClick={() => sheet.current?.close()}
-              >
-                <X size={20} />
-              </button>
-            </div>
-            {filters}
-            <div className="sticky bottom-0 bg-white p-3">
-              <button
-                type="button"
-                className="h-11 w-full rounded-md bg-black text-sm text-white"
-                onClick={() => sheet.current?.close()}
-              >
-                {msg('Show results')}
-              </button>
-            </div>
-          </dialog>
-          <div className="flex min-w-0 flex-1 items-center gap-2 lg:flex-none">
-            <label
-              htmlFor="catalog-sort"
-              className="max-lg:sr-only text-[11px] font-semibold tracking-wider text-[#71717a] uppercase"
-            >
-              {msg('Sort by:')}
-            </label>
-            <select
-              id="catalog-sort"
-              value={sort}
-              onChange={(e) => handleSortChange(e.target.value)}
-              className="h-11 min-w-0 w-full rounded-md border border-[#eaeaea] bg-white px-3 text-xs font-medium text-[#333333] focus:border-black focus:outline-none"
-            >
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="hidden items-center rounded-md border border-[#eaeaea] bg-white p-0.5 lg:flex">
-            <button
-              type="button"
-              onClick={() => setGridCols(2)}
-              title={msg('Two columns')}
-              className={`cursor-pointer rounded p-1.5 transition ${
-                gridCols === 2
-                  ? 'bg-black text-white'
-                  : 'text-[#71717a] hover:text-black'
-              }`}
-            >
-              <Columns2 className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setGridCols(3)}
-              title={msg('Three columns')}
-              className={`cursor-pointer rounded p-1.5 transition ${
-                gridCols === 3
-                  ? 'bg-black text-white'
-                  : 'text-[#71717a] hover:text-black'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
+              ) : (
+                <Link to={categoryUrl(category.slug)} className={CRUMB}>
+                  {categoryLabel(category.name)}
+                </Link>
+              )}
+            </React.Fragment>
+          ))}
+        </nav>
+        <CategoryStrip
+          title={pageTitle}
+          tiles={tiles}
+          isLoading={categoriesLoading}
+        />
       </div>
 
-      {/* Active Filter Chips */}
-      {filterCount > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-[#71717a] uppercase">
-            {msg('Filters:')}
-          </span>
-          {searchKeyword && (
-            <button
-              type="button"
-              onClick={handleClearSearchKeyword}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
-            >
-              <span>
-                {msg('Keyword:')} {searchKeyword}
-              </span>
-              <X className="h-3 w-3" />
-            </button>
-          )}
-          {(minPrice !== null || maxPrice !== null) && (
-            <button
-              type="button"
-              onClick={() => handleApplyPriceRange(null, null)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
-            >
-              <span>
-                {minPrice === null
-                  ? msg('Up to {0}', formatVND(maxPrice ?? 0))
-                  : maxPrice === null
-                    ? msg('From {0}', formatVND(minPrice))
-                    : `${formatVND(minPrice)} – ${formatVND(maxPrice)}`}
-              </span>
-              <X className="h-3 w-3" />
-            </button>
-          )}
-          {selectedAttributeIds.map((attrId) => (
-            <button
-              key={attrId}
-              type="button"
-              onClick={() => handleToggleAttribute(attrId)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
-            >
-              <span>{attributeLabelMap.get(attrId) || msg('Attribute')}</span>
-              <X className="h-3 w-3" />
-            </button>
-          ))}
-          {inStockOnly && (
-            <button
-              type="button"
-              onClick={() => handleToggleInStock(false)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#eaeaea] bg-white px-2.5 py-1 text-xs text-[#333333] hover:border-black"
-            >
-              <span>{msg('In stock')}</span>
-              <X className="h-3 w-3" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="ml-2 cursor-pointer text-xs font-semibold text-black underline underline-offset-4"
-          >
-            {msg('Clear all filters')}
-          </button>
-        </div>
-      )}
-
-      {/* Main Split Grid: Sidebar + Products */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="hidden lg:col-span-3 lg:block">{filters}</div>
-
-        <div className="lg:col-span-9">
-          {isLoading ? (
-            <div
-              className={`grid grid-cols-2 gap-4 sm:gap-6 ${
-                gridCols === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
-              }`}
-            >
-              {Array.from({ length: 6 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="animate-pulse border border-[#eaeaea] bg-white p-3"
-                >
-                  <div className="aspect-3/4 bg-[#eeeeee]" />
-                  <div className="mt-3 h-4 w-3/4 bg-[#eeeeee]" />
-                  <div className="mt-2 h-4 w-1/3 bg-[#eeeeee]" />
-                </div>
-              ))}
+      <section aria-label={msg('Product results')} className="mt-7 desk:mt-9">
+        <div className="sticky top-14 z-10 border-b border-line bg-white desk:top-18">
+          <div className="shop-wrap flex min-h-14 items-center justify-between gap-3">
+            <p role="status">
+              {isLoading ? (
+                msg('Loading products…')
+              ) : isError ? null : (
+                <>
+                  <span className="max-sm:hidden">{msg('Results:')} </span>
+                  {msg('{0} items', totalCount)}
+                </>
+              )}
+            </p>
+            <div className="flex flex-none gap-3.5 sm:gap-5">
+              <SelectMenu
+                id="catalog-sort"
+                label={msg('Sort by')}
+                options={SORT_OPTIONS}
+                value={sort}
+                onChange={handleSortChange}
+                compact
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap underline-offset-4 hover:underline sm:gap-2"
+              >
+                <ArrowDownWideNarrow
+                  className="size-[22px]"
+                  strokeWidth={1.6}
+                  aria-hidden
+                />
+                <span>
+                  {msg('Sort by')}
+                  <span className="max-sm:sr-only">
+                    : {SORT_OPTIONS.find((opt) => opt.value === sort)?.label}
+                  </span>
+                </span>
+              </SelectMenu>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setFiltersOpen(true)}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap underline-offset-4 hover:underline sm:gap-2"
+              >
+                <SlidersHorizontal
+                  className="size-[22px]"
+                  strokeWidth={1.6}
+                  aria-hidden
+                />
+                {msg('Filters')}
+                {filterCount > 0 && ` (${filterCount})`}
+              </button>
             </div>
+          </div>
+        </div>
+
+        <div className="shop-wrap">
+          {(filterCount > 0 || searchKeyword) && (
+            <div className="flex flex-wrap items-center gap-2 pt-4 max-sm:pb-4">
+              {searchKeyword && (
+                <FilterChip
+                  label={`${msg('Keyword:')} ${searchKeyword}`}
+                  onRemove={handleClearSearchKeyword}
+                />
+              )}
+              {priceLabel && (
+                <FilterChip
+                  label={priceLabel}
+                  onRemove={() => handleApplyPriceRange(null, null)}
+                />
+              )}
+              {selectedAttributeIds.map((attrId) => (
+                <FilterChip
+                  key={attrId}
+                  label={attributeMap.get(attrId)?.label ?? msg('Attribute')}
+                  colorHex={attributeMap.get(attrId)?.colorHex}
+                  onRemove={() => handleToggleAttribute(attrId)}
+                />
+              ))}
+              {inStockOnly && (
+                <FilterChip
+                  label={msg('In stock')}
+                  onRemove={() => handleToggleInStock(false)}
+                />
+              )}
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="shop-link px-2"
+              >
+                {msg('Clear all filters')}
+              </button>
+            </div>
+          )}
+
+          {isLoading ? (
+            <ProductGridSkeleton count={8} className="sm:pt-4" />
           ) : isError ? (
-            <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
-              <p className="text-sm font-medium text-rose-800">
+            <div role="alert" className="pt-10">
+              <h2 className="text-[22px] leading-[30px]">
                 {error instanceof Error
                   ? error.message
                   : msg('Could not load products')}
-              </p>
+              </h2>
               <button
                 type="button"
                 onClick={() => refetch()}
-                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-md border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                className="shop-btn mt-6"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>{msg('Retry')}</span>
+                {msg('Retry')}
               </button>
             </div>
           ) : displayedProducts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-md border border-dashed border-[#cfc4c5] bg-white px-6 py-16 text-center">
-              <SearchX className="h-10 w-10 text-[#71717a]" />
-              <h2 className="mt-4 text-base font-semibold text-black">
+            <div className="pt-10">
+              <h2 className="text-[22px] leading-[30px]">
                 {msg('No matching products')}
               </h2>
-              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#71717a]">
+              <p className="pt-2 text-ink-soft">
                 {msg('Remove filters or try another keyword.')}
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-5 cursor-pointer rounded-md bg-black px-5 py-2.5 text-xs font-medium tracking-wider text-white uppercase hover:bg-[#1f1f1f]"
+                className="shop-btn mt-6"
               >
                 {msg('All products')}
               </button>
@@ -463,8 +405,9 @@ export const ProductCatalog: React.FC = () => {
           ) : (
             <>
               <div
-                className={`grid grid-cols-2 gap-4 sm:gap-6 ${
-                  gridCols === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
+                aria-busy={isPlaceholderData}
+                className={`shop-grid transition-opacity duration-200 sm:pt-4 ${
+                  isPlaceholderData ? 'opacity-40' : ''
                 }`}
               >
                 {displayedProducts.map((product) => (
@@ -473,38 +416,84 @@ export const ProductCatalog: React.FC = () => {
               </div>
 
               {productPage && productPage.totalPages > 1 && (
-                <div className="mt-10 flex items-center justify-between border-t border-[#eaeaea] pt-6 text-xs">
-                  <span className="text-[#71717a]">
+                <nav
+                  aria-label={msg('Pagination')}
+                  className="flex items-center justify-between gap-2 pt-12 sm:justify-center sm:gap-6 sm:pt-16"
+                >
+                  <button
+                    type="button"
+                    disabled={productPage.first}
+                    onClick={() => handlePageChange(productPage.page - 1)}
+                    className="shop-btn shop-btn-outline max-sm:px-6"
+                  >
+                    {msg('Previous')}
+                  </button>
+                  <span className="text-center">
                     {msg('Page')} {productPage.page + 1} /{' '}
                     {productPage.totalPages} ({productPage.totalElements}{' '}
                     {msg('items)')}
                   </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={productPage.first}
-                      onClick={() => handlePageChange(productPage.page - 1)}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-md border border-[#eaeaea] bg-white px-3 font-medium text-[#333333] hover:border-black disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <ChevronLeft className="h-3.5 w-3.5" />
-                      <span>{msg('Previous')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={productPage.last}
-                      onClick={() => handlePageChange(productPage.page + 1)}
-                      className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-md border border-[#eaeaea] bg-white px-3 font-medium text-[#333333] hover:border-black disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <span>{msg('Next')}</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
+                  <button
+                    type="button"
+                    disabled={productPage.last}
+                    onClick={() => handlePageChange(productPage.page + 1)}
+                    className="shop-btn shop-btn-outline max-sm:px-6"
+                  >
+                    {msg('Next')}
+                  </button>
+                </nav>
               )}
             </>
           )}
         </div>
-      </div>
+      </section>
+
+      {filtersOpen && (
+        <Dialog
+          title={msg('Filters')}
+          variant="drawer"
+          onClose={() => setFiltersOpen(false)}
+          footer={
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="shop-btn shop-btn-outline"
+              >
+                {msg('Reset')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="shop-btn flex-1"
+              >
+                {totalCount > 0
+                  ? msg('Show {0} results', totalCount)
+                  : msg('Show results')}
+              </button>
+            </div>
+          }
+        >
+          <CatalogFilterSidebar
+            categories={categories}
+            activeCategorySlug={categorySlug}
+            openCategorySlug={categoryPath[0]?.slug}
+            filterOptions={filterOptions}
+            selectedAttributeIds={selectedAttributeIds}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            priceLabel={priceLabel}
+            inStockOnly={inStockOnly}
+            onToggleAttribute={handleToggleAttribute}
+            onApplyPriceRange={handleApplyPriceRange}
+            onToggleInStock={handleToggleInStock}
+            onNavigate={() => setFiltersOpen(false)}
+          />
+        </Dialog>
+      )}
     </main>
   );
 };
+
+const CRUMB =
+  'inline-flex min-h-11 min-w-11 items-center justify-center underline-offset-4 hover:text-ink hover:underline';

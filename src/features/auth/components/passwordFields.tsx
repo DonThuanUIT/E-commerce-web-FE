@@ -10,12 +10,12 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
   const current = name === 'currentPassword';
   return (
     <div>
-      <label className="text-sm font-medium" htmlFor={name}>
+      <label className="shop-label" htmlFor={name}>
         {label}
       </label>
-      <div className="relative mt-1.5">
+      <div className="relative">
         <input
-          className="w-full rounded-lg border border-neutral-300 py-3 pl-3 pr-12 text-base focus:ring-1 focus:ring-black"
+          className="shop-input pr-14"
           id={name}
           onChange={guidance ? (e) => setPassword(e.target.value) : undefined}
           name={name}
@@ -26,19 +26,37 @@ function PasswordInput({ name, label }: { name: string; label: string }) {
             name === 'newPassword' ? 'password-help' : undefined
           }
         />
-        <button
-          type="button"
-          aria-label={
-            (visible ? msg('Hide ') : msg('Show ')) + label.toLowerCase()
-          }
-          className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-neutral-600"
+        <PasswordToggle
+          visible={visible}
+          label={(visible ? msg('Hide ') : msg('Show ')) + label.toLowerCase()}
           onClick={() => setVisible(!visible)}
-        >
-          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-        </button>
+        />
       </div>
       {guidance && <PasswordChecklist password={password} />}
     </div>
+  );
+}
+
+/** Eye button inside the right edge of a password `shop-input` with `pr-14`. */
+export function PasswordToggle({
+  visible,
+  label,
+  onClick,
+}: {
+  visible: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  const Icon = visible ? EyeOff : Eye;
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="shop-icon-btn absolute top-1 right-1 rounded-none"
+    >
+      <Icon aria-hidden size={24} strokeWidth={1.6} />
+    </button>
   );
 }
 export function PasswordFields({ current = false }: { current?: boolean }) {

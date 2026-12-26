@@ -1,7 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Search, Truck } from 'lucide-react';
 import { useShipmentTracking } from '../hooks/useOrders';
 import { ShipmentTimelinePanel } from './ShipmentTimelinePanel';
 
@@ -38,85 +37,91 @@ export const ShipmentTrackingView: React.FC = () => {
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="mb-8 border-b border-[#eaeaea] pb-6 text-center">
-        <p className="text-[11px] font-semibold tracking-[0.08em] text-[#71717a] uppercase">
-          {msg('ATELIER LOGISTICS TELEMETRY')}
-        </p>
-        <h1 className="mt-1 text-3xl font-medium tracking-tight text-black">
-          {msg('Track shipment')}
-        </h1>
-        <p className="mt-2 text-xs text-[#71717a]">
+    <main className="shop-wrap shop-page">
+      <div className="border-b border-line pb-5">
+        <h1 className="shop-h1">{msg('Track shipment')}</h1>
+        <p className="max-w-[640px] pt-2">
           {msg('Enter carrier tracking code')}
         </p>
-
-        <form
-          onSubmit={handleSearch}
-          className="mx-auto mt-6 flex max-w-xl gap-2"
-        >
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#71717a]" />
-            <input
-              type="text"
-              value={inputCode}
-              onChange={(e) => setInputCode(e.target.value)}
-              placeholder={msg('Example: {0}...', SAMPLE_TRACKING_CODE)}
-              className="h-11 w-full rounded-md border border-[#eaeaea] bg-white pr-3 pl-10 text-sm text-[#333333] focus:border-black focus:outline-none"
-            />
-          </div>
-          <button
-            type="submit"
-            className="h-11 cursor-pointer rounded-md bg-black px-6 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#1f1f1f]"
-          >
-            {msg('Track')}
-          </button>
-        </form>
       </div>
 
-      {!activeCode ? (
-        <div className="rounded-md border border-dashed border-[#cfc4c5] bg-white p-12 text-center">
-          <Truck className="mx-auto h-10 w-10 text-[#71717a]" />
-          <p className="mt-3 text-sm font-medium text-black">
-            {msg('Ready to track')}
-          </p>
-          <p className="mt-1 text-xs text-[#71717a]">
-            {msg('Find your tracking number in the order details.')}
-          </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-[#71717a]">
-            <span>{msg('Sample code:')}</span>
-            <button
-              type="button"
-              onClick={() =>
-                navigate(
-                  `/track-order/${encodeURIComponent(SAMPLE_TRACKING_CODE)}`,
-                )
-              }
-              className="cursor-pointer rounded border border-[#eaeaea] bg-[#fafafa] px-2.5 py-1 font-mono font-semibold text-black transition hover:border-black"
-            >
-              {SAMPLE_TRACKING_CODE}
-            </button>
+      <form
+        role="search"
+        onSubmit={handleSearch}
+        className="max-w-[640px] pt-6 pb-8"
+      >
+        <label htmlFor="tracking-code" className="shop-label">
+          {msg('Tracking number')}
+        </label>
+        <div className="flex gap-2 max-sm:flex-col">
+          <input
+            id="tracking-code"
+            type="text"
+            autoComplete="off"
+            value={inputCode}
+            onChange={(e) => setInputCode(e.target.value)}
+            placeholder={msg('Example: {0}...', SAMPLE_TRACKING_CODE)}
+            className="shop-input min-w-0"
+          />
+          <button type="submit" className="shop-btn shrink-0 sm:min-w-35">
+            {msg('Track')}
+          </button>
+        </div>
+      </form>
+
+      <div className="border-t border-line pt-8">
+        {!activeCode ? (
+          <div className="max-w-[640px]">
+            <h2 className="text-[22px] leading-[30px]">
+              {msg('No shipment to show yet')}
+            </h2>
+            <p className="pt-2">
+              {msg('Find your tracking number in the order details.')}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-1.5">
+              {msg('Sample code:')}
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `/track-order/${encodeURIComponent(SAMPLE_TRACKING_CODE)}`,
+                  )
+                }
+                className="shop-link text-[15px]"
+              >
+                {SAMPLE_TRACKING_CODE}
+              </button>
+            </p>
           </div>
-        </div>
-      ) : isLoading ? (
-        <div className="space-y-4 rounded-md border border-[#eaeaea] bg-white p-6">
-          <div className="h-6 w-48 animate-pulse rounded bg-[#eeeeee]" />
-          <div className="h-32 animate-pulse rounded bg-[#eeeeee]" />
-        </div>
-      ) : isError || !timeline ? (
-        <div className="rounded-md border border-rose-200 bg-rose-50 p-8 text-center">
-          <p className="text-sm font-semibold text-rose-800">
-            {msg('No information for tracking code “')}
-            {activeCode}&rdquo;
-          </p>
-          <p className="mt-1 text-xs text-rose-700">
-            {error instanceof Error
-              ? error.message
-              : msg('Check your tracking code and try again.')}
-          </p>
-        </div>
-      ) : (
-        <ShipmentTimelinePanel timeline={timeline} showExternalCarrierLink />
-      )}
+        ) : isLoading ? (
+          <div aria-busy="true">
+            <p role="status" className="sr-only">
+              {msg('Loading…')}
+            </p>
+            <div className="shop-skeleton h-7.5 max-w-80" />
+            <div className="grid gap-8 pt-8 desk:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] desk:gap-14">
+              <div className="shop-skeleton h-60" />
+              <div>
+                <div className="shop-skeleton h-30" />
+                <div className="shop-skeleton mt-6 h-55" />
+              </div>
+            </div>
+          </div>
+        ) : isError || !timeline ? (
+          <div role="alert" className="max-w-[640px] wrap-anywhere">
+            <h2 className="text-[22px] leading-[30px]">
+              {msg('No information for tracking number “{0}”', activeCode)}
+            </h2>
+            <p className="pt-2">
+              {error instanceof Error
+                ? error.message
+                : msg('Check your tracking code and try again.')}
+            </p>
+          </div>
+        ) : (
+          <ShipmentTimelinePanel timeline={timeline} showExternalCarrierLink />
+        )}
+      </div>
     </main>
   );
 };

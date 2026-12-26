@@ -1,6 +1,6 @@
+import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import type { ProductDetail } from '../../product/types/product';
 import { useCatalogProducts } from '../hooks/useCatalog';
 import { ProductCard } from './ProductCard';
@@ -24,24 +24,20 @@ export function RelatedProducts({ product }: { product: ProductDetail }) {
   return (
     <section
       aria-labelledby="related-products"
-      className="mt-20 border-t border-neutral-200 pt-12"
+      className="pt-14 sm:pt-18 desk:pt-22"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-6">
-        <h2
-          id="related-products"
-          className="text-xl font-bold tracking-tight text-neutral-900"
-        >
+      <div className="flex flex-wrap items-center justify-between gap-x-4 pb-[19px]">
+        <h2 id="related-products" className="shop-h2">
           {msg('More in this category')}
         </h2>
         <Link
           to={`/categories/${category.slug}`}
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-neutral-900 hover:underline"
+          className="shop-link text-[15px] leading-[22px]"
         >
-          {msg('View all')} {category.name}
-          <ArrowRight className="h-4 w-4" aria-hidden />
+          {msg('View all')} {categoryLabel(category.name)}
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="shop-grid">
         {related.map((item) => (
           <ProductCard key={item.id} product={item} />
         ))}

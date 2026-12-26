@@ -52,6 +52,9 @@ implemented.
 - Keep dependencies flowing from `App` → `routes` → `pages` → `features`.
 - Put URL-to-page mappings in `routes/<feature>Routes.ts` and compose them in
   `routes/index.ts`. Adding a `page.tsx` also requires registering its route.
+  Register admin pages with `lazyPage`, so customers do not download their code.
+- `package.json` declares that source files have no side effects. A file imported only
+  to run its code must be added to `sideEffects`, or the build drops it.
 - Use camelCase for application file names, including component files:
   `app.tsx`, `login.tsx`, `productCard.tsx`, `homeRoutes.ts`, `useAuth.ts` and
   `authService.ts`. Keep conventional entries such as `page.tsx` and `index.ts`.

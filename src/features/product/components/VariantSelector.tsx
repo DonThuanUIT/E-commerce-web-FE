@@ -1,21 +1,15 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
-import { msg, uiLocale } from '../../../shared/i18n/language.ts';
-import React, { useMemo, useState } from 'react';
+import { msg } from '../../../shared/i18n/language.ts';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Heart,
-  Minus,
-  Plus,
-  RotateCcw,
-  Ruler,
-  ShoppingBag,
-  Truck,
-} from 'lucide-react';
+import { Heart, Minus, Plus } from 'lucide-react';
+import { bump } from '../../../shared/utils/motion.ts';
+import { formatVND } from '../../../shared/utils/formatters';
+import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
 import { useCart } from '../../cart';
+import { AddedToCart, type AddedItem } from '../../cart/components/addedToCart';
 import { SizeRecommendationModal } from '../../measurements';
-import { describeShippingFee, useStoreSettings } from '../../systemSettings';
 import { useProductWishlistStatus } from '../../wishlist';
 import {
   colorOf,
@@ -23,7 +17,11 @@ import {
   sizeOf,
   variantLabel,
 } from '../utils/variantSelection';
+import { ChestBySize } from './chestBySize';
+import { ProductHeading } from './productHeading';
+import { ProductTerms } from './productTerms';
 import { SizeGuideModal } from './SizeGuideModal';
+import { ColorOptions, SizeOptions } from './variantOptions';
 
 interface VariantSelectorProps {
   product: ProductDetail;
@@ -31,20 +29,11 @@ interface VariantSelectorProps {
 }
 
 /**
- * Currency formatter for Vietnamese Dong (VND) adhering to project specifications.
- */
-function formatVND(amount: number): string {
-  return new Intl.NumberFormat(uiLocale, {
-    style: 'currency',
-    currency: 'VND',
-  }).format(amount);
-}
-
-/**
- * Interactive Variant Selector component implementing User Story [US-09].
+ * Purchase panel (US-09): name, price, color, size, quantity and actions. Stock comes from
+ * `availableStock`, and sizes without stock in the chosen color cannot be picked.
  *
- * Provides real-time stock calculation (availableStock = onHand - reserved)
- * and automatically disables out-of-stock combinations matching the Figma Atelier design.
+ * On phones the two parts are items of the page's column, so the price bar can stick to the
+ * bottom of the screen until the end of the page content.
  */
 export const VariantSelector: React.FC<VariantSelectorProps> = ({
   product,
@@ -74,6 +63,9 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     return Array.from(set);
   }, [product.variants]);
 
+  // For display only: the default selection below keeps using the API order.
+  const sortedSizes = useMemo(() => sortSizes(sizeOptions), [sizeOptions]);
+
   // Initial selections: Pick first available in-stock variant or default
   const defaultVariant =
     product.variants.find((v) => v.inStock && v.availableStock > 0) ||
@@ -97,14 +89,13 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [isSizeRecommendationOpen, setIsSizeRecommendationOpen] =
     useState(false);
-  const [addFeedback, setAddFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [added, setAdded] = useState<AddedItem | null>(null);
+  const hideAdded = useCallback(() => setAdded(null), []);
+  const heart = useRef<SVGSVGElement>(null);
   const [wishlistFeedback, setWishlistFeedback] = useState<string | null>(null);
 
   const { addItem, isAdding } = useCart();
-  const { data: storeSettings } = useStoreSettings();
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
 
@@ -116,6 +107,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     }
     try {
       await toggleWishlist();
+      if (!isWishlisted) bump(heart.current);
       setWishlistFeedback(
         isWishlisted
           ? msg('Removed from wishlist.')
@@ -159,7 +151,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
   const selectionLabel = [
     attributeLabel(selectedColor),
-    selectedSize && `Size ${selectedSize}`,
+    selectedSize && `${msg('Size')} ${selectedSize}`,
     activeVariant && matchingVariants.length > 1 && variantLabel(activeVariant),
   ]
     .filter(Boolean)
@@ -168,7 +160,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   // Handle Add to Cart / Buy Now
   const handleAddToCart = async (redirectToCheckout = false) => {
     if (isOutOfStock || !activeVariant || isAdding) return;
-    setAddFeedback(null);
+    setAddError(null);
 
     try {
       await addItem({
@@ -182,273 +174,147 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         navigate('/checkout');
         return;
       }
-      setAddFeedback({
-        type: 'success',
-        message: msg(
-          'Added {0} × "{1}"{2} to cart.',
-          clampedQuantity,
-          product.name,
-          selectionLabel ? ' (' + selectionLabel + ')' : '',
-        ),
+      setAdded({
+        name: product.name,
+        selection: selectionLabel,
+        quantity: clampedQuantity,
+        imageUrl: activeVariant.imageUrl || product.images[0]?.imageUrl || null,
       });
     } catch (err) {
-      setAddFeedback({
-        type: 'error',
-        message:
-          err instanceof Error
-            ? err.message
-            : msg('Could not add to cart. Try again.'),
-      });
+      setAdded(null);
+      setAddError(
+        err instanceof Error
+          ? err.message
+          : msg('Could not add to cart. Try again.'),
+      );
     }
   };
 
+  const colorLabel = attributeLabel(selectedColor);
+  const feedback = (
+    <>
+      {wishlistFeedback && (
+        <div
+          role="status"
+          className="shop-in flex flex-wrap items-center justify-between gap-x-4 bg-ground px-4 py-3 text-sm leading-5"
+        >
+          <p>{wishlistFeedback}</p>
+          {!isAuthenticated && (
+            <Link to="/auth/login" className="shop-link -my-3">
+              {msg('Sign in now')}
+            </Link>
+          )}
+        </div>
+      )}
+      {addError && (
+        <p
+          role="alert"
+          className="shop-in border border-alert px-4 py-3 text-sm leading-5 wrap-anywhere text-alert"
+        >
+          {addError}
+        </p>
+      )}
+    </>
+  );
+
   return (
-    <div className="space-y-6">
-      {/* 1. Header Information: Collection & Title */}
-      <div className="space-y-2 border-b border-neutral-200 pb-5">
-        <div className="flex items-center justify-between text-xs tracking-wider text-neutral-500 uppercase">
-          <span>{product.category.name}</span>
-          {activeVariant && (
-            <span className="rounded bg-neutral-100 px-2 py-0.5 text-[11px] font-mono font-medium text-neutral-700">
-              SKU: {activeVariant.sku}
-            </span>
-          )}
-        </div>
+    <>
+      <AddedToCart item={added} onClose={hideAdded} />
+      <div className="min-w-0 max-sm:order-1 max-sm:px-4 max-sm:pt-2 sm:sticky sm:top-20 desk:top-24 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-start">
+        <ProductHeading
+          product={product}
+          price={currentPrice}
+          comparePrice={comparePrice}
+        />
 
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900 sm:text-3xl">
-          {product.name}
-        </h1>
+        {colorOptions.length > 0 && (
+          <ColorOptions
+            options={colorOptions}
+            selected={selectedColor}
+            onSelect={setSelectedColor}
+          />
+        )}
 
-        {/* Rating & Social Proof */}
-        <div className="flex items-center gap-3 text-xs text-neutral-600">
-          {product.reviewCount > 0 && (
-            <div className="flex items-center gap-1 font-semibold text-neutral-900">
-              <span className="text-amber-500">★</span>
-              <span>{product.avgRating.toFixed(1)}</span>
+        {sortedSizes.length > 0 && (
+          <>
+            <SizeOptions
+              sizes={sortedSizes}
+              selected={selectedSize}
+              colorLabel={colorLabel}
+              stockOfSize={stockOfSize}
+              onSelect={setSelectedSize}
+            />
+            <ChestBySize
+              sizeChartId={product.sizeChartId}
+              sizes={sortedSizes}
+              selectedSize={selectedSize}
+            />
+            <div className="flex flex-wrap gap-x-6">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setIsSizeGuideOpen(true)}
+                className="shop-link"
+              >
+                {msg('Size & Fit Guide')}
+              </button>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setIsSizeRecommendationOpen(true)}
+                className="shop-link"
+              >
+                {msg('Find your fit')}
+              </button>
             </div>
-          )}
-          <Link to="#reviews" className="underline underline-offset-2">
-            {product.reviewCount > 0
-              ? msg('{0} reviews', product.reviewCount)
-              : msg('No reviews yet')}
-          </Link>
-          {product.soldCount > 0 && (
-            <span>{msg('{0} sold', product.soldCount)}</span>
-          )}
-        </div>
+          </>
+        )}
 
-        {/* Price Display */}
-        <div className="flex items-baseline gap-3 pt-2">
-          <span className="text-2xl font-bold tracking-tight text-neutral-900">
-            {formatVND(currentPrice)}
-          </span>
-          {comparePrice && comparePrice > currentPrice && (
-            <>
-              <span className="text-base text-neutral-400 line-through">
-                {formatVND(comparePrice)}
-              </span>
-              <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
-                {msg('Save')} {formatVND(comparePrice - currentPrice)}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
+        {/* Variants that color and size do not tell apart */}
+        {matchingVariants.length > 1 && (
+          <fieldset className="mt-3">
+            <legend className="pb-2.5 text-sm leading-5 text-ink-soft">
+              {msg('Variant')}
+            </legend>
+            <div className="flex flex-wrap gap-3">
+              {matchingVariants.map((v) => {
+                const isSoldOut = v.availableStock <= 0;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    disabled={isSoldOut}
+                    aria-pressed={v.id === activeVariant?.id}
+                    onClick={() => setSelectedVariantId(v.id)}
+                    className="min-h-11 cursor-pointer border border-field px-3.5 text-sm hover:border-ink disabled:cursor-default disabled:bg-ground disabled:text-ink-soft disabled:hover:border-field aria-pressed:border-ink aria-pressed:ring-1 aria-pressed:ring-ink"
+                  >
+                    {variantLabel(v)}
+                    {isSoldOut && ' (' + msg('Sold Out') + ')'}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
 
-      {/* 2. Color Palette Selector */}
-      {colorOptions.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold tracking-wider text-neutral-900 uppercase">
-              {msg('COLORWAY:')}{' '}
-              <span className="font-normal text-neutral-600">
-                {attributeLabel(selectedColor)}
-              </span>
-            </span>
-            <span className="text-neutral-400">
-              {colorOptions.length} {msg('Options')}
-            </span>
-          </div>
-
-          <div className="flex flex-wrap gap-2.5">
-            {colorOptions.map((opt) => {
-              const isSelected = selectedColor === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setSelectedColor(opt.value)}
-                  className={`flex items-center gap-2 rounded-md border px-3.5 py-2 text-xs font-medium transition-all ${
-                    isSelected
-                      ? 'border-neutral-900 bg-neutral-900 text-white shadow-xs'
-                      : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-400'
-                  }`}
-                >
-                  <span
-                    className="h-3.5 w-3.5 rounded-full border border-black/20"
-                    style={{
-                      backgroundColor: opt.colorHex || '#1A1A1A',
-                    }}
-                  />
-                  <span>{attributeLabel(opt.value)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Size Selector with Real-time Stock Calculation & Disabling */}
-      {sizeOptions.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold tracking-wider text-neutral-900 uppercase">
-              {msg('SELECT SIZE:')}{' '}
-              <span className="font-normal text-neutral-600">
-                {selectedSize}
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsSizeGuideOpen(true)}
-              className="flex cursor-pointer items-center gap-1 text-neutral-600 underline underline-offset-2 transition-colors hover:text-neutral-900"
-            >
-              <Ruler className="h-3.5 w-3.5" />
-              <span>{msg('Size & Fit Guide')}</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsSizeRecommendationOpen(true)}
-            className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100"
+        <div className="mt-3 grid grid-cols-[132px_minmax(0,1fr)] gap-x-2 gap-y-3 sm:max-desk:grid-cols-1">
+          <div
+            role="group"
+            aria-label={msg('Quantity')}
+            className="flex h-13 items-center justify-between rounded-full bg-ground px-1 sm:max-desk:w-37"
           >
-            <Ruler aria-hidden className="h-4 w-4" />
-            {msg('Size guide')}
-          </button>
-
-          <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
-            {sizeOptions.map((size) => {
-              const isSelected = selectedSize === size;
-              const stock = stockOfSize(size);
-              const isSizeOutOfStock = stock <= 0;
-              const isLowStock = stock > 0 && stock <= 5;
-
-              return (
-                <button
-                  key={size}
-                  type="button"
-                  disabled={isSizeOutOfStock}
-                  onClick={() => setSelectedSize(size)}
-                  title={
-                    isSizeOutOfStock
-                      ? msg(
-                          'Size {0} in {1} is currently out of stock',
-                          size,
-                          attributeLabel(selectedColor),
-                        )
-                      : msg('Size {0} — {1} pieces in stock', size, stock)
-                  }
-                  className={`relative flex flex-col items-center justify-center rounded-md border py-3 text-xs font-semibold transition-all ${
-                    isSizeOutOfStock
-                      ? 'cursor-not-allowed border-dashed border-neutral-300 bg-neutral-100 text-neutral-400 line-through opacity-50'
-                      : isSelected
-                        ? 'border-neutral-900 bg-neutral-900 text-white shadow-xs'
-                        : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-900'
-                  }`}
-                >
-                  <span>{size}</span>
-
-                  {/* Out of Stock Label */}
-                  {isSizeOutOfStock && (
-                    <span className="text-[10px] font-normal not-italic text-rose-500">
-                      {msg('Sold Out')}
-                    </span>
-                  )}
-
-                  {/* Low Stock Badge (Figma "2 left" equivalent) */}
-                  {!isSizeOutOfStock && isLowStock && (
-                    <span className="absolute -top-2 -right-1 rounded bg-amber-100 px-1.5 py-0.2 text-[9px] font-bold text-amber-800 shadow-xs">
-                      {msg('Only')} {stock} {msg('left')}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Variants that color and size do not tell apart */}
-      {matchingVariants.length > 1 && (
-        <fieldset className="space-y-3">
-          <legend className="text-xs font-semibold tracking-wider text-neutral-900 uppercase">
-            {msg('Variant')}
-          </legend>
-          <div className="flex flex-wrap gap-2.5">
-            {matchingVariants.map((v) => {
-              const isSelected = v.id === activeVariant?.id;
-              const isSoldOut = v.availableStock <= 0;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  disabled={isSoldOut}
-                  aria-pressed={isSelected}
-                  onClick={() => setSelectedVariantId(v.id)}
-                  className={`min-h-11 cursor-pointer rounded-md border px-3.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:border-dashed disabled:bg-neutral-100 disabled:text-neutral-500 ${
-                    isSelected
-                      ? 'border-neutral-900 bg-neutral-900 text-white'
-                      : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-900'
-                  }`}
-                >
-                  {variantLabel(v)}
-                  {isSoldOut && ' (' + msg('Sold Out') + ')'}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      )}
-
-      {/* Stock Status Notification for Active Variant */}
-      {activeVariant && (
-        <div className="text-xs">
-          {activeVariant.availableStock > 0 ? (
-            <p className="flex items-center gap-1.5 font-medium text-emerald-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              {msg('Ready for Dispatch •')}{' '}
-              <strong>{activeVariant.availableStock}</strong>{' '}
-              {msg('pieces remaining in atelier inventory')}
-            </p>
-          ) : (
-            <p className="flex items-center gap-1.5 font-medium text-rose-600">
-              <span className="h-2 w-2 rounded-full bg-rose-500" />
-              {msg(
-                'This variant is currently out of stock. Please select an alternate colorway or sizing.',
-              )}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* 4. Action Buttons (Quantity, Add to Cart, Buy Now & Wishlist) */}
-      <div className="space-y-3 pt-2">
-        <div className="flex items-center gap-3">
-          {/* Quantity Selector */}
-          <div className="inline-flex h-12 items-center rounded-md border border-neutral-300 bg-white">
             <button
               type="button"
               disabled={isOutOfStock || clampedQuantity <= 1}
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               aria-label={msg('Decrease quantity')}
-              className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="shop-icon-btn"
             >
-              <Minus className="h-3.5 w-3.5" />
+              <Minus className="size-5" strokeWidth={1.6} aria-hidden />
             </button>
-            <span className="min-w-[30px] text-center text-sm font-semibold text-neutral-900">
+            <output aria-live="polite" className="text-base font-medium">
               {isOutOfStock ? 0 : clampedQuantity}
-            </span>
+            </output>
             <button
               type="button"
               disabled={
@@ -458,9 +324,9 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))
               }
               aria-label={msg('Increase quantity')}
-              className="flex h-full w-9 cursor-pointer items-center justify-center text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="shop-icon-btn"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="size-5" strokeWidth={1.6} aria-hidden />
             </button>
           </div>
 
@@ -468,122 +334,113 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             type="button"
             disabled={isOutOfStock || isAdding}
             onClick={() => handleAddToCart(false)}
-            className={`flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md text-xs font-semibold tracking-wide uppercase transition-all sm:text-sm ${
-              isOutOfStock
-                ? 'cursor-not-allowed bg-neutral-200 text-neutral-400'
-                : 'bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60'
-            }`}
+            className="shop-btn px-3"
           >
-            <ShoppingBag className="h-4 w-4" />
-            <span>
-              {isOutOfStock
-                ? msg('OUT OF STOCK')
-                : isAdding
-                  ? msg('ADDING...')
-                  : msg(
-                      'ADD TO CART — {0}',
-                      formatVND(currentPrice * clampedQuantity),
-                    )}
-            </span>
+            {isOutOfStock
+              ? msg('OUT OF STOCK')
+              : isAdding
+                ? msg('Adding to cart…')
+                : msg(
+                    'Add to cart: {0}',
+                    formatVND(currentPrice * clampedQuantity),
+                  )}
           </button>
 
-          {/* Wishlist Button */}
-          <button
-            type="button"
-            disabled={isToggling}
-            onClick={handleToggleWishlist}
-            title={
-              isWishlisted
-                ? msg('Remove from favorites')
-                : msg('Save to wishlist')
-            }
-            className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-md border transition-all ${
-              isWishlisted
-                ? 'border-rose-500 bg-rose-50 text-rose-600'
-                : 'border-neutral-300 text-neutral-600 hover:border-neutral-900 hover:text-neutral-900'
-            } ${isToggling ? 'cursor-wait opacity-50' : ''}`}
-          >
-            <Heart
-              className={`h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`}
-            />
-          </button>
+          {activeVariant && (
+            <p
+              className={`col-span-full text-sm leading-5 ${
+                isOutOfStock ? 'text-alert' : 'text-ok'
+              }`}
+            >
+              {isOutOfStock
+                ? msg(
+                    'This variant is currently out of stock. Please select an alternate colorway or sizing.',
+                  )
+                : msg('In stock, {0} items', activeVariant.availableStock)}
+            </p>
+          )}
+
+          <div className="col-span-full grid grid-cols-2 gap-2 sm:max-desk:grid-cols-1">
+            <button
+              type="button"
+              disabled={isOutOfStock || isAdding}
+              onClick={() => handleAddToCart(true)}
+              className="shop-btn shop-btn-outline px-3"
+            >
+              {msg('Buy it now')}
+            </button>
+            <button
+              type="button"
+              disabled={isToggling}
+              onClick={handleToggleWishlist}
+              title={
+                isWishlisted
+                  ? msg('Remove from favorites')
+                  : msg('Save to wishlist')
+              }
+              className="shop-btn shop-btn-outline gap-2 px-3"
+            >
+              <Heart
+                ref={heart}
+                className={`size-5 flex-none ${isWishlisted ? 'fill-current' : ''}`}
+                strokeWidth={1.8}
+                aria-hidden
+              />
+              {isWishlisted
+                ? msg('Saved to favorites')
+                : msg('Save to favorites')}
+            </button>
+          </div>
         </div>
 
-        {/* Buy Now CTA */}
-        <button
-          type="button"
-          disabled={isOutOfStock || isAdding}
-          onClick={() => handleAddToCart(true)}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-neutral-900 bg-white text-xs font-semibold tracking-wider text-neutral-900 uppercase transition hover:bg-neutral-900 hover:text-white disabled:cursor-not-allowed disabled:border-neutral-200 disabled:text-neutral-400 disabled:hover:bg-white"
-        >
-          <span>{msg('BUY NOW')}</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </button>
+        <div className="mt-4 grid gap-2 empty:hidden max-sm:hidden">
+          {feedback}
+        </div>
 
-        {/* Feedback Alerts */}
-        {wishlistFeedback && (
-          <div className="rounded-md border border-neutral-300 bg-neutral-50 p-3 text-xs text-neutral-800">
-            {wishlistFeedback}
-            {!isAuthenticated && (
-              <>
-                {' '}
-                <Link
-                  to="/auth/login"
-                  className="font-semibold text-black underline underline-offset-2"
-                >
-                  {msg('Sign in now')}
-                </Link>
-              </>
-            )}
-          </div>
-        )}
-        {addFeedback && (
-          <div
-            className={`flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-xs ${
-              addFeedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-800'
-            }`}
-          >
-            <span>{addFeedback.message}</span>
-            {addFeedback.type === 'success' && (
-              <Link
-                to="/cart"
-                className="font-semibold underline underline-offset-2 hover:text-emerald-950"
-              >
-                {msg('View cart →')}
-              </Link>
-            )}
-          </div>
-        )}
+        <ProductTerms sku={activeVariant?.sku} />
       </div>
 
-      {/* 5. Shipping and return policy from the store settings */}
-      {storeSettings && (
-        <ul className="space-y-2.5 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-sm text-neutral-700">
-          <li className="flex items-start gap-3">
-            <Truck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {describeShippingFee(storeSettings)}
-          </li>
-          <li className="flex items-start gap-3">
-            <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {msg(
-              'Returns accepted within {0} days of delivery.',
-              storeSettings.returnWindowDays,
-            )}
-          </li>
-        </ul>
+      {/* Phones: price and cart button stay within reach. */}
+      <div className="sticky bottom-0 z-10 order-last border-t border-line bg-white sm:hidden">
+        {feedback}
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+          <p className="min-w-0">
+            <span
+              className={`shop-price block ${
+                comparePrice && comparePrice > currentPrice ? 'text-alert' : ''
+              }`}
+            >
+              {formatVND(currentPrice)}
+            </span>
+            <span className="shop-sub block truncate">
+              {[colorLabel, selectedSize].filter(Boolean).join(', ')}
+            </span>
+          </p>
+          <button
+            type="button"
+            disabled={isOutOfStock || isAdding}
+            onClick={() => handleAddToCart(false)}
+            className="shop-btn flex-none px-6"
+          >
+            {isOutOfStock
+              ? msg('OUT OF STOCK')
+              : isAdding
+                ? msg('Adding to cart…')
+                : msg('Add to cart')}
+          </button>
+        </div>
+      </div>
+
+      {isSizeGuideOpen && (
+        <SizeGuideModal
+          onClose={() => setIsSizeGuideOpen(false)}
+          productName={product.name}
+          sizeChartId={product.sizeChartId}
+          selectedSize={selectedSize}
+        />
       )}
 
-      {/* 6. Size & Fit Guide Modal (US-09 / US-32) */}
-      <SizeGuideModal
-        isOpen={isSizeGuideOpen}
-        onClose={() => setIsSizeGuideOpen(false)}
-        productName={product.name}
-        sizeChartId={product.sizeChartId}
-      />
-
-      {/* 7. Size recommendation from body measurements (US-10) */}
+      {/* Size recommendation from body measurements (US-10) */}
       {isSizeRecommendationOpen && (
         <SizeRecommendationModal
           productId={product.id}
@@ -597,6 +454,6 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           onClose={() => setIsSizeRecommendationOpen(false)}
         />
       )}
-    </div>
+    </>
   );
 };
