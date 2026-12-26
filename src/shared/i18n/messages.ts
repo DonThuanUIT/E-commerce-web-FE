@@ -1592,7 +1592,7 @@ export const vietnamese = {
   'Notes:': 'Ghi chú:',
   'Ordered products (': 'Sản phẩm đã đặt (',
   'You can review items after delivery.':
-    'Chỉ có thể đánh giá sản phẩm khi đơn ở trạng thái Đã giao.',
+    'Bạn có thể đánh giá sản phẩm sau khi đơn đã giao.',
   'Could not load orders.': 'Không thể tải danh sách đơn hàng.',
   'Eligible order value': 'Tổng giá trị đơn hợp lệ',
   'No orders yet': 'Bạn chưa có đơn hàng nào',
