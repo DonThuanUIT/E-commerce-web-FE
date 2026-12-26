@@ -254,7 +254,9 @@ body {
 
   /* Photo inside a clipped frame, in a link with the `group` class. */
   .shop-zoom {
-    transition: scale 500ms var(--shop-ease);
+    transition:
+      scale 500ms var(--shop-ease),
+      opacity 300ms var(--shop-ease);
   }
 
   @media (hover: hover) {
