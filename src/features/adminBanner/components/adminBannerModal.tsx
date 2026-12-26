@@ -78,6 +78,10 @@ export function AdminBannerModal({
   const [errors, setErrors] = useState<BannerFormErrors>({});
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
 
+  const [customLink, setCustomLink] = useState(values.linkUrl !== '/products');
+  const [otherAddress, setOtherAddress] = useState(
+    customLink ? values.linkUrl : '',
+  );
   const [uploading, setUploading] = useState(false);
   const [mobile, setMobile] = useState(false);
   const busy = uploading || isSubmitting;
@@ -456,15 +460,32 @@ export function AdminBannerModal({
                 >
                   {msg('Destination link *')}
                 </label>
-                <input
+                <select
                   id="banner-link-url"
-                  name="linkUrl"
-                  type="text"
-                  value={values.linkUrl}
-                  onChange={(e) => updateField('linkUrl', e.target.value)}
-                  placeholder={msg('/products or https://...')}
-                  className="mt-1.5 min-w-0 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
-                />
+                  value={customLink ? 'custom' : 'products'}
+                  onChange={(e) => {
+                    const custom = e.target.value === 'custom';
+                    setCustomLink(custom);
+                    if (!custom) setOtherAddress(values.linkUrl);
+                    updateField('linkUrl', custom ? otherAddress : '/products');
+                    setErrors((prev) => ({ ...prev, linkUrl: undefined }));
+                  }}
+                  className="mt-1.5 min-h-10 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900"
+                >
+                  <option value="products">{msg('All products')}</option>
+                  <option value="custom">{msg('Another page')}</option>
+                </select>
+                {customLink && (
+                  <input
+                    aria-label={msg('Page address')}
+                    name="linkUrl"
+                    type="text"
+                    value={values.linkUrl}
+                    onChange={(e) => updateField('linkUrl', e.target.value)}
+                    placeholder={msg('Paste a link or enter a page address')}
+                    className="mt-1.5 min-w-0 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+                  />
+                )}
                 {errors.linkUrl && (
                   <p className="mt-1 text-xs text-rose-600">{errors.linkUrl}</p>
                 )}

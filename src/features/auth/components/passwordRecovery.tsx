@@ -62,7 +62,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
             ? msg('Password reset')
             : msg('Check your inbox')
           : invalid
-            ? msg('New link needed')
+            ? msg('You need a new password reset link')
             : reset
               ? msg('Reset password')
               : msg('Forgot password?')

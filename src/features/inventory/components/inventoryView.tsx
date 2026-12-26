@@ -179,7 +179,7 @@ export function InventoryView() {
                 key={key}
                 className="rounded-lg border border-slate-200 bg-white p-3 sm:p-4"
               >
-                <div className="flex items-center justify-between text-xs text-slate-600">
+                <div className="flex min-h-8 items-center justify-between text-xs text-slate-600 sm:min-h-4">
                   {label}
                   <Icon className="hidden sm:block" size={16} />
                 </div>
@@ -353,7 +353,7 @@ export function InventoryView() {
                         ] as const
                       ).map(([key, label]) => (
                         <div key={key}>
-                          <span className="mb-1 block text-xs text-slate-500 lg:hidden">
+                          <span className="mb-1 flex min-h-8 items-end justify-center text-xs text-slate-500 lg:hidden">
                             {label}
                           </span>
                           <span
@@ -371,7 +371,7 @@ export function InventoryView() {
                         </div>
                       ))}
                       <div>
-                        <span className="mb-1 block text-xs text-slate-500 lg:hidden">
+                        <span className="mb-1 flex min-h-8 items-end justify-center text-xs text-slate-500 lg:hidden">
                           {msg('Minimum stock')}
                         </span>
                         <span className="font-mono">{row.reorderLevel}</span>

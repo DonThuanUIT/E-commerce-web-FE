@@ -84,7 +84,7 @@ export function CustomerProfile() {
     } catch (e) {
       setContactError(
         e instanceof ApiRequestError && e.status === 401
-          ? msg('Session expired. Sign in again.')
+          ? msg('Sign in again to continue.')
           : msg('Could not save profile. Try again.'),
       );
     } finally {

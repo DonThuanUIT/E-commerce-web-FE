@@ -348,7 +348,9 @@ export const ProductCatalog: React.FC = () => {
               {selectedAttributeIds.map((attrId) => (
                 <FilterChip
                   key={attrId}
-                  label={attributeMap.get(attrId)?.label ?? msg('Attribute')}
+                  label={
+                    attributeMap.get(attrId)?.label ?? msg('Selected filter')
+                  }
                   colorHex={attributeMap.get(attrId)?.colorHex}
                   onRemove={() => handleToggleAttribute(attrId)}
                 />

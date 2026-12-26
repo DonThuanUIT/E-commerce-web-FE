@@ -165,7 +165,11 @@ export function AdminBannerTable({
                           }
                           className="inline-flex max-w-full items-center gap-1 truncate font-mono text-xs text-neutral-700 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
                         >
-                          <span className="truncate">{banner.linkUrl}</span>
+                          <span className="truncate">
+                            {banner.linkUrl === '/products'
+                              ? msg('All products')
+                              : banner.linkUrl}
+                          </span>
                           {isExternalBannerUrl(banner.linkUrl) && (
                             <ExternalLink className="h-3 w-3 shrink-0" />
                           )}

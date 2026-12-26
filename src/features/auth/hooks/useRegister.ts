@@ -96,11 +96,16 @@ export function useRegister() {
         const serverErrors: RegisterFormErrors = {};
         if (err.fieldErrors && err.fieldErrors.length > 0) {
           for (const fe of err.fieldErrors) {
-            if (fe.field === 'email') serverErrors.email = fe.message;
+            if (fe.field === 'email')
+              serverErrors.email = msg(
+                'Enter a valid email, e.g. name@example.com.',
+              );
             else if (fe.field === 'password')
-              serverErrors.password = fe.message;
+              serverErrors.password = msg(
+                'Use at least 8 characters including uppercase, lowercase and a digit.',
+              );
             else if (fe.field === 'fullName' || fe.field === 'full_name')
-              serverErrors.fullName = fe.message;
+              serverErrors.fullName = msg('Enter your full name.');
           }
         }
 

@@ -150,7 +150,7 @@ export function LinkedAccounts({
 
 function failure(cause: unknown): string {
   if (cause instanceof ApiRequestError) {
-    if (cause.status === 401) return msg('Session expired. Sign in again.');
+    if (cause.status === 401) return msg('Sign in again to continue.');
     if (cause.code === 'OAUTH_LAST_SIGN_IN_METHOD')
       return msg('This is your only way to sign in, so it cannot be unlinked.');
   }

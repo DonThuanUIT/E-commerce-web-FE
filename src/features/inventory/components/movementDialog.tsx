@@ -127,7 +127,9 @@ export function MovementDialog({ item, close, finish }: Props) {
           ] as const
         ).map(([label, count]) => (
           <div key={label} className="min-w-0 px-1">
-            <dt className="text-xs text-slate-600">{label}</dt>
+            <dt className="flex min-h-8 items-end justify-center text-xs text-slate-600">
+              {label}
+            </dt>
             <dd className="mt-1 font-mono text-base font-semibold break-all tabular-nums">
               {count}
             </dd>
@@ -287,7 +289,7 @@ export function MovementDialog({ item, close, finish }: Props) {
             {pending
               ? msg('Saving…')
               : incoming
-                ? msg('Confirm receipt')
+                ? msg('Confirm stock receipt')
                 : msg('Confirm issue')}
           </button>
         </div>
