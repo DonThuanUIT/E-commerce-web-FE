@@ -14,6 +14,7 @@ import {
   useCategoryFilters,
   useCategoryTree,
 } from '../hooks/useCatalog';
+import { MAX_KEYWORD_LENGTH } from '../utils/catalogQuery';
 import type {
   CatalogQueryParams,
   CategoryTreeNode,
@@ -33,8 +34,6 @@ const SORT_OPTIONS = [
 ];
 
 const DEFAULT_PAGE_SIZE = 12;
-// The API rejects longer keywords.
-const MAX_KEYWORD_LENGTH = 100;
 
 /** Categories from the top of the tree down to `slug`, or an empty list. */
 function findCategoryPath(

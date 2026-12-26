@@ -1,14 +1,10 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
-import {
-  formatVND,
-  normalizeSearchText,
-} from '../../../shared/utils/formatters';
-import { catalogService } from '../../catalog/services/catalogService';
-import type { ProductSummary } from '../../catalog/types/catalogType';
+import { formatVND } from '../../../shared/utils/formatters';
+import { useCatalogProducts } from '../../catalog';
 import type { OrderItemSummary } from '../../order/types/orderType';
 import { productService } from '../../product/services/productService';
 import type { ProductVariantDetail } from '../../product/types/product';
@@ -27,40 +23,33 @@ export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
   onClose,
 }) => {
   const [searchKeyword, setSearchKeyword] = useState(orderItem.productName);
+  const [keyword, setKeyword] = useState(orderItem.productName);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setKeyword(searchKeyword.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [searchKeyword]);
 
   const {
     data: productPage,
     isLoading: loadingProducts,
     isError: productsFailed,
     refetch: reloadProducts,
-  } = useQuery({
-    queryKey: ['returns', 'exchange-catalog'],
-    queryFn: ({ signal }) =>
-      catalogService.getProducts({ page: 0, size: 50, inStock: true }, signal),
-    staleTime: 1000 * 60 * 5,
+  } = useCatalogProducts(undefined, {
+    page: 0,
+    size: 8,
+    inStock: true,
+    keyword: keyword || undefined,
   });
+  const products = productPage?.items ?? [];
 
-  const matchingProducts = useMemo(() => {
-    const items = productPage?.items || [];
-    const normalizedQuery = normalizeSearchText(searchKeyword.trim());
-    if (!normalizedQuery) return items.slice(0, 8);
-
-    const exactOrSub = items.filter((p) =>
-      normalizeSearchText(p.name).includes(normalizedQuery),
-    );
-    if (exactOrSub.length > 0) return exactOrSub.slice(0, 8);
-
-    const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
-    return items
-      .filter((p) => {
-        const name = normalizeSearchText(p.name);
-        return tokens.some((token) => name.includes(token));
-      })
-      .slice(0, 8);
-  }, [productPage, searchKeyword]);
-
-  const activeSlug = selectedSlug || matchingProducts[0]?.slug || null;
+  // Preselects the bought product, because its name can also match other products.
+  const activeSlug =
+    selectedSlug ??
+    (products.find((p) => p.name === orderItem.productName) ?? products[0])
+      ?.slug ??
+    null;
 
   const { data: productDetail, isLoading: loadingDetail } = useQuery({
     queryKey: ['returns', 'exchange-product', activeSlug],
@@ -109,12 +98,24 @@ export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
             {msg('Retry')}
           </button>
         </div>
-      ) : matchingProducts.length === 0 ? (
-        <p className="shop-sub px-3.5 pb-3">{msg('No matching products.')}</p>
+      ) : products.length === 0 ? (
+        <div className="px-3.5 pb-3">
+          <p className="shop-sub">{msg('No matching products.')}</p>
+          {/* The order keeps the name at purchase, which may have changed since. */}
+          {keyword && (
+            <button
+              type="button"
+              onClick={() => setSearchKeyword('')}
+              className="shop-link"
+            >
+              {msg('All products')}
+            </button>
+          )}
+        </div>
       ) : (
         <>
           <div className="flex flex-wrap gap-2 px-3.5 pb-3">
-            {matchingProducts.map((prod: ProductSummary) => {
+            {products.map((prod) => {
               const active = prod.slug === activeSlug;
               return (
                 <button

@@ -61,6 +61,13 @@ test('buildCatalogQueryString omits unset values and serializes repeated attribu
   assert.equal(query.includes('attributeValueIds[]'), false);
 });
 
+test('buildCatalogQueryString cuts a keyword to the length the API accepts', () => {
+  assert.equal(
+    buildCatalogQueryString({ keyword: 'a'.repeat(255) }),
+    `keyword=${'a'.repeat(100)}`,
+  );
+});
+
 test('normalizeSearchText strips Vietnamese accents and đ/Đ consistently', () => {
   assert.equal(
     normalizeSearchText('  Áo Khoác Dạ Nữ Đen  '),
