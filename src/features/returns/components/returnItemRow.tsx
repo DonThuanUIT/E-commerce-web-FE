@@ -78,8 +78,8 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
       </label>
 
       {draft.selected && (
-        <div className="grid gap-4 pt-4 sm:pl-9">
-          <div className="grid gap-3 sm:grid-cols-[132px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 pt-4 sm:pl-9">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[132px_minmax(0,1fr)]">
             <div>
               <span className="shop-label">{msg('Quantity')}</span>
               <div className="flex h-13 w-33 items-center justify-between rounded-full bg-ground px-1">

@@ -295,9 +295,9 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid items-start gap-10 min-[1101px]:grid-cols-[minmax(0,1fr)_300px]"
+      className="grid grid-cols-1 items-start gap-10 min-[1101px]:grid-cols-[minmax(0,1fr)_300px]"
     >
-      <div className="grid min-w-0 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6">
         {!isOrderEligible && (
           <div role="alert" className="shop-note shop-note-alert">
             <p className="font-semibold">

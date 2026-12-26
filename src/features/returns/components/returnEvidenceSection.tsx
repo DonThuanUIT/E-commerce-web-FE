@@ -54,7 +54,7 @@ export const ReturnEvidenceSection: React.FC<ReturnEvidenceSectionProps> = ({
   const photoErrorId = errors.imageUrls ? 'return-photo-error' : undefined;
 
   return (
-    <section className="grid gap-4 border-t border-line pt-8">
+    <section className="grid grid-cols-1 gap-4 border-t border-line pt-8">
       <h2 className="text-[22px] leading-[30px]">
         {msg('3. Reason & evidence')}
       </h2>
