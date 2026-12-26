@@ -580,7 +580,9 @@ export const AdminOrderDetailView: React.FC = () => {
                             {msg('Gateway / Channel')}
                           </span>
                           <span className="font-mono text-on-surface">
-                            {payment.provider}
+                            {payment.provider === 'SEPAY_SANDBOX'
+                              ? msg('SePay Sandbox')
+                              : payment.provider}
                           </span>
                         </div>
                       )}

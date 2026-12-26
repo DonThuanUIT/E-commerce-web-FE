@@ -79,6 +79,18 @@ export function PurchaseReview({
       setFiles([]);
     },
     onError: (e) => {
+      if (
+        e instanceof ApiRequestError &&
+        e.status === 400 &&
+        files.length > 0
+      ) {
+        setError(
+          msg(
+            'Check your review and photos. Use JPG or PNG files up to 1 MB each. If needed, reduce the image dimensions and try again.',
+          ),
+        );
+        return;
+      }
       if (e instanceof ApiRequestError && e.status === 409)
         void reviewed.refetch();
       setError(

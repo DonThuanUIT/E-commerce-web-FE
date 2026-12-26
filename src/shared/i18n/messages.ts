@@ -299,6 +299,10 @@ export const vietnamese = {
   'Mobile image URL (optional)': 'Liên kết ảnh cho điện thoại',
   'Leave blank to use the desktop image':
     'Nếu không chọn ảnh riêng cho điện thoại, cả hai sẽ dùng chung ảnh máy tính.',
+  'Another page': 'Trang khác',
+  'Page address': 'Địa chỉ trang',
+  'Paste a link or enter a page address':
+    'Dán liên kết hoặc nhập địa chỉ trang',
   'Destination link *': 'Trang mở khi bấm nút *',
   '/products or https://...': '/products hoặc https://...',
   'Button label': 'Chữ trên nút',
@@ -636,7 +640,7 @@ export const vietnamese = {
   'No transaction details (default':
     'Chưa có giao dịch thanh toán chi tiết (mặc định',
   Amount: 'Số tiền',
-  'Gateway / Channel': 'Cổng / Kênh',
+  'Gateway / Channel': 'Dịch vụ thanh toán',
   'Transaction code': 'Mã giao dịch',
   'Paid at': 'Thanh toán lúc',
   'Hold expires': 'Hết hạn giữ',
@@ -1107,11 +1111,12 @@ export const vietnamese = {
   'Sign out': 'Đăng xuất',
   'Could not sign out. Try again.': 'Chưa thể đăng xuất. Vui lòng thử lại.',
   'Sign-out not confirmed. Check your connection and retry.':
-    'Chưa xác nhận được việc đăng xuất. Kiểm tra kết nối rồi thử lại.',
+    'Chưa rõ bạn đã đăng xuất hay chưa. Hãy kiểm tra kết nối rồi thử lại.',
   'Enter your full name.': 'Vui lòng nhập họ tên.',
   'Enter 7–15 digits, optionally starting with +.':
     'Nhập từ 7 đến 15 chữ số, có thể thêm dấu + ở đầu.',
   'No changes.': 'Thông tin chưa thay đổi.',
+  'Sign in again to continue.': 'Bạn cần đăng nhập lại để tiếp tục.',
   'Session expired. Sign in again.': 'Phiên đã hết hạn. Hãy đăng nhập lại.',
   'Could not save profile. Try again.':
     'Không lưu được hồ sơ. Vui lòng thử lại.',
@@ -1149,6 +1154,7 @@ export const vietnamese = {
   'Please wait.': 'Vui lòng chờ trong giây lát.',
   'Your account is ready. Sign in to continue.':
     'Tài khoản đã sẵn sàng. Bạn có thể đăng nhập để mua hàng.',
+  'You need a new password reset link': 'Bạn cần liên kết đặt lại mật khẩu mới',
   'New link needed': 'Cần liên kết mới',
   'Verification failed': 'Chưa xác minh được',
   'Cannot reach the server. Try again.':
@@ -1235,8 +1241,8 @@ export const vietnamese = {
   'Reset password': 'Đặt lại mật khẩu',
   'Forgot password?': 'Quên mật khẩu?',
   'Link missing, expired or already used.':
-    'Liên kết bị thiếu, đã hết hạn hoặc đã được sử dụng. Hãy yêu cầu liên kết mới.',
-  'Request new link': 'Yêu cầu liên kết mới',
+    'Liên kết bạn mở không đầy đủ, đã hết hạn hoặc đã được sử dụng.',
+  'Request new link': 'Yêu cầu liên kết đặt lại mật khẩu',
   'If this email can be used to reset your password, you will receive a link. Check spam too.':
     'Nếu có thể đặt lại mật khẩu bằng email này, bạn sẽ nhận được một liên kết. Hãy kiểm tra cả thư rác.',
   'Choose a new password different from the previous one.':
@@ -1361,7 +1367,7 @@ export const vietnamese = {
   'Keyword:': 'Từ khóa:',
   'Up to {0}': 'Đến {0}',
   'From {0}': 'Từ {0}',
-  Attribute: 'Thuộc tính',
+  'Selected filter': 'Bộ lọc đã chọn',
   'In stock': 'Còn hàng',
   'Could not load products': 'Không thể tải danh sách sản phẩm.',
   'No matching products': 'Không tìm thấy sản phẩm phù hợp',
@@ -1417,21 +1423,20 @@ export const vietnamese = {
   'New arrivals': 'Sản phẩm mới',
   'View all': 'Xem tất cả',
   'Could not connect to the server.':
-    'Không thể kết nối máy chủ để tải danh sách sản phẩm.',
-  'No products available here yet.':
-    'Chưa có sản phẩm đang bán trong hệ thống.',
+    'Chưa tải được sản phẩm. Vui lòng thử lại.',
+  'No products available here yet.': 'Hiện chưa có sản phẩm nào đang bán.',
   'Everyday minimalism': 'Nét tối giản cho từng ngày',
   'Breathable fabrics that hold their shape.':
     'Vải dệt cao cấp thoáng khí, giữ phom dáng chuẩn xác sau nhiều lần sử dụng.',
   'Carefully packed to protect every garment.':
-    'Đóng gói tiêu chuẩn bảo quản nếp áo, cập nhật hành trình vận đơn minh bạch.',
+    'Quần áo được đóng gói cẩn thận. Bạn có thể theo dõi quá trình giao hàng.',
   'Request an exchange or refund.':
     'Gửi yêu cầu đổi kích cỡ hoặc hoàn tiền trực tuyến nhanh chóng kèm theo dõi minh bạch.',
   '{0} · Minimum stock set to {1}. ':
     '{0} · Đã đặt ngưỡng tồn kho tối thiểu là {1}. ',
   'Current stock of {0} is below the threshold. Added to low stock.':
-    'Tồn thực tế {0} đang dưới ngưỡng, biến thể đã vào danh sách sắp hết hàng.',
-  'Low stock alert disabled.': 'Đã tắt cảnh báo sắp hết hàng cho biến thể này.',
+    'Chỉ còn {0} sản phẩm. Mã hàng này đã được thêm vào danh sách sắp hết hàng.',
+  'Low stock alert disabled.': 'Đã tắt cảnh báo sắp hết hàng cho mã hàng này.',
   'Current stock of {0} is above or at the threshold.':
     'Tồn thực tế {0} vẫn đủ so với ngưỡng.',
   'Operations / Inventory': 'Vận hành / Kho hàng',
@@ -1439,40 +1444,40 @@ export const vietnamese = {
   'Refresh inventory': 'Tải lại tồn kho',
   'There are': 'Có',
   'variants below minimum stock. Check for replenishment.':
-    'biến thể dưới mức tồn tối thiểu. Hãy kiểm tra để nhập thêm hàng.',
+    'mã hàng sắp hết. Hãy kiểm tra để nhập thêm hàng.',
   'View list': 'Xem danh sách',
   'Page totals ·': 'Tổng trên trang này ·',
-  variants: 'biến thể',
-  'On hand': 'Tồn kho',
-  Reserved: 'Đã giữ',
+  variants: 'mã hàng',
+  'On hand': 'Có trong kho',
+  Reserved: 'Đã giữ cho đơn hàng',
   Available: 'Có thể xuất',
   'Available = On hand − Reserved for orders.':
-    'Có thể xuất = Tồn kho − Số lượng đã giữ cho các đơn hàng.',
+    'Có thể xuất = Có trong kho − Đã giữ cho đơn hàng. Mỗi mã hàng ứng với một lựa chọn màu và kích cỡ.',
   'Inventory view': 'Chế độ xem tồn kho',
-  'All variants': 'Tất cả biến thể',
+  'All variants': 'Tất cả mã hàng',
   'Low stock': 'Sắp hết hàng',
-  'Search by SKU or product name': 'Tìm theo SKU hoặc tên sản phẩm',
-  'Name or SKU': 'Tên hoặc mã SKU',
+  'Search by SKU or product name': 'Tìm theo tên hoặc mã hàng',
+  'Name or SKU': 'Tên hoặc mã hàng',
   'Loading inventory…': 'Đang tải tồn kho…',
   'Could not load inventory.': 'Không tải được tồn kho.',
-  'Product / SKU': 'Sản phẩm / SKU',
+  'Product / SKU': 'Sản phẩm / Mã hàng',
   'Minimum stock': 'Tồn tối thiểu',
-  'No variants found.': 'Không tìm thấy biến thể.',
+  'No variants found.': 'Không tìm thấy mã hàng.',
   'Below minimum': 'Dưới ngưỡng',
   'Stock in / out': 'Nhập / Xuất kho',
   'Minimum for {0}': 'Mức tối thiểu của {0}',
   Minimum: 'Mức tối thiểu',
-  'variants · Page': 'biến thể · Trang',
+  'variants · Page': 'mã hàng · Trang',
   'Loading low stock…': 'Đang tải danh sách sắp hết hàng…',
   'Could not load low stock.': 'Không tải được danh sách sắp hết hàng.',
-  'No variants below minimum.': 'Không có biến thể nào dưới ngưỡng tồn kho.',
+  'No variants below minimum.': 'Không có mã hàng nào dưới ngưỡng tồn kho.',
   'Variants below minimum stock appear here.':
-    'Biến thể có tồn thực tế thấp hơn ngưỡng tối thiểu sẽ hiện ở đây.',
+    'Các mã hàng còn ít hơn mức tối thiểu sẽ hiện ở đây.',
   Threshold: 'Ngưỡng',
   Shortfall: 'Thiếu',
   'Stock in': 'Nhập kho',
   'Adjust threshold for {0}': 'Chỉnh ngưỡng tồn kho của {0}',
-  'variants below minimum · Page': 'biến thể dưới ngưỡng · Trang',
+  'variants below minimum · Page': 'mã hàng dưới ngưỡng · Trang',
   ' · ': ' · Đã ',
   'received ': 'nhập ',
   'issued ': 'xuất ',
@@ -1497,12 +1502,13 @@ export const vietnamese = {
   incoming: 'nhập',
   outgoing: 'xuất',
   stock: 'kho',
-  'Confirm issue': 'Xác nhận xuất',
+  'Confirm stock receipt': 'Xác nhận nhập kho',
+  'Confirm issue': 'Xác nhận xuất kho',
   'Minimum stock threshold': 'Ngưỡng tồn kho tối thiểu',
   'Alert when stock falls below': 'Cảnh báo khi tồn thực tế dưới',
   'Current threshold': 'Ngưỡng hiện tại',
   'Zero disables alerts.':
-    'Ngưỡng 0 sẽ tắt cảnh báo sắp hết hàng cho biến thể này.',
+    'Nhập 0 để tắt cảnh báo sắp hết hàng cho mã hàng này.',
   'This variant will appear under low stock (short by {0}).':
     'Biến thể sẽ vào danh sách sắp hết hàng (thiếu {0} so với ngưỡng).',
   'Alerts start when stock falls below this threshold.':
@@ -1540,6 +1546,8 @@ export const vietnamese = {
     'Đo quanh phần eo tự nhiên, giữa xương sườn dưới và hông. Thả lỏng bụng.',
   'Stand with feet together and measure the fullest part of your hips.':
     'Khép hai chân. Vòng thước qua phần rộng nhất của hông và mông.',
+  'Chest measurement': 'Vòng ngực',
+  'Hip measurement': 'Vòng hông',
   Chest: 'Ngực',
   Hips: 'Hông',
   'Find your fit': 'Gợi ý chọn kích cỡ',
@@ -1689,7 +1697,9 @@ export const vietnamese = {
     ' lớn hơn 1 MB. Hãy chọn ảnh nhỏ hơn.',
   'Add up to 3 JPG or PNG photos, up to 1 MB each.':
     'Bạn có thể thêm tối đa 3 ảnh JPG hoặc PNG, mỗi ảnh không quá 1 MB.',
-  'Photo resolution limits': 'Giới hạn độ phân giải ảnh',
+  'Check your review and photos. Use JPG or PNG files up to 1 MB each. If needed, reduce the image dimensions and try again.':
+    'Hãy kiểm tra lại đánh giá và ảnh đính kèm. Chọn ảnh JPG hoặc PNG tối đa 1 MB mỗi ảnh. Nếu ảnh quá lớn, hãy giảm kích thước rồi thử lại.',
+  'Photo resolution limits': 'Xem giới hạn kích thước ảnh',
   'Up to 12 megapixels per photo and 6000 px per side.':
     'Mỗi ảnh tối đa 12 megapixel (12 MP). Chiều rộng và chiều cao không quá 6000 px.',
   Collapse: 'Thu gọn',
@@ -1697,7 +1707,7 @@ export const vietnamese = {
   'Awaiting payment': 'Chờ thanh toán',
   'Checking payment': 'Đang kiểm tra thanh toán',
   'Payment not verified': 'Chưa xác minh được thanh toán',
-  'Online payment expired': 'Đã hết hạn thanh toán online',
+  'Online payment expired': 'Đã hết thời gian thanh toán bằng mã QR',
   'Order cancelled': 'Đơn hàng đã hủy',
   'Order payment': 'Thanh toán đơn hàng',
   'Awaiting payment result': 'Chờ kết quả thanh toán',
@@ -1713,7 +1723,7 @@ export const vietnamese = {
   'Test payment · Do not send real money':
     'Thanh toán thử nghiệm · Không chuyển tiền thật',
   'Choose the simulated payment option in SePay Sandbox.':
-    'Trên SePay Sandbox, chọn “Giả lập thanh toán”.',
+    'Trên trang thử nghiệm của SePay, chọn “Giả lập thanh toán”.',
   'Could not generate QR code. Check payment status before retrying.':
     'Chưa tạo được mã QR. Hãy kiểm tra trạng thái thanh toán rồi thử lại.',
   'This page updates when SePay confirms payment.':
@@ -1726,7 +1736,7 @@ export const vietnamese = {
   'Generate payment QR code': 'Tạo mã QR thanh toán',
   'The QR code opens in a new tab. Return here after payment to see the result.':
     'Mã QR sẽ mở trong thẻ mới. Sau khi thanh toán, quay lại đây để xem kết quả.',
-  'Check status': 'Kiểm tra trạng thái',
+  'Check status': 'Kiểm tra thanh toán',
   'Shipment #': 'Vận đơn #',
   'Open tracking': 'Mở trang tra cứu',
   'Latest location': 'Vị trí cập nhật mới nhất',

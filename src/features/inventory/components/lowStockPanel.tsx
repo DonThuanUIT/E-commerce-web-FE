@@ -101,7 +101,7 @@ export function LowStockPanel({
             ] as const
           ).map(([label, count, tone]) => (
             <div key={label}>
-              <span className="mb-1 block text-xs text-slate-500 lg:hidden">
+              <span className="mb-1 flex min-h-8 items-end justify-center text-xs text-slate-500 lg:hidden">
                 {label}
               </span>
               <span className={'font-mono ' + tone}>{count}</span>
