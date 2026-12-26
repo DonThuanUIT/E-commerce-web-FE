@@ -88,6 +88,7 @@ export const OrderDetailView: React.FC = () => {
   const canCancel = statusCode === 'PENDING' || statusCode === 'CONFIRMED';
   const canReturn = canRequestOrderReturn(statusCode);
   const isCompletedOrder = statusCode === 'COMPLETED';
+  const canReview = statusCode === 'DELIVERED' || isCompletedOrder;
 
   const handleConfirmCancel = async (reason: string) => {
     setCancelError(null);
@@ -252,7 +253,7 @@ export const OrderDetailView: React.FC = () => {
           {msg('Ordered products (')}
           {order.items.length})
         </h2>
-        {statusCode !== 'DELIVERED' && (
+        {!canReview && (
           <p className="shop-sub pb-4">
             {msg('You can review items after delivery.')}
           </p>
@@ -283,7 +284,7 @@ export const OrderDetailView: React.FC = () => {
               <p className="shop-price max-sm:col-start-2">
                 {formatVND(item.lineTotal)}
               </p>
-              {statusCode === 'DELIVERED' && (
+              {canReview && (
                 <div className="col-span-full min-w-0 self-end sm:col-start-2">
                   <PurchaseReview
                     orderId={order.id}
