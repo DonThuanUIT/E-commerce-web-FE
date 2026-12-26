@@ -65,6 +65,9 @@ export function fromDateTimeLocalValue(localValue: string): string {
 }
 
 export interface BannerFormValues {
+  videoMode?: boolean;
+  videoUrl?: string;
+  mobileVideoUrl?: string;
   title: string;
   subtitle: string;
   imageUrl: string;
@@ -81,6 +84,7 @@ export type BannerFormErrors = Partial<
   Record<
     | 'title'
     | 'subtitle'
+    | 'videoUrl'
     | 'imageUrl'
     | 'mobileImageUrl'
     | 'linkUrl'
@@ -109,6 +113,8 @@ export function validateBannerForm(values: BannerFormValues): BannerFormErrors {
     errors.ctaLabel = msg('Button label cannot exceed 60 characters.');
   }
 
+  if (values.videoMode && !values.videoUrl)
+    errors.videoUrl = msg('Upload a desktop video first.');
   if (!isSafeBannerImageUrl(values.imageUrl, true)) {
     errors.imageUrl = msg('Use a valid relative or HTTP image URL.');
   }

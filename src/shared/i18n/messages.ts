@@ -1,4 +1,33 @@
 export const vietnamese = {
+  Video: 'Video nền',
+  'Still image': 'Hình ảnh',
+  'Desktop video *': 'Video máy tính *',
+  'Mobile video': 'Video điện thoại',
+  'Images serve as posters. Without a mobile video, phones show the poster.':
+    'Ảnh bìa sẽ hiển thị trong lúc chờ video. Nếu không có video riêng cho điện thoại, điện thoại chỉ hiển thị ảnh.',
+  'Upload a desktop video first.':
+    'Vui lòng tải video máy tính lên trước khi lưu.',
+  'Saving as an image removes the video from this banner.':
+    'Khi lưu dạng ảnh, video sẽ được gỡ khỏi ảnh bìa này.',
+  'Upload desktop image': 'Tải ảnh máy tính',
+  'Upload mobile image': 'Tải ảnh điện thoại',
+  'Phone preview': 'Xem trên điện thoại',
+  'Desktop preview': 'Xem trên máy tính',
+  'Video ready': 'Đã có video',
+  'Remove video': 'Gỡ video',
+  'Upload failed. Check the connection or Cloudinary settings.':
+    'Tải lên thất bại. Kiểm tra kết nối hoặc cấu hình Cloudinary.',
+  'Choose a playable H.264 MP4 up to 15 seconds.':
+    'Chọn video MP4 dùng H.264, phát được và dài tối đa 15 giây.',
+  'Choose a non-empty file up to {0} MB.':
+    'Chọn tệp có dữ liệu và dung lượng tối đa {0} MB.',
+  'Unsupported file type.': 'Định dạng tệp chưa được hỗ trợ.',
+  'Play banner': 'Phát ảnh bìa',
+  'Pause banner': 'Tạm dừng ảnh bìa',
+  'Retry video': 'Thử phát lại video',
+  'JPG, PNG, WebP': 'Ảnh JPG, PNG hoặc WebP',
+  'MP4 H.264 · 15 s': 'MP4 H.264 · 15 giây',
+  '{0} MB': 'Tối đa {0} MB',
   'No image available': 'Chưa có ảnh',
   'More in this category': 'Sản phẩm cùng danh mục',
   '{0} - Image {1}': '{0} - Ảnh {1}',

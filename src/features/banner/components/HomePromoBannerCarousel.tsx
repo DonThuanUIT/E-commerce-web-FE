@@ -1,5 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { useEffect, useState } from 'react';
+import { BannerPlayback } from './bannerPlayback';
+import { useEffect, useState, useCallback } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { PublicBanner } from '../types/bannerType';
@@ -20,18 +21,29 @@ export function HomePromoBannerCarousel({
   const [activeIndex, setActiveIndex] = useState(0);
   // The first banner is there from the start; only later ones move in.
   const [moved, setMoved] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
-
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia('(max-width: 639px)').matches,
+  );
+  const [paused, setPaused] = useState(
+    () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } })
+          .connection?.saveData,
+      ),
+  );
   useEffect(() => {
-    if (banners.length <= 1 || isPaused) {
-      return;
-    }
-    const intervalId = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % banners.length);
-      setMoved(true);
-    }, 6000);
-    return () => window.clearInterval(intervalId);
-  }, [banners.length, isPaused]);
+    const query = window.matchMedia('(max-width: 639px)');
+    const change = () => setMobile(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  const next = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % banners.length);
+    setMoved(true);
+  }, [banners.length]);
 
   if (banners.length === 0) {
     return null;
@@ -43,6 +55,7 @@ export function HomePromoBannerCarousel({
   };
   const safeIndex = activeIndex % banners.length;
   const activeBanner = banners[safeIndex];
+  const video = mobile ? activeBanner.mobileVideoUrl : activeBanner.videoUrl;
   const ctaText = activeBanner.ctaLabel?.trim() || msg('Explore now');
   const hasMultiple = banners.length > 1;
   const ctaClassName =
@@ -54,10 +67,10 @@ export function HomePromoBannerCarousel({
       data-testid="home-promo-banner-carousel"
       data-header-photo
       className="relative flex min-h-[clamp(460px,84svh,620px)] flex-col justify-end bg-ink text-white sm:min-h-[clamp(460px,84svh,720px)] desk:min-h-[clamp(480px,84svh,810px)]"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
     >
       {/* All photos lie on top of each other and fade, so none loads in view. */}
       {banners.map((banner, index) => {
@@ -78,6 +91,15 @@ export function HomePromoBannerCarousel({
           </picture>
         );
       })}
+      <BannerPlayback
+        key={activeBanner.id + '-' + video}
+        src={video}
+        slides={hasMultiple}
+        hold={hover || focus}
+        paused={paused}
+        toggle={() => setPaused((value) => !value)}
+        next={next}
+      />
       {/* The white header lies on this part of the photo. */}
       <div
         aria-hidden="true"

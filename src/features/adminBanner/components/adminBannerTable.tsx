@@ -132,6 +132,11 @@ export function AdminBannerTable({
                       </div>
                       <div className="min-w-0 max-w-[210px]">
                         <p className="truncate font-semibold text-neutral-900">
+                          {banner.videoUrl && (
+                            <span className="mr-2 rounded bg-neutral-900 px-1.5 py-0.5 text-xs text-white">
+                              {msg('Video')}
+                            </span>
+                          )}
                           {banner.title}
                         </p>
                         {banner.subtitle && (

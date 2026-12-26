@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { BannerFile } from './bannerFile';
 import { useState, type FormEvent } from 'react';
 import { Image as ImageIcon, X } from 'lucide-react';
 import type {
@@ -31,6 +32,9 @@ function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
   if (banner) {
     return {
       title: banner.title,
+      videoMode: Boolean(banner.videoUrl),
+      videoUrl: banner.videoUrl ?? '',
+      mobileVideoUrl: banner.mobileVideoUrl ?? '',
       subtitle: banner.subtitle ?? '',
       imageUrl: banner.imageUrl,
       mobileImageUrl: banner.mobileImageUrl ?? '',
@@ -74,8 +78,17 @@ export function AdminBannerModal({
   const [errors, setErrors] = useState<BannerFormErrors>({});
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
 
+  const [uploading, setUploading] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const busy = uploading || isSubmitting;
+  const previewVideo = values.videoMode
+    ? mobile
+      ? values.mobileVideoUrl
+      : values.videoUrl
+    : null;
   const isEdit = Boolean(banner);
-  const trimmedImageUrl = values.imageUrl.trim();
+  const trimmedImageUrl =
+    (mobile && values.mobileImageUrl.trim()) || values.imageUrl.trim();
   const canPreviewImage =
     isSafeBannerImageUrl(trimmedImageUrl, true) &&
     failedPreviewUrl !== trimmedImageUrl;
@@ -89,14 +102,23 @@ export function AdminBannerModal({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const validationErrors = validateBannerForm(values);
     setErrors(validationErrors);
+    if (validationErrors.videoUrl) {
+      event.currentTarget
+        .querySelector<HTMLInputElement>('input[type=file]')
+        ?.focus();
+    }
 
     if (Object.keys(validationErrors).length > 0) {
       return;
     }
 
     onSubmit({
+      mediaMode: values.videoMode ? 'VIDEO' : 'IMAGE',
+      videoUrl: values.videoMode ? values.videoUrl : null,
+      mobileVideoUrl: values.videoMode ? values.mobileVideoUrl || null : null,
       title: values.title.trim(),
       subtitle: values.subtitle.trim() ? values.subtitle.trim() : null,
       imageUrl: values.imageUrl.trim(),
@@ -137,6 +159,7 @@ export function AdminBannerModal({
           <button
             type="button"
             onClick={onClose}
+            disabled={isSubmitting}
             aria-label={msg('Close banner form')}
             className="rounded-md p-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
           >
@@ -155,17 +178,100 @@ export function AdminBannerModal({
             </div>
           )}
 
+          <div className="flex rounded-lg bg-neutral-100 p-1">
+            {[false, true].map((mode) => (
+              <button
+                key={String(mode)}
+                type="button"
+                disabled={busy}
+                aria-pressed={Boolean(values.videoMode) === mode}
+                onClick={() => updateField('videoMode', mode)}
+                className="flex-1 rounded-md py-2 text-sm font-medium text-neutral-600 aria-pressed:bg-white aria-pressed:text-black aria-pressed:shadow-sm"
+              >
+                {mode ? msg('Video') : msg('Still image')}
+              </button>
+            ))}
+          </div>
+          {banner?.videoUrl && !values.videoMode && (
+            <p className="text-sm text-amber-800">
+              {msg('Saving as an image removes the video from this banner.')}
+            </p>
+          )}
+          {values.videoMode && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <BannerFile
+                slot="VIDEO"
+                label={msg('Desktop video *')}
+                url={values.videoUrl ?? ''}
+                disabled={busy}
+                onBusy={setUploading}
+                onChange={(url) => {
+                  updateField('videoUrl', url);
+                  setErrors((prev) => ({ ...prev, videoUrl: undefined }));
+                  setMobile(false);
+                }}
+              />
+              <BannerFile
+                slot="MOBILE_VIDEO"
+                label={msg('Mobile video')}
+                url={values.mobileVideoUrl ?? ''}
+                disabled={busy}
+                onBusy={setUploading}
+                onChange={(url) => {
+                  updateField('mobileVideoUrl', url);
+                  setMobile(true);
+                }}
+              />
+              {errors.videoUrl && (
+                <p role="alert" className="text-sm text-rose-700 sm:col-span-2">
+                  {errors.videoUrl}
+                </p>
+              )}
+              <p className="text-xs text-neutral-600 sm:col-span-2">
+                {msg(
+                  'Images serve as posters. Without a mobile video, phones show the poster.',
+                )}
+              </p>
+            </div>
+          )}
           {/* Live banner preview */}
           <div className="rounded-md border border-neutral-200 bg-neutral-950 p-3 text-white">
-            <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-neutral-400">
-              <span>{msg('Preview banner')}</span>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-neutral-400">
+              <div className="flex gap-3">
+                {[false, true].map((mode) => (
+                  <button
+                    type="button"
+                    key={String(mode)}
+                    aria-pressed={mobile === mode}
+                    onClick={() => setMobile(mode)}
+                    className="min-h-8 border-b border-transparent aria-pressed:border-white aria-pressed:text-white"
+                  >
+                    {mode ? msg('Phone preview') : msg('Desktop preview')}
+                  </button>
+                ))}
+              </div>
               <span>
                 {msg('Position: #')}
                 {values.displayOrder || '0'}
               </span>
             </div>
-            <div className="relative flex h-36 items-end overflow-hidden rounded-sm bg-neutral-900">
-              {canPreviewImage ? (
+            <div
+              className={
+                'relative mx-auto flex items-end overflow-hidden rounded-sm bg-neutral-900 ' +
+                (mobile ? 'aspect-[9/16] w-44' : 'aspect-[2/1] w-full')
+              }
+            >
+              {previewVideo ? (
+                <video
+                  key={previewVideo}
+                  src={previewVideo}
+                  muted
+                  playsInline
+                  controls
+                  poster={canPreviewImage ? trimmedImageUrl : undefined}
+                  className="absolute inset-0 size-full object-cover"
+                />
+              ) : canPreviewImage ? (
                 <img
                   src={trimmedImageUrl}
                   alt={values.title || msg('Preview banner')}
@@ -182,7 +288,12 @@ export function AdminBannerModal({
                   </span>
                 </div>
               )}
-              <div className="relative z-10 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4">
+              <div
+                className={
+                  'pointer-events-none relative z-10 w-full bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 ' +
+                  (previewVideo ? 'mb-12' : '')
+                }
+              >
                 <p className="truncate text-base font-semibold text-white">
                   {values.title.trim() || msg('Promotion title')}
                 </p>
@@ -191,6 +302,9 @@ export function AdminBannerModal({
                     {values.subtitle.trim()}
                   </p>
                 )}
+                <span className="mt-2 inline-block max-w-full truncate rounded-full bg-white px-3 py-1 text-xs text-black">
+                  {values.ctaLabel || msg('Explore now')}
+                </span>
               </div>
             </div>
           </div>
@@ -268,6 +382,17 @@ export function AdminBannerModal({
                 placeholder={msg('/images/atelier-hero.png or https://...')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
+              <BannerFile
+                label={msg('Upload desktop image')}
+                slot="IMAGE"
+                url={values.imageUrl}
+                disabled={busy}
+                onBusy={setUploading}
+                onChange={(url) => {
+                  updateField('imageUrl', url);
+                  setMobile(false);
+                }}
+              />
               {errors.imageUrl && (
                 <p className="mt-1 text-xs text-rose-600">{errors.imageUrl}</p>
               )}
@@ -288,6 +413,17 @@ export function AdminBannerModal({
                 onChange={(e) => updateField('mobileImageUrl', e.target.value)}
                 placeholder={msg('Leave blank to use the desktop image')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
+              />
+              <BannerFile
+                label={msg('Upload mobile image')}
+                slot="IMAGE"
+                url={values.mobileImageUrl}
+                disabled={busy}
+                onBusy={setUploading}
+                onChange={(url) => {
+                  updateField('mobileImageUrl', url);
+                  setMobile(true);
+                }}
               />
               {errors.mobileImageUrl && (
                 <p className="mt-1 text-xs text-rose-600">
@@ -421,6 +557,11 @@ export function AdminBannerModal({
             </div>
           </div>
 
+          {serverError && (
+            <p role="alert" className="text-sm text-rose-700">
+              {serverError}
+            </p>
+          )}
           <div className="flex items-center justify-end gap-3 border-t border-neutral-200 pt-4">
             <button
               type="button"
@@ -432,7 +573,7 @@ export function AdminBannerModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={busy}
               className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
             >
               {isSubmitting

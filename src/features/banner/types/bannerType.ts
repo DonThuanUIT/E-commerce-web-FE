@@ -10,6 +10,8 @@ export interface PublicBanner {
   subtitle: string | null;
   imageUrl: string;
   mobileImageUrl: string | null;
+  videoUrl?: string | null;
+  mobileVideoUrl?: string | null;
   linkUrl: string;
   ctaLabel: string | null;
   displayOrder: number;
@@ -23,6 +25,8 @@ export interface AdminBanner {
   subtitle: string | null;
   imageUrl: string;
   mobileImageUrl: string | null;
+  videoUrl?: string | null;
+  mobileVideoUrl?: string | null;
   linkUrl: string;
   ctaLabel: string | null;
   displayOrder: number;
@@ -55,10 +59,13 @@ export interface AdminBannerPageResponse {
 }
 
 export interface BannerUpsertPayload {
+  mediaMode?: 'IMAGE' | 'VIDEO';
   title: string;
   subtitle?: string | null;
   imageUrl: string;
   mobileImageUrl?: string | null;
+  videoUrl?: string | null;
+  mobileVideoUrl?: string | null;
   linkUrl: string;
   ctaLabel?: string | null;
   displayOrder: number;
