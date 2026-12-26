@@ -252,8 +252,8 @@ export const vietnamese = {
     'Mô tả ngắn gọn ưu đãi hoặc điều kiện áp dụng',
   'Desktop image URL *': 'Đường dẫn ảnh (Desktop) *',
   'Example:': 'Mẫu:',
-  '/images/atelier-hero.png or https://...':
-    '/images/atelier-hero.png hoặc https://...',
+  '/images/atelier-hero.webp or https://...':
+    '/images/atelier-hero.webp hoặc https://...',
   'Mobile image URL (optional)': 'Đường dẫn ảnh Mobile (tùy chọn)',
   'Leave blank to use the desktop image': 'Để trống nếu dùng chung ảnh Desktop',
   'Destination link *': 'Liên kết điều hướng *',
