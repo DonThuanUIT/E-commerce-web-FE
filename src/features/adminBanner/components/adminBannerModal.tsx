@@ -22,9 +22,10 @@ interface AdminBannerModalProps {
   onSubmit: (payload: BannerUpsertPayload) => void;
 }
 
+// The .png copies stay in public/images because saved banners still point to them.
 const SAMPLE_IMAGE_PRESETS = [
-  { label: msg('Atelier Hero'), url: '/images/atelier-hero.png' },
-  { label: msg('Editorial Lookbook'), url: '/images/auth-editorial.png' },
+  { label: msg('Atelier Hero'), url: '/images/atelier-hero.webp' },
+  { label: msg('Editorial Lookbook'), url: '/images/auth-editorial.webp' },
 ];
 
 function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
@@ -50,7 +51,7 @@ function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
   return {
     title: '',
     subtitle: '',
-    imageUrl: '/images/atelier-hero.png',
+    imageUrl: '/images/atelier-hero.webp',
     mobileImageUrl: '',
     linkUrl: '/products',
     ctaLabel: msg('Explore now'),
@@ -265,7 +266,7 @@ export function AdminBannerModal({
                 type="text"
                 value={values.imageUrl}
                 onChange={(e) => updateField('imageUrl', e.target.value)}
-                placeholder={msg('/images/atelier-hero.png or https://...')}
+                placeholder={msg('/images/atelier-hero.webp or https://...')}
                 className="mt-1.5 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none"
               />
               {errors.imageUrl && (
