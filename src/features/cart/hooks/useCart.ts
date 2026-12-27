@@ -4,14 +4,14 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { customerTokenStorage } from '../../auth/utils/customerTokenStorage';
-import { cartService } from '../services/cartService';
+import { customerTokenStorage } from '../../auth/utils/customerTokenStorage.ts';
+import { cartService } from '../services/cartService.ts';
 import {
   EMPTY_CART,
   type AddCartItemPayload,
   type Cart,
   type UpdateCartItemPayload,
-} from '../types/cartType';
+} from '../types/cartType.ts';
 
 export const CART_QUERY_KEY = ['cart'] as const;
 
