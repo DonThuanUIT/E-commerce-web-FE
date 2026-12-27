@@ -1,6 +1,7 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React from 'react';
 import { useParams, useLocation, Link } from 'react-router-dom';
+import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { RelatedProducts } from '../../../features/catalog';
 import { useProductDetail } from '../../../features/product/hooks/useProductDetail';
 import { ImageGallery } from '../../../features/product/components/ImageGallery';
@@ -60,10 +61,17 @@ export const ProductDetailPage: React.FC = () => {
   }
 
   if (isError || !product) {
+    const productNotFound =
+      !error || (error instanceof ApiRequestError && error.status === 404);
+
     return (
       <StorefrontLayout>
         <main className="shop-wrap shop-page">
-          <h1 className="shop-h1 shop-title">{msg('Product Not Found')}</h1>
+          <h1 className="shop-h1 shop-title">
+            {productNotFound
+              ? msg('Product Not Found')
+              : msg('Failed to load product details')}
+          </h1>
           <p className="pt-6 sm:pt-8">
             {error?.message ||
               msg(

@@ -1,4 +1,4 @@
-import { msg } from '../../../shared/i18n/language.ts';
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -271,7 +271,7 @@ export const SizeChartManagement: React.FC = () => {
                         {chart.rows.length}
                       </td>
                       <td className="px-6 py-4 font-mono text-xs text-gray-500">
-                        {new Date(chart.updatedAt).toLocaleDateString()}
+                        {new Date(chart.updatedAt).toLocaleDateString(uiLocale)}
                       </td>
                       <td className="px-6 py-4 text-right">
                         <Can perform="product:write">
