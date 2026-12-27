@@ -329,9 +329,12 @@ export function AdminOrderShipmentSection({
                   </p>
                   <p className="mt-0.5 text-orange-800">
                     {msg('Shipment still open. Select')}{' '}
-                    <strong>{msg('DELIVERING')}</strong> {msg('to retry,')}{' '}
-                    <strong>{msg('DELIVERED')}</strong> {msg('on success or')}{' '}
-                    <strong>{msg('RETURNED')}</strong> {msg('on return.')}
+                    <strong>{getShipmentStatusLabel(null, 'DELIVERING')}</strong>{' '}
+                    {msg('to retry,')}{' '}
+                    <strong>{getShipmentStatusLabel(null, 'DELIVERED')}</strong>{' '}
+                    {msg('on success or')}{' '}
+                    <strong>{getShipmentStatusLabel(null, 'RETURNED')}</strong>{' '}
+                    {msg('on return.')}
                   </p>
                 </div>
               </div>
@@ -349,7 +352,7 @@ export function AdminOrderShipmentSection({
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>
                   {msg('Final shipment status (')}
-                  <strong>{shipmentStatusCode}</strong>
+                  <strong>{shipmentStatusLabel}</strong>
                   {msg('). Further changes are disabled.')}
                 </p>
               </div>
@@ -363,12 +366,16 @@ export function AdminOrderShipmentSection({
                   orderId={order.id}
                   shipment={shipment}
                   onSuccess={(createdEvent) => {
+                    const eventStatusLabel = getShipmentStatusLabel(
+                      createdEvent.status,
+                      createdEvent.statusName,
+                    );
                     setFeedbackMessage(
                       createdEvent.statusName.toUpperCase() === 'DELIVERED'
                         ? msg('Shipment and order marked delivered.')
                         : msg(
                             'Added event {0} at {1}.',
-                            createdEvent.statusName,
+                            eventStatusLabel,
                             createdEvent.location || msg('post office'),
                           ),
                     );

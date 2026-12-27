@@ -10,6 +10,7 @@ import {
 } from '../hooks/useReturns';
 import type { ReturnRequestType } from '../types/returnType';
 import {
+  computeEstimatedRefundAmount,
   computeExchangeFinancialEstimate,
   isReturnEvidenceUrl,
   RETURN_IMAGE_BYTES_LIMIT,
@@ -120,12 +121,26 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       });
   }, [order.items, itemDrafts, remainingByItemId]);
 
+  const isReturningAllRemainingItems = useMemo(() => {
+    if (order.items.length === 0) return false;
+    return order.items.every((item) => {
+      const remaining = remainingByItemId[item.id] ?? 0;
+      if (remaining <= 0) return true;
+      const draft = itemDrafts[item.id];
+      return Boolean(draft?.selected && draft.quantity >= remaining);
+    });
+  }, [order.items, remainingByItemId, itemDrafts]);
+
   const estimatedRefundAmount = useMemo(() => {
-    return selectedItems.reduce(
-      (sum, entry) => sum + entry.orderItem.unitPrice * entry.draft.quantity,
-      0,
+    return computeEstimatedRefundAmount(
+      selectedItems.map(({ orderItem, draft }) => ({
+        unitPrice: orderItem.unitPrice,
+        quantity: draft.quantity,
+      })),
+      order.pricing,
+      { isReturningAllRemainingItems },
     );
-  }, [selectedItems]);
+  }, [selectedItems, order.pricing, isReturningAllRemainingItems]);
 
   const exchangeEstimate = useMemo(() => {
     if (type !== 'EXCHANGE') return null;

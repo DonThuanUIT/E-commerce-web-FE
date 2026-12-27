@@ -932,6 +932,10 @@ export const vietnamese = {
   'Refund amount (VND)': 'Số tiền hoàn (VND)',
   'Maximum {0}.': 'Tối đa {0}.',
   'Order discount': 'Đơn này được giảm',
+  '. Proportional discount has already been deducted from the requested amount.':
+    '. Đã tự động trừ phần giảm giá theo tỷ lệ vào số tiền yêu cầu.',
+  'Proportional order discount has been deducted.':
+    'Đã trừ phần giảm giá đơn hàng theo tỷ lệ sản phẩm.',
   '. Requested amount uses original price. Deduct discounts if needed.':
     '. Số tiền yêu cầu tính theo giá gốc, hãy trừ phần giảm giá nếu cần.',
   'Customer note (optional)': 'Ghi chú cho khách (không bắt buộc)',

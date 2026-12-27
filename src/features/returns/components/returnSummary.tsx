@@ -49,12 +49,19 @@ export const ReturnSummary: React.FC<ReturnSummaryProps> = ({
 
     <div className="border-t border-line pt-4">
       {type === 'REFUND' ? (
-        <p className={amountRow}>
-          <span>{msg('Estimated refund')}</span>
-          <span className="shop-price text-2xl">
-            {formatVND(estimatedRefundAmount)}
-          </span>
-        </p>
+        <div className="space-y-1">
+          <p className={amountRow}>
+            <span>{msg('Estimated refund')}</span>
+            <span className="shop-price text-2xl">
+              {formatVND(estimatedRefundAmount)}
+            </span>
+          </p>
+          {order.pricing.discountTotal > 0 && estimatedRefundAmount > 0 && (
+            <p className="shop-sub">
+              {msg('Proportional order discount has been deducted.')}
+            </p>
+          )}
+        </div>
       ) : exchangeEstimate && exchangeEstimate.knownPricesForAllItems ? (
         <div className="space-y-2">
           {exchangeEstimate.refundAmount > 0 && (

@@ -7,6 +7,7 @@ export interface AuditLog {
   id: string;
   actorType: number;
   actorId: string;
+  actorName?: string | null;
   action: string;
   entityType: string;
   /** Affected record; null for system-wide entries such as SYSTEM_SETTINGS. */

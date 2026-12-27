@@ -70,6 +70,7 @@ export interface OrderStatusHistoryInfo {
   fromStatus: OrderStatusInfo | null;
   toStatus: OrderStatusInfo;
   changedByStaffId: string | null;
+  changedByStaffName?: string | null;
   note: string | null;
   createdAt: string;
 }

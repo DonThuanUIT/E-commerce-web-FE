@@ -210,7 +210,7 @@ const InspectionForm: React.FC<ActionFormProps> = ({
             <p className="mt-1 rounded border border-amber-200 bg-amber-50 px-2 py-1.5 font-body-sm text-amber-800">
               {msg('Order discount')} {formatVND(detail.orderDiscountTotal)}
               {msg(
-                '. Requested amount uses original price. Deduct discounts if needed.',
+                '. Proportional discount has already been deducted from the requested amount.',
               )}
             </p>
           )}
