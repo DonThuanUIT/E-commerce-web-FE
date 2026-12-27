@@ -31,6 +31,7 @@ import type { AdminOrderAction } from '../services/adminOrderService';
 import {
   formatAdminDateTime,
   formatAdminVND,
+  shouldShowOrderTransitionBanner,
 } from '../utils/adminOrderFormatters';
 import { OrderStatusBadge, PaymentStatusBadge } from './adminOrderBadges';
 import { AdminCancelOrderDialog } from './adminCancelOrderDialog';
@@ -207,11 +208,18 @@ export const AdminOrderDetailView: React.FC = () => {
             {transition.error.message}
           </p>
         )}
-      {transition.isSuccess && transition.variables.orderId === order.id && (
-        <p role="status" className="text-emerald-700">
-          {ACTION_DONE[transition.variables.action]}
-        </p>
-      )}
+      {shouldShowOrderTransitionBanner({
+        isSuccess: transition.isSuccess,
+        mutatedOrderId: transition.variables?.orderId,
+        mutatedAction: transition.variables?.action,
+        currentOrderId: order.id,
+        currentStatusCode: order.status.code,
+      }) &&
+        transition.variables && (
+          <p role="status" className="text-emerald-700">
+            {ACTION_DONE[transition.variables.action]}
+          </p>
+        )}
 
       {/* Header Summary Card */}
       <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-6 shadow-sm">

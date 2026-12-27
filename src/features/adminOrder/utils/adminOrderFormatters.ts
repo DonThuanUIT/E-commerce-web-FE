@@ -1,4 +1,27 @@
 import { uiLocale } from '../../../shared/i18n/language.ts';
+import type { AdminOrderAction } from '../services/adminOrderService.ts';
+
+export const ORDER_ACTION_TARGET_STATUS: Record<AdminOrderAction, string> = {
+  confirm: 'CONFIRMED',
+  'start-packing': 'PACKING',
+  cancel: 'CANCELLED',
+};
+
+export function shouldShowOrderTransitionBanner(params: {
+  isSuccess: boolean;
+  mutatedOrderId?: string;
+  mutatedAction?: AdminOrderAction;
+  currentOrderId: string;
+  currentStatusCode?: string | null;
+}): boolean {
+  if (!params.isSuccess || !params.mutatedAction) return false;
+  if (params.mutatedOrderId !== params.currentOrderId) return false;
+  return (
+    (params.currentStatusCode ?? '').toUpperCase() ===
+    ORDER_ACTION_TARGET_STATUS[params.mutatedAction]
+  );
+}
+
 export function formatAdminVND(amount: number): string {
   return new Intl.NumberFormat(uiLocale, {
     style: 'currency',
