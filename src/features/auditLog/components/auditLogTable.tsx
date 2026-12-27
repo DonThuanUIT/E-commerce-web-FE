@@ -1,5 +1,6 @@
 import { auditLabel } from '../../../shared/i18n/labels.ts';
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import {
   ChevronDown,
@@ -97,7 +98,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
           {msg('Failed to load audit logs')}
         </p>
         <p className="text-xs text-on-error-container/80 mt-1 font-body-sm">
-          {error?.message || msg('Server connection error')}
+          {localizeApiError(error, msg('Server connection error'))}
         </p>
       </div>
     );

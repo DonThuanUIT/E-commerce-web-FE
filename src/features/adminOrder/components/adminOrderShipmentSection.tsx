@@ -329,7 +329,9 @@ export function AdminOrderShipmentSection({
                   </p>
                   <p className="mt-0.5 text-orange-800">
                     {msg('Shipment still open. Select')}{' '}
-                    <strong>{getShipmentStatusLabel(null, 'DELIVERING')}</strong>{' '}
+                    <strong>
+                      {getShipmentStatusLabel(null, 'DELIVERING')}
+                    </strong>{' '}
                     {msg('to retry,')}{' '}
                     <strong>{getShipmentStatusLabel(null, 'DELIVERED')}</strong>{' '}
                     {msg('on success or')}{' '}

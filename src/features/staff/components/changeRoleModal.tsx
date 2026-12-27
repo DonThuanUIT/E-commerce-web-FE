@@ -1,5 +1,6 @@
 import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { X, ShieldAlert, Loader2, AlertCircle } from 'lucide-react';
 import type { StaffMember, StaffRole } from '../types/staffType';
@@ -43,9 +44,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
       await onSubmit(staff.id, selectedRoleId);
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : msg('Failed to update role'),
-      );
+      setError(localizeApiError(err, msg('Failed to update role')));
     }
   };
 

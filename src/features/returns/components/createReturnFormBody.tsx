@@ -1,5 +1,6 @@
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OrderDetail } from '../../order/types/orderType';
@@ -330,9 +331,7 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       });
     } catch (err) {
       setSubmitError(
-        err instanceof Error
-          ? err.message
-          : msg('Could not submit return request.'),
+        localizeApiError(err, msg('Could not submit return request.')),
       );
     }
   };

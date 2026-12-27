@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState, useMemo } from 'react';
 import {
   KeyRound,
@@ -107,8 +108,7 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
       });
       setIsSuccess(true);
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : msg('Failed to set password');
+      const message = localizeApiError(err, msg('Failed to set password'));
       setValidationError(message);
     }
   };
@@ -165,11 +165,10 @@ export const SetPasswordForm: React.FC<SetPasswordFormProps> = ({ token }) => {
           <AlertCircle className="h-4 w-4 shrink-0 text-error mt-0.5" />
           <span>
             {validationError ||
-              (setPasswordMutation.error instanceof Error
-                ? setPasswordMutation.error.message
-                : msg(
-                    'An error occurred while validating the activation token',
-                  ))}
+              localizeApiError(
+                setPasswordMutation.error,
+                msg('An error occurred while validating the activation token'),
+              )}
           </span>
         </div>
       )}

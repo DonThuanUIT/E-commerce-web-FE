@@ -1,5 +1,6 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, X } from 'lucide-react';
@@ -79,9 +80,7 @@ export const ShoppingCartView: React.FC = () => {
     try {
       await updateQuantity(item.id, targetQty);
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : msg('Could not update quantity.'),
-      );
+      setActionError(localizeApiError(err, msg('Could not update quantity.')));
     } finally {
       setPendingItemId(null);
     }
@@ -93,9 +92,7 @@ export const ShoppingCartView: React.FC = () => {
     try {
       await removeItem(itemId);
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : msg('Could not remove item.'),
-      );
+      setActionError(localizeApiError(err, msg('Could not remove item.')));
     } finally {
       setPendingItemId(null);
     }
@@ -130,11 +127,7 @@ export const ShoppingCartView: React.FC = () => {
       <main className="shop-wrap shop-page">
         <h1 className="shop-h1 shop-title">{msg('Could not load cart')}</h1>
         <div role="alert" className="max-w-[560px] pt-8">
-          <p>
-            {error instanceof Error
-              ? error.message
-              : msg('Server connection failed.')}
-          </p>
+          <p>{localizeApiError(error, msg('Server connection failed.'))}</p>
           <button
             type="button"
             onClick={() => refetch()}

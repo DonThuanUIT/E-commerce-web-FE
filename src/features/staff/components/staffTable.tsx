@@ -1,5 +1,6 @@
 import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React from 'react';
 import {
   ShieldCheck,
@@ -45,7 +46,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
           {msg('Unable to load staff directory')}
         </p>
         <p className="mt-1 font-body-sm text-on-error-container/80">
-          {error?.message || msg('Server connection error')}
+          {localizeApiError(error, msg('Server connection error'))}
         </p>
       </div>
     );

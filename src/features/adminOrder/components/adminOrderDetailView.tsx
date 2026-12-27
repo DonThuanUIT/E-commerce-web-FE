@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStaffPermission } from '../../staffAuth/hooks/useStaffPermission';
+import { localizeApiError } from '../../../shared/api/localizeApiError';
 import {
   useAdminOrderDetail,
   useAdminOrderTransition,
@@ -99,9 +100,7 @@ export const AdminOrderDetailView: React.FC = () => {
             {msg('Order not found')}
           </h2>
           <p className="mt-1 font-body-sm text-secondary">
-            {error instanceof Error
-              ? error.message
-              : msg('Order not found or access denied.')}
+            {localizeApiError(error, msg('Order not found or access denied.'))}
           </p>
           <button
             type="button"
@@ -191,7 +190,9 @@ export const AdminOrderDetailView: React.FC = () => {
         <AdminCancelOrderDialog
           order={order}
           isPending={transition.isPending}
-          serverError={transition.isError ? transition.error.message : null}
+          serverError={
+            transition.isError ? localizeApiError(transition.error) : null
+          }
           onClose={() => setIsCancelling(false)}
           onConfirm={(reason) =>
             transition.mutate(
@@ -205,7 +206,7 @@ export const AdminOrderDetailView: React.FC = () => {
         transition.isError &&
         transition.variables.orderId === order.id && (
           <p role="alert" className="text-error">
-            {transition.error.message}
+            {localizeApiError(transition.error)}
           </p>
         )}
       {shouldShowOrderTransitionBanner({

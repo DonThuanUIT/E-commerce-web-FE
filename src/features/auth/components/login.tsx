@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import { localizeApiError } from '../../../shared/api/localizeApiError';
 import { guestCartTokenStorage } from '../../cart/utils/guestCartTokenStorage';
 import { authService } from '../services/authService';
 import { adoptCustomerCart } from '../utils/adoptCustomerCart';
@@ -55,12 +56,10 @@ const Login: React.FC = () => {
       if (err instanceof ApiRequestError && err.code === 'EMAIL_NOT_VERIFIED') {
         setNeedsVerification(true);
         setErrorMessage(msg('Email not verified.'));
-      } else if (err instanceof ApiRequestError) {
-        setErrorMessage(err.message);
-      } else if (err instanceof Error) {
-        setErrorMessage(err.message);
       } else {
-        setErrorMessage(msg('Sign in failed. Please try again.'));
+        setErrorMessage(
+          localizeApiError(err, msg('Sign in failed. Please try again.')),
+        );
       }
     } finally {
       setIsSubmitting(false);

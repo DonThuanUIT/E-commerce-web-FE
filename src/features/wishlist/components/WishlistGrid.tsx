@@ -1,5 +1,6 @@
 import { categoryLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
@@ -53,9 +54,7 @@ export const WishlistGrid: React.FC = () => {
         <div role="alert" className="pt-8">
           <h2 className="shop-h2">{msg('Could not load wishlist')}</h2>
           <p className="pt-2 text-ink-soft">
-            {error instanceof Error
-              ? error.message
-              : msg('Connection failed. Try again.')}
+            {localizeApiError(error, msg('Connection failed. Try again.'))}
           </p>
           <button
             type="button"

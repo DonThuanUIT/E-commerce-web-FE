@@ -4,6 +4,7 @@ import { useSandboxEnabled } from '../services/sepay';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import { localizeApiError } from '../../../shared/api/localizeApiError';
 import { formatVND } from '../../../shared/utils/formatters';
 import { useAddresses } from '../../address/hooks/useAddresses';
 import type { CustomerAddress } from '../../address/types/addressType';
@@ -134,9 +135,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       setCouponCode(pricing.couponCode);
       setCouponNeedsRefresh(false);
     } catch (err) {
-      setCouponError(
-        err instanceof Error ? err.message : msg('Could not check coupon.'),
-      );
+      setCouponError(localizeApiError(err, msg('Could not check coupon.')));
     }
   };
 
@@ -205,7 +204,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
         void refetchCart();
         if (appliedCoupon) {
           setCouponNeedsRefresh(true);
-          setCouponError(err.message);
+          setCouponError(localizeApiError(err, msg('Could not check coupon.')));
         }
         setSubmitError(
           msg(
@@ -217,11 +216,11 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
         err.code.startsWith('COUPON_')
       ) {
         setCouponNeedsRefresh(true);
-        setCouponError(err.message);
-      } else if (err instanceof Error) {
-        setSubmitError(err.message);
+        setCouponError(localizeApiError(err, msg('Could not check coupon.')));
       } else {
-        setSubmitError(msg('Could not place order. Try again.'));
+        setSubmitError(
+          localizeApiError(err, msg('Could not place order. Try again.')),
+        );
       }
     }
   };
