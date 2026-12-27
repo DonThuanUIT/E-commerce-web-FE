@@ -3,6 +3,10 @@ import { msg } from '../../../shared/i18n/language.ts';
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus } from 'lucide-react';
+import {
+  formatVndInput,
+  stripVndInput,
+} from '../../../shared/utils/formatters';
 import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
 import type {
   AttributeFilterOption,
@@ -70,11 +74,10 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
         </label>
         <input
           id={`${id}-min`}
-          type="number"
-          min={0}
-          step={10000}
-          value={minInput}
-          onChange={(e) => setMinInput(e.target.value)}
+          type="text"
+          inputMode="numeric"
+          value={formatVndInput(minInput)}
+          onChange={(e) => setMinInput(stripVndInput(e.target.value))}
           placeholder="0"
           className="shop-input"
         />
@@ -85,11 +88,10 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
         </label>
         <input
           id={`${id}-max`}
-          type="number"
-          min={0}
-          step={10000}
-          value={maxInput}
-          onChange={(e) => setMaxInput(e.target.value)}
+          type="text"
+          inputMode="numeric"
+          value={formatVndInput(maxInput)}
+          onChange={(e) => setMaxInput(stripVndInput(e.target.value))}
           placeholder="5.000.000"
           className="shop-input"
         />

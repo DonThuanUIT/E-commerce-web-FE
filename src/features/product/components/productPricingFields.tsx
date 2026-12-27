@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { formatVndLive } from '../../../shared/utils/formatters';
 import ledgerIcon from '../assets/pricing-ledger.svg';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
 import { ProductFormField, productInputClassName } from './productFormField';
@@ -50,7 +51,7 @@ export function ProductPricingFields({ form }: ProductPricingFieldsProps) {
           required
           value={form.values.basePrice}
           onChange={(event) =>
-            form.changeField('basePrice', event.target.value)
+            form.changeField('basePrice', formatVndLive(event.target.value))
           }
           onBlur={() => form.blurField('basePrice')}
           aria-invalid={Boolean(error)}

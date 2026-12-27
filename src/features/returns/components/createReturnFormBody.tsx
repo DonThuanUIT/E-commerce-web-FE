@@ -4,7 +4,10 @@ import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { OrderDetail } from '../../order/types/orderType';
 import { canRequestOrderReturn } from '../../order/utils/orderValidation';
-import { useCreateReturnRequest } from '../hooks/useReturns';
+import {
+  useCreateReturnRequest,
+  useOrderReturnedQuantities,
+} from '../hooks/useReturns';
 import type { ReturnRequestType } from '../types/returnType';
 import {
   computeExchangeFinancialEstimate,
@@ -52,6 +55,7 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 }) => {
   const navigate = useNavigate();
   const createMutation = useCreateReturnRequest();
+  const returnedQtyByItemId = useOrderReturnedQuantities(order.id);
 
   const [type, setType] = useState<ReturnRequestType>('REFUND');
   const [itemDrafts, setItemDrafts] = useState<Record<string, ItemDraftState>>(
@@ -78,17 +82,43 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 
   const isOrderEligible = canRequestOrderReturn(order.status.code);
 
+  const remainingByItemId = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const item of order.items) {
+      const returned = returnedQtyByItemId[item.id] ?? 0;
+      map[item.id] = Math.max(0, item.quantity - returned);
+    }
+    return map;
+  }, [order.items, returnedQtyByItemId]);
+
+  const eligibleItemCount = useMemo(
+    () =>
+      order.items.filter((item) => (remainingByItemId[item.id] ?? 0) > 0)
+        .length,
+    [order.items, remainingByItemId],
+  );
+
+  const allItemsReturned = order.items.length > 0 && eligibleItemCount === 0;
+
   const selectedItems = useMemo(() => {
     return order.items
-      .filter((item) => itemDrafts[item.id]?.selected)
+      .filter(
+        (item) =>
+          (remainingByItemId[item.id] ?? 0) > 0 &&
+          itemDrafts[item.id]?.selected,
+      )
       .map((item) => {
         const draft = itemDrafts[item.id];
+        const remaining = remainingByItemId[item.id] ?? item.quantity;
         return {
           orderItem: item,
-          draft,
+          draft: {
+            ...draft,
+            quantity: Math.min(draft.quantity, remaining),
+          },
         };
       });
-  }, [order.items, itemDrafts]);
+  }, [order.items, itemDrafts, remainingByItemId]);
 
   const estimatedRefundAmount = useMemo(() => {
     return selectedItems.reduce(
@@ -234,7 +264,7 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         orderItemId: orderItem.id,
         originalVariantId: orderItem.variantId,
         quantity: draft.quantity,
-        maxQuantity: orderItem.quantity,
+        maxQuantity: remainingByItemId[orderItem.id] ?? orderItem.quantity,
         itemCondition: draft.itemCondition,
         exchangeVariantId: type === 'EXCHANGE' ? draft.exchangeVariantId : null,
         originalUnitPrice: orderItem.unitPrice,
@@ -361,9 +391,15 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               {msg('2. Select items')}
             </h2>
             <p className="shop-sub pt-1">
-              {selectedItems.length}/{order.items.length}{' '}
-              {msg('items selected')}
+              {selectedItems.length}/{eligibleItemCount} {msg('items selected')}
             </p>
+            {allItemsReturned && (
+              <p role="status" className="shop-note mt-2">
+                {msg(
+                  'All items in this order have already been requested for return.',
+                )}
+              </p>
+            )}
             {validationErrors.items && (
               <p role="alert" className="shop-error">
                 {validationErrors.items}
@@ -371,23 +407,31 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
             )}
           </div>
 
-          {order.items.map((item) => (
-            <ReturnItemRow
-              key={item.id}
-              item={item}
-              draft={itemDrafts[item.id]}
-              isExchange={type === 'EXCHANGE'}
-              exchangeError={validationErrors.exchangeVariantErrors?.[item.id]}
-              pickerOpen={activeExchangeItemId === item.id}
-              onTogglePicker={() =>
-                setActiveExchangeItemId((prev) =>
-                  prev === item.id ? null : item.id,
-                )
-              }
-              onClosePicker={() => setActiveExchangeItemId(null)}
-              onChange={(patch) => updateItemDraft(item.id, patch)}
-            />
-          ))}
+          {order.items.map((item) => {
+            const alreadyReturned = returnedQtyByItemId[item.id] ?? 0;
+            const remainingQty = remainingByItemId[item.id] ?? item.quantity;
+            return (
+              <ReturnItemRow
+                key={item.id}
+                item={item}
+                alreadyReturned={alreadyReturned}
+                remainingQty={remainingQty}
+                draft={itemDrafts[item.id]}
+                isExchange={type === 'EXCHANGE'}
+                exchangeError={
+                  validationErrors.exchangeVariantErrors?.[item.id]
+                }
+                pickerOpen={activeExchangeItemId === item.id}
+                onTogglePicker={() =>
+                  setActiveExchangeItemId((prev) =>
+                    prev === item.id ? null : item.id,
+                  )
+                }
+                onClosePicker={() => setActiveExchangeItemId(null)}
+                onChange={(patch) => updateItemDraft(item.id, patch)}
+              />
+            );
+          })}
         </section>
 
         <ReturnEvidenceSection
@@ -432,7 +476,12 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         exchangeEstimate={exchangeEstimate}
         submitError={submitError}
         submitting={createMutation.isPending}
-        disabled={readingImages || createMutation.isPending || !isOrderEligible}
+        disabled={
+          readingImages ||
+          createMutation.isPending ||
+          !isOrderEligible ||
+          allItemsReturned
+        }
       />
     </form>
   );

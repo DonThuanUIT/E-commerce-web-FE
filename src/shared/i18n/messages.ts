@@ -2846,4 +2846,13 @@ export const vietnamese = {
   'Choose a replacement variant.': 'Vui lòng chọn biến thể muốn đổi sang.',
   'Choose the replacement variant again.':
     'Vui lòng chọn lại biến thể muốn đổi.',
+  'Already requested for return ({0}/{1})': 'Đã yêu cầu đổi trả ({0}/{1})',
+  'Requested return: {0} • Remaining: {1}':
+    'Đã yêu cầu trả: {0} • Còn có thể trả: {1}',
+  'All items in this order have already been requested for return.':
+    'Tất cả sản phẩm trong đơn hàng này đã được gửi yêu cầu đổi trả.',
+  'Discount (%) must be between 1 and 100.':
+    'Mức giảm (%) phải nằm trong khoảng từ 1 đến 100.',
+  'Discount (VND) must be at least 1.': 'Mức giảm (VNĐ) phải lớn hơn 0.',
+  'Discount cap (VND) must be at least 1.': 'Giảm tối đa (VNĐ) phải lớn hơn 0.',
 } as const;

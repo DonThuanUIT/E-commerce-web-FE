@@ -20,6 +20,8 @@ export interface ItemDraftState {
 
 interface ReturnItemRowProps {
   item: OrderItemSummary;
+  alreadyReturned?: number;
+  remainingQty?: number;
   draft: ItemDraftState;
   isExchange: boolean;
   exchangeError?: string;
@@ -32,6 +34,8 @@ interface ReturnItemRowProps {
 /** One purchased item: whether to return it, how many, and what to exchange it for. */
 export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
   item,
+  alreadyReturned = 0,
+  remainingQty = item.quantity,
   draft,
   isExchange,
   exchangeError,
@@ -40,6 +44,7 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
   onClosePicker,
   onChange,
 }) => {
+  const fullyReturned = remainingQty <= 0;
   const pickButton = useRef<HTMLButtonElement>(null);
   const closePicker = () => {
     onClosePicker();
@@ -47,13 +52,18 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
   };
 
   return (
-    <div className="border-b border-line pb-4 last:border-b-0 last:pb-0">
-      <label className="flex cursor-pointer items-center gap-3 sm:gap-4">
+    <div
+      className={`border-b border-line pb-4 last:border-b-0 last:pb-0 ${fullyReturned ? 'opacity-60' : ''}`}
+    >
+      <label
+        className={`flex items-center gap-3 sm:gap-4 ${fullyReturned ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+      >
         <input
           type="checkbox"
-          checked={draft.selected}
+          checked={!fullyReturned && draft.selected}
+          disabled={fullyReturned}
           onChange={(e) => onChange({ selected: e.target.checked })}
-          className="size-5 flex-none accent-ink"
+          className="size-5 flex-none accent-ink disabled:cursor-not-allowed"
         />
         <ProductImage
           src={item.imageUrl}
@@ -74,10 +84,25 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
             </span>{' '}
             {msg('× Purchased:')} {item.quantity}
           </span>
+          {alreadyReturned > 0 && (
+            <span className="mt-0.5 inline-flex w-fit items-center rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+              {fullyReturned
+                ? msg(
+                    'Already requested for return ({0}/{1})',
+                    alreadyReturned,
+                    item.quantity,
+                  )
+                : msg(
+                    'Requested return: {0} • Remaining: {1}',
+                    alreadyReturned,
+                    remainingQty,
+                  )}
+            </span>
+          )}
         </span>
       </label>
 
-      {draft.selected && (
+      {!fullyReturned && draft.selected && (
         <div className="grid grid-cols-1 gap-4 pt-4 sm:pl-9">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[132px_minmax(0,1fr)]">
             <div>
@@ -98,7 +123,7 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
                   type="button"
                   onClick={() =>
                     onChange({
-                      quantity: Math.min(item.quantity, draft.quantity + 1),
+                      quantity: Math.min(remainingQty, draft.quantity + 1),
                     })
                   }
                   aria-label={msg('Increase quantity')}

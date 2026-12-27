@@ -55,7 +55,7 @@ function AdminNavigation({
   }, [drawer, key]);
 
   const sidebar = (
-    <aside className="flex min-h-full w-full shrink-0 flex-col justify-between border-r border-[#1f2937] bg-[#111827] md:z-20 md:min-h-screen md:w-[260px]">
+    <aside className="flex min-h-full w-full shrink-0 flex-col justify-between border-r border-[#1f2937] bg-[#111827] md:sticky md:top-0 md:z-20 md:h-dvh md:w-[260px] md:overflow-y-auto">
       {children}
     </aside>
   );

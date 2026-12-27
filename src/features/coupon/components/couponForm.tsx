@@ -1,5 +1,9 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
+import {
+  formatVndInput,
+  stripVndInput,
+} from '../../../shared/utils/formatters';
 import type { Coupon, CouponCommand } from '../types/couponType';
 
 export const uuidPattern =
@@ -37,6 +41,15 @@ export function CouponForm({
   const [discount, setDiscount] = useState<CouponCommand['discountType']>(
     coupon?.discountType ?? 'PERCENTAGE',
   );
+  const [discountValue, setDiscountValue] = useState(
+    coupon?.value != null ? String(coupon.value) : '',
+  );
+  const [maxDiscount, setMaxDiscount] = useState(
+    coupon?.maxDiscount != null ? String(coupon.maxDiscount) : '',
+  );
+  const [minOrderValue, setMinOrderValue] = useState(
+    String(coupon?.minOrderValue ?? 0),
+  );
   const [validation, setValidation] = useState('');
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -46,6 +59,11 @@ export function CouponForm({
     const value = (name: string) => String(form.get(name) ?? '').trim();
     const number = (name: string) =>
       value(name) === '' ? null : Number(value(name));
+    const parsedDiscountValue = Number(stripVndInput(discountValue));
+    const parsedMaxDiscount =
+      maxDiscount.trim() === '' ? null : Number(stripVndInput(maxDiscount));
+    const parsedMinOrderValue =
+      minOrderValue.trim() === '' ? 0 : Number(stripVndInput(minOrderValue));
     const start = new Date(value('startsAt'));
     const end = new Date(value('endsAt'));
     const scopeIds =
@@ -58,6 +76,26 @@ export function CouponForm({
                 .filter(Boolean),
             ),
           ];
+    if (
+      !Number.isFinite(parsedDiscountValue) ||
+      parsedDiscountValue < 1 ||
+      (discount === 'PERCENTAGE' && parsedDiscountValue > 100)
+    ) {
+      setValidation(
+        discount === 'PERCENTAGE'
+          ? msg('Discount (%) must be between 1 and 100.')
+          : msg('Discount (VND) must be at least 1.'),
+      );
+      return;
+    }
+    if (
+      discount === 'PERCENTAGE' &&
+      parsedMaxDiscount !== null &&
+      parsedMaxDiscount < 1
+    ) {
+      setValidation(msg('Discount cap (VND) must be at least 1.'));
+      return;
+    }
     if (start >= end) {
       setValidation(msg('End date must be after the start date.'));
       return;
@@ -72,9 +110,9 @@ export function CouponForm({
     onSubmit({
       code: value('code'),
       discountType: discount,
-      value: Number(value('value')),
-      maxDiscount: discount === 'PERCENTAGE' ? number('maxDiscount') : null,
-      minOrderValue: number('minOrderValue') ?? 0,
+      value: parsedDiscountValue,
+      maxDiscount: discount === 'PERCENTAGE' ? parsedMaxDiscount : null,
+      minOrderValue: parsedMinOrderValue,
       usageLimit: number('usageLimit'),
       perCustomerLimit: number('perCustomerLimit'),
       startsAt: start.toISOString(),
@@ -126,24 +164,44 @@ export function CouponForm({
           {discount === 'PERCENTAGE'
             ? msg('Discount (%)')
             : msg('Discount (VND)')}
-          <input
-            name="value"
-            type="number"
-            min={1}
-            max={discount === 'PERCENTAGE' ? 100 : Number.MAX_SAFE_INTEGER}
-            defaultValue={coupon?.value}
-            className={fieldClass}
-            required
-          />
+          {discount === 'PERCENTAGE' ? (
+            <input
+              name="value"
+              type="number"
+              min={1}
+              max={100}
+              value={discountValue}
+              onChange={(event) => setDiscountValue(event.target.value)}
+              className={fieldClass}
+              required
+            />
+          ) : (
+            <input
+              name="value"
+              type="text"
+              inputMode="numeric"
+              value={formatVndInput(discountValue)}
+              onChange={(event) =>
+                setDiscountValue(stripVndInput(event.target.value))
+              }
+              placeholder="100.000"
+              className={fieldClass}
+              required
+            />
+          )}
         </label>
         {discount === 'PERCENTAGE' && (
           <label className="space-y-1 text-sm">
             {msg('Discount cap (VND)')}
             <input
               name="maxDiscount"
-              type="number"
-              min={1}
-              defaultValue={coupon?.maxDiscount ?? ''}
+              type="text"
+              inputMode="numeric"
+              value={formatVndInput(maxDiscount)}
+              onChange={(event) =>
+                setMaxDiscount(stripVndInput(event.target.value))
+              }
+              placeholder="500.000"
               className={fieldClass}
             />
           </label>
@@ -152,9 +210,13 @@ export function CouponForm({
           {msg('Minimum spend (VND)')}
           <input
             name="minOrderValue"
-            type="number"
-            min={0}
-            defaultValue={coupon?.minOrderValue ?? 0}
+            type="text"
+            inputMode="numeric"
+            value={formatVndInput(minOrderValue)}
+            onChange={(event) =>
+              setMinOrderValue(stripVndInput(event.target.value))
+            }
+            placeholder="0"
             className={fieldClass}
           />
         </label>

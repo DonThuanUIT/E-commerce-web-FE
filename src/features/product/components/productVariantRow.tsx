@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { formatVndLive } from '../../../shared/utils/formatters';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
 import type {
   ProductVariantDraft,
@@ -132,12 +133,22 @@ export function ProductVariantRow({
                 id={id}
                 name={`${path}.${field}`}
                 type="text"
-                inputMode={field === 'price' ? 'numeric' : undefined}
+                inputMode={
+                  field === 'price' || field === 'compareAtPrice'
+                    ? 'numeric'
+                    : undefined
+                }
                 maxLength={field === 'sku' ? 100 : undefined}
                 required={required}
                 value={row[field]}
                 onChange={(event) =>
-                  form.changeVariantField(row.id, field, event.target.value)
+                  form.changeVariantField(
+                    row.id,
+                    field,
+                    field === 'price' || field === 'compareAtPrice'
+                      ? formatVndLive(event.target.value)
+                      : event.target.value,
+                  )
                 }
                 onBlur={() => form.blurVariantField(row.id, field)}
                 aria-invalid={Boolean(error)}
