@@ -106,7 +106,8 @@ export const ProductCatalog: React.FC = () => {
     data: productPage,
     isLoading,
     isPlaceholderData,
-    isError,
+    // A failed refresh keeps the products that are already loaded.
+    isLoadingError: isError,
     error,
     refetch,
   } = useCatalogProducts(categorySlug, queryParams);
