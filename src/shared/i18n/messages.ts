@@ -2857,4 +2857,6 @@ export const vietnamese = {
     'Mức giảm (%) phải nằm trong khoảng từ 1 đến 100.',
   'Discount (VND) must be at least 1.': 'Mức giảm (VNĐ) phải lớn hơn 0.',
   'Discount cap (VND) must be at least 1.': 'Giảm tối đa (VNĐ) phải lớn hơn 0.',
+  'Your cart or order total has changed. Please review your order and try again.':
+    'Giỏ hàng hoặc tổng tiền đơn hàng đã thay đổi. Vui lòng kiểm tra lại trước khi đặt hàng.',
 } as const;

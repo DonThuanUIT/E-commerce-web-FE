@@ -49,7 +49,7 @@ interface CheckoutFormBodyProps {
   savedAddresses?: CustomerAddress[];
   selectedAddressId?: string | null;
   onSelectAddress?: (addr: CustomerAddress) => void;
-  /** Held by the page: picking another saved address remounts this form. */
+  /** Held by the page so the chosen payment method stays synced across checkout. */
   paymentChoice: PaymentChoice;
   onPaymentChoiceChange: (choice: PaymentChoice) => void;
 }
@@ -74,6 +74,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
     itemCount,
     subtotal,
     isLoading: isCartLoading,
+    refetch: refetchCart,
   } = useCart();
   const placeOrderMutation = usePlaceOrder();
   const couponPreview = useCouponPreview();
@@ -146,6 +147,20 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
     setCouponNeedsRefresh(false);
   };
 
+  const handleSelectSavedAddress = (addr: CustomerAddress) => {
+    onSelectAddress?.(addr);
+    setRecipientName(addr.recipientName);
+    setPhone(addr.phone);
+    setAddress(formatFullAddress(addr));
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      delete next.recipientName;
+      delete next.phone;
+      delete next.address;
+      return next;
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (couponPreview.isPending || couponStale || placeOrderMutation.isPending)
@@ -159,7 +174,9 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       note: note.trim() || undefined,
       guestEmail: isAuthenticated ? undefined : guestEmail.trim(),
       couponCode: couponPricing?.couponCode,
-      expectedGrandTotal: couponPricing?.grandTotal,
+      expectedGrandTotal:
+        couponPricing?.grandTotal ??
+        (shippingFee !== null ? grandTotal : undefined),
     };
 
     const validationErrors = validatePlaceOrderPayload(
@@ -181,7 +198,24 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
         state: { placedOrder, paymentChoice },
       });
     } catch (err) {
-      if (err instanceof ApiRequestError && err.code.startsWith('COUPON_')) {
+      if (
+        err instanceof ApiRequestError &&
+        err.code === 'COUPON_TOTAL_CHANGED'
+      ) {
+        void refetchCart();
+        if (appliedCoupon) {
+          setCouponNeedsRefresh(true);
+          setCouponError(err.message);
+        }
+        setSubmitError(
+          msg(
+            'Your cart or order total has changed. Please review your order and try again.',
+          ),
+        );
+      } else if (
+        err instanceof ApiRequestError &&
+        err.code.startsWith('COUPON_')
+      ) {
         setCouponNeedsRefresh(true);
         setCouponError(err.message);
       } else if (err instanceof Error) {
@@ -295,7 +329,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
                     key={addr.id}
                     type="button"
                     aria-pressed={selectedAddressId === addr.id}
-                    onClick={() => onSelectAddress(addr)}
+                    onClick={() => handleSelectSavedAddress(addr)}
                     className="shop-option"
                   >
                     <span className="min-w-0 wrap-anywhere">
@@ -573,7 +607,6 @@ const AuthenticatedCheckoutWrapper: React.FC<AuthenticatedCheckoutProps> = ({
 
   return (
     <CheckoutFormBody
-      key={defaultAddress?.id ?? 'authenticated-manual'}
       isAuthenticated
       customerEmail={customerEmail}
       customerFullName={customerFullName}

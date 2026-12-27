@@ -63,14 +63,21 @@ export const ShoppingCartView: React.FC = () => {
 
   const handleQuantityChange = async (item: CartItem, nextQty: number) => {
     const maxAllowed = Math.min(99, Math.max(1, item.variant.availableStock));
-    if (nextQty < 1 || nextQty > maxAllowed || nextQty === item.quantity) {
+    // When a merged cart line exceeds available stock, pressing "-" brings it down to the available limit.
+    const targetQty =
+      nextQty < item.quantity && nextQty > maxAllowed ? maxAllowed : nextQty;
+    if (
+      targetQty < 1 ||
+      targetQty > maxAllowed ||
+      targetQty === item.quantity
+    ) {
       return;
     }
 
     setActionError(null);
     setPendingItemId(item.id);
     try {
-      await updateQuantity(item.id, nextQty);
+      await updateQuantity(item.id, targetQty);
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : msg('Could not update quantity.'),
@@ -285,7 +292,9 @@ export const ShoppingCartView: React.FC = () => {
                       >
                         <button
                           type="button"
-                          disabled={isRowBusy || item.quantity <= 1}
+                          disabled={
+                            isRowBusy || isUnavailable || item.quantity <= 1
+                          }
                           onClick={() =>
                             handleQuantityChange(item, item.quantity - 1)
                           }
