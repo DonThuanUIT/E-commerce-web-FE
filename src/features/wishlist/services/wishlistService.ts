@@ -1,4 +1,5 @@
-import { axiosInstance } from '../../../config/axios';
+import { axiosInstance } from '../../../config/axios.ts';
+import { msg } from '../../../shared/i18n/language.ts';
 import type { ApiResponse } from '../../../shared/types/apiType';
 import type { WishlistItem, WishlistStatus } from '../types/wishlistType';
 
@@ -9,10 +10,12 @@ export const wishlistService = {
   async getWishlist(): Promise<WishlistItem[]> {
     const response =
       await axiosInstance.get<ApiResponse<WishlistItem[]>>('/v1/wishlist');
-    if (response.data && response.data.success && response.data.data) {
+    if (response.data?.success && response.data.data) {
       return response.data.data;
     }
-    return [];
+    throw new Error(
+      response.data?.error?.message || msg('Could not load wishlist'),
+    );
   },
 
   /**
@@ -22,10 +25,12 @@ export const wishlistService = {
     const response = await axiosInstance.get<ApiResponse<WishlistStatus>>(
       `/v1/wishlist/${productId}/status`,
     );
-    if (response.data && response.data.success && response.data.data) {
+    if (response.data?.success && response.data.data) {
       return response.data.data.isWishlisted;
     }
-    return false;
+    throw new Error(
+      response.data?.error?.message || msg('Could not load wishlist'),
+    );
   },
 
   /**

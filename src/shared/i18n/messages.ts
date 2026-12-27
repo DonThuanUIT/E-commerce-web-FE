@@ -1373,7 +1373,9 @@ export const vietnamese = {
   'No matching products': 'Không tìm thấy sản phẩm phù hợp',
   'Remove filters or try another keyword.':
     'Thử bỏ bớt bộ lọc hoặc tìm bằng từ khóa khác.',
-  'Category not found': 'Không tìm thấy thông tin danh mục',
+  'Category not found': 'Không tìm thấy danh mục này',
+  'This category does not exist or is no longer shown. Choose another one or see all products.':
+    'Danh mục này không tồn tại hoặc không còn hiển thị. Bạn hãy chọn danh mục khác hoặc xem tất cả sản phẩm.',
   'Could not load filters': 'Không thể tải bộ lọc danh mục',
   'End date must be after the start date.':
     'Ngày kết thúc phải sau ngày bắt đầu.',
