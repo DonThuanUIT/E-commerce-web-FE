@@ -5,6 +5,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowDownWideNarrow, SlidersHorizontal } from 'lucide-react';
 import { Dialog } from '../../../shared/components/Dialog';
 import { SelectMenu } from '../../../shared/components/SelectMenu';
+import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
 import { prefersReducedMotion } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import { listHomeCategories } from '../utils/homeCategories';
@@ -15,6 +16,7 @@ import {
   useCategoryTree,
 } from '../hooks/useCatalog';
 import { MAX_KEYWORD_LENGTH } from '../utils/catalogQuery';
+import { catalogTitle } from '../utils/catalogTitle.ts';
 import type {
   CatalogQueryParams,
   CategoryTreeNode,
@@ -95,7 +97,10 @@ export const ProductCatalog: React.FC = () => {
 
   const { data: categories = [], isLoading: categoriesLoading } =
     useCategoryTree();
-  const { data: categoryDetail } = useCategoryDetail(categorySlug);
+  const { data: categoryDetail, error: categoryError } =
+    useCategoryDetail(categorySlug);
+  const categoryMissing =
+    categoryError instanceof ApiRequestError && categoryError.status === 404;
   const { data: filterOptions } = useCategoryFilters(categorySlug);
   const {
     data: productPage,
@@ -204,11 +209,12 @@ export const ProductCatalog: React.FC = () => {
           ? msg('From {0}', formatVND(minPrice))
           : `${formatVND(minPrice)} – ${formatVND(maxPrice)}`;
 
-  const pageTitle = categoryDetail
-    ? categoryLabel(categoryDetail.name)
-    : searchKeyword
-      ? msg('Search results: "{0}"', searchKeyword)
-      : msg('All products');
+  const pageTitle = catalogTitle({
+    categorySlug,
+    categoryName: categoryDetail?.name,
+    categoryMissing,
+    keyword: searchKeyword,
+  });
 
   const totalCount = productPage?.totalElements ?? 0;
 
@@ -240,6 +246,27 @@ export const ProductCatalog: React.FC = () => {
       : categoryDetail
         ? [categoryDetail]
         : [];
+
+  // Sorting and filters have nothing to act on, but the other categories stay in reach.
+  if (categoryMissing) {
+    return (
+      <main className="shop-wrap shop-page">
+        <CategoryStrip
+          title={pageTitle}
+          tiles={tiles}
+          isLoading={categoriesLoading}
+        />
+        <p className="max-w-160 pt-8 text-pretty">
+          {msg(
+            'This category does not exist or is no longer shown. Choose another one or see all products.',
+          )}
+        </p>
+        <Link to="/products" className="shop-btn mt-6">
+          {msg('All products')}
+        </Link>
+      </main>
+    );
+  }
 
   return (
     <main className="pb-14 sm:pb-18 desk:pb-22">
