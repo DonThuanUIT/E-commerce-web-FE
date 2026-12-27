@@ -3,6 +3,8 @@ import { ApiRequestError } from '../../../shared/api/apiRequestError';
 import { adminShipmentService } from '../services/adminShipmentService';
 import type {
   AddTrackingEventPayload,
+  AdminShipment,
+  AdminShipmentTrackingEvent,
   CreateShipmentPayload,
 } from '../types/adminShipmentType';
 import { adminOrderKeys } from './useAdminOrders';
@@ -57,7 +59,9 @@ export function useAdminShipmentTimeline(
   });
 }
 
-export function useCreateAdminShipment() {
+export function useCreateAdminShipment(
+  onCreated?: (shipment: AdminShipment) => void,
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -69,6 +73,7 @@ export function useCreateAdminShipment() {
       payload: CreateShipmentPayload;
     }) => adminShipmentService.createShipment(orderId, payload),
     onSuccess: async (shipment, { orderId }) => {
+      onCreated?.(shipment);
       const normalizedCode = shipment.trackingCode.trim().toUpperCase();
       queryClient.setQueryData(adminShipmentKeys.byOrder(orderId), shipment);
       await Promise.all([
@@ -107,7 +112,9 @@ export function useCreateAdminShipment() {
   });
 }
 
-export function useAddAdminTrackingEvent() {
+export function useAddAdminTrackingEvent(
+  onAdded?: (event: AdminShipmentTrackingEvent) => void,
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -120,7 +127,8 @@ export function useAddAdminTrackingEvent() {
       trackingCode: string;
       payload: AddTrackingEventPayload;
     }) => adminShipmentService.addTrackingEvent(shipmentId, payload),
-    onSuccess: async (_event, { orderId, trackingCode }) => {
+    onSuccess: async (createdEvent, { orderId, trackingCode }) => {
+      onAdded?.(createdEvent);
       const normalizedCode = trackingCode.trim().toUpperCase();
       await Promise.all([
         queryClient.invalidateQueries({
