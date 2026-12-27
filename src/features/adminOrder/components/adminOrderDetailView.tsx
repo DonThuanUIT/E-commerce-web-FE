@@ -435,11 +435,19 @@ export const AdminOrderDetailView: React.FC = () => {
                           </p>
                         )}
 
-                        <p className="mt-1 font-mono text-[11px] text-secondary">
+                        <p
+                          className={`mt-1 text-[11px] text-secondary ${
+                            entry.changedByStaffName
+                              ? 'font-body-sm'
+                              : 'font-mono'
+                          }`}
+                        >
                           {msg('By:')}{' '}
-                          {entry.changedByStaffId
-                            ? msg('Staff ({0})', entry.changedByStaffId)
-                            : msg('System / Customer')}
+                          {entry.changedByStaffName
+                            ? entry.changedByStaffName
+                            : entry.changedByStaffId
+                              ? msg('Staff ({0})', entry.changedByStaffId)
+                              : msg('System / Customer')}
                         </p>
                       </li>
                     );

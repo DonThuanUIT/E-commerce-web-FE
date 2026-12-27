@@ -17,8 +17,12 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
   const entityPills = [
     { label: msg('ALL ENTITIES'), value: undefined },
     { label: msg('PRODUCT'), value: 'PRODUCT' },
+    { label: msg('CATEGORY'), value: 'CATEGORY' },
     { label: msg('STAFF'), value: 'STAFF' },
     { label: msg('ORDER'), value: 'ORDER' },
+    { label: msg('SHIPMENT'), value: 'SHIPMENT' },
+    { label: msg('RETURN_REQUEST'), value: 'RETURN_REQUEST' },
+    { label: msg('SUPPORT_TICKET'), value: 'SUPPORT_TICKET' },
     { label: msg('INVENTORY'), value: 'INVENTORY' },
     { label: msg('AUTH'), value: 'AUTH' },
     { label: msg('SETTINGS'), value: 'SYSTEM_SETTINGS' },
@@ -32,6 +36,18 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
     { label: msg('LOCK (Revoke Access)'), value: 'LOCK' },
     { label: msg('UNLOCK (Restore Access)'), value: 'UNLOCK' },
     { label: msg('ROLE_CHANGE (Role Partitioning)'), value: 'ROLE_CHANGE' },
+    { label: msg('Confirm order'), value: 'ORDER_CONFIRM' },
+    { label: msg('Start packing'), value: 'ORDER_START_PACKING' },
+    { label: msg('Cancel order'), value: 'ORDER_CANCEL' },
+    { label: msg('Create shipment'), value: 'SHIPMENT_CREATE' },
+    {
+      label: msg('Update shipment tracking'),
+      value: 'SHIPMENT_TRACKING_UPDATE',
+    },
+    { label: msg('Approve return'), value: 'RETURN_APPROVED' },
+    { label: msg('Receive return'), value: 'RETURN_RECEIVED' },
+    { label: msg('Complete return'), value: 'RETURN_COMPLETED' },
+    { label: msg('Reject return'), value: 'RETURN_REJECTED' },
   ];
 
   const hasActiveFilters = Boolean(

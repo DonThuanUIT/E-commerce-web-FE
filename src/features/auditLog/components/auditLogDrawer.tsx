@@ -87,9 +87,11 @@ export const AuditLogDrawer: React.FC<AuditLogDrawerProps> = ({
                 {msg('Operator Identity')}
               </span>
               <span className="text-on-surface font-bold">
-                {log.actorId
-                  ? msg('Staff #{0}', log.actorId.slice(0, 8))
-                  : msg('System')}{' '}
+                {log.actorName
+                  ? log.actorName
+                  : log.actorId
+                    ? msg('Staff #{0}', log.actorId.slice(0, 8))
+                    : msg('System')}{' '}
                 {msg('(Type')} {log.actorType})
               </span>
             </div>
