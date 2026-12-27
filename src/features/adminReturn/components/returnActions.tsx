@@ -1,7 +1,11 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useId, useState } from 'react';
 import { Check, PackageCheck, X } from 'lucide-react';
-import { formatVND } from '../../../shared/utils/formatters';
+import {
+  formatVND,
+  formatVndInput,
+  stripVndInput,
+} from '../../../shared/utils/formatters';
 import {
   RETURN_CONDITION_OPTIONS,
   type ReturnItemCondition,
@@ -188,9 +192,10 @@ const InspectionForm: React.FC<ActionFormProps> = ({
           </label>
           <input
             id={`${fieldId}-amount`}
+            type="text"
             inputMode="numeric"
-            value={amount}
-            onChange={(event) => setAmount(event.target.value)}
+            value={formatVndInput(amount)}
+            onChange={(event) => setAmount(stripVndInput(event.target.value))}
             aria-invalid={Boolean(amountError)}
             aria-describedby={`${fieldId}-amount-help`}
             className={FIELD_CLASS}

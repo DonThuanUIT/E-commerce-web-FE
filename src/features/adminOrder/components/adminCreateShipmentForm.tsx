@@ -2,6 +2,10 @@ import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { RefreshCw, Send, Truck } from 'lucide-react';
 import {
+  formatVndInput,
+  stripVndInput,
+} from '../../../shared/utils/formatters';
+import {
   useCreateAdminShipment,
   useShippingCarriers,
 } from '../hooks/useAdminShipments';
@@ -211,12 +215,11 @@ export function AdminCreateShipmentForm({
           <input
             id="shipment-fee-actual"
             data-testid="create-shipment-fee"
-            type="number"
-            min={0}
-            step={1}
-            value={shippingFeeActual}
+            type="text"
+            inputMode="numeric"
+            value={formatVndInput(shippingFeeActual)}
             onChange={(e) => {
-              setShippingFeeActual(e.target.value);
+              setShippingFeeActual(stripVndInput(e.target.value));
               setErrors((prev) => ({ ...prev, shippingFeeActual: undefined }));
             }}
             placeholder={msg('Leave blank if unknown')}

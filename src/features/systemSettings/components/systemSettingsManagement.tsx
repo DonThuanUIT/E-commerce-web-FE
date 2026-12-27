@@ -16,7 +16,11 @@ import {
   Undo2,
 } from 'lucide-react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
-import { formatVND } from '../../../shared/utils/formatters';
+import {
+  formatVND,
+  formatVndInput,
+  stripVndInput,
+} from '../../../shared/utils/formatters';
 import {
   useAdminSystemSettings,
   useUpdateSystemSettings,
@@ -507,6 +511,7 @@ function NumberField({
   onChange,
 }: NumberFieldProps) {
   const describedBy = `${id}-hint${error ? ` ${id}-error` : ''}`;
+  const isVnd = unit === 'VND';
   return (
     <div>
       <label htmlFor={id} className="text-xs font-medium text-neutral-700">
@@ -520,16 +525,20 @@ function NumberField({
         <input
           id={id}
           name={id}
-          type="number"
+          type={isVnd ? 'text' : 'number'}
           inputMode="numeric"
-          min={0}
-          max={max}
-          step={1}
-          value={value}
+          min={isVnd ? undefined : 0}
+          max={isVnd ? undefined : max}
+          step={isVnd ? undefined : 1}
+          value={isVnd ? formatVndInput(value) : value}
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) =>
+            onChange(
+              isVnd ? stripVndInput(event.target.value) : event.target.value,
+            )
+          }
           className="w-full min-w-0 rounded-lg bg-transparent px-3 py-2 text-sm text-neutral-900 focus:outline-none disabled:cursor-not-allowed disabled:text-neutral-500"
         />
         <span className="shrink-0 pr-3 text-xs text-neutral-500">{unit}</span>
