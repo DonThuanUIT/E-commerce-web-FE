@@ -6,7 +6,9 @@ import {
 } from '@tanstack/react-query';
 import { orderKeys } from '../../order/hooks/useOrders';
 import { returnService } from '../services/returnService';
+import type { OrderDetail } from '../../order/types/orderType';
 import type { CreateReturnRequestPayload } from '../types/returnType';
+import { sumClaimedByReturns } from '../utils/returnValidation';
 
 const EXCLUDED_RETURN_STATUSES = new Set(['REJECTED', 'CANCELLED']);
 
@@ -27,20 +29,18 @@ export function useMyReturnRequests() {
 }
 
 /**
- * Computes how many units of each order item have already been requested for return/exchange
- * in active or completed return requests for the given order (mirroring BE ReturnServiceImpl).
+ * What the order's active or completed return requests already take up (mirroring BE
+ * ReturnServiceImpl): units per order item, and money out of the net paid amount.
  */
-export function useOrderReturnedQuantities(orderId: string | undefined) {
+export function useOrderEarlierReturns(order: OrderDetail) {
   const { data: myReturns = [] } = useMyReturnRequests();
-  const activeReturnIds = orderId
-    ? myReturns
-        .filter(
-          (req) =>
-            req.orderId === orderId &&
-            !EXCLUDED_RETURN_STATUSES.has(req.status.toUpperCase()),
-        )
-        .map((req) => req.id)
-    : [];
+  const activeReturnIds = myReturns
+    .filter(
+      (req) =>
+        req.orderId === order.id &&
+        !EXCLUDED_RETURN_STATUSES.has(req.status.toUpperCase()),
+    )
+    .map((req) => req.id);
 
   const detailQueries = useQueries({
     queries: activeReturnIds.map((id) => ({
@@ -52,16 +52,19 @@ export function useOrderReturnedQuantities(orderId: string | undefined) {
     })),
   });
 
+  const requests = detailQueries.flatMap((query) => query.data ?? []);
   const returnedQtyByItemId: Record<string, number> = {};
-  for (const query of detailQueries) {
-    if (!query.data) continue;
-    for (const item of query.data.items) {
+  for (const request of requests) {
+    for (const item of request.items) {
       returnedQtyByItemId[item.orderItemId] =
         (returnedQtyByItemId[item.orderItemId] ?? 0) + item.quantity;
     }
   }
 
-  return returnedQtyByItemId;
+  return {
+    returnedQtyByItemId,
+    claimedAmount: sumClaimedByReturns(requests, order.pricing),
+  };
 }
 
 export function useReturnRequestDetail(returnId: string | null) {
