@@ -1,5 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Star } from 'lucide-react';
 import { useProductWishlistStatus } from '../../wishlist';
@@ -7,6 +7,7 @@ import { bump } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import type { ProductSummary } from '../types/catalogType';
 import { ProductImage } from '../../../shared/components/ProductImage';
+import { ProductCardOptions } from './productCardOptions';
 
 interface ProductCardProps {
   product: ProductSummary;
@@ -16,6 +17,9 @@ interface ProductCardProps {
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const navigate = useNavigate();
   const heart = useRef<SVGSVGElement>(null);
+  // The second photo is downloaded only when a mouse first reaches the card.
+  const [hovered, setHovered] = useState(false);
+  const [secondReady, setSecondReady] = useState(false);
   const { isWishlisted, toggleWishlist, isAuthenticated, isToggling } =
     useProductWishlistStatus(product.id);
 
@@ -46,16 +50,35 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 
   return (
     <article className="@container relative min-w-0">
-      <Link to={`/products/${product.slug}`} className="group block">
-        <div className="aspect-3/4 overflow-hidden bg-ground">
+      <Link
+        to={`/products/${product.slug}`}
+        className="group block"
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setHovered(true);
+        }}
+      >
+        <div className="relative aspect-3/4 overflow-hidden bg-ground">
           <ProductImage
             src={product.primaryImageUrl}
             alt={product.name}
             loading="lazy"
-            className="shop-zoom size-full object-cover mix-blend-multiply"
+            className={`shop-zoom size-full object-cover mix-blend-multiply ${
+              secondReady ? 'group-hover:opacity-0' : ''
+            }`}
           />
+          {hovered && product.secondImageUrl && (
+            <img
+              src={product.secondImageUrl}
+              alt=""
+              onLoad={() => setSecondReady(true)}
+              className={`shop-zoom absolute inset-0 size-full object-cover opacity-0 mix-blend-multiply ${
+                secondReady ? 'group-hover:opacity-100' : ''
+              }`}
+            />
+          )}
         </div>
         <div className="pt-3 pr-12 @max-[240px]:pt-2.5 @max-[240px]:pr-11 @max-[240px]:pl-3">
+          <ProductCardOptions attributes={product.attributes ?? []} />
           <span className="line-clamp-2 text-base leading-[22px] decoration-1 underline-offset-3 group-hover:underline @max-[240px]:text-[15px] @max-[240px]:leading-5">
             {product.name}
           </span>

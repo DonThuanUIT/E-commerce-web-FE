@@ -7,9 +7,12 @@ import {
   formatVndInput,
   stripVndInput,
 } from '../../../shared/utils/formatters';
-import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
+import {
+  isColorAttribute,
+  isSizeAttribute,
+  sortedValues,
+} from '../utils/attributeOptions';
 import type {
-  AttributeFilterOption,
   CategoryTreeNode,
   ProductFilterOptions,
 } from '../types/catalogType';
@@ -110,22 +113,6 @@ const SECTION =
   'mx-4 border-b border-line py-5 last-of-type:border-b-0 sm:mx-8';
 const CATEGORY_LINK =
   'flex min-h-11 flex-1 items-center underline-offset-4 hover:underline';
-
-const isColorAttribute = (attr: AttributeFilterOption) =>
-  attr.values.some((v) => Boolean(v.colorHex)) ||
-  attr.name.toLowerCase().includes('màu') ||
-  attr.name.toLowerCase().includes('color');
-
-const isSizeAttribute = (attr: AttributeFilterOption) =>
-  attributeLabel(attr.name) === msg('Size');
-
-function sortedValues(attr: AttributeFilterOption) {
-  if (!isSizeAttribute(attr)) return attr.values;
-  const order = sortSizes(attr.values.map((val) => val.value));
-  return [...attr.values].sort(
-    (a, b) => order.indexOf(a.value) - order.indexOf(b.value),
-  );
-}
 
 /** Content of the filter drawer. Every choice applies at once and is kept in the URL. */
 export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
@@ -234,7 +221,6 @@ export const CatalogFilterSidebar: React.FC<CatalogFilterSidebarProps> = ({
         />
       </section>
 
-      {/* The API only knows the attributes of a chosen category. */}
       {attributes.map((attr) => {
         const label = attributeLabel(attr.name);
         const isColor = isColorAttribute(attr);
