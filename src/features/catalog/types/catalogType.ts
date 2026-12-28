@@ -19,6 +19,9 @@ export interface ProductSummary {
   avgRating: number | null;
   reviewCount: number;
   soldCount: number;
+  /** Missing until the backend that sends them is deployed. */
+  secondImageUrl?: string | null;
+  attributes?: AttributeFilterOption[];
 }
 
 export interface AttributeValueOption {
