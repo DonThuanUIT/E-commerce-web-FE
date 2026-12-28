@@ -27,7 +27,6 @@ export function AdminTrackingEventForm({
   shipment,
   onSuccess,
 }: AdminTrackingEventFormProps) {
-  const addTrackingEvent = useAddAdminTrackingEvent();
   const [status, setStatus] = useState<ShipmentEventStatusCode>(() =>
     getSuggestedNextTrackingStatus(shipment.statusName),
   );
@@ -35,6 +34,13 @@ export function AdminTrackingEventForm({
   const [description, setDescription] = useState('');
   const [occurredAtLocal, setOccurredAtLocal] = useState('');
   const [errors, setErrors] = useState<TrackingEventFormErrors>({});
+  const addTrackingEvent = useAddAdminTrackingEvent((createdEvent) => {
+    setLocation('');
+    setDescription('');
+    setOccurredAtLocal('');
+    setErrors({});
+    onSuccess?.(createdEvent);
+  });
 
   const selectedOption = MANUAL_TRACKING_STATUS_OPTIONS.find(
     (opt) => opt.code === status,
@@ -54,28 +60,17 @@ export function AdminTrackingEventForm({
     }
 
     const occurredAtIso = toIsoFromDateTimeLocal(occurredAtLocal);
-    addTrackingEvent.mutate(
-      {
-        orderId,
-        shipmentId: shipment.id,
-        trackingCode: shipment.trackingCode,
-        payload: {
-          status,
-          location: location.trim(),
-          description: description.trim() ? description.trim() : null,
-          occurredAt: occurredAtIso ?? null,
-        },
+    addTrackingEvent.mutate({
+      orderId,
+      shipmentId: shipment.id,
+      trackingCode: shipment.trackingCode,
+      payload: {
+        status,
+        location: location.trim(),
+        description: description.trim() ? description.trim() : null,
+        occurredAt: occurredAtIso ?? null,
       },
-      {
-        onSuccess: (createdEvent) => {
-          setLocation('');
-          setDescription('');
-          setOccurredAtLocal('');
-          setErrors({});
-          onSuccess?.(createdEvent);
-        },
-      },
-    );
+    });
   }
 
   return (

@@ -1,5 +1,6 @@
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
@@ -103,9 +104,10 @@ export const CreateReturnForm: React.FC = () => {
 
       {activeOrderId && orderDetailError && (
         <p role="alert" className="shop-note shop-note-alert">
-          {orderDetailErrorObj instanceof Error
-            ? orderDetailErrorObj.message
-            : msg('Could not load order details.')}
+          {localizeApiError(
+            orderDetailErrorObj,
+            msg('Could not load order details.'),
+          )}
         </p>
       )}
 

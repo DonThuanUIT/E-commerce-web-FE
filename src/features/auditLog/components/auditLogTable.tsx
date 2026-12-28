@@ -1,5 +1,6 @@
 import { auditLabel } from '../../../shared/i18n/labels.ts';
 import { msg, uiLocale } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import {
   ChevronDown,
@@ -52,11 +53,24 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
   const getActionBadgeColor = (action: string) => {
     switch (action?.toUpperCase()) {
       case 'CREATE':
+      case 'ORDER_CONFIRM':
+      case 'SHIPMENT_CREATE':
+      case 'RETURN_COMPLETED':
         return 'bg-emerald-100 text-emerald-900 border-emerald-200';
       case 'UPDATE':
+      case 'ORDER_START_PACKING':
+      case 'SHIPMENT_TRACKING_UPDATE':
+      case 'RETURN_APPROVED':
+      case 'RETURN_RECEIVED':
+      case 'REORDER_LEVEL_UPDATE':
+      case 'PRODUCT_SIZE_CHART_UPDATE':
+      case 'SYSTEM_SETTINGS_UPDATE':
         return 'bg-surface-container text-on-surface border-outline-variant';
       case 'DELETE':
       case 'LOCK':
+      case 'ORDER_CANCEL':
+      case 'RETURN_REJECTED':
+      case 'LOGIN_FAILED':
         return 'bg-red-100 text-red-900 border-red-200';
       case 'ROLE_CHANGE':
         return 'bg-secondary-container text-on-secondary-container border-secondary';
@@ -84,7 +98,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
           {msg('Failed to load audit logs')}
         </p>
         <p className="text-xs text-on-error-container/80 mt-1 font-body-sm">
-          {error?.message || msg('Server connection error')}
+          {localizeApiError(error, msg('Server connection error'))}
         </p>
       </div>
     );
@@ -113,7 +127,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
           <thead>
             <tr className="bg-surface-container-high text-secondary font-label-sm uppercase tracking-wider">
               <th className="py-3 px-space-md font-medium">
-                {msg('Timestamp (UTC)')}
+                {msg('Timestamp (Local)')}
               </th>
               <th className="py-3 px-space-md font-medium">
                 {msg('Operator Identity')}
@@ -163,9 +177,11 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-on-surface">
-                            {log.actorId
-                              ? msg('Staff #{0}', log.actorId.slice(0, 8))
-                              : msg('System')}
+                            {log.actorName
+                              ? log.actorName
+                              : log.actorId
+                                ? msg('Staff #{0}', log.actorId.slice(0, 8))
+                                : msg('System')}
                           </span>
                           <span className="px-1.5 py-0.2 rounded text-[9px] font-label-sm uppercase bg-surface-container text-secondary">
                             {msg('Type')} {log.actorType}

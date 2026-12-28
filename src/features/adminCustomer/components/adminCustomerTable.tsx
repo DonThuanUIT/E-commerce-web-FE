@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -62,7 +63,7 @@ export const AdminCustomerTable: React.FC<AdminCustomerTableProps> = ({
           {msg('Could not load customers')}
         </p>
         <p className="mt-1 font-body-sm text-secondary">
-          {error?.message || msg('Server connection failed.')}
+          {localizeApiError(error, msg('Server connection failed.'))}
         </p>
         <button
           type="button"

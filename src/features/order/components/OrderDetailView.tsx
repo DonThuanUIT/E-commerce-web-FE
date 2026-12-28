@@ -1,6 +1,7 @@
 import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import { PurchaseReview } from './purchaseReview';
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -62,7 +63,7 @@ export const OrderDetailView: React.FC = () => {
         <h1 className="shop-h1 shop-title">{msg('Your order details')}</h1>
         <div role="alert" className="pt-8">
           <p className="pb-6">
-            {error instanceof Error ? error.message : msg('Order not found')}
+            {localizeApiError(error, msg('Order not found'))}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -99,9 +100,7 @@ export const OrderDetailView: React.FC = () => {
       setIsCancelOpen(false);
       setNotice(msg('Order #{0} cancelled.', order.orderCode));
     } catch (err) {
-      setCancelError(
-        err instanceof Error ? err.message : msg('Could not cancel order.'),
-      );
+      setCancelError(localizeApiError(err, msg('Could not cancel order.')));
     }
   };
 

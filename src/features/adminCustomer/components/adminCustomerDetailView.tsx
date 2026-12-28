@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -433,9 +434,10 @@ export const AdminCustomerDetailView: React.FC = () => {
             {errorHeading}
           </h2>
           <p className="mt-1 font-body-sm text-secondary">
-            {error instanceof Error
-              ? error.message
-              : msg('Customer not found or access denied.')}
+            {localizeApiError(
+              error,
+              msg('Customer not found or access denied.'),
+            )}
           </p>
           <button
             type="button"

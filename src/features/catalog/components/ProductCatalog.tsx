@@ -6,6 +6,7 @@ import { ArrowDownWideNarrow, SlidersHorizontal } from 'lucide-react';
 import { Dialog } from '../../../shared/components/Dialog';
 import { SelectMenu } from '../../../shared/components/SelectMenu';
 import { ApiRequestError } from '../../../shared/api/apiRequestError.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import { prefersReducedMotion } from '../../../shared/utils/motion.ts';
 import { formatVND } from '../../../shared/utils/formatters';
 import { listHomeCategories } from '../utils/homeCategories';
@@ -404,9 +405,7 @@ export const ProductCatalog: React.FC = () => {
           ) : isError ? (
             <div role="alert" className="pt-10">
               <h2 className="text-[22px] leading-[30px]">
-                {error instanceof Error
-                  ? error.message
-                  : msg('Could not load products')}
+                {localizeApiError(error, msg('Could not load products'))}
               </h2>
               <button
                 type="button"

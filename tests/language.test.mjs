@@ -213,6 +213,13 @@ test('localize display labels but preserve arbitrary data and identifiers', () =
     'Custom: Black Edition / EU-42',
   );
   assert.equal(auditLabel('LOGIN'), 'Đăng nhập');
+  assert.equal(auditLabel('RETURN_COMPLETED'), 'Hoàn tất đổi trả');
+  assert.equal(auditLabel('SHIPMENT_TRACKING_UPDATE'), 'Cập nhật vận đơn');
+  assert.equal(auditLabel('ORDER_CONFIRM'), 'Xác nhận đơn');
+  assert.equal(auditLabel('ORDER_START_PACKING'), 'Bắt đầu đóng gói');
+  assert.equal(auditLabel('SHIPMENT_CREATE'), 'Tạo vận đơn');
+  assert.equal(auditLabel('RETURN_REQUEST'), 'Yêu cầu đổi trả');
+  assert.equal(auditLabel('SHIPMENT'), 'Vận đơn');
   assert.equal(auditLabel('CUSTOM_EVENT'), 'CUSTOM_EVENT');
   assert.equal(
     paymentMethodLabel('COD', 'Cash on delivery'),

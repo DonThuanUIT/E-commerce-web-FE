@@ -63,6 +63,42 @@ export interface ExchangeFinancialEstimate {
 }
 
 /**
+ * Mirrors backend ReturnServiceImpl refund calculation:
+ * deducts the proportional order discount from the selected items' gross price,
+ * capping the final refund at remaining refundable net paid total so rounding
+ * across sequential partial returns never over-refunds.
+ */
+export function computeEstimatedRefundAmount(
+  items: ReadonlyArray<{ unitPrice: number; quantity: number }>,
+  pricing?: { subtotal: number; discountTotal: number } | null,
+  options?: {
+    isReturningAllRemainingItems?: boolean;
+    previousRefundAllocated?: number;
+  },
+): number {
+  const returnedGross = items.reduce(
+    (sum, item) => sum + item.unitPrice * item.quantity,
+    0,
+  );
+  if (returnedGross <= 0 || !pricing) {
+    return Math.max(0, returnedGross);
+  }
+  const subtotal = pricing.subtotal;
+  const discountTotal = Math.max(0, Math.min(pricing.discountTotal, subtotal));
+  if (discountTotal === 0 || subtotal <= 0) {
+    return returnedGross;
+  }
+  const netPaidItems = subtotal - discountTotal;
+  const previousRefund = Math.max(0, options?.previousRefundAllocated ?? 0);
+  const remainingRefundable = Math.max(0, netPaidItems - previousRefund);
+  if (options?.isReturningAllRemainingItems) {
+    return remainingRefundable;
+  }
+  const proportional = Math.round((returnedGross * netPaidItems) / subtotal);
+  return Math.min(proportional, remainingRefundable);
+}
+
+/**
  * Mirrors backend ReturnServiceImpl net difference calculation:
  * sum((originalPrice - exchangePrice) * quantity).
  */

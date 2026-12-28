@@ -932,6 +932,10 @@ export const vietnamese = {
   'Refund amount (VND)': 'Số tiền hoàn (VND)',
   'Maximum {0}.': 'Tối đa {0}.',
   'Order discount': 'Đơn này được giảm',
+  '. Proportional discount has already been deducted from the requested amount.':
+    '. Đã tự động trừ phần giảm giá theo tỷ lệ vào số tiền yêu cầu.',
+  'Proportional order discount has been deducted.':
+    'Đã trừ phần giảm giá đơn hàng theo tỷ lệ sản phẩm.',
   '. Requested amount uses original price. Deduct discounts if needed.':
     '. Số tiền yêu cầu tính theo giá gốc, hãy trừ phần giảm giá nếu cần.',
   'Customer note (optional)': 'Ghi chú cho khách (không bắt buộc)',
@@ -1096,7 +1100,30 @@ export const vietnamese = {
   'No matching audit entries found': 'Không có sự kiện phù hợp',
   'Adjust filter criteria or date range to inspect historical events.':
     'Thử thay đổi bộ lọc hoặc thời gian.',
+  'Timestamp (Local)': 'Thời gian (giờ địa phương)',
   'Timestamp (UTC)': 'Thời gian (UTC)',
+  'Failed login': 'Đăng nhập thất bại',
+  'Create shipment': 'Tạo vận đơn',
+  'Update shipment tracking': 'Cập nhật vận đơn',
+  'Approve return': 'Duyệt đổi trả',
+  'Receive return': 'Nhận hàng đổi trả',
+  'Complete return': 'Hoàn tất đổi trả',
+  'Reject return': 'Từ chối đổi trả',
+  'Update reorder level': 'Cập nhật mức tồn tối thiểu',
+  'Update product size chart': 'Cập nhật bảng kích thước',
+  'Update system settings': 'Cập nhật cài đặt hệ thống',
+  'Assign support ticket': 'Phân công yêu cầu hỗ trợ',
+  'Reply support ticket': 'Phản hồi yêu cầu hỗ trợ',
+  'Change support ticket status': 'Đổi trạng thái hỗ trợ',
+  'Update profile': 'Cập nhật hồ sơ',
+  'Unlink provider account': 'Hủy liên kết tài khoản',
+  Shipment: 'Vận đơn',
+  'Return request': 'Yêu cầu đổi trả',
+  'Support ticket': 'Yêu cầu hỗ trợ',
+  CATEGORY: 'Danh mục',
+  SHIPMENT: 'Vận đơn',
+  RETURN_REQUEST: 'Đổi trả',
+  SUPPORT_TICKET: 'Hỗ trợ',
   'Mutation Type': 'Thao tác',
   'Target Entity & ID': 'Đối tượng và mã',
   'Forensic Trace': 'Chi tiết',
@@ -2859,4 +2886,147 @@ export const vietnamese = {
   'Discount cap (VND) must be at least 1.': 'Giảm tối đa (VNĐ) phải lớn hơn 0.',
   'Your cart or order total has changed. Please review your order and try again.':
     'Giỏ hàng hoặc tổng tiền đơn hàng đã thay đổi. Vui lòng kiểm tra lại trước khi đặt hàng.',
+
+  // --- Localized backend API errors (BUG-10) ---
+  'Minimum price must not be greater than maximum price.':
+    'Giá tối thiểu không được lớn hơn giá tối đa.',
+  'Product not found or currently unavailable.':
+    'Không tìm thấy sản phẩm hoặc sản phẩm hiện không còn kinh doanh.',
+  'Category not found or currently unavailable.':
+    'Không tìm thấy danh mục hoặc danh mục hiện không khả dụng.',
+  'Inventory record not found for this variant.':
+    'Không tìm thấy thông tin tồn kho cho phiên bản này.',
+  'Size chart not found.': 'Không tìm thấy bảng kích thước.',
+  'This size chart is currently assigned to one or more products.':
+    'Bảng kích thước này đang được gắn cho một hoặc nhiều sản phẩm.',
+  'Minimum measurement must not exceed maximum measurement.':
+    'Số đo tối thiểu không được lớn hơn số đo tối đa.',
+  'Duplicate size code in size chart.':
+    'Mã kích cỡ bị trùng trong bảng kích thước.',
+  'This product slug is already in use.': 'Đường dẫn sản phẩm đã tồn tại.',
+  'This SKU already exists or is duplicated in the request.':
+    'Mã SKU đã tồn tại hoặc bị trùng lặp trong yêu cầu.',
+  'Invalid or duplicated product attribute value.':
+    'Giá trị thuộc tính sản phẩm không hợp lệ hoặc bị trùng lặp.',
+  'Only draft products can be published.':
+    'Chỉ có thể xuất bản sản phẩm ở trạng thái nháp.',
+  'Product must have at least one active variant to publish.':
+    'Sản phẩm cần có ít nhất một phiên bản đang bán để xuất bản.',
+  'Image upload service is not configured.':
+    'Dịch vụ tải ảnh lên chưa được cấu hình.',
+  'This category slug is already in use.': 'Đường dẫn danh mục đã tồn tại.',
+  'Parent category not found.': 'Không tìm thấy danh mục cha.',
+  'A category cannot be its own parent or ancestor.':
+    'Danh mục không thể tự làm danh mục cha hoặc cấp trên của chính nó.',
+  'Cannot delete a category that still has subcategories.':
+    'Không thể xóa danh mục đang có danh mục con.',
+  'Cannot delete a category that still has active products.':
+    'Không thể xóa danh mục đang có sản phẩm hoạt động.',
+  'Incorrect email or password.': 'Email hoặc mật khẩu không chính xác.',
+  'This account is not active.': 'Tài khoản này hiện không hoạt động.',
+  'Please verify your email address before signing in.':
+    'Vui lòng xác thực email trước khi đăng nhập.',
+  'Too many failed login attempts. Please try again later.':
+    'Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau.',
+  'Customer account not found.': 'Không tìm thấy tài khoản khách hàng.',
+  'This email address is already in use.': 'Email này đã được sử dụng.',
+  'Verification link is invalid or does not exist.':
+    'Liên kết xác thực không hợp lệ hoặc không tồn tại.',
+  'Verification link has expired.': 'Liên kết xác thực đã hết hạn.',
+  'This link has already been used.': 'Liên kết này đã được sử dụng.',
+  'This email address is already verified.': 'Email này đã được xác thực.',
+  'Current password is incorrect.': 'Mật khẩu hiện tại không chính xác.',
+  'New password must be different from your current password.':
+    'Mật khẩu mới phải khác mật khẩu hiện tại.',
+  'This account uses linked sign-in and has no password configured yet.':
+    'Tài khoản này đăng nhập qua bên thứ ba và chưa thiết lập mật khẩu.',
+  'Reset link is invalid, expired, or has already been used.':
+    'Liên kết đặt lại mật khẩu không hợp lệ, đã hết hạn hoặc đã được sử dụng.',
+  'The sign-in provider did not supply an email address.':
+    'Nhà cung cấp đăng nhập không trả về địa chỉ email.',
+  'Sign in with your existing account before linking this provider.':
+    'Vui lòng đăng nhập bằng tài khoản hiện có trước khi liên kết.',
+  'This provider account is already linked to another customer.':
+    'Tài khoản bên thứ ba này đã liên kết với một khách hàng khác.',
+  'Keep at least one linked provider when no password is set.':
+    'Cần giữ lại ít nhất một liên kết đăng nhập khi chưa đặt mật khẩu.',
+  'Delivery address not found.': 'Không tìm thấy địa chỉ giao hàng.',
+  'Cannot delete the only default address. Add another address first.':
+    'Không thể xóa địa chỉ mặc định duy nhất. Vui lòng thêm địa chỉ khác trước.',
+  'Body measurements not found.': 'Không tìm thấy số đo cơ thể.',
+  'Body measurements contain invalid values.':
+    'Số đo cơ thể chứa giá trị không hợp lệ.',
+  'This product variant is no longer available for sale.':
+    'Phiên bản sản phẩm này hiện không còn mở bán.',
+  'Not enough stock available for the requested quantity.':
+    'Số lượng tồn kho không đủ cho số lượng bạn yêu cầu.',
+  'Cart item not found.': 'Không tìm thấy sản phẩm trong giỏ hàng.',
+  'Order not found.': 'Không tìm thấy đơn hàng.',
+  'Only pending or confirmed orders can be cancelled.':
+    'Chỉ có thể hủy đơn hàng ở trạng thái chờ xử lý hoặc đã xác nhận.',
+  'This order has already been cancelled.':
+    'Đơn hàng này đã được hủy trước đó.',
+  'Please provide an email address to place a guest order.':
+    'Vui lòng nhập email để đặt hàng với tư cách khách vãng lai.',
+  'Payment was received after the order closed. Please handle or refund manually.':
+    'Cổng thanh toán ghi nhận tiền sau khi đơn đã đóng. Vui lòng xử lý hoặc hoàn tiền thủ công.',
+  'Only delivered orders are eligible for a return request.':
+    'Chỉ đơn hàng đã giao mới đủ điều kiện gửi yêu cầu đổi trả.',
+  'The return window for this order has expired.':
+    'Đã hết thời hạn đổi trả cho đơn hàng này.',
+  'The selected item does not belong to this order.':
+    'Sản phẩm đã chọn không thuộc đơn hàng này.',
+  'Requested return quantity exceeds the remaining eligible quantity.':
+    'Số lượng yêu cầu đổi trả vượt quá số lượng còn được phép trả.',
+  'Return request not found.': 'Không tìm thấy yêu cầu đổi trả.',
+  'Please enter complete bank account details for the refund.':
+    'Vui lòng nhập đầy đủ thông tin tài khoản ngân hàng để nhận hoàn tiền.',
+  'Please attach at least one proof photo.':
+    'Vui lòng đính kèm ít nhất một ảnh minh chứng.',
+  'Invalid return request type.': 'Loại yêu cầu đổi trả không hợp lệ.',
+  'Please select a replacement variant for each exchanged item.':
+    'Vui lòng chọn phiên bản muốn đổi cho từng sản phẩm.',
+  'The selected replacement variant is no longer available.':
+    'Phiên bản muốn đổi hiện không còn khả dụng.',
+  'Replacement variant must belong to the same product.':
+    'Phiên bản muốn đổi phải thuộc cùng sản phẩm đã mua.',
+  'Replacement variant must be different from the original item.':
+    'Phiên bản muốn đổi phải khác với phiên bản ban đầu.',
+  'The selected replacement variant is out of stock.':
+    'Phiên bản muốn đổi hiện đã hết hàng.',
+  'Shipping carrier not found.': 'Không tìm thấy đơn vị vận chuyển.',
+  'This tracking code already exists for the selected carrier.':
+    'Mã vận đơn này đã tồn tại ở đơn vị vận chuyển đã chọn.',
+  'Order must be in packing status before creating a shipment.':
+    'Đơn hàng cần ở trạng thái đang đóng gói trước khi tạo vận đơn.',
+  'A shipment already exists for this order.': 'Đơn hàng này đã có vận đơn.',
+  'Cannot update a shipment that is already in a final status.':
+    'Không thể cập nhật vận đơn đã ở trạng thái cuối.',
+  'Staff account not found.': 'Không tìm thấy tài khoản nhân viên.',
+  'Staff role not found.': 'Không tìm thấy vai trò nhân viên.',
+  'This staff email address is already registered.':
+    'Email công việc này đã được đăng ký.',
+  'Cannot lock your own account.':
+    'Không thể tự khóa tài khoản của chính mình.',
+  'Cannot lock the last active administrator account.':
+    'Không thể khóa tài khoản quản trị viên hoạt động cuối cùng.',
+  'Cannot change the role of the last active administrator.':
+    'Không thể đổi vai trò của quản trị viên hoạt động cuối cùng.',
+  'Setup link is invalid or does not exist.':
+    'Liên kết thiết lập mật khẩu không hợp lệ hoặc không tồn tại.',
+  'Setup link has expired.': 'Liên kết thiết lập mật khẩu đã hết hạn.',
+  'This staff account is locked.': 'Tài khoản nhân viên này đã bị khóa.',
+  'Your session has expired. Sign in again.':
+    'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  'Audit log record not found.': 'Không tìm thấy bản ghi nhật ký hoạt động.',
+  'Please sign in to continue.': 'Vui lòng đăng nhập để tiếp tục.',
+  'You do not have permission to perform this action.':
+    'Bạn không có quyền thực hiện thao tác này.',
+  'Requested resource was not found.': 'Không tìm thấy dữ liệu yêu cầu.',
+  'Request conflicts with the current state.':
+    'Yêu cầu xung đột với trạng thái hiện tại.',
+  'Please check your entered information.':
+    'Vui lòng kiểm tra lại thông tin đã nhập.',
+  'An unexpected server error occurred. Please try again.':
+    'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
 } as const;

@@ -1,6 +1,7 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import { localizeApiError } from '../../../shared/api/localizeApiError';
 import {
   useAddresses,
   useCreateAddress,
@@ -73,15 +74,11 @@ export const AddressBook: React.FC = () => {
         return msg('Your session has expired. Please sign in again.');
       }
       if (err.status === 404) {
-        return err.message || msg('Address not found.');
+        return localizeApiError(err, msg('Address not found.'));
       }
-      if (err.status === 409 || err.status === 400) {
-        return err.message || fallback;
-      }
-      return err.message || fallback;
+      return localizeApiError(err, fallback);
     }
-    if (err instanceof Error) return err.message;
-    return fallback;
+    return localizeApiError(err, fallback);
   };
 
   const handleOpenCreate = () => {

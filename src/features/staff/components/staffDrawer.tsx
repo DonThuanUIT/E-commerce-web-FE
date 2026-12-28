@@ -1,5 +1,6 @@
 import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import {
   X,
@@ -88,9 +89,10 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
         );
       } else {
         setGeneralError(
-          errorObj.response?.data?.message ||
-            errorObj.message ||
+          localizeApiError(
+            err,
             msg('Failed to enroll new operator. Please try again.'),
+          ),
         );
       }
     }

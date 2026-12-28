@@ -1,5 +1,6 @@
 import { LanguagePicker } from '../../../shared/i18n/languagePicker';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
@@ -48,10 +49,11 @@ export const StaffLoginForm: React.FC = () => {
         redirectParam || getDefaultAdminRoute(response.staff.permissions);
       navigate(targetUrl, { replace: true });
     } catch (err: unknown) {
-      const errorObj = err as { message?: string };
       setErrorMessage(
-        errorObj.message ||
+        localizeApiError(
+          err,
           msg('Invalid credentials or account access restricted.'),
+        ),
       );
     }
   };

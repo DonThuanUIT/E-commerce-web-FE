@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useStaffPermission } from '../../staffAuth/hooks/useStaffPermission';
+import { localizeApiError } from '../../../shared/api/localizeApiError';
 import {
   useAdminOrderDetail,
   useAdminOrderTransition,
@@ -31,6 +32,7 @@ import type { AdminOrderAction } from '../services/adminOrderService';
 import {
   formatAdminDateTime,
   formatAdminVND,
+  shouldShowOrderTransitionBanner,
 } from '../utils/adminOrderFormatters';
 import { OrderStatusBadge, PaymentStatusBadge } from './adminOrderBadges';
 import { AdminCancelOrderDialog } from './adminCancelOrderDialog';
@@ -98,9 +100,7 @@ export const AdminOrderDetailView: React.FC = () => {
             {msg('Order not found')}
           </h2>
           <p className="mt-1 font-body-sm text-secondary">
-            {error instanceof Error
-              ? error.message
-              : msg('Order not found or access denied.')}
+            {localizeApiError(error, msg('Order not found or access denied.'))}
           </p>
           <button
             type="button"
@@ -190,7 +190,9 @@ export const AdminOrderDetailView: React.FC = () => {
         <AdminCancelOrderDialog
           order={order}
           isPending={transition.isPending}
-          serverError={transition.isError ? transition.error.message : null}
+          serverError={
+            transition.isError ? localizeApiError(transition.error) : null
+          }
           onClose={() => setIsCancelling(false)}
           onConfirm={(reason) =>
             transition.mutate(
@@ -204,14 +206,21 @@ export const AdminOrderDetailView: React.FC = () => {
         transition.isError &&
         transition.variables.orderId === order.id && (
           <p role="alert" className="text-error">
-            {transition.error.message}
+            {localizeApiError(transition.error)}
           </p>
         )}
-      {transition.isSuccess && transition.variables.orderId === order.id && (
-        <p role="status" className="text-emerald-700">
-          {ACTION_DONE[transition.variables.action]}
-        </p>
-      )}
+      {shouldShowOrderTransitionBanner({
+        isSuccess: transition.isSuccess,
+        mutatedOrderId: transition.variables?.orderId,
+        mutatedAction: transition.variables?.action,
+        currentOrderId: order.id,
+        currentStatusCode: order.status.code,
+      }) &&
+        transition.variables && (
+          <p role="status" className="text-emerald-700">
+            {ACTION_DONE[transition.variables.action]}
+          </p>
+        )}
 
       {/* Header Summary Card */}
       <div className="rounded-lg border border-[#e5e7eb] bg-surface-container-lowest p-6 shadow-sm">
@@ -435,11 +444,19 @@ export const AdminOrderDetailView: React.FC = () => {
                           </p>
                         )}
 
-                        <p className="mt-1 font-mono text-[11px] text-secondary">
+                        <p
+                          className={`mt-1 text-[11px] text-secondary ${
+                            entry.changedByStaffName
+                              ? 'font-body-sm'
+                              : 'font-mono'
+                          }`}
+                        >
                           {msg('By:')}{' '}
-                          {entry.changedByStaffId
-                            ? msg('Staff ({0})', entry.changedByStaffId)
-                            : msg('System / Customer')}
+                          {entry.changedByStaffName
+                            ? entry.changedByStaffName
+                            : entry.changedByStaffId
+                              ? msg('Staff ({0})', entry.changedByStaffId)
+                              : msg('System / Customer')}
                         </p>
                       </li>
                     );

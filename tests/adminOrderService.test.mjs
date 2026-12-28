@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
-import { formatAdminVND } from '../src/features/adminOrder/utils/adminOrderFormatters.ts';
+import {
+  formatAdminVND,
+  shouldShowOrderTransitionBanner,
+} from '../src/features/adminOrder/utils/adminOrderFormatters.ts';
 import {
   ORDER_STATUS_OPTIONS,
   getOrderStatusBadgeClass,
@@ -309,4 +312,57 @@ test('transitionOrder sends the reason only when an order is cancelled', async (
     ['post', '/v1/admin/orders/order-1/cancel', '{"reason":"Hết hàng"}'],
     ['post', '/v1/admin/orders/order-1/confirm', undefined],
   ]);
+});
+
+test('BUG-08: shouldShowOrderTransitionBanner clears stale banner when status advances or order changes', () => {
+  assert.equal(
+    shouldShowOrderTransitionBanner({
+      isSuccess: true,
+      mutatedOrderId: 'order-1',
+      mutatedAction: 'start-packing',
+      currentOrderId: 'order-1',
+      currentStatusCode: 'PACKING',
+    }),
+    true,
+  );
+  assert.equal(
+    shouldShowOrderTransitionBanner({
+      isSuccess: true,
+      mutatedOrderId: 'order-1',
+      mutatedAction: 'start-packing',
+      currentOrderId: 'order-1',
+      currentStatusCode: 'SHIPPING',
+    }),
+    false,
+  );
+  assert.equal(
+    shouldShowOrderTransitionBanner({
+      isSuccess: true,
+      mutatedOrderId: 'order-1',
+      mutatedAction: 'start-packing',
+      currentOrderId: 'order-1',
+      currentStatusCode: 'DELIVERED',
+    }),
+    false,
+  );
+  assert.equal(
+    shouldShowOrderTransitionBanner({
+      isSuccess: true,
+      mutatedOrderId: 'order-1',
+      mutatedAction: 'start-packing',
+      currentOrderId: 'order-2',
+      currentStatusCode: 'PACKING',
+    }),
+    false,
+  );
+  assert.equal(
+    shouldShowOrderTransitionBanner({
+      isSuccess: false,
+      mutatedOrderId: 'order-1',
+      mutatedAction: 'confirm',
+      currentOrderId: 'order-1',
+      currentStatusCode: 'CONFIRMED',
+    }),
+    false,
+  );
 });

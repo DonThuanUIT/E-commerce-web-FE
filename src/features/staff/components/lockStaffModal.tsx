@@ -1,5 +1,6 @@
 import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { X, Lock, Unlock, AlertTriangle, Loader2 } from 'lucide-react';
 import type { StaffMember } from '../types/staffType';
@@ -37,11 +38,7 @@ export const LockStaffModal: React.FC<LockStaffModalProps> = ({
       }
       onClose();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : msg('Failed to update account status'),
-      );
+      setError(localizeApiError(err, msg('Failed to update account status')));
     }
   };
 

@@ -29,7 +29,7 @@ export function AdminCreateShipmentForm({
   onCreated,
 }: AdminCreateShipmentFormProps) {
   const carriersQuery = useShippingCarriers(true);
-  const createShipment = useCreateAdminShipment();
+  const createShipment = useCreateAdminShipment(onCreated);
 
   const carriers = carriersQuery.data ?? [];
   const [selectedCarrierId, setSelectedCarrierId] = useState('');
@@ -61,21 +61,14 @@ export function AdminCreateShipmentForm({
     }
 
     const trimmedFee = shippingFeeActual.trim();
-    createShipment.mutate(
-      {
-        orderId,
-        payload: {
-          carrierId: effectiveCarrierId,
-          trackingCode: trackingCode.trim(),
-          shippingFeeActual: trimmedFee === '' ? null : Number(trimmedFee),
-        },
+    createShipment.mutate({
+      orderId,
+      payload: {
+        carrierId: effectiveCarrierId,
+        trackingCode: trackingCode.trim(),
+        shippingFeeActual: trimmedFee === '' ? null : Number(trimmedFee),
       },
-      {
-        onSuccess: (shipment) => {
-          onCreated?.(shipment);
-        },
-      },
-    );
+    });
   }
 
   if (carriersQuery.isLoading) {

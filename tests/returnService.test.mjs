@@ -3,6 +3,7 @@ import test from 'node:test';
 import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import {
+  computeEstimatedRefundAmount,
   computeExchangeFinancialEstimate,
   isReturnEvidenceUrl,
   validateReturnForm,
@@ -291,4 +292,60 @@ test('returns HTTP contracts cover create, list, detail, and business rule error
       return true;
     },
   );
+});
+
+test('BUG-04: computeEstimatedRefundAmount deducts proportional order discount and caps final rounding', () => {
+  // No discount -> gross price
+  assert.equal(
+    computeEstimatedRefundAmount(
+      [{ unitPrice: 290000, quantity: 1 }],
+      { subtotal: 290000, discountTotal: 0 },
+      { isReturningAllRemainingItems: true },
+    ),
+    290000,
+  );
+
+  // Single item with MUADONG10 10% -> 261,000
+  assert.equal(
+    computeEstimatedRefundAmount(
+      [{ unitPrice: 290000, quantity: 1 }],
+      { subtotal: 290000, discountTotal: 29000 },
+      { isReturningAllRemainingItems: true },
+    ),
+    261000,
+  );
+
+  // Partial return on multi-item discounted order -> 261,000
+  assert.equal(
+    computeEstimatedRefundAmount(
+      [{ unitPrice: 290000, quantity: 1 }],
+      { subtotal: 640000, discountTotal: 64000 },
+      { isReturningAllRemainingItems: false },
+    ),
+    261000,
+  );
+
+  // Sequential rounding cap: 3 x 100,000, discount 10,000 -> 96,667 + 96,667 + 96,666 = 290,000
+  const first = computeEstimatedRefundAmount(
+    [{ unitPrice: 100000, quantity: 1 }],
+    { subtotal: 300000, discountTotal: 10000 },
+    { isReturningAllRemainingItems: false, previousRefundAllocated: 0 },
+  );
+  const second = computeEstimatedRefundAmount(
+    [{ unitPrice: 100000, quantity: 1 }],
+    { subtotal: 300000, discountTotal: 10000 },
+    { isReturningAllRemainingItems: false, previousRefundAllocated: first },
+  );
+  const third = computeEstimatedRefundAmount(
+    [{ unitPrice: 100000, quantity: 1 }],
+    { subtotal: 300000, discountTotal: 10000 },
+    {
+      isReturningAllRemainingItems: true,
+      previousRefundAllocated: first + second,
+    },
+  );
+  assert.equal(first, 96667);
+  assert.equal(second, 96667);
+  assert.equal(third, 96666);
+  assert.equal(first + second + third, 290000);
 });

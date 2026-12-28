@@ -1,5 +1,6 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Minus, Plus } from 'lucide-react';
@@ -183,9 +184,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
     } catch (err) {
       setAdded(null);
       setAddError(
-        err instanceof Error
-          ? err.message
-          : msg('Could not add to cart. Try again.'),
+        localizeApiError(err, msg('Could not add to cart. Try again.')),
       );
     }
   };

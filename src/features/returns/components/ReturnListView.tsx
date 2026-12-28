@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { formatDateTime, formatVND } from '../../../shared/utils/formatters';
@@ -105,9 +106,7 @@ export const ReturnListView: React.FC = () => {
       {isError && (
         <div className="grid justify-items-start gap-3 pt-8">
           <p role="alert">
-            {error instanceof Error
-              ? error.message
-              : msg('Could not load returns.')}
+            {localizeApiError(error, msg('Could not load returns.'))}
           </p>
           <button type="button" onClick={() => refetch()} className="shop-btn">
             {msg('Retry')}

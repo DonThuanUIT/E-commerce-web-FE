@@ -1,6 +1,7 @@
 import { variantLabel } from '../../../shared/i18n/labels.ts';
 import { statusLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -85,9 +86,7 @@ export const OrderHistoryView: React.FC = () => {
       setCancelTarget(null);
       setTimeout(() => setToastMessage(null), 4000);
     } catch (err) {
-      setCancelError(
-        err instanceof Error ? err.message : msg('Could not cancel order.'),
-      );
+      setCancelError(localizeApiError(err, msg('Could not cancel order.')));
     }
   };
 
@@ -122,9 +121,7 @@ export const OrderHistoryView: React.FC = () => {
         <h1 className="shop-h1">{msg('Order history')}</h1>
         <div role="alert" className="max-w-[560px] pt-8">
           <p className="pb-6">
-            {error instanceof Error
-              ? error.message
-              : msg('Could not load orders.')}
+            {localizeApiError(error, msg('Could not load orders.'))}
           </p>
           <button
             type="button"

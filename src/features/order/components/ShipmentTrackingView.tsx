@@ -1,4 +1,5 @@
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useShipmentTracking } from '../hooks/useOrders';
@@ -113,9 +114,10 @@ export const ShipmentTrackingView: React.FC = () => {
               {msg('No information for tracking number “{0}”', activeCode)}
             </h2>
             <p className="pt-2">
-              {error instanceof Error
-                ? error.message
-                : msg('Check your tracking code and try again.')}
+              {localizeApiError(
+                error,
+                msg('Check your tracking code and try again.'),
+              )}
             </p>
           </div>
         ) : (

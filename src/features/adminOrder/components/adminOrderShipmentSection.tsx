@@ -243,9 +243,6 @@ export function AdminOrderShipmentSection({
                     )}`}
                   >
                     <span>{shipmentStatusLabel}</span>
-                    <span className="font-mono text-[10px]">
-                      ({shipmentStatusCode})
-                    </span>
                   </span>
                 </div>
               </div>
@@ -329,9 +326,14 @@ export function AdminOrderShipmentSection({
                   </p>
                   <p className="mt-0.5 text-orange-800">
                     {msg('Shipment still open. Select')}{' '}
-                    <strong>{msg('DELIVERING')}</strong> {msg('to retry,')}{' '}
-                    <strong>{msg('DELIVERED')}</strong> {msg('on success or')}{' '}
-                    <strong>{msg('RETURNED')}</strong> {msg('on return.')}
+                    <strong>
+                      {getShipmentStatusLabel(null, 'DELIVERING')}
+                    </strong>{' '}
+                    {msg('to retry,')}{' '}
+                    <strong>{getShipmentStatusLabel(null, 'DELIVERED')}</strong>{' '}
+                    {msg('on success or')}{' '}
+                    <strong>{getShipmentStatusLabel(null, 'RETURNED')}</strong>{' '}
+                    {msg('on return.')}
                   </p>
                 </div>
               </div>
@@ -349,7 +351,7 @@ export function AdminOrderShipmentSection({
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <p>
                   {msg('Final shipment status (')}
-                  <strong>{shipmentStatusCode}</strong>
+                  <strong>{shipmentStatusLabel}</strong>
                   {msg('). Further changes are disabled.')}
                 </p>
               </div>
@@ -363,12 +365,20 @@ export function AdminOrderShipmentSection({
                   orderId={order.id}
                   shipment={shipment}
                   onSuccess={(createdEvent) => {
+                    const eventStatusCode = normalizeShipmentStatusCode(
+                      createdEvent.status,
+                      createdEvent.statusName,
+                    );
+                    const eventStatusLabel = getShipmentStatusLabel(
+                      createdEvent.status,
+                      createdEvent.statusName,
+                    );
                     setFeedbackMessage(
-                      createdEvent.statusName.toUpperCase() === 'DELIVERED'
+                      eventStatusCode === 'DELIVERED'
                         ? msg('Shipment and order marked delivered.')
                         : msg(
                             'Added event {0} at {1}.',
-                            createdEvent.statusName,
+                            eventStatusLabel,
                             createdEvent.location || msg('post office'),
                           ),
                     );
@@ -416,10 +426,6 @@ export function AdminOrderShipmentSection({
                   className="relative ml-2.5 space-y-4 border-l-2 border-[#e5e7eb] pl-5"
                 >
                   {sortedEvents.map((ev, idx) => {
-                    const evCode = normalizeShipmentStatusCode(
-                      ev.status,
-                      ev.statusName,
-                    );
                     const evLabel = getShipmentStatusLabel(
                       ev.status,
                       ev.statusName,
@@ -435,13 +441,6 @@ export function AdminOrderShipmentSection({
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold text-on-surface">
                               {evLabel}
-                            </span>
-                            <span
-                              className={`rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${getAdminShipmentBadgeClass(
-                                evCode,
-                              )}`}
-                            >
-                              {evCode}
                             </span>
                           </div>
                           <span className="inline-flex items-center gap-1 font-mono text-[11px] text-secondary">

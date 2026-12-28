@@ -1,5 +1,6 @@
 import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
 import { X, UserPlus, AlertCircle, Loader2 } from 'lucide-react';
 import type { CreateStaffCommand, StaffRole } from '../types/staffType';
@@ -55,9 +56,7 @@ export const AddStaffModal: React.FC<AddStaffModalProps> = ({
       onClose();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : msg('An error occurred while creating operator'),
+        localizeApiError(err, msg('An error occurred while creating operator')),
       );
     }
   };
