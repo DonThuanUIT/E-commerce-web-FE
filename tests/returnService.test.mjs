@@ -6,6 +6,7 @@ import {
   computeEstimatedRefundAmount,
   computeExchangeFinancialEstimate,
   isReturnEvidenceUrl,
+  sumClaimedByReturns,
   validateReturnForm,
 } from '../src/features/returns/utils/returnValidation.ts';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
@@ -329,23 +330,73 @@ test('BUG-04: computeEstimatedRefundAmount deducts proportional order discount a
   const first = computeEstimatedRefundAmount(
     [{ unitPrice: 100000, quantity: 1 }],
     { subtotal: 300000, discountTotal: 10000 },
-    { isReturningAllRemainingItems: false, previousRefundAllocated: 0 },
+    { isReturningAllRemainingItems: false, claimedByEarlierReturns: 0 },
   );
   const second = computeEstimatedRefundAmount(
     [{ unitPrice: 100000, quantity: 1 }],
     { subtotal: 300000, discountTotal: 10000 },
-    { isReturningAllRemainingItems: false, previousRefundAllocated: first },
+    { isReturningAllRemainingItems: false, claimedByEarlierReturns: first },
   );
   const third = computeEstimatedRefundAmount(
     [{ unitPrice: 100000, quantity: 1 }],
     { subtotal: 300000, discountTotal: 10000 },
     {
       isReturningAllRemainingItems: true,
-      previousRefundAllocated: first + second,
+      claimedByEarlierReturns: first + second,
     },
   );
   assert.equal(first, 96667);
   assert.equal(second, 96667);
   assert.equal(third, 96666);
   assert.equal(first + second + third, 290000);
+});
+
+function estimateLastItem(unitPrice, pricing, earlierRequests) {
+  return computeEstimatedRefundAmount([{ unitPrice, quantity: 1 }], pricing, {
+    isReturningAllRemainingItems: true,
+    claimedByEarlierReturns: sumClaimedByReturns(earlierRequests, pricing),
+  });
+}
+
+function earlierRequest(type, refundAmount, unitPrice) {
+  return { type, refundAmount, items: [{ unitPrice, quantity: 1 }] };
+}
+
+test('BUG-24: the last item of a discounted order leaves out what earlier returns took', () => {
+  // Sweater 750,000 + T-shirt 290,000, 10% off -> 675,000 + 261,000 = 936,000
+  const pricing = { subtotal: 1040000, discountTotal: 104000 };
+
+  // T-shirt refunded
+  assert.equal(
+    estimateLastItem(750000, pricing, [
+      earlierRequest('REFUND', 261000, 290000),
+    ]),
+    675000,
+  );
+  // T-shirt exchanged, with and without a price difference
+  for (const difference of [0, 20000]) {
+    assert.equal(
+      estimateLastItem(750000, pricing, [
+        earlierRequest('EXCHANGE', difference, 290000),
+      ]),
+      675000,
+    );
+  }
+  // Sweater refund lowered by staff
+  assert.equal(
+    estimateLastItem(290000, pricing, [
+      earlierRequest('REFUND', 500000, 750000),
+    ]),
+    261000,
+  );
+});
+
+test('BUG-24: earlier returns keep the last rounding exact', () => {
+  // 3 x 100,000, discount 10,000 -> 96,667 + 96,667 + 96,666
+  const pricing = { subtotal: 300000, discountTotal: 10000 };
+  const refunded = earlierRequest('REFUND', 96667, 100000);
+  const exchanged = earlierRequest('EXCHANGE', 0, 100000);
+
+  assert.equal(estimateLastItem(100000, pricing, [refunded, refunded]), 96666);
+  assert.equal(estimateLastItem(100000, pricing, [exchanged, refunded]), 96666);
 });

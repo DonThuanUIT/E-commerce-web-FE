@@ -7,7 +7,7 @@ import type { OrderDetail } from '../../order/types/orderType';
 import { canRequestOrderReturn } from '../../order/utils/orderValidation';
 import {
   useCreateReturnRequest,
-  useOrderReturnedQuantities,
+  useOrderEarlierReturns,
 } from '../hooks/useReturns';
 import type { ReturnRequestType } from '../types/returnType';
 import {
@@ -57,7 +57,7 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
 }) => {
   const navigate = useNavigate();
   const createMutation = useCreateReturnRequest();
-  const returnedQtyByItemId = useOrderReturnedQuantities(order.id);
+  const { returnedQtyByItemId, claimedAmount } = useOrderEarlierReturns(order);
 
   const [type, setType] = useState<ReturnRequestType>('REFUND');
   const [itemDrafts, setItemDrafts] = useState<Record<string, ItemDraftState>>(
@@ -139,9 +139,14 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         quantity: draft.quantity,
       })),
       order.pricing,
-      { isReturningAllRemainingItems },
+      { isReturningAllRemainingItems, claimedByEarlierReturns: claimedAmount },
     );
-  }, [selectedItems, order.pricing, isReturningAllRemainingItems]);
+  }, [
+    selectedItems,
+    order.pricing,
+    isReturningAllRemainingItems,
+    claimedAmount,
+  ]);
 
   const exchangeEstimate = useMemo(() => {
     if (type !== 'EXCHANGE') return null;

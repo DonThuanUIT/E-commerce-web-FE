@@ -1,5 +1,9 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import type { ReturnRequestType } from '../types/returnType';
+import type {
+  ReturnItemDetail,
+  ReturnRequestDetail,
+  ReturnRequestType,
+} from '../types/returnType';
 
 export const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,6 +66,41 @@ export interface ExchangeFinancialEstimate {
   surchargeAmount: number;
 }
 
+type OrderDiscountPricing = { subtotal: number; discountTotal: number };
+
+/** What the customer paid for goods of this gross price, after the order discount. */
+function netOfDiscount(gross: number, pricing: OrderDiscountPricing): number {
+  const { subtotal, discountTotal } = pricing;
+  if (subtotal <= 0) return gross;
+  const netPaidItems = Math.max(0, subtotal - Math.max(0, discountTotal));
+  return Math.round((gross * netPaidItems) / subtotal);
+}
+
+/**
+ * Part of the net paid amount the order's earlier requests use up (mirrors
+ * backend ReturnServiceImpl): the net value of their goods, even when they were
+ * exchanged or staff lowered the refund, so that money never moves to the
+ * remaining items. Pass active requests only.
+ */
+export function sumClaimedByReturns(
+  requests: ReadonlyArray<
+    Pick<ReturnRequestDetail, 'type' | 'refundAmount'> & {
+      items: ReadonlyArray<Pick<ReturnItemDetail, 'unitPrice' | 'quantity'>>;
+    }
+  >,
+  pricing: OrderDiscountPricing,
+): number {
+  return requests.reduce((sum, request) => {
+    const gross = request.items.reduce(
+      (total, item) => total + item.unitPrice * item.quantity,
+      0,
+    );
+    const net = netOfDiscount(gross, pricing);
+    const isRefund = request.type.toUpperCase() === 'REFUND';
+    return sum + (isRefund ? Math.max(net, request.refundAmount) : net);
+  }, 0);
+}
+
 /**
  * Mirrors backend ReturnServiceImpl refund calculation:
  * deducts the proportional order discount from the selected items' gross price,
@@ -70,10 +109,10 @@ export interface ExchangeFinancialEstimate {
  */
 export function computeEstimatedRefundAmount(
   items: ReadonlyArray<{ unitPrice: number; quantity: number }>,
-  pricing?: { subtotal: number; discountTotal: number } | null,
+  pricing?: OrderDiscountPricing | null,
   options?: {
     isReturningAllRemainingItems?: boolean;
-    previousRefundAllocated?: number;
+    claimedByEarlierReturns?: number;
   },
 ): number {
   const returnedGross = items.reduce(
@@ -89,13 +128,12 @@ export function computeEstimatedRefundAmount(
     return returnedGross;
   }
   const netPaidItems = subtotal - discountTotal;
-  const previousRefund = Math.max(0, options?.previousRefundAllocated ?? 0);
-  const remainingRefundable = Math.max(0, netPaidItems - previousRefund);
+  const claimed = Math.max(0, options?.claimedByEarlierReturns ?? 0);
+  const remainingRefundable = Math.max(0, netPaidItems - claimed);
   if (options?.isReturningAllRemainingItems) {
     return remainingRefundable;
   }
-  const proportional = Math.round((returnedGross * netPaidItems) / subtotal);
-  return Math.min(proportional, remainingRefundable);
+  return Math.min(netOfDiscount(returnedGross, pricing), remainingRefundable);
 }
 
 /**
