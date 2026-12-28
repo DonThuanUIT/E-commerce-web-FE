@@ -83,12 +83,15 @@ export const catalogService = {
     );
   },
 
-  async getCategoryFilters(
-    slug: string,
+  /** Filter choices of one category, or of the whole catalog without a slug. */
+  async getFilterOptions(
+    slug: string | undefined,
     signal?: AbortSignal,
   ): Promise<ProductFilterOptions> {
     const response = await axiosInstance.get<ApiResponse<ProductFilterOptions>>(
-      `/v1/categories/${encodeURIComponent(slug)}/filters`,
+      slug
+        ? `/v1/categories/${encodeURIComponent(slug)}/filters`
+        : '/v1/products/filters',
       { signal },
     );
 

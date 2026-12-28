@@ -13,7 +13,7 @@ import { listHomeCategories } from '../utils/homeCategories';
 import {
   useCatalogProducts,
   useCategoryDetail,
-  useCategoryFilters,
+  useFilterOptions,
   useCategoryTree,
 } from '../hooks/useCatalog';
 import { MAX_KEYWORD_LENGTH } from '../utils/catalogQuery';
@@ -102,7 +102,7 @@ export const ProductCatalog: React.FC = () => {
     useCategoryDetail(categorySlug);
   const categoryMissing =
     categoryError instanceof ApiRequestError && categoryError.status === 404;
-  const { data: filterOptions } = useCategoryFilters(categorySlug);
+  const { data: filterOptions } = useFilterOptions(categorySlug);
   const {
     data: productPage,
     isLoading,

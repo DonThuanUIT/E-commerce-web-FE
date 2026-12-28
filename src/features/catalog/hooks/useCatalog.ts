@@ -23,12 +23,11 @@ export function useCategoryDetail(slug: string | undefined) {
   });
 }
 
-export function useCategoryFilters(categorySlug: string | undefined) {
+export function useFilterOptions(categorySlug: string | undefined) {
   return useQuery({
-    queryKey: ['categories', 'filters', categorySlug],
+    queryKey: ['categories', 'filters', categorySlug ?? 'all'],
     queryFn: ({ signal }) =>
-      catalogService.getCategoryFilters(categorySlug!, signal),
-    enabled: Boolean(categorySlug),
+      catalogService.getFilterOptions(categorySlug, signal),
     staleTime: 1000 * 60 * 2,
     retry: 1,
   });
