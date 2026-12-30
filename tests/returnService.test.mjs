@@ -400,3 +400,64 @@ test('BUG-24: earlier returns keep the last rounding exact', () => {
   assert.equal(estimateLastItem(100000, pricing, [refunded, refunded]), 96666);
   assert.equal(estimateLastItem(100000, pricing, [exchanged, refunded]), 96666);
 });
+
+test('exchange refund deducts the order discount like the backend', () => {
+  const cheaper = [
+    { quantity: 1, originalUnitPrice: 500000, exchangeUnitPrice: 200000 },
+  ];
+  const refundOf = (items, pricing, claimed) =>
+    computeExchangeFinancialEstimate(items, pricing, claimed).refundAmount;
+
+  // 50% off: 300,000 cheaper gives back half of the difference
+  const half = { subtotal: 500000, discountTotal: 250000 };
+  assert.equal(refundOf(cheaper, half), 150000);
+  assert.equal(
+    refundOf(cheaper, { subtotal: 500000, discountTotal: 0 }),
+    300000,
+  );
+  assert.equal(
+    refundOf(cheaper, { subtotal: 500000, discountTotal: 500000 }),
+    0,
+  );
+  // Never more than what earlier returns left
+  assert.equal(refundOf(cheaper, half, 200000), 50000);
+
+  // A same-price swap stays even; a dearer one pays the full price difference
+  const swapTo = (exchangeUnitPrice) =>
+    computeExchangeFinancialEstimate(
+      [{ quantity: 1, originalUnitPrice: 500000, exchangeUnitPrice }],
+      half,
+    );
+  assert.deepEqual(swapTo(500000), {
+    knownPricesForAllItems: true,
+    refundAmount: 0,
+    surchargeAmount: 0,
+  });
+  assert.equal(swapTo(600000).surchargeAmount, 100000);
+});
+
+test('a fully discounted exchange does not ask for bank details', () => {
+  const { valid, errors } = validateReturnForm({
+    orderId: VALID_UUID_1,
+    type: 'EXCHANGE',
+    reasonCategory: 'WRONG_SIZE',
+    items: [
+      {
+        orderItemId: 'item-1',
+        originalVariantId: VALID_UUID_1,
+        quantity: 1,
+        maxQuantity: 1,
+        exchangeVariantId: VALID_UUID_2,
+        originalUnitPrice: 500000,
+        exchangeUnitPrice: 200000,
+      },
+    ],
+    imageUrls: ['https://example.com/proof.jpg'],
+    bankName: '',
+    bankAccountNumber: '',
+    bankAccountHolder: '',
+    requiresBankForRefundDiff: false,
+  });
+  assert.deepEqual(errors, {});
+  assert.equal(valid, true);
+});

@@ -5,7 +5,10 @@ import { Minus, Plus } from 'lucide-react';
 import { ProductImage } from '../../../shared/components/ProductImage';
 import { SelectMenu } from '../../../shared/components/SelectMenu';
 import { formatVND } from '../../../shared/utils/formatters';
-import type { OrderItemSummary } from '../../order/types/orderType';
+import type {
+  OrderItemSummary,
+  OrderPricing,
+} from '../../order/types/orderType';
 import { RETURN_CONDITION_OPTIONS } from '../types/returnType';
 import { ExchangeVariantPicker } from './exchangeVariantPicker';
 
@@ -20,6 +23,7 @@ export interface ItemDraftState {
 
 interface ReturnItemRowProps {
   item: OrderItemSummary;
+  pricing: OrderPricing;
   alreadyReturned?: number;
   remainingQty?: number;
   draft: ItemDraftState;
@@ -34,6 +38,7 @@ interface ReturnItemRowProps {
 /** One purchased item: whether to return it, how many, and what to exchange it for. */
 export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
   item,
+  pricing,
   alreadyReturned = 0,
   remainingQty = item.quantity,
   draft,
@@ -187,6 +192,7 @@ export const ReturnItemRow: React.FC<ReturnItemRowProps> = ({
                 <div className="pt-3">
                   <ExchangeVariantPicker
                     orderItem={item}
+                    pricing={pricing}
                     selectedVariantId={draft.exchangeVariantId}
                     onSelectVariant={(variant, productName) => {
                       const attrs = variant.attributes

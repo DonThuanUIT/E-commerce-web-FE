@@ -5,12 +5,17 @@ import { useQuery } from '@tanstack/react-query';
 import { Check } from 'lucide-react';
 import { formatVND } from '../../../shared/utils/formatters';
 import { useCatalogProducts } from '../../catalog';
-import type { OrderItemSummary } from '../../order/types/orderType';
+import type {
+  OrderItemSummary,
+  OrderPricing,
+} from '../../order/types/orderType';
 import { productService } from '../../product/services/productService';
 import type { ProductVariantDetail } from '../../product/types/product';
+import { computeExchangeFinancialEstimate } from '../utils/returnValidation';
 
 interface ExchangeVariantPickerProps {
   orderItem: OrderItemSummary;
+  pricing: OrderPricing;
   selectedVariantId: string;
   onSelectVariant: (variant: ProductVariantDetail, productName: string) => void;
   onClose: () => void;
@@ -18,6 +23,7 @@ interface ExchangeVariantPickerProps {
 
 export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
   orderItem,
+  pricing,
   selectedVariantId,
   onSelectVariant,
   onClose,
@@ -152,7 +158,17 @@ export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                         `${attributeLabel(a.attributeName)}: ${attributeLabel(a.value)}`,
                     )
                     .join(' / ');
-                  const diff = variant.price - orderItem.unitPrice;
+                  const { refundAmount, surchargeAmount } =
+                    computeExchangeFinancialEstimate(
+                      [
+                        {
+                          quantity: 1,
+                          originalUnitPrice: orderItem.unitPrice,
+                          exchangeUnitPrice: variant.price,
+                        },
+                      ],
+                      pricing,
+                    );
 
                   return (
                     <li key={variant.id} className="border-b border-line">
@@ -174,13 +190,13 @@ export const ExchangeVariantPicker: React.FC<ExchangeVariantPickerProps> = ({
                           </span>
                           <span className="shop-sub block">
                             {formatVND(variant.price)}
-                            {diff > 0
-                              ? msg(' (+{0} surcharge)', formatVND(diff))
-                              : diff < 0
-                                ? msg(
-                                    ' (Refund {0})',
-                                    formatVND(Math.abs(diff)),
-                                  )
+                            {surchargeAmount > 0
+                              ? msg(
+                                  ' (+{0} surcharge)',
+                                  formatVND(surchargeAmount),
+                                )
+                              : refundAmount > 0
+                                ? msg(' (Refund {0})', formatVND(refundAmount))
                                 : msg(' (Even exchange)')}
                           </span>
                         </span>

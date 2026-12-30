@@ -156,8 +156,10 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
         originalUnitPrice: orderItem.unitPrice,
         exchangeUnitPrice: draft.exchangeUnitPrice,
       })),
+      order.pricing,
+      claimedAmount,
     );
-  }, [type, selectedItems]);
+  }, [type, selectedItems, order.pricing, claimedAmount]);
 
   const needsBankInfo =
     type === 'REFUND' ||
@@ -295,6 +297,7 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
       bankName,
       bankAccountNumber,
       bankAccountHolder,
+      requiresBankForRefundDiff: needsBankInfo,
     });
 
     if (!validation.valid) {
@@ -433,6 +436,7 @@ export const CreateReturnFormBody: React.FC<CreateReturnFormBodyProps> = ({
               <ReturnItemRow
                 key={item.id}
                 item={item}
+                pricing={order.pricing}
                 alreadyReturned={alreadyReturned}
                 remainingQty={remainingQty}
                 draft={itemDrafts[item.id]}

@@ -40,6 +40,7 @@ export interface ReturnFormValidationInput {
   bankName: string;
   bankAccountNumber: string;
   bankAccountHolder: string;
+  /** Whether an exchange pays money back; left out, it follows the undiscounted prices. */
   requiresBankForRefundDiff?: boolean;
 }
 
@@ -138,7 +139,8 @@ export function computeEstimatedRefundAmount(
 
 /**
  * Mirrors backend ReturnServiceImpl net difference calculation:
- * sum((originalPrice - exchangePrice) * quantity).
+ * sum((originalPrice - exchangePrice) * quantity). Money given back also loses
+ * its share of the order discount; a surcharge is the full price difference.
  */
 export function computeExchangeFinancialEstimate(
   items: ReadonlyArray<
@@ -147,6 +149,8 @@ export function computeExchangeFinancialEstimate(
       'quantity' | 'originalUnitPrice' | 'exchangeUnitPrice'
     >
   >,
+  pricing?: OrderDiscountPricing | null,
+  claimedByEarlierReturns = 0,
 ): ExchangeFinancialEstimate {
   if (items.length === 0) {
     return {
@@ -181,7 +185,11 @@ export function computeExchangeFinancialEstimate(
 
   return {
     knownPricesForAllItems: true,
-    refundAmount: netDifference > 0 ? netDifference : 0,
+    refundAmount: computeEstimatedRefundAmount(
+      [{ unitPrice: netDifference, quantity: 1 }],
+      pricing,
+      { claimedByEarlierReturns },
+    ),
     surchargeAmount: netDifference < 0 ? Math.abs(netDifference) : 0,
   };
 }
@@ -263,8 +271,8 @@ export function validateReturnForm(
       : null;
   const needsBankInfo =
     input.type === 'REFUND' ||
-    Boolean(input.requiresBankForRefundDiff) ||
-    Boolean(estimate && estimate.refundAmount > 0);
+    (input.requiresBankForRefundDiff ??
+      Boolean(estimate && estimate.refundAmount > 0));
 
   if (needsBankInfo) {
     if (!input.bankName.trim()) {

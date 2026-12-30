@@ -72,6 +72,12 @@ export const ReturnSummary: React.FC<ReturnSummaryProps> = ({
               </span>
             </p>
           )}
+          {order.pricing.discountTotal > 0 &&
+            exchangeEstimate.refundAmount > 0 && (
+              <p className="shop-sub">
+                {msg('Proportional order discount has been deducted.')}
+              </p>
+            )}
           {exchangeEstimate.surchargeAmount > 0 && (
             <p className={amountRow}>
               <span>{msg('Surcharge on delivery')}</span>
