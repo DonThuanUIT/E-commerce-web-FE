@@ -5,6 +5,7 @@ export const ORDER_ACTION_TARGET_STATUS: Record<AdminOrderAction, string> = {
   confirm: 'CONFIRMED',
   'start-packing': 'PACKING',
   cancel: 'CANCELLED',
+  'complete-refund': 'CANCELLED',
 };
 
 export function shouldShowOrderTransitionBanner(params: {

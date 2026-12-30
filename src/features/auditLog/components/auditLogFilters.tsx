@@ -39,6 +39,7 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
     { label: msg('Confirm order'), value: 'ORDER_CONFIRM' },
     { label: msg('Start packing'), value: 'ORDER_START_PACKING' },
     { label: msg('Cancel order'), value: 'ORDER_CANCEL' },
+    { label: msg('Order refund'), value: 'ORDER_REFUND' },
     { label: msg('Create shipment'), value: 'SHIPMENT_CREATE' },
     {
       label: msg('Update shipment tracking'),

@@ -89,6 +89,7 @@ const ERROR_MESSAGE_BY_CODE: Readonly<Record<string, () => string>> = {
   ORDER_CANNOT_BE_CANCELLED: () =>
     msg('Only pending or confirmed orders can be cancelled.'),
   ORDER_ALREADY_CANCELLED: () => msg('This order has already been cancelled.'),
+  REFUND_NOT_PENDING: () => msg('No refund is waiting to be processed.'),
   GUEST_EMAIL_REQUIRED: () =>
     msg('Please provide an email address to place a guest order.'),
   PAID_AFTER_ORDER_CLOSED: () =>

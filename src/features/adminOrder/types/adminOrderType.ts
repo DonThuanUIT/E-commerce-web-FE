@@ -148,6 +148,13 @@ export const ORDER_PAYMENT_STATUS_OPTIONS: ReadonlyArray<{
   { code: 'REFUNDED', label: msg('Refunded') },
 ];
 
+export const ORDER_REFUND_STATUS_LABELS: Readonly<
+  Record<string, () => string>
+> = {
+  PENDING: () => msg('Refund pending'),
+  COMPLETED: () => msg('Refunded'),
+};
+
 export function getOrderStatusBadgeClass(code?: string): string {
   switch (code?.toUpperCase()) {
     case 'DELIVERED':

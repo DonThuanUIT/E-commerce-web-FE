@@ -307,10 +307,20 @@ test('transitionOrder sends the reason only when an order is cancelled', async (
     orderId: 'order-1',
     action: 'confirm',
   });
+  await adminOrderService.transitionOrder({
+    orderId: 'order-1',
+    action: 'complete-refund',
+    transactionRef: 'FT123',
+  });
 
   assert.deepEqual(requests, [
     ['post', '/v1/admin/orders/order-1/cancel', '{"reason":"Hết hàng"}'],
     ['post', '/v1/admin/orders/order-1/confirm', undefined],
+    [
+      'post',
+      '/v1/admin/orders/order-1/complete-refund',
+      '{"transactionRef":"FT123"}',
+    ],
   ]);
 });
 

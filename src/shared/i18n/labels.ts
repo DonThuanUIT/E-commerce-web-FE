@@ -85,6 +85,7 @@ const auditTerms = new Map([
   ['ORDER_CONFIRM', msg('Confirm order')],
   ['ORDER_START_PACKING', msg('Start packing')],
   ['ORDER_CANCEL', msg('Cancel order')],
+  ['ORDER_REFUND', msg('Order refund')],
   ['SHIPMENT_CREATE', msg('Create shipment')],
   ['SHIPMENT_TRACKING_UPDATE', msg('Update shipment tracking')],
   ['RETURN_APPROVED', msg('Approve return')],

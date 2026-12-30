@@ -36,13 +36,16 @@ import {
 } from '../utils/adminOrderFormatters';
 import { OrderStatusBadge, PaymentStatusBadge } from './adminOrderBadges';
 import { AdminCancelOrderDialog } from './adminCancelOrderDialog';
+import { AdminRefundForm } from './adminRefundForm';
 import { AdminOrderShipmentSection } from './adminOrderShipmentSection';
+import { ORDER_REFUND_STATUS_LABELS } from '../types/adminOrderType';
 import { ProductImage } from '../../../shared/components/ProductImage';
 
 const ACTION_DONE: Record<AdminOrderAction, string> = {
   confirm: msg('Order confirmed.'),
   'start-packing': msg('Packing started.'),
   cancel: msg('Order cancelled and stock released.'),
+  'complete-refund': msg('Refund recorded.'),
 };
 
 /**
@@ -204,6 +207,7 @@ export const AdminOrderDetailView: React.FC = () => {
       )}
       {!isCancelling &&
         transition.isError &&
+        transition.variables.action !== 'complete-refund' &&
         transition.variables.orderId === order.id && (
           <p role="alert" className="text-error">
             {localizeApiError(transition.error)}
@@ -662,7 +666,9 @@ export const AdminOrderDetailView: React.FC = () => {
                             {formatAdminVND(refund.amount)}
                           </span>
                           <span className="font-label-sm uppercase text-secondary">
-                            {refund.status}
+                            {ORDER_REFUND_STATUS_LABELS[
+                              refund.status.toUpperCase()
+                            ]?.() ?? refund.status}
                           </span>
                         </div>
                         {refund.reason && (
@@ -675,9 +681,38 @@ export const AdminOrderDetailView: React.FC = () => {
                             {msg('Reference:')} {refund.transactionRef}
                           </p>
                         )}
+                        {refund.processedAt && (
+                          <p className="font-mono text-[11px] text-secondary">
+                            {msg('Processed at:')}{' '}
+                            {formatAdminDateTime(refund.processedAt)}
+                          </p>
+                        )}
+                        {canUpdateOrder &&
+                          order.status.code === 'CANCELLED' &&
+                          refund.status === 'PENDING' && (
+                            <AdminRefundForm
+                              amount={refund.amount}
+                              isPending={transition.isPending}
+                              onConfirm={(transactionRef) =>
+                                transition.mutate({
+                                  orderId: order.id,
+                                  action: 'complete-refund',
+                                  transactionRef,
+                                })
+                              }
+                            />
+                          )}
                       </div>
                     ))}
                   </div>
+                  {/* Outside the form: a 409 reloads the order and removes the form. */}
+                  {transition.isError &&
+                    transition.variables.action === 'complete-refund' &&
+                    transition.variables.orderId === order.id && (
+                      <p role="alert" className="mt-2.5 text-xs text-error">
+                        {localizeApiError(transition.error)}
+                      </p>
+                    )}
                 </div>
               )}
             </div>

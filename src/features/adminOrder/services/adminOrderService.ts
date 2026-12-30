@@ -8,7 +8,8 @@ import type {
 } from '../types/adminOrderType';
 import { buildAdminOrderQueryParams } from '../utils/adminOrderQuery.ts';
 
-export type AdminOrderAction = 'confirm' | 'start-packing' | 'cancel';
+export type AdminOrderAction =
+  'confirm' | 'start-packing' | 'cancel' | 'complete-refund';
 
 /**
  * Administrative Order Query API Service (`/api/v1/admin/orders`, US-47).
@@ -18,15 +19,24 @@ export const adminOrderService = {
     orderId,
     action,
     reason,
+    transactionRef,
   }: {
     orderId: string;
     action: AdminOrderAction;
     /** Required by the server when action is 'cancel'. */
     reason?: string;
+    /** Required by the server when action is 'complete-refund'. */
+    transactionRef?: string;
   }): Promise<AdminOrderDetail> {
+    const body =
+      reason !== undefined
+        ? { reason }
+        : transactionRef !== undefined
+          ? { transactionRef }
+          : undefined;
     const response = await staffAxios.post<ApiResponse<AdminOrderDetail>>(
       `/v1/admin/orders/${encodeURIComponent(orderId)}/${action}`,
-      reason === undefined ? undefined : { reason },
+      body,
     );
 
     if (response.data?.success && response.data.data) {

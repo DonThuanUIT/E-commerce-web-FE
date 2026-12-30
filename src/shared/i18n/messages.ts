@@ -953,6 +953,11 @@ export const vietnamese = {
   'Transfer the refund first, then enter the bank reference.':
     'Chuyển khoản cho khách trước, rồi nhập mã giao dịch ngân hàng.',
   'Confirm refund of {0}': 'Xác nhận đã hoàn {0}',
+  'Refund recorded.': 'Đã ghi nhận hoàn tiền.',
+  'Order refund': 'Hoàn tiền đơn hàng',
+  'Processed at:': 'Hoàn lúc:',
+  'No refund is waiting to be processed.':
+    'Không có khoản hoàn tiền nào đang chờ xử lý.',
   'Complete exchange': 'Hoàn tất đổi hàng',
   'Even exchange': 'Đổi ngang giá',
   'Awaiting return': 'Chờ hàng về',

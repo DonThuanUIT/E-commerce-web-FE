@@ -54,6 +54,7 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
     switch (action?.toUpperCase()) {
       case 'CREATE':
       case 'ORDER_CONFIRM':
+      case 'ORDER_REFUND':
       case 'SHIPMENT_CREATE':
       case 'RETURN_COMPLETED':
         return 'bg-emerald-100 text-emerald-900 border-emerald-200';
