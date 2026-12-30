@@ -23,7 +23,10 @@ export function getDefaultAdminRoute(permissions: string[] = []): string {
   }
   if (
     permissions.includes('return:read') ||
-    permissions.includes('return:write')
+    permissions.includes('return:write') ||
+    permissions.includes('return:approve') ||
+    permissions.includes('return:receive') ||
+    permissions.includes('return:refund')
   ) {
     return '/admin/returns';
   }

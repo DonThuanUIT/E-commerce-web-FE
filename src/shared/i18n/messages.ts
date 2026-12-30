@@ -3029,4 +3029,10 @@ export const vietnamese = {
     'Vui lòng kiểm tra lại thông tin đã nhập.',
   'An unexpected server error occurred. Please try again.':
     'Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau.',
+  'Awaiting warehouse receipt and inspection.':
+    'Đang chờ kho nhận và kiểm tra hàng thu hồi.',
+  'Awaiting order support approval.':
+    'Đang chờ bộ phận hỗ trợ đơn hàng duyệt yêu cầu.',
+  'Items received by warehouse. Awaiting refund or exchange completion.':
+    'Kho đã nhận hàng. Đang chờ bộ phận hỗ trợ hoàn tất hoàn tiền hoặc đổi hàng.',
 } as const;
