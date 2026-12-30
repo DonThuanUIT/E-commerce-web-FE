@@ -138,7 +138,6 @@ export const OrderSuccessView: React.FC = () => {
     : (saved?.choice ?? parsePaymentChoice(state?.paymentChoice));
   const view = getPaymentView({
     choice,
-    qrRequested: saved?.qrRequested ?? false,
     sepayEnabled: config.data,
     phase,
   });

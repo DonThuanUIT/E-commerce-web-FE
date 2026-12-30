@@ -6,9 +6,6 @@ import type { PlacedOrder } from '../types/orderType';
 import type { SepayStatus } from '../utils/sepayStatus';
 
 const path = '/v1/payments/sepay';
-export function useSandboxEnabled() {
-  return useSandboxConfig().data === true;
-}
 export function useSandboxConfig() {
   return useQuery({
     queryKey: ['sepay-enabled'],

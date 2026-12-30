@@ -1743,8 +1743,10 @@ export const vietnamese = {
   'Order payment': 'Thanh toán đơn hàng',
   'Awaiting payment result': 'Chờ kết quả thanh toán',
   'Time left to pay': 'Thời gian thanh toán còn lại',
-  'Without a QR code, your order remains reserved for cash on delivery. If you generate a QR code and miss the payment deadline, the order will be cancelled.':
-    'Nếu bạn không tạo mã QR, đơn vẫn được giữ và bạn trả tiền khi nhận hàng. Nếu đã tạo mã QR mà không thanh toán đúng hạn, đơn sẽ tự hủy.',
+  'If you chose bank transfer when ordering, the order is cancelled when it is not paid in time. A cash on delivery order stays reserved until you create a QR code.':
+    'Nếu bạn chọn chuyển khoản khi đặt hàng, đơn sẽ tự hủy khi quá hạn mà chưa thanh toán. Đơn trả tiền khi nhận hàng vẫn được giữ, miễn là bạn chưa tạo mã QR.',
+  'QR payment is currently unavailable. Your order was not placed. Order again to pay on delivery.':
+    'Hiện không thanh toán bằng mã QR được. Đơn hàng chưa được đặt. Hãy đặt lại để trả tiền khi nhận hàng.',
   'SePay confirmed payment. No further payment is needed.':
     'SePay đã xác nhận giao dịch. Bạn không cần thanh toán thêm.',
   'Check the status first. If you already paid, do not pay again.':

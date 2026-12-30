@@ -1,6 +1,6 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import { useSandboxEnabled } from '../services/sepay';
+import { useSandboxConfig } from '../services/sepay';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiRequestError } from '../../../shared/api/apiRequestError';
@@ -16,7 +16,7 @@ import {
   useStoreSettings,
 } from '../../systemSettings';
 import { useCouponPreview, usePlaceOrder } from '../hooks/useOrders';
-import type { CouponPricing } from '../types/orderType';
+import type { CouponPricing, PlaceOrderPayload } from '../types/orderType';
 import {
   validatePlaceOrderPayload,
   type CheckoutFieldErrors,
@@ -67,8 +67,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
   onPaymentChoiceChange,
 }) => {
   const navigate = useNavigate();
-  const sandbox = useSandboxEnabled();
-  const paymentChoice = availablePaymentChoice(selectedPayment, sandbox);
+  const sandboxConfig = useSandboxConfig();
   const {
     cart,
     items,
@@ -120,6 +119,9 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
     couponPricing?.shippingFee ??
     (storeSettings ? calculateShippingFee(subtotal, storeSettings) : null);
   const grandTotal = couponPricing?.grandTotal ?? subtotal + (shippingFee ?? 0);
+  // The server refuses a bank transfer of zero.
+  const qrAvailable = sandboxConfig.data === true && grandTotal > 0;
+  const paymentChoice = availablePaymentChoice(selectedPayment, qrAvailable);
   const freeShippingGap = storeSettings
     ? amountUntilFreeShipping(
         couponPricing?.subtotal ?? subtotal,
@@ -166,7 +168,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       return;
     setSubmitError(null);
 
-    const payload = {
+    const payload: PlaceOrderPayload = {
       recipientName: recipientName.trim(),
       phone: phone.trim(),
       address: address.trim(),
@@ -176,6 +178,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       expectedGrandTotal:
         couponPricing?.grandTotal ??
         (shippingFee !== null ? grandTotal : undefined),
+      paymentMethod: paymentChoice === 'qr' ? 'BANK_TRANSFER' : 'COD',
     };
 
     const validationErrors = validatePlaceOrderPayload(
@@ -190,7 +193,6 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
 
     try {
       const placedOrder = await placeOrderMutation.mutateAsync(payload);
-      // Interface only: the order request above is the same for both choices.
       paymentChoiceStorage.save(placedOrder.order.id, paymentChoice);
       navigate('/order-success', {
         replace: true,
@@ -217,6 +219,18 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
       ) {
         setCouponNeedsRefresh(true);
         setCouponError(localizeApiError(err, msg('Could not check coupon.')));
+      } else if (
+        err instanceof ApiRequestError &&
+        err.code === 'NOT_FOUND' &&
+        payload.paymentMethod === 'BANK_TRANSFER'
+      ) {
+        // An administrator switched QR payment off while this page was open.
+        void sandboxConfig.refetch();
+        setSubmitError(
+          msg(
+            'QR payment is currently unavailable. Your order was not placed. Order again to pay on delivery.',
+          ),
+        );
       } else {
         setSubmitError(
           localizeApiError(err, msg('Could not place order. Try again.')),
@@ -441,7 +455,7 @@ const CheckoutFormBody: React.FC<CheckoutFormBodyProps> = ({
           <PaymentOptions
             value={paymentChoice}
             onChange={onPaymentChoiceChange}
-            qrAvailable={sandbox}
+            qrAvailable={qrAvailable}
             disabled={placeOrderMutation.isPending}
             labelledBy="checkout-payment"
           />

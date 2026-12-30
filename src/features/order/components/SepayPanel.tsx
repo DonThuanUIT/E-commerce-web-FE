@@ -78,7 +78,7 @@ export function SepayPanel({
       {((pending && !checkout.data) || phase === 'expired') && (
         <p>
           {msg(
-            'Without a QR code, your order remains reserved for cash on delivery. If you generate a QR code and miss the payment deadline, the order will be cancelled.',
+            'If you chose bank transfer when ordering, the order is cancelled when it is not paid in time. A cash on delivery order stays reserved until you create a QR code.',
           )}
         </p>
       )}

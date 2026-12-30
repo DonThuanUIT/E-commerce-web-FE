@@ -2,8 +2,8 @@ import type { PlacedOrder } from '../types/orderType';
 import { matchesOrder, type SepayStatus } from './sepayStatus.ts';
 
 /**
- * How the shopper wants to pay. The server does not know about it: placing an order is the
- * same either way, and the server only learns of a QR payment when one is prepared.
+ * How the shopper wants to pay, sent with the order as `BANK_TRANSFER` or `COD`. The server
+ * cancels a bank transfer order that is not paid in time, even if no QR code was opened.
  */
 export type PaymentChoice = 'cod' | 'qr';
 
@@ -115,19 +115,17 @@ export function getPaymentPhase({
  */
 export function getPaymentView({
   choice,
-  qrRequested,
   sepayEnabled,
   phase,
 }: {
   choice: PaymentChoice | null;
-  qrRequested: boolean;
   sepayEnabled: boolean | undefined;
   phase: PaymentPhase;
 }): 'cod' | 'cod-switch' | 'sepay' {
   if (phase === 'paid' || phase === 'cancelled') return 'sepay';
-  // An order with a QR code is cancelled when unpaid, so it is not safe to promise COD.
-  if (sepayEnabled === false) return qrRequested ? 'sepay' : 'cod';
-  // The payment deadline only applies to orders with a QR code, so COD never expires.
+  // A bank transfer order is cancelled when unpaid, so it is not safe to promise COD.
+  if (sepayEnabled === false) return choice === 'qr' ? 'sepay' : 'cod';
+  // The payment deadline only applies to bank transfer orders, so COD never expires.
   if (choice === 'cod') return phase === 'pending' ? 'cod-switch' : 'cod';
   return 'sepay';
 }

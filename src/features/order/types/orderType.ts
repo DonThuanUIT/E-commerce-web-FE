@@ -77,6 +77,7 @@ export interface PlaceOrderPayload {
   guestEmail?: string;
   couponCode?: string;
   expectedGrandTotal?: number;
+  paymentMethod?: 'COD' | 'BANK_TRANSFER';
 }
 
 export interface CancelOrderPayload {

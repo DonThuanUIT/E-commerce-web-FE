@@ -178,7 +178,6 @@ const viewsOf = (input) =>
     PHASES.map((phase) => [
       phase,
       getPaymentView({
-        qrRequested: false,
         sepayEnabled: true,
         ...input,
         phase,
@@ -203,17 +202,14 @@ test('QR and a missing choice show the SePay panel in every phase', () => {
   assert.deepEqual(viewsOf({ choice: null }), allSepay);
 });
 
-test('with SePay off every order is COD unless a QR code was requested', () => {
-  for (const choice of ['cod', 'qr', null]) {
+test('with SePay off every order is COD unless bank transfer was chosen', () => {
+  for (const choice of ['cod', null]) {
     const views = viewsOf({ choice, sepayEnabled: false });
     assert.equal(views.unknown, 'cod');
     assert.equal(views.paid, 'sepay');
     assert.equal(views.cancelled, 'sepay');
   }
-  assert.equal(
-    viewsOf({ choice: 'qr', sepayEnabled: false, qrRequested: true }).unknown,
-    'sepay',
-  );
+  assert.deepEqual(viewsOf({ choice: 'qr', sepayEnabled: false }), allSepay);
 });
 
 test('requests the QR code by itself only for QR while payment is open', () => {
