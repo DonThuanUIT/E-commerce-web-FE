@@ -1,11 +1,17 @@
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus, Search } from 'lucide-react';
 import { Can } from '../../staffAuth/components/can';
-import { useAdminProducts } from '../hooks/useProductAdmin';
+import {
+  useAdminProducts,
+  useDeleteAdminProduct,
+  useUpdateProductStatus,
+} from '../hooks/useProductAdmin';
 import { productAdminPaths } from '../productAdminPaths';
 import type { ProductAdminSummary } from '../types/productAdmin';
+import { ProductEditDialog } from './productEditDialog';
 import { ProductSizeChartDialog } from './productSizeChartDialog';
 import { ProductTable } from './productTable';
 
@@ -31,7 +37,15 @@ export function ProductManagement() {
     size: PAGE_SIZE,
   });
   const [editing, setEditing] = useState<ProductAdminSummary | null>(null);
+  const [editingProduct, setEditingProduct] =
+    useState<ProductAdminSummary | null>(null);
+  const [deletingProduct, setDeletingProduct] =
+    useState<ProductAdminSummary | null>(null);
   const [notice, setNotice] = useState('');
+  const [actionError, setActionError] = useState('');
+  const statusMutation = useUpdateProductStatus();
+  const deleteMutation = useDeleteAdminProduct();
+  const busy = statusMutation.isPending || deleteMutation.isPending;
   const data = products.data;
 
   /**
@@ -93,6 +107,57 @@ export function ProductManagement() {
         >
           {notice}
         </p>
+      )}
+      {actionError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-error/40 bg-error-container/30 px-4 py-3 font-body text-sm text-error"
+        >
+          {actionError}
+        </p>
+      )}
+      {deletingProduct && (
+        <div
+          role="alertdialog"
+          aria-label={msg('Confirm product deletion')}
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-error/40 bg-white px-4 py-3 text-sm"
+        >
+          <p className="flex-1">
+            {msg('Delete product')} <strong>{deletingProduct.name}</strong>?
+          </p>
+          <button
+            type="button"
+            disabled={deleteMutation.isPending}
+            onClick={() => setDeletingProduct(null)}
+            className="cursor-pointer px-3 py-1.5 underline disabled:opacity-50"
+          >
+            {msg('Cancel')}
+          </button>
+          <button
+            type="button"
+            disabled={deleteMutation.isPending}
+            onClick={() => {
+              setActionError('');
+              deleteMutation.mutate(deletingProduct.id, {
+                onSuccess: () => {
+                  setNotice(msg('Deleted product {0}.', deletingProduct.name));
+                  setDeletingProduct(null);
+                },
+                onError: (err) => {
+                  setActionError(
+                    localizeApiError(err, msg('Failed to delete product')),
+                  );
+                  setDeletingProduct(null);
+                },
+              });
+            }}
+            className="cursor-pointer rounded-lg bg-error px-3 py-1.5 text-xs text-on-error disabled:opacity-50"
+          >
+            {deleteMutation.isPending
+              ? msg('Deleting…')
+              : msg('Confirm delete')}
+          </button>
+        </div>
       )}
 
       <section
@@ -156,9 +221,46 @@ export function ProductManagement() {
         {data && data.items.length > 0 && (
           <ProductTable
             products={data.items}
+            busy={busy}
+            onEdit={(product) => {
+              setNotice('');
+              setActionError('');
+              setEditingProduct(product);
+            }}
+            onToggleStatus={(product) => {
+              setNotice('');
+              setActionError('');
+              const nextStatus = product.status === 1 ? 3 : 1;
+              statusMutation.mutate(
+                { id: product.id, status: nextStatus },
+                {
+                  onSuccess: () => {
+                    setNotice(
+                      nextStatus === 1
+                        ? msg('Published {0}.', product.name)
+                        : msg('Archived {0}.', product.name),
+                    );
+                  },
+                  onError: (err) => {
+                    setActionError(
+                      localizeApiError(
+                        err,
+                        msg('Failed to update product status'),
+                      ),
+                    );
+                  },
+                },
+              );
+            }}
             onEditSizeChart={(product) => {
               setNotice('');
+              setActionError('');
               setEditing(product);
+            }}
+            onDelete={(product) => {
+              setNotice('');
+              setActionError('');
+              setDeletingProduct(product);
             }}
           />
         )}
@@ -207,6 +309,16 @@ export function ProductManagement() {
           onSaved={() => {
             setNotice(msg('Size chart updated for {0}.', editing.name));
             setEditing(null);
+          }}
+        />
+      )}
+      {editingProduct && (
+        <ProductEditDialog
+          product={editingProduct}
+          onClose={() => setEditingProduct(null)}
+          onSaved={(updated) => {
+            setNotice(msg('Updated product {0}.', updated.name));
+            setEditingProduct(null);
           }}
         />
       )}
