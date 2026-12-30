@@ -138,7 +138,7 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                         </div>
                         <span className="font-label-sm text-secondary">
                           {msg('STAFF_ID #')}
-                          {staff.id.slice(0, 8)}
+                          {staff.id.slice(-8)}
                         </span>
                       </div>
                     </div>
@@ -192,19 +192,21 @@ export const StaffTable: React.FC<StaffTableProps> = ({
                     >
                       <div className="flex items-center justify-end gap-2">
                         {/* Resend invite button */}
-                        <button
-                          type="button"
-                          onClick={() => onResendInvite(staff)}
-                          disabled={isResending || !isActive}
-                          title={msg('Resend activation email')}
-                          className="p-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors disabled:opacity-30 cursor-pointer"
-                        >
-                          {isResending ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Send className="h-3.5 w-3.5" />
-                          )}
-                        </button>
+                        {staff.passwordSet === false && (
+                          <button
+                            type="button"
+                            onClick={() => onResendInvite(staff)}
+                            disabled={isResending || !isActive}
+                            title={msg('Resend activation email')}
+                            className="p-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors disabled:opacity-30 cursor-pointer"
+                          >
+                            {isResending ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Send className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        )}
 
                         {/* Change Role Button */}
                         <button

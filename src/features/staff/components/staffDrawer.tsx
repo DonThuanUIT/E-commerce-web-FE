@@ -1,4 +1,4 @@
-import { roleLabel } from '../../../shared/i18n/labels.ts';
+import { permissionLabel, roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useState } from 'react';
@@ -38,8 +38,11 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const currentRoleId = roleId || (roles.length > 0 ? roles[0].id : '');
-  const selectedRole = roles.find((r) => r.id === currentRoleId);
+  const assignableRoles = roles.filter((r) => r.code !== 'STAFF');
+  const roleOptions = assignableRoles.length > 0 ? assignableRoles : roles;
+  const currentRoleId =
+    roleId || (roleOptions.length > 0 ? roleOptions[0].id : '');
+  const selectedRole = roleOptions.find((r) => r.id === currentRoleId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -213,7 +216,7 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
                 onChange={(e) => setRoleId(e.target.value)}
                 className="w-full h-[38px] px-3 bg-surface-container-lowest text-on-surface font-body-sm rounded-lg border border-[#e5e7eb] focus:outline-none focus:ring-1 focus:ring-primary shadow-2xs cursor-pointer"
               >
-                {roles.map((r) => (
+                {roleOptions.map((r) => (
                   <option key={r.id} value={r.id}>
                     {roleLabel(r.code, r.name)}
                   </option>
@@ -234,53 +237,25 @@ export const StaffDrawer: React.FC<StaffDrawerProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm text-[11px]">
-              <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
-                <span className="font-body-sm text-on-surface">
-                  {msg('Catalog & Product Management')}
-                </span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            {(selectedRole?.permissions ?? []).length === 0 ? (
+              <p className="rounded-lg border border-[#e5e7eb] bg-surface-container-low p-space-sm font-body-sm text-xs text-secondary">
+                {msg('No explicit permissions assigned.')}
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm text-[11px]">
+                {(selectedRole?.permissions ?? []).map((code) => (
+                  <div
+                    key={code}
+                    className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between gap-2"
+                  >
+                    <span className="font-body-sm text-on-surface">
+                      {permissionLabel(code)}
+                    </span>
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  </div>
+                ))}
               </div>
-
-              <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
-                <span className="font-body-sm text-on-surface">
-                  {msg('Inventory Variants & Size Charts')}
-                </span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              </div>
-
-              <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
-                <span className="font-body-sm text-on-surface">
-                  {msg('Order Processing & Fulfillment')}
-                </span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              </div>
-
-              <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
-                <span className="font-body-sm text-on-surface">
-                  {msg('Returns & Refunds')}
-                </span>
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              </div>
-
-              <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
-                <span className="font-body-sm text-on-surface">
-                  {msg('Audit Log Access')}
-                </span>
-                <span className="font-label-sm text-secondary">
-                  {msg('ADMIN ONLY')}
-                </span>
-              </div>
-
-              <div className="p-space-sm rounded-lg bg-surface-container-low border border-[#e5e7eb] flex items-center justify-between">
-                <span className="font-body-sm text-on-surface">
-                  {msg('Operator Role Provisioning')}
-                </span>
-                <span className="font-label-sm text-secondary">
-                  {msg('ADMIN ONLY')}
-                </span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Hardware Key Requirement Warning Banner */}

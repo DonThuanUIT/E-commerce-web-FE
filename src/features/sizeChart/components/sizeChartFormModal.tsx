@@ -290,14 +290,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'heightMin',
                                 row.heightMin,
-                                'Min',
+                                msg('Min'),
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'heightMax',
                                 row.heightMax,
-                                'Max',
+                                msg('Max'),
                               )}
                             </div>
                           </td>
@@ -307,14 +307,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'weightMin',
                                 row.weightMin,
-                                'Min',
+                                msg('Min'),
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'weightMax',
                                 row.weightMax,
-                                'Max',
+                                msg('Max'),
                               )}
                             </div>
                           </td>
@@ -324,14 +324,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'chestMin',
                                 row.chestMin,
-                                'Min',
+                                msg('Min'),
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'chestMax',
                                 row.chestMax,
-                                'Max',
+                                msg('Max'),
                               )}
                             </div>
                           </td>
@@ -341,14 +341,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'waistMin',
                                 row.waistMin,
-                                'Min',
+                                msg('Min'),
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'waistMax',
                                 row.waistMax,
-                                'Max',
+                                msg('Max'),
                               )}
                             </div>
                           </td>
@@ -358,14 +358,14 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
                                 index,
                                 'hipMin',
                                 row.hipMin,
-                                'Min',
+                                msg('Min'),
                               )}
                               <span className="text-gray-400">-</span>
                               {renderNumberInput(
                                 index,
                                 'hipMax',
                                 row.hipMax,
-                                'Max',
+                                msg('Max'),
                               )}
                             </div>
                           </td>

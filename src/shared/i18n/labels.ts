@@ -34,6 +34,40 @@ export function roleLabel(code?: string | null, name?: string | null) {
   return roles.get(code ?? '') ?? (name || code || msg('Staff'));
 }
 
+const permissions = new Map([
+  ['category:read', msg('View categories')],
+  ['category:write', msg('Manage categories')],
+  ['staff:read', msg('View staff')],
+  ['staff:write', msg('Manage staff')],
+  ['role:read', msg('View roles')],
+  ['product:read', msg('View products')],
+  ['product:write', msg('Manage products')],
+  ['order:read', msg('View orders')],
+  ['order:write', msg('Manage orders')],
+  ['shipment:read', msg('View shipments')],
+  ['shipment:write', msg('Manage shipments')],
+  ['inventory:read', msg('View inventory')],
+  ['inventory:write', msg('Manage inventory')],
+  ['customer:read', msg('View customers')],
+  ['audit:read', msg('View audit logs')],
+  ['coupon:write', msg('Manage coupons')],
+  ['report:read', msg('View reports')],
+  ['return:read', msg('View returns')],
+  ['return:write', msg('Manage returns')],
+  ['return:approve', msg('Approve returns')],
+  ['return:receive', msg('Receive returns')],
+  ['return:refund', msg('Refund returns')],
+  ['support:read', msg('View support tickets')],
+  ['support:write', msg('Manage support tickets')],
+  ['banner:read', msg('View banners')],
+  ['banner:write', msg('Manage banners')],
+  ['settings:read', msg('View settings')],
+  ['settings:write', msg('Manage settings')],
+]);
+export function permissionLabel(code: string) {
+  return permissions.get(code) ?? code;
+}
+
 const attributes = new Map([
   ['color', msg('Color')],
   ['màu sắc', msg('Color')],

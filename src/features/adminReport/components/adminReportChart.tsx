@@ -1,4 +1,4 @@
-import { msg } from '../../../shared/i18n/language.ts';
+import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import type {
   DailySalesStat,
@@ -59,8 +59,20 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
       ...dailyStats.map((row) => getSecondaryValue(row)),
     );
 
-    const maxPrimary = maxPrimaryRaw > 0 ? maxPrimaryRaw * 1.15 : 100;
-    const maxSecondary = maxSecondaryRaw > 0 ? maxSecondaryRaw * 1.15 : 10;
+    const roundCountAxisMax = (raw: number) =>
+      Math.max(4, Math.ceil((raw > 0 ? raw * 1.15 : 4) / 4) * 4);
+    const maxPrimary =
+      reportType === 'ORDERS'
+        ? roundCountAxisMax(maxPrimaryRaw)
+        : maxPrimaryRaw > 0
+          ? maxPrimaryRaw * 1.15
+          : 100;
+    const maxSecondary =
+      reportType === 'OVERVIEW'
+        ? roundCountAxisMax(maxSecondaryRaw)
+        : maxSecondaryRaw > 0
+          ? maxSecondaryRaw * 1.15
+          : 10;
 
     const count = dailyStats.length;
     const getX = (idx: number) => {
@@ -403,7 +415,11 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
             {msg('Completion rate')}
           </p>
           <p className="mt-0.5 font-body-md font-semibold text-[#047857]">
-            {summary.completionRate.toFixed(1)}%
+            {summary.completionRate.toLocaleString(uiLocale, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
+            %
           </p>
         </div>
         <div>
@@ -411,7 +427,11 @@ export const AdminReportChart: React.FC<AdminReportChartProps> = ({
             {msg('Cancellation rate')}
           </p>
           <p className="mt-0.5 font-body-md font-semibold text-[#be123c]">
-            {summary.cancellationRate.toFixed(1)}%
+            {summary.cancellationRate.toLocaleString(uiLocale, {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })}
+            %
           </p>
         </div>
       </div>
