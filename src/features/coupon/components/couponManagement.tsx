@@ -41,15 +41,13 @@ export function CouponManagement({ staffId }: { staffId: string }) {
     ),
   ];
   const [page, setPage] = useState(0);
-  const { rows, queries, pagination, lookup, save, disable } = useCoupons(
-    staffId,
-    linkedIds,
-    page,
-  );
+  const { rows, queries, pagination, lookup, save, disable, enable } =
+    useCoupons(staffId, linkedIds, page);
   const [editor, setEditor] = useState<Coupon | 'new' | null>(null);
   const [disabling, setDisabling] = useState<Coupon | null>(null);
   const [now, setNow] = useState(Date.now);
-  const busy = lookup.isPending || save.isPending || disable.isPending;
+  const busy =
+    lookup.isPending || save.isPending || disable.isPending || enable.isPending;
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -138,6 +136,11 @@ export function CouponManagement({ staffId }: { staffId: string }) {
       {lookup.isError && (
         <p role="alert" className="text-sm text-error">
           {lookup.error.message}
+        </p>
+      )}
+      {enable.isError && (
+        <p role="alert" className="text-sm text-error">
+          {enable.error.message}
         </p>
       )}
       {queries.some((query) => query.isError) && (
@@ -230,7 +233,11 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                   msg('Status'),
                   msg('Actions'),
                 ].map((label) => (
-                  <th scope="col" className="px-4 py-3" key={label}>
+                  <th
+                    scope="col"
+                    className="whitespace-nowrap px-4 py-3"
+                    key={label}
+                  >
                     {label}
                   </th>
                 ))}
@@ -289,17 +296,32 @@ export function CouponManagement({ staffId }: { staffId: string }) {
                         {msg('Edit')}
                         <span className="sr-only"> {coupon.code}</span>
                       </button>
-                      {coupon.active && (
+                      {coupon.active ? (
                         <button
                           type="button"
                           disabled={busy}
                           className="text-error underline"
                           onClick={() => {
                             disable.reset();
+                            enable.reset();
                             setDisabling(coupon);
                           }}
                         >
                           {msg('Disable')}
+                          <span className="sr-only"> {coupon.code}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="text-emerald-700 underline"
+                          onClick={() => {
+                            enable.reset();
+                            disable.reset();
+                            enable.mutate(coupon.id);
+                          }}
+                        >
+                          {msg('Enable')}
                           <span className="sr-only"> {coupon.code}</span>
                         </button>
                       )}

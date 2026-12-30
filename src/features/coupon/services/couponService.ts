@@ -36,4 +36,10 @@ export const couponService = {
     );
     return unwrap(data);
   },
+  async enable(id: string) {
+    const { data } = await staffAxios.patch<ApiResponse<Coupon>>(
+      `${base}/${id}/enable`,
+    );
+    return unwrap(data);
+  },
 };
