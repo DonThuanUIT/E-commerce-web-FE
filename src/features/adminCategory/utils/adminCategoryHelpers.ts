@@ -336,7 +336,7 @@ export function validateCategoryForm(
   }
 
   const slugSource = values.slug.trim() || name;
-  if (name && !toCategorySlug(slugSource)) {
+  if (name && !/[a-z0-9]/.test(toCategorySlug(slugSource))) {
     errors.slug = values.slug.trim()
       ? msg('Include a letter or number in the slug.')
       : msg('Enter a slug manually for this name.');

@@ -10,6 +10,7 @@ import {
   calculateShippingFee,
   useStoreSettings,
 } from '../../systemSettings';
+import { MAX_CART_LINE_QUANTITY } from '../utils/cartErrors.ts';
 import { useCart } from '../hooks/useCart';
 import type { CartItem } from '../types/cartType';
 import { ProductImage } from '../../../shared/components/ProductImage';
@@ -63,7 +64,10 @@ export const ShoppingCartView: React.FC = () => {
   );
 
   const handleQuantityChange = async (item: CartItem, nextQty: number) => {
-    const maxAllowed = Math.min(99, Math.max(1, item.variant.availableStock));
+    const maxAllowed = Math.min(
+      MAX_CART_LINE_QUANTITY,
+      Math.max(1, item.variant.availableStock),
+    );
     // When a merged cart line exceeds available stock, pressing "-" brings it down to the available limit.
     const targetQty =
       nextQty < item.quantity && nextQty > maxAllowed ? maxAllowed : nextQty;
@@ -309,7 +313,10 @@ export const ShoppingCartView: React.FC = () => {
                             isRowBusy ||
                             isUnavailable ||
                             item.quantity >=
-                              Math.min(99, item.variant.availableStock)
+                              Math.min(
+                                MAX_CART_LINE_QUANTITY,
+                                item.variant.availableStock,
+                              )
                           }
                           onClick={() =>
                             handleQuantityChange(item, item.quantity + 1)

@@ -97,6 +97,8 @@ const ERROR_MESSAGE_BY_CODE: Readonly<Record<string, () => string>> = {
     ),
   ORDER_NOT_DELIVERED: () =>
     msg('Only delivered orders are eligible for a return request.'),
+  ORDER_NOT_PAID: () =>
+    msg('This order must be paid before you can request a refund.'),
   RETURN_WINDOW_EXPIRED: () =>
     msg('The return window for this order has expired.'),
   RETURN_ITEM_NOT_FOUND_IN_ORDER: () =>

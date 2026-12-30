@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
+import { addToCartErrorMessage } from '../src/features/cart/utils/cartErrors.ts';
 import { localizeApiError } from '../src/shared/api/localizeApiError.ts';
 
 function apiError(code, message, status = 400) {
@@ -87,5 +88,30 @@ test('BUG-10: matches plain Error English strings and keeps already-Vietnamese m
   assert.equal(
     localizeApiError(null, 'Không tải được dữ liệu.'),
     'Không tải được dữ liệu.',
+  );
+});
+
+test('explains the 99-unit cart line limit and keeps other add-to-cart errors', () => {
+  assert.equal(
+    addToCartErrorMessage(
+      apiError('VALIDATION_ERROR', 'Quantity per cart item cannot exceed 99'),
+    ),
+    'Mỗi sản phẩm chỉ được tối đa 99 chiếc trong giỏ. Hãy kiểm tra số lượng đang có trong giỏ hàng.',
+  );
+  assert.equal(
+    addToCartErrorMessage(apiError('INSUFFICIENT_STOCK', 'Not enough', 409)),
+    'Số lượng tồn kho không đủ cho số lượng bạn yêu cầu.',
+  );
+});
+
+test('localizes the refund rule for unpaid orders', () => {
+  assert.equal(
+    localizeApiError(
+      apiError(
+        'ORDER_NOT_PAID',
+        'Order must be paid before requesting a refund',
+      ),
+    ),
+    'Đơn hàng cần được thanh toán trước khi yêu cầu hoàn tiền.',
   );
 });

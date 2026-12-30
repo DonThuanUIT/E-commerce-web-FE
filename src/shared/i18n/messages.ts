@@ -1428,6 +1428,8 @@ export const vietnamese = {
   'Product IDs': 'Mã sản phẩm',
   'Category IDs': 'Mã danh mục',
   'Separate IDs with commas': 'Ngăn cách các mã bằng dấu phẩy',
+  'Subcategories are included automatically.':
+    'Mã tự động áp dụng cho cả các danh mục con.',
   'Save coupon': 'Lưu mã',
   'Coupons & Promotions': 'Mã giảm giá và khuyến mãi',
   'Manage discount codes, validity periods and product scope.':
@@ -2960,6 +2962,8 @@ export const vietnamese = {
     'Phiên bản sản phẩm này hiện không còn mở bán.',
   'Not enough stock available for the requested quantity.':
     'Số lượng tồn kho không đủ cho số lượng bạn yêu cầu.',
+  'You can have up to {0} of this item in your cart. Check the quantity already there.':
+    'Mỗi sản phẩm chỉ được tối đa {0} chiếc trong giỏ. Hãy kiểm tra số lượng đang có trong giỏ hàng.',
   'Cart item not found.': 'Không tìm thấy sản phẩm trong giỏ hàng.',
   'Order not found.': 'Không tìm thấy đơn hàng.',
   'Only pending or confirmed orders can be cancelled.':
@@ -2972,6 +2976,8 @@ export const vietnamese = {
     'Cổng thanh toán ghi nhận tiền sau khi đơn đã đóng. Vui lòng xử lý hoặc hoàn tiền thủ công.',
   'Only delivered orders are eligible for a return request.':
     'Chỉ đơn hàng đã giao mới đủ điều kiện gửi yêu cầu đổi trả.',
+  'This order must be paid before you can request a refund.':
+    'Đơn hàng cần được thanh toán trước khi yêu cầu hoàn tiền.',
   'The return window for this order has expired.':
     'Đã hết thời hạn đổi trả cho đơn hàng này.',
   'The selected item does not belong to this order.':
@@ -3000,6 +3006,8 @@ export const vietnamese = {
   'Order must be in packing status before creating a shipment.':
     'Đơn hàng cần ở trạng thái đang đóng gói trước khi tạo vận đơn.',
   'A shipment already exists for this order.': 'Đơn hàng này đã có vận đơn.',
+  'Delivery time cannot be before the order was packed.':
+    'Thời gian giao không được sớm hơn lúc đóng gói đơn hàng.',
   'Cannot update a shipment that is already in a final status.':
     'Không thể cập nhật vận đơn đã ở trạng thái cuối.',
   'Staff account not found.': 'Không tìm thấy tài khoản nhân viên.',

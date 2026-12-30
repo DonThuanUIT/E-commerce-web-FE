@@ -185,6 +185,10 @@ test('adminShipmentHelpers handle gating, suggested transitions, validators, and
       'kết thúc',
     ),
   );
+  assert.equal(
+    getShipmentErrorMessage(mkErr(400, 'DELIVERED_BEFORE_PACKED')),
+    'Thời gian giao không được sớm hơn lúc đóng gói đơn hàng.',
+  );
   assert.ok(
     getShipmentErrorMessage(mkErr(403, 'FORBIDDEN')).includes(
       'không có quyền tạo hoặc cập nhật vận đơn',

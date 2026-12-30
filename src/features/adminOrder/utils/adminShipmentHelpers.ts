@@ -179,6 +179,8 @@ export function getShipmentErrorMessage(
         return msg('Invalid shipment status.');
       case 'SHIPMENT_ALREADY_TERMINAL':
         return msg('Shipment already closed.');
+      case 'DELIVERED_BEFORE_PACKED':
+        return msg('Delivery time cannot be before the order was packed.');
       case 'FORBIDDEN':
       case 'ACCESS_DENIED':
         return msg('You need shipment write permission.');

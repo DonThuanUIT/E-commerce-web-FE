@@ -1,6 +1,5 @@
 import { attributeLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
-import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Minus, Plus } from 'lucide-react';
@@ -10,6 +9,10 @@ import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
 import type { ProductDetail, ProductVariantDetail } from '../types/product';
 import { useCart } from '../../cart';
 import { AddedToCart, type AddedItem } from '../../cart/components/addedToCart';
+import {
+  addToCartErrorMessage,
+  MAX_CART_LINE_QUANTITY,
+} from '../../cart/utils/cartErrors.ts';
 import { SizeRecommendationModal } from '../../measurements';
 import { useProductWishlistStatus } from '../../wishlist';
 import {
@@ -146,7 +149,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   const comparePrice = activeVariant?.compareAtPrice;
   const isOutOfStock = !activeVariant || activeVariant.availableStock <= 0;
   const maxSelectableQuantity = activeVariant
-    ? Math.min(99, Math.max(1, activeVariant.availableStock))
+    ? Math.min(
+        MAX_CART_LINE_QUANTITY,
+        Math.max(1, activeVariant.availableStock),
+      )
     : 1;
   const clampedQuantity = Math.min(quantity, maxSelectableQuantity);
 
@@ -183,9 +189,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
       });
     } catch (err) {
       setAdded(null);
-      setAddError(
-        localizeApiError(err, msg('Could not add to cart. Try again.')),
-      );
+      setAddError(addToCartErrorMessage(err));
     }
   };
 

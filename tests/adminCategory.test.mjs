@@ -212,6 +212,7 @@ test('validateCategoryForm reports invalid fields', () => {
   assert.ok(validateCategoryForm({ ...valid, name: 'x'.repeat(256) }).name);
   assert.ok(validateCategoryForm({ ...valid, name: 'Áo', slug: '!!!' }).slug);
   assert.ok(validateCategoryForm({ ...valid, name: '###' }).slug);
+  assert.ok(validateCategoryForm({ ...valid, name: 'Áo', slug: '---' }).slug);
   assert.ok(
     validateCategoryForm({ ...valid, name: 'A', sortOrder: '1.5' }).sortOrder,
   );

@@ -287,8 +287,19 @@ export function CouponForm({
               }
               placeholder={msg('Separate IDs with commas')}
               key={scope}
+              aria-describedby={
+                scope === 'CATEGORY' ? 'coupon-scope-hint' : undefined
+              }
               required
             />
+            {scope === 'CATEGORY' && (
+              <span
+                id="coupon-scope-hint"
+                className="block text-xs text-neutral-500"
+              >
+                {msg('Subcategories are included automatically.')}
+              </span>
+            )}
           </label>
         )}
       </fieldset>
