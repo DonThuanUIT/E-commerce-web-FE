@@ -142,7 +142,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
       value={value ?? ''}
       onChange={(e) => updateRowField(index, field, e.target.value)}
       placeholder={placeholder}
-      className="w-16 rounded border border-gray-300 px-2 py-1 text-center font-mono text-xs text-gray-900 focus:border-black focus:outline-none"
+      className="w-[88px] rounded border border-gray-300 px-2 py-1 text-center font-mono text-xs text-gray-900 focus:border-black focus:outline-none"
     />
   );
 
@@ -153,7 +153,7 @@ export const SizeChartFormModal: React.FC<SizeChartFormModalProps> = ({
       aria-modal="true"
       aria-labelledby="size-chart-modal-title"
     >
-      <div className="flex max-h-[90vh] w-full max-w-5xl flex-col rounded-xl border border-gray-200 bg-white shadow-xl">
+      <div className="flex max-h-[90vh] w-full max-w-6xl flex-col rounded-xl border border-gray-200 bg-white shadow-xl">
         <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
           <div>
             <p className="font-mono text-[10px] tracking-widest text-gray-400 uppercase">

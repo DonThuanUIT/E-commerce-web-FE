@@ -163,7 +163,14 @@ export const ReturnDetailPanel: React.FC<ReturnDetailPanelProps> = ({
             </Section>
           )}
 
-          <Can perform="return:write">
+          <Can
+            perform={[
+              'return:write',
+              'return:approve',
+              'return:receive',
+              'return:refund',
+            ]}
+          >
             <ReturnActions
               key={`${request.id}-${request.status}`}
               detail={data}
