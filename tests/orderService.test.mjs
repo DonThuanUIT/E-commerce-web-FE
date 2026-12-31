@@ -189,15 +189,12 @@ test('order and shipment tracking HTTP contracts match backend endpoints', async
         data: {
           shipment: {
             id: 'ship-1',
-            orderId: 'ord-1',
             carrierId: 'car-1',
             carrierName: 'Giao Hàng Nhanh',
             carrierCode: 'GHN',
             trackingCode: 'GHN-2026-0001',
             status: 7,
             statusName: 'IN_TRANSIT',
-            shippingFeeActual: 30000,
-            packedBy: null,
             packedAt: '2026-12-09T09:00:00Z',
             shippedAt: '2026-12-09T10:00:00Z',
             deliveredAt: null,
@@ -228,15 +225,12 @@ test('order and shipment tracking HTTP contracts match backend endpoints', async
         data: {
           shipment: {
             id: 'ship-1',
-            orderId: 'ord-1',
             carrierId: 'car-1',
             carrierName: 'Giao Hàng Nhanh',
             carrierCode: 'GHN',
             trackingCode: 'GHN-20261101-0002',
             status: 4,
             statusName: 'DELIVERED',
-            shippingFeeActual: 30000,
-            packedBy: null,
             packedAt: '2026-12-09T09:00:00Z',
             shippedAt: '2026-12-10T09:00:00Z',
             deliveredAt: '2026-12-12T15:00:00Z',

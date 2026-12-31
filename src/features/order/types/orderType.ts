@@ -86,15 +86,12 @@ export interface CancelOrderPayload {
 
 export interface ShipmentInfo {
   id: string;
-  orderId: string;
   carrierId: string;
   carrierName: string;
   carrierCode: string;
   trackingCode: string;
   status: number;
   statusName: string;
-  shippingFeeActual: number | null;
-  packedBy: string | null;
   packedAt: string | null;
   shippedAt: string | null;
   deliveredAt: string | null;

@@ -14,7 +14,11 @@ export interface ShippingCarrier {
   updatedAt: string;
 }
 
-export type AdminShipment = ShipmentInfo;
+export interface AdminShipment extends ShipmentInfo {
+  orderId: string;
+  shippingFeeActual: number | null;
+  packedBy: string | null;
+}
 export type AdminShipmentTrackingEvent = ShipmentTrackingEvent;
 export type AdminShipmentTimeline = ShipmentTrackingTimeline;
 
