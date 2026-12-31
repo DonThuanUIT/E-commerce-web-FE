@@ -120,3 +120,28 @@ export interface ProductAdminQueryParams {
   /** Page capacity, from 1 to 100. */
   size: number;
 }
+
+/** Variant patch submitted when editing an existing product. */
+export interface VariantUpdateInput {
+  id: string;
+  price: number;
+  compareAtPrice?: number | null;
+  active: boolean;
+}
+
+/** Updates an existing product's core fields and variant pricing/active state. */
+export interface UpdateProductCommand {
+  name: string;
+  slug: string;
+  description?: string | null;
+  material?: string | null;
+  basePrice: number;
+  categoryId: string;
+  sizeChartId?: string | null;
+  variants?: VariantUpdateInput[];
+}
+
+/** Changes an existing product's status: 1 ACTIVE, 2 DRAFT, 3 ARCHIVED. */
+export interface UpdateProductStatusCommand {
+  status: 1 | 2 | 3;
+}

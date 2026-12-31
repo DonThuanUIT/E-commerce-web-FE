@@ -24,6 +24,7 @@ export interface StaffMember {
   status: StaffStatusType;
   createdAt: string;
   updatedAt: string;
+  passwordSet?: boolean;
 }
 
 /**
@@ -33,6 +34,7 @@ export interface StaffRole {
   id: string;
   code: string;
   name: string;
+  permissions?: string[];
 }
 
 /**

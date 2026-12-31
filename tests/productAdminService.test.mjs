@@ -340,3 +340,67 @@ test('admin requests carry the staff token instead of the customer token', async
     assert.equal(authorization, 'Bearer staff-token');
   }
 });
+
+test('getProduct, updateProduct, updateProductStatus, and deleteProduct match admin endpoints', async () => {
+  staffAxios.defaults.adapter = async (config) => {
+    assert.equal(config.method, 'get');
+    assert.equal(config.url, `/v1/admin/products/${productId}`);
+    return response(config, { success: true, data: draft, error: null });
+  };
+  assert.deepEqual(await productAdminService.getProduct(productId), draft);
+
+  const patchCommand = {
+    name: 'Áo polo cập nhật',
+    slug: 'ao-polo-cap-nhat',
+    categoryId,
+    sizeChartId: null,
+    basePrice: 250000,
+    material: 'Cotton 100%',
+    description: 'Mô tả mới',
+    variants: [
+      {
+        id: draft.variants[0].id,
+        price: 250000,
+        compareAtPrice: null,
+        active: true,
+      },
+    ],
+  };
+  staffAxios.defaults.adapter = async (config) => {
+    assert.equal(config.method, 'put');
+    assert.equal(config.url, `/v1/admin/products/${productId}`);
+    assert.deepEqual(JSON.parse(config.data), patchCommand);
+    return response(config, {
+      success: true,
+      data: { ...draft, name: patchCommand.name },
+      error: null,
+    });
+  };
+  const updated = await productAdminService.updateProduct(
+    productId,
+    patchCommand,
+  );
+  assert.equal(updated.name, patchCommand.name);
+
+  staffAxios.defaults.adapter = async (config) => {
+    assert.equal(config.method, 'patch');
+    assert.equal(config.url, `/v1/admin/products/${productId}/status`);
+    assert.deepEqual(JSON.parse(config.data), { status: 3 });
+    return response(config, {
+      success: true,
+      data: { ...draft, status: 3 },
+      error: null,
+    });
+  };
+  assert.equal(
+    (await productAdminService.updateProductStatus(productId, 3)).status,
+    3,
+  );
+
+  staffAxios.defaults.adapter = async (config) => {
+    assert.equal(config.method, 'delete');
+    assert.equal(config.url, `/v1/admin/products/${productId}`);
+    return response(config, { success: true, data: null, error: null });
+  };
+  await productAdminService.deleteProduct(productId);
+});

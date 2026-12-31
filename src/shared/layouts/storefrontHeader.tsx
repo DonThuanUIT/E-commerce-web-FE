@@ -30,6 +30,7 @@ const ACCOUNT_LINKS = [
   { label: msg('Address book'), to: '/account/addresses' },
   { label: msg('Order history'), to: '/account/orders' },
   { label: msg('Returns & refunds'), to: '/account/returns' },
+  { label: msg('Customer support'), to: '/account/support' },
   { label: msg('Wishlist'), to: '/account/wishlist' },
 ];
 
@@ -186,7 +187,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
           onPhoto ? '' : 'bg-white before:opacity-0'
         }`}
       >
-        <div className="shop-wrap flex h-14 items-center justify-between gap-3 desk:h-18 desk:gap-8">
+        <div className="shop-wrap flex h-14 items-center justify-between gap-3 desk:h-18 desk:gap-4 xl:gap-6">
           <Brand />
 
           <nav
@@ -196,7 +197,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
             onBlur={(event) => {
               event.currentTarget.scrollTop = 0;
             }}
-            className="-ml-3.5 hidden h-11 min-w-0 flex-wrap overflow-hidden desk:flex"
+            className="-ml-2 hidden h-11 min-w-0 flex-wrap overflow-hidden desk:flex xl:-ml-2.5 xl:shrink-0"
           >
             {navLinks.map((item) => (
               <NavLink
@@ -204,7 +205,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
                 to={item.to}
                 end
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-3.5 text-[15px] whitespace-nowrap uppercase focus-visible:-outline-offset-2 after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 ${
+                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-2 text-[13px] whitespace-nowrap uppercase focus-visible:-outline-offset-2 after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 xl:px-2.5 xl:text-[13.5px] xl:after:inset-x-2.5 ${
                     isActive ? '' : 'after:scale-x-0'
                   } ${
                     onPhoto
@@ -220,11 +221,11 @@ function FullHeader({ overlay }: { overlay: boolean }) {
             ))}
           </nav>
 
-          <div className="-mr-2.5 flex flex-1 items-center justify-end desk:gap-1">
+          <div className="-mr-2.5 flex min-w-0 flex-1 items-center justify-end desk:gap-1">
             <form
               role="search"
               onSubmit={handleSearchSubmit}
-              className={`mr-3 hidden h-11 min-w-55 flex-[0_1_350px] items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink desk:flex ${
+              className={`mr-2 hidden h-11 max-w-[260px] min-w-36 flex-1 items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink desk:flex xl:mr-3 ${
                 onPhoto ? 'bg-white' : 'bg-ground'
               }`}
             >

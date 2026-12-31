@@ -45,6 +45,10 @@ export function useCoupons(staffId: string, linkedIds: string[], page: number) {
     mutationFn: couponService.disable,
     onSuccess: updateCache,
   });
+  const enable = useMutation({
+    mutationFn: couponService.enable,
+    onSuccess: updateCache,
+  });
   return {
     rows: linkedIds.length
       ? details.flatMap((query) => (query.data ? [query.data] : []))
@@ -54,5 +58,6 @@ export function useCoupons(staffId: string, linkedIds: string[], page: number) {
     lookup,
     save,
     disable,
+    enable,
   };
 }

@@ -11,6 +11,7 @@ import {
   type ReturnItemCondition,
   type ReturnItemDetail,
 } from '../../returns/types/returnType';
+import { useStaffPermission } from '../../staffAuth/hooks/useStaffPermission';
 import { useProcessReturn } from '../hooks/useAdminReturns';
 import type {
   AdminReturnAction,
@@ -34,6 +35,8 @@ const REJECT_CLASS =
 interface ActionFormProps {
   detail: AdminReturnDetail;
   pending: boolean;
+  canApprove: boolean;
+  canReceive: boolean;
   run: (action: AdminReturnAction) => void;
 }
 
@@ -45,10 +48,16 @@ export const ReturnActions: React.FC<{ detail: AdminReturnDetail }> = ({
   detail,
 }) => {
   const { status, id } = detail.request;
+  const hasReturnWrite = useStaffPermission('return:write');
+  const canApprove = useStaffPermission('return:approve') || hasReturnWrite;
+  const canReceive = useStaffPermission('return:receive') || hasReturnWrite;
+  const canRefund = useStaffPermission('return:refund') || hasReturnWrite;
   const processReturn = useProcessReturn();
   const formProps: ActionFormProps = {
     detail,
     pending: processReturn.isPending,
+    canApprove,
+    canReceive,
     run: (action) => processReturn.mutate({ returnId: id, ...action }),
   };
 
@@ -65,7 +74,16 @@ export const ReturnActions: React.FC<{ detail: AdminReturnDetail }> = ({
       {(status === 'REQUESTED' || status === 'APPROVED') && (
         <InspectionForm {...formProps} />
       )}
-      {status === 'RECEIVED' && <CompletionForm {...formProps} />}
+      {status === 'RECEIVED' &&
+        (canRefund ? (
+          <CompletionForm {...formProps} />
+        ) : (
+          <p className="rounded-lg border border-[#e5e7eb] bg-surface-container-low px-3 py-2.5 font-body-sm text-secondary">
+            {msg(
+              'Items received by warehouse. Awaiting refund or exchange completion.',
+            )}
+          </p>
+        ))}
     </div>
   );
 };
@@ -74,6 +92,8 @@ export const ReturnActions: React.FC<{ detail: AdminReturnDetail }> = ({
 const InspectionForm: React.FC<ActionFormProps> = ({
   detail,
   pending,
+  canApprove,
+  canReceive,
   run,
 }) => {
   const { items, refundAmount, status } = detail.request;
@@ -147,6 +167,81 @@ const InspectionForm: React.FC<ActionFormProps> = ({
           </button>
         </div>
       </form>
+    );
+  }
+
+  if (status === 'APPROVED' && !canReceive) {
+    return (
+      <div className="space-y-3">
+        <p className="rounded-lg border border-[#e5e7eb] bg-surface-container-low px-3 py-2.5 font-body-sm text-secondary">
+          {msg('Awaiting warehouse receipt and inspection.')}
+        </p>
+        {canApprove && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setRejecting(true)}
+            className={`${REJECT_CLASS} w-full`}
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+            {msg('Rejected')}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (status === 'REQUESTED' && !canReceive && !canApprove) {
+    return (
+      <p className="rounded-lg border border-[#e5e7eb] bg-surface-container-low px-3 py-2.5 font-body-sm text-secondary">
+        {msg('Awaiting order support approval.')}
+      </p>
+    );
+  }
+
+  if (status === 'REQUESTED' && !canReceive && canApprove) {
+    return (
+      <div className="space-y-3">
+        <label
+          htmlFor={`${fieldId}-note`}
+          className="block font-label-sm text-secondary uppercase"
+        >
+          {msg('Customer note (optional)')}
+          <textarea
+            id={`${fieldId}-note`}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            maxLength={1000}
+            rows={2}
+            className={`${FIELD_CLASS} normal-case`}
+          />
+        </label>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setRejecting(true)}
+            className={REJECT_CLASS}
+          >
+            <X aria-hidden="true" className="h-4 w-4" />
+            {msg('Rejected')}
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              run({
+                action: 'approve',
+                body: { staffNote: note.trim() || undefined },
+              })
+            }
+            className={SECONDARY_CLASS}
+          >
+            <Check aria-hidden="true" className="h-4 w-4" />
+            {msg('Approve and await return')}
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -250,33 +345,35 @@ const InspectionForm: React.FC<ActionFormProps> = ({
         <PackageCheck aria-hidden="true" className="h-4 w-4" />
         {pending ? msg('Processing…') : msg('Confirm receipt')}
       </button>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => setRejecting(true)}
-          className={REJECT_CLASS}
-        >
-          <X aria-hidden="true" className="h-4 w-4" />
-          {msg('Rejected')}
-        </button>
-        {status === 'REQUESTED' && (
+      {canApprove && (
+        <div className="flex gap-2">
           <button
             type="button"
             disabled={pending}
-            onClick={() =>
-              run({
-                action: 'approve',
-                body: { staffNote: note.trim() || undefined },
-              })
-            }
-            className={SECONDARY_CLASS}
+            onClick={() => setRejecting(true)}
+            className={REJECT_CLASS}
           >
-            <Check aria-hidden="true" className="h-4 w-4" />
-            {msg('Approve and await return')}
+            <X aria-hidden="true" className="h-4 w-4" />
+            {msg('Rejected')}
           </button>
-        )}
-      </div>
+          {status === 'REQUESTED' && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() =>
+                run({
+                  action: 'approve',
+                  body: { staffNote: note.trim() || undefined },
+                })
+              }
+              className={SECONDARY_CLASS}
+            >
+              <Check aria-hidden="true" className="h-4 w-4" />
+              {msg('Approve and await return')}
+            </button>
+          )}
+        </div>
+      )}
     </form>
   );
 };

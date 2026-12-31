@@ -9,6 +9,8 @@ import { productAdminService } from '../services/productAdminService.ts';
 import type {
   CreateProductCommand,
   ProductAdminQueryParams,
+  UpdateProductCommand,
+  UpdateProductStatusCommand,
 } from '../types/productAdmin';
 import { categoryKeys, productAdminKeys, productKeys } from './productKeys.ts';
 
@@ -112,6 +114,71 @@ export function useUpdateProductSizeChart() {
         queryClient.invalidateQueries({
           queryKey: productKeys.detail(product.slug),
         }),
+      ]);
+    },
+  });
+}
+
+export function useAdminProductDetail(id: string | undefined) {
+  return useQuery({
+    queryKey: productAdminKeys.detail(id ?? ''),
+    queryFn: ({ signal }) => productAdminService.getProduct(id!, signal),
+    enabled: Boolean(id),
+  });
+}
+
+export function useUpdateAdminProduct() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      command,
+    }: {
+      id: string;
+      command: UpdateProductCommand;
+    }) => productAdminService.updateProduct(id, command),
+    retry: false,
+    onSuccess: async (product) => {
+      queryClient.setQueryData(productAdminKeys.detail(product.id), product);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: productAdminKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: productKeys.all }),
+      ]);
+    },
+  });
+}
+
+export function useUpdateProductStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: UpdateProductStatusCommand['status'];
+    }) => productAdminService.updateProductStatus(id, status),
+    retry: false,
+    onSuccess: async (product) => {
+      queryClient.setQueryData(productAdminKeys.detail(product.id), product);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: productAdminKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: productKeys.all }),
+      ]);
+    },
+  });
+}
+
+export function useDeleteAdminProduct() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => productAdminService.deleteProduct(id),
+    retry: false,
+    onSuccess: async (_data, id) => {
+      queryClient.removeQueries({ queryKey: productAdminKeys.detail(id) });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: productAdminKeys.lists() }),
+        queryClient.invalidateQueries({ queryKey: productKeys.all }),
       ]);
     },
   });

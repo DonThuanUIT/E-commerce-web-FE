@@ -91,11 +91,13 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
               onChange={(e) => setSelectedRoleId(e.target.value)}
               className="w-full rounded-lg bg-surface-container-lowest border border-[#e5e7eb] px-3.5 py-2 font-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-2xs"
             >
-              {roles.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {roleLabel(r.code, r.name)}
-                </option>
-              ))}
+              {roles
+                .filter((r) => r.code !== 'STAFF' || staff.roleCode === 'STAFF')
+                .map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {roleLabel(r.code, r.name)}
+                  </option>
+                ))}
             </select>
             <p className="mt-1.5 font-body-sm text-secondary text-[11px]">
               {msg(

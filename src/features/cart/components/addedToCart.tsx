@@ -54,7 +54,7 @@ export function AddedToCart({
         onMouseLeave={() => setHeld(false)}
         onFocus={() => setHeld(true)}
         onBlur={() => setHeld(false)}
-        className="shop-pop fixed top-16 right-4 z-30 w-[min(360px,calc(100vw-32px))] bg-white p-4 text-ink shadow-[0_8px_28px_rgb(0_0_0/0.18)] desk:top-20 desk:right-[max(24px,calc((100vw-1240px)/2+24px))]"
+        className="shop-pop fixed top-16 right-4 z-50 w-[min(360px,calc(100vw-32px))] bg-white p-4 text-ink shadow-[0_8px_28px_rgb(0_0_0/0.18)] desk:top-20 desk:right-[max(24px,calc((100vw-1240px)/2+24px))]"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">{msg('Added to cart')}</h2>

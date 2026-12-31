@@ -5,7 +5,15 @@ import { AdminLayout } from '../adminLayout';
 
 export const AdminReturnsPage: React.FC = () => {
   return (
-    <StaffProtectedRoute requiredPermission={['return:read', 'return:write']}>
+    <StaffProtectedRoute
+      requiredPermission={[
+        'return:read',
+        'return:write',
+        'return:approve',
+        'return:receive',
+        'return:refund',
+      ]}
+    >
       <AdminLayout>
         <ReturnManagement />
       </AdminLayout>

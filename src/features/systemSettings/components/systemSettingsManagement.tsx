@@ -288,7 +288,7 @@ function SystemSettingsForm({
 
         <SettingsSection
           icon={<RotateCcw className="h-5 w-5" />}
-          title={msg('Returns')}
+          title={msg('Return policy')}
           description={msg('Time allowed for return requests.')}
         >
           <NumberField

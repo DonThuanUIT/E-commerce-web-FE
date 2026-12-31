@@ -6,6 +6,8 @@ import type {
   ProductAdminDetail,
   ProductAdminQueryParams,
   ProductAdminSummary,
+  UpdateProductCommand,
+  UpdateProductStatusCommand,
 } from '../types/productAdmin';
 
 /** Admin reads and writes sent with the staff session, including its one-time token refresh. */
@@ -89,5 +91,57 @@ export const productAdminService = {
       return response.data.data;
     }
     throw new Error(msg('Failed to update the size chart'));
+  },
+
+  async getProduct(
+    id: string,
+    signal?: AbortSignal,
+  ): Promise<ProductAdminDetail> {
+    const response = await staffAxios.get<ApiResponse<ProductAdminDetail>>(
+      `/v1/admin/products/${encodeURIComponent(id)}`,
+      { signal },
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(msg('Failed to load product details'));
+  },
+
+  async updateProduct(
+    id: string,
+    command: UpdateProductCommand,
+  ): Promise<ProductAdminDetail> {
+    const response = await staffAxios.put<ApiResponse<ProductAdminDetail>>(
+      `/v1/admin/products/${encodeURIComponent(id)}`,
+      command,
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(msg('Failed to update product'));
+  },
+
+  async updateProductStatus(
+    id: string,
+    status: UpdateProductStatusCommand['status'],
+  ): Promise<ProductAdminDetail> {
+    const response = await staffAxios.patch<ApiResponse<ProductAdminDetail>>(
+      `/v1/admin/products/${encodeURIComponent(id)}/status`,
+      { status },
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(msg('Failed to update product status'));
+  },
+
+  async deleteProduct(id: string): Promise<void> {
+    const response = await staffAxios.delete<ApiResponse<null>>(
+      `/v1/admin/products/${encodeURIComponent(id)}`,
+    );
+    if (response.data?.success) {
+      return;
+    }
+    throw new Error(msg('Failed to delete product'));
   },
 };

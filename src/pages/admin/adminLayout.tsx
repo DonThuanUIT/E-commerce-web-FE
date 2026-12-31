@@ -159,7 +159,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       name: msg('Returns & Refunds'),
       href: '/admin/returns',
       icon: RotateCcw,
-      permission: ['return:read', 'return:write'],
+      permission: [
+        'return:read',
+        'return:write',
+        'return:approve',
+        'return:receive',
+        'return:refund',
+      ],
       ready: true, // Implemented in US-25
     },
     {
