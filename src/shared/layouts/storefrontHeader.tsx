@@ -254,11 +254,6 @@ function FullHeader({ overlay }: { overlay: boolean }) {
             >
               <Search {...ICON} />
             </button>
-            <div className="max-desk:hidden">
-              <LanguageMenu
-                className={onPhoto ? buttonHover : 'hover:bg-black/6'}
-              />
-            </div>
             <Link
               to="/account/wishlist"
               aria-label={msg('Wishlist')}
