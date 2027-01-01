@@ -1,5 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type {
   ProductFormErrors,
@@ -17,8 +18,12 @@ import {
   suggestProductSlug,
   validateProductForm,
 } from '../utils/productForm';
+import { catalogService } from '../../catalog/services/catalogService';
 import { useSizeCharts } from '../../sizeChart';
-import { productAttributeOptions } from '../services/productAttributeSource';
+import {
+  mergeProductAttributeOptions,
+  productAttributeOptions,
+} from '../services/productAttributeSource';
 import {
   createProductVariantDraft,
   duplicateProductSkuMessage,
@@ -49,7 +54,19 @@ export function useProductCreateForm() {
   const [selectedAttributes, setSelectedAttributes] = useState<
     Record<string, string[]>
   >({});
-  const attributes = productAttributeOptions;
+  const attributeQuery = useQuery({
+    queryKey: ['product-admin', 'attribute-options'],
+    queryFn: ({ signal }) => catalogService.getFilterOptions(undefined, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+  const attributes = useMemo(
+    () =>
+      mergeProductAttributeOptions(
+        productAttributeOptions,
+        attributeQuery.data?.attributes ?? [],
+      ),
+    [attributeQuery.data?.attributes],
+  );
   const requestLock = useRef(false);
   const categoryQuery = useCategoryTree();
   const categories = flattenProductCategories(categoryQuery.data ?? []);
