@@ -1,5 +1,6 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import React from 'react';
+import React, { useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDateTime } from '../../../shared/utils/formatters';
 import type {
@@ -63,6 +64,17 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
   );
 
   const Heading = compact ? 'h3' : 'h2';
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(shipment.trackingCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable in restricted context.
+    }
+  };
 
   const facts = (
     <dl
@@ -207,16 +219,38 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
 
   return (
     <div>
-      <Heading
-        className={
-          compact
-            ? 'shop-h3 wrap-anywhere'
-            : 'text-[22px] leading-[30px] wrap-anywhere'
-        }
-      >
-        {msg('Shipment #')}
-        {shipment.trackingCode}
-      </Heading>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Heading
+          className={
+            compact
+              ? 'shop-h3 wrap-anywhere'
+              : 'text-[22px] leading-[30px] wrap-anywhere'
+          }
+        >
+          {msg('Shipment #')}
+          {shipment.trackingCode}
+        </Heading>
+        {!compact && (
+          <button
+            type="button"
+            onClick={handleCopyCode}
+            aria-label={msg('Copy tracking number')}
+            className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 border border-line px-3 text-xs font-medium text-ink-soft transition-colors hover:border-ink hover:text-ink"
+          >
+            {copied ? (
+              <>
+                <Check className="size-3.5" strokeWidth={1.8} aria-hidden />
+                {msg('Copied')}
+              </>
+            ) : (
+              <>
+                <Copy className="size-3.5" strokeWidth={1.6} aria-hidden />
+                {msg('Copy')}
+              </>
+            )}
+          </button>
+        )}
+      </div>
       {showStatus && (
         <p className="pt-2">
           <span className={shipmentStatusTag(shipmentStatusCode)}>
@@ -239,6 +273,19 @@ export const ShipmentTimelinePanel: React.FC<ShipmentTimelinePanelProps> = ({
             <div>
               {facts}
               {links}
+              <div className="mt-6 border-t border-line pt-5 text-sm">
+                <p className="font-medium">
+                  {msg('Need help with this shipment?')}
+                </p>
+                <div className="flex flex-wrap gap-x-5 pt-1">
+                  <Link to="/account/orders" className="shop-link text-[15px]">
+                    {msg('View order history')}
+                  </Link>
+                  <Link to="/support" className="shop-link text-[15px]">
+                    {msg('Contact support')}
+                  </Link>
+                </div>
+              </div>
             </div>
             <div>
               {latest}

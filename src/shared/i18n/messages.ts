@@ -1788,7 +1788,38 @@ export const vietnamese = {
   'Detailed tracking': 'Lịch trình vận chuyển chi tiết',
   updates: 'mốc cập nhật',
   'Enter carrier tracking code':
-    'Nhập mã vận đơn từ đơn vị vận chuyển để theo dõi trạng thái và vị trí đơn hàng theo thời gian thực.',
+    'Nhập mã vận đơn do đơn vị vận chuyển cấp (GHN, GHTK, Viettel Post...) để xem các mốc cập nhật giao hàng mới nhất.',
+  'Enter tracking number (e.g. GHN-...)': 'Nhập mã vận đơn (VD: GHN-...)',
+  'Clear tracking number': 'Xóa mã vận đơn',
+  'Please enter a tracking number before searching.':
+    'Vui lòng nhập mã vận đơn trước khi tra cứu.',
+  'How to find your tracking number': 'Cách tìm mã vận đơn của bạn',
+  'Check your shipping email': 'Kiểm tra email giao hàng',
+  'A tracking number is sent once the store hands your parcel to the carrier.':
+    'Mã vận đơn được gửi khi cửa hàng đóng gói và bàn giao kiện hàng cho đơn vị vận chuyển.',
+  'Open your order details': 'Mở chi tiết đơn hàng',
+  'In your order history, the tracking number appears in the Shipment section.':
+    'Trong mục Lịch sử đơn hàng, mã vận đơn hiển thị ngay ở phần Vận đơn.',
+  'Tracking number vs. order code': 'Phân biệt mã vận đơn và mã đơn hàng',
+  'A carrier tracking number (e.g. GHN-...) is different from the order code shown right after checkout.':
+    'Mã vận đơn của đơn vị vận chuyển (VD: GHN-...) khác với mã đơn hàng lúc bạn vừa đặt.',
+  'Your orders': 'Đơn hàng của bạn',
+  'View the status and tracking numbers of all your orders without entering codes manually.':
+    'Xem nhanh trạng thái và mã vận đơn của tất cả đơn hàng đã đặt mà không cần nhập mã thủ công.',
+  'View order history': 'Xem lịch sử đơn hàng',
+  'Sign in to check all your orders and tracking numbers in one place.':
+    'Đăng nhập để xem toàn bộ đơn hàng và mã vận đơn mà không cần nhập thủ công.',
+  'Sign in to view orders': 'Đăng nhập xem đơn hàng',
+  'Need help with a delivery?': 'Cần hỗ trợ về giao hàng?',
+  'You entered an order code instead of a carrier tracking number.':
+    'Bạn đang nhập Mã đơn hàng thay vì Mã vận đơn.',
+  'The order was just placed and has not been handed over to the carrier yet.':
+    'Đơn hàng vừa đặt và chưa được bàn giao cho đơn vị vận chuyển.',
+  'The tracking number has a typo or extra characters.':
+    'Mã vận đơn bị thừa/thiếu ký tự hoặc khoảng trắng.',
+  'Try another code': 'Thử mã khác',
+  'Copy tracking number': 'Sao chép mã vận đơn',
+  'Need help with this shipment?': 'Gặp sự cố với vận đơn này?',
   'Example: {0}...': 'Ví dụ: {0}...',
   Track: 'Tra cứu',
   'Find your tracking number in the order details.':
