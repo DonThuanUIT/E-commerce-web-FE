@@ -206,8 +206,7 @@ export const ReturnDetailDialog: React.FC<{
           {detail.imageUrls.length > 0 && (
             <>
               <h3 className={heading}>
-                {msg('Submitted photos (')}
-                {detail.imageUrls.length})
+                {msg('Submitted photos ({0})', detail.imageUrls.length)}
               </h3>
               <div className="flex flex-wrap gap-3">
                 {detail.imageUrls
