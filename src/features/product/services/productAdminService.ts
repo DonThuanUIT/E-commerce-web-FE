@@ -144,4 +144,46 @@ export const productAdminService = {
     }
     throw new Error(msg('Failed to delete product'));
   },
+
+  async listAttributes(signal?: AbortSignal): Promise<
+    Array<{
+      id: string;
+      name: string;
+      values: Array<{ id: string; value: string; colorHex?: string | null }>;
+    }>
+  > {
+    const response = await staffAxios.get<
+      ApiResponse<
+        Array<{
+          id: string;
+          name: string;
+          values: Array<{
+            id: string;
+            value: string;
+            colorHex?: string | null;
+          }>;
+        }>
+      >
+    >('/v1/admin/products/attributes', { signal });
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(msg('Failed to load product attributes'));
+  },
+
+  async createAttributeValue(
+    attributeId: string,
+    payload: { value: string; colorHex?: string | null },
+  ): Promise<{ id: string; value: string; colorHex?: string | null }> {
+    const response = await staffAxios.post<
+      ApiResponse<{ id: string; value: string; colorHex?: string | null }>
+    >(
+      `/v1/admin/products/attributes/${encodeURIComponent(attributeId)}/values`,
+      payload,
+    );
+    if (response.data?.success && response.data.data) {
+      return response.data.data;
+    }
+    throw new Error(msg('Failed to create attribute value'));
+  },
 };

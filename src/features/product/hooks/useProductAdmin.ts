@@ -183,3 +183,36 @@ export function useDeleteAdminProduct() {
     },
   });
 }
+
+export function useAdminProductAttributes() {
+  return useQuery({
+    queryKey: ['product-admin', 'attribute-options'],
+    queryFn: ({ signal }) => productAdminService.listAttributes(signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useCreateAttributeValue() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      attributeId,
+      value,
+      colorHex,
+    }: {
+      attributeId: string;
+      value: string;
+      colorHex?: string | null;
+    }) =>
+      productAdminService.createAttributeValue(attributeId, {
+        value,
+        colorHex,
+      }),
+    retry: false,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ['product-admin', 'attribute-options'],
+      });
+    },
+  });
+}

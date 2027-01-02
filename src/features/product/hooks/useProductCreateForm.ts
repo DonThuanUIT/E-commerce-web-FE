@@ -1,5 +1,4 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { useQuery } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type {
@@ -18,7 +17,6 @@ import {
   suggestProductSlug,
   validateProductForm,
 } from '../utils/productForm';
-import { catalogService } from '../../catalog/services/catalogService';
 import { useSizeCharts } from '../../sizeChart';
 import {
   mergeProductAttributeOptions,
@@ -31,6 +29,7 @@ import {
   validateProductVariants,
 } from '../utils/productVariants';
 import {
+  useAdminProductAttributes,
   useCategoryTree,
   useCreateProduct,
   usePublishProduct,
@@ -54,18 +53,14 @@ export function useProductCreateForm() {
   const [selectedAttributes, setSelectedAttributes] = useState<
     Record<string, string[]>
   >({});
-  const attributeQuery = useQuery({
-    queryKey: ['product-admin', 'attribute-options'],
-    queryFn: ({ signal }) => catalogService.getFilterOptions(undefined, signal),
-    staleTime: 5 * 60 * 1000,
-  });
+  const attributeQuery = useAdminProductAttributes();
   const attributes = useMemo(
     () =>
       mergeProductAttributeOptions(
         productAttributeOptions,
-        attributeQuery.data?.attributes ?? [],
+        attributeQuery.data ?? [],
       ),
-    [attributeQuery.data?.attributes],
+    [attributeQuery.data],
   );
   const requestLock = useRef(false);
   const categoryQuery = useCategoryTree();

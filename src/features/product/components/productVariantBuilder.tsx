@@ -1,6 +1,11 @@
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import addVariantIcon from '../assets/add-variant.svg';
+import { useCreateAttributeValue } from '../hooks/useProductAdmin';
 import type { ProductCreateFormController } from '../hooks/useProductCreateForm';
+import { COLOR_ATTRIBUTE_ID } from '../services/productAttributeSource';
 import { ProductFormField, productInputClassName } from './productFormField';
 import { ProductVariantRow } from './productVariantRow';
 
@@ -11,18 +16,47 @@ interface ProductVariantBuilderProps {
 }
 
 /**
- * Builds size/color combinations and allows independent variant additions/removals.
- * Selection changes affect future generation only, preserving edited row drafts.
- * @param {ProductVariantBuilderProps} props - Confirmed lookups and form operations.
- * @returns {React.JSX.Element} Figma matrix card with empty, dependency and error states.
+ * Builds size/color combinations with live color swatches, inline new-color creation,
+ * and independent variant additions/removals.
  */
 export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
+  const createValueMutation = useCreateAttributeValue();
+  const [addingAttrId, setAddingAttrId] = useState<string | null>(null);
+  const [newValueName, setNewValueName] = useState('');
+  const [newColorHex, setNewColorHex] = useState('#B91C1C');
+  const [addError, setAddError] = useState('');
+
   const canGenerate =
     form.attributes.length > 0 &&
     form.attributes.every(
       (attribute) => form.selectedAttributes[attribute.id]?.length,
     );
   const sectionError = form.errors.variants;
+
+  async function handleAddAttributeValue(attributeId: string) {
+    const trimmed = newValueName.trim();
+    if (!trimmed) {
+      setAddError(msg('Enter a value name before adding.'));
+      return;
+    }
+    setAddError('');
+    try {
+      const isColor = attributeId === COLOR_ATTRIBUTE_ID;
+      const created = await createValueMutation.mutateAsync({
+        attributeId,
+        value: trimmed,
+        colorHex: isColor ? newColorHex : null,
+      });
+      form.toggleAttributeValue(attributeId, created.id);
+      setNewValueName('');
+      setAddingAttrId(null);
+    } catch (error) {
+      setAddError(
+        localizeApiError(error, msg('Failed to create attribute value')),
+      );
+    }
+  }
+
   return (
     <section
       aria-labelledby="product-variants-heading"
@@ -51,35 +85,101 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
       </div>
       <div className="space-y-4 rounded-lg bg-surface-container-low p-3">
         {form.attributes.length ? (
-          form.attributes.map((attribute) => (
-            <fieldset key={attribute.id} className="min-w-0">
-              <legend className="mb-2 font-label text-xs uppercase tracking-wider text-secondary">
-                {attribute.name}
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {attribute.values.map((value) => (
-                  <label
-                    key={value.id}
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 font-body text-sm has-[:checked]:ring-1 has-[:checked]:ring-primary"
+          form.attributes.map((attribute) => {
+            const isColor = attribute.id === COLOR_ATTRIBUTE_ID;
+            const isAdding = addingAttrId === attribute.id;
+            return (
+              <fieldset key={attribute.id} className="min-w-0">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <legend className="font-label text-xs uppercase tracking-wider text-secondary">
+                    {attribute.name}
+                  </legend>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingAttrId(isAdding ? null : attribute.id);
+                      setNewValueName('');
+                      setAddError('');
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-outline-variant bg-white px-2 py-0.5 text-xs font-medium text-on-surface hover:bg-surface-container"
                   >
+                    <Plus aria-hidden="true" className="h-3 w-3" />
+                    {isColor ? msg('Add color') : msg('Add size')}
+                  </button>
+                </div>
+
+                {isAdding && (
+                  <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-outline-variant bg-white p-2.5">
+                    {isColor && (
+                      <input
+                        type="color"
+                        aria-label={msg('Pick swatch color')}
+                        value={newColorHex}
+                        onChange={(e) => setNewColorHex(e.target.value)}
+                        className="h-9 w-10 cursor-pointer rounded border border-outline-variant bg-transparent p-0.5"
+                      />
+                    )}
                     <input
-                      type="checkbox"
-                      checked={
-                        form.selectedAttributes[attribute.id]?.includes(
-                          value.id,
-                        ) ?? false
+                      type="text"
+                      value={newValueName}
+                      onChange={(e) => setNewValueName(e.target.value)}
+                      placeholder={
+                        isColor
+                          ? msg('Color name (e.g. Crimson red)')
+                          : msg('Size name (e.g. XXL)')
                       }
-                      onChange={() =>
-                        form.toggleAttributeValue(attribute.id, value.id)
-                      }
-                      className="accent-primary focus-visible:outline-2 focus-visible:outline-primary"
+                      className="min-h-9 min-w-[160px] flex-1 rounded-md border border-outline-variant px-2.5 text-sm focus:border-primary focus:outline-none"
                     />
-                    {value.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ))
+                    <button
+                      type="button"
+                      disabled={createValueMutation.isPending}
+                      onClick={() => void handleAddAttributeValue(attribute.id)}
+                      className="min-h-9 cursor-pointer rounded-md bg-primary px-3 text-xs font-medium text-on-primary hover:bg-primary/90 disabled:opacity-50"
+                    >
+                      {createValueMutation.isPending
+                        ? msg('Adding...')
+                        : msg('Add')}
+                    </button>
+                    {addError && (
+                      <p role="alert" className="w-full text-xs text-error">
+                        {addError}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  {attribute.values.map((value) => (
+                    <label
+                      key={value.id}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-md bg-white px-3 py-1 font-body text-sm has-[:checked]:ring-1 has-[:checked]:ring-primary"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={
+                          form.selectedAttributes[attribute.id]?.includes(
+                            value.id,
+                          ) ?? false
+                        }
+                        onChange={() =>
+                          form.toggleAttributeValue(attribute.id, value.id)
+                        }
+                        className="accent-primary focus-visible:outline-2 focus-visible:outline-primary"
+                      />
+                      {value.colorHex && (
+                        <span
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 rounded-full border border-black/15"
+                          style={{ backgroundColor: value.colorHex }}
+                        />
+                      )}
+                      {value.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          })
         ) : (
           <div className="space-y-3">
             <p
@@ -148,12 +248,6 @@ export function ProductVariantBuilder({ form }: ProductVariantBuilderProps) {
           {msg('No variants yet. Add a variant or generate combinations.')}
         </p>
       )}
-      <p
-        aria-live="polite"
-        className="border-t border-outline-variant/30 pt-4 font-label text-xs text-secondary"
-      >
-        {msg('Configured variants: {0}', form.values.variants.length)}
-      </p>
     </section>
   );
 }
