@@ -7,6 +7,7 @@ import {
   BellRing,
   Boxes,
   CheckCircle2,
+  History,
   LockKeyhole,
   RefreshCw,
   Search,
@@ -23,6 +24,7 @@ import {
 import { getStockStatus } from '../utils/reorderLevel';
 import { LowStockPanel } from './lowStockPanel';
 import { MovementDialog } from './movementDialog';
+import { MovementHistoryDialog } from './movementHistoryDialog';
 import {
   ReorderLevelDialog,
   type ReorderLevelTarget,
@@ -31,7 +33,7 @@ import {
 const reorderLevelService = createReorderLevelService(staffAxios);
 const INVENTORY_KEY = 'admin-inventory';
 const GRID =
-  'lg:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_200px] xl:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_288px] lg:px-5';
+  'lg:grid-cols-[minmax(0,1fr)_76px_76px_76px_88px_256px] xl:grid-cols-[minmax(0,1fr)_84px_80px_84px_96px_348px] lg:px-5';
 
 type Tab = 'all' | 'low';
 
@@ -59,6 +61,7 @@ export function InventoryView() {
   const [page, setPage] = useState(0);
   const [lowPage, setLowPage] = useState(0);
   const [item, setItem] = useState<Variant>();
+  const [historyItem, setHistoryItem] = useState<Variant>();
   const [levelItem, setLevelItem] = useState<ReorderLevelTarget>();
   const [message, setMessage] = useState('');
   const query = useQuery({
@@ -79,6 +82,9 @@ export function InventoryView() {
   /** Stock and thresholds both feed the two lists, so refresh both. */
   function refreshAll() {
     void queryClient.invalidateQueries({ queryKey: [INVENTORY_KEY] });
+    void queryClient.invalidateQueries({
+      queryKey: ['admin-inventory-movements'],
+    });
   }
   function close() {
     setItem(undefined);
@@ -317,9 +323,7 @@ export function InventoryView() {
                   <span>{msg('Reserved')}</span>
                   <span>{msg('Available')}</span>
                   <span>{msg('Minimum stock')}</span>
-                  <span className="text-center">
-                    {canWrite ? msg('Actions') : msg('Read only')}
-                  </span>
+                  <span className="text-center">{msg('Actions')}</span>
                 </div>
                 {!data.items.length && (
                   <p className="p-8 text-center text-slate-600">
@@ -338,11 +342,21 @@ export function InventoryView() {
                     >
                       <div className="col-span-4 min-w-0 text-left [overflow-wrap:anywhere] lg:col-span-1 lg:pr-2">
                         <h2 className="font-semibold">{row.productName}</h2>
-                        <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-600">
                           <span className="rounded bg-slate-100 px-2 py-1 font-mono font-semibold text-slate-800 select-all">
                             {row.sku}
                           </span>
-                          {row.options && variantLabel(row.options)}
+                          {row.options && (
+                            <>
+                              <span
+                                aria-hidden="true"
+                                className="text-slate-400"
+                              >
+                                {' · '}
+                              </span>
+                              <span>{variantLabel(row.options)}</span>
+                            </>
+                          )}
                         </p>
                       </div>
                       {(
@@ -390,15 +404,15 @@ export function InventoryView() {
                           </span>
                         )}
                       </div>
-                      {canWrite && (
-                        <div className="col-span-4 grid grid-cols-2 gap-2 lg:col-span-1 lg:pl-3">
+                      {canWrite ? (
+                        <div className="col-span-4 grid grid-cols-3 gap-1.5 lg:col-span-1 lg:pl-3">
                           <button
                             disabled={isFetching}
                             onClick={() => {
                               setMessage('');
                               setItem(row);
                             }}
-                            className="flex min-h-11 items-center justify-center gap-1 rounded-md bg-slate-900 px-1 text-xs font-medium text-white hover:bg-black disabled:opacity-40"
+                            className="flex min-h-11 items-center justify-center gap-1 rounded-md bg-slate-900 px-1.5 text-xs font-medium whitespace-nowrap text-white hover:bg-black disabled:opacity-40"
                           >
                             <ArrowLeftRight size={14} />
                             {msg('Stock in / out')}
@@ -410,10 +424,33 @@ export function InventoryView() {
                               setLevelItem(row);
                             }}
                             aria-label={msg('Minimum for {0}', row.sku)}
-                            className="flex items-center justify-center gap-1 rounded-md bg-slate-100 py-2.5 text-xs font-medium hover:bg-black hover:text-white disabled:opacity-40"
+                            className="flex items-center justify-center gap-1 rounded-md bg-slate-100 px-1.5 py-2.5 text-xs font-medium whitespace-nowrap hover:bg-black hover:text-white disabled:opacity-40"
                           >
                             <BellRing size={14} />
                             {msg('Minimum')}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isFetching}
+                            onClick={() => setHistoryItem(row)}
+                            aria-label={msg('History for {0}', row.sku)}
+                            className="flex items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-2.5 text-xs font-medium whitespace-nowrap text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                          >
+                            <History size={14} />
+                            {msg('History')}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="col-span-4 flex justify-center lg:col-span-1 lg:justify-end lg:pl-3">
+                          <button
+                            type="button"
+                            disabled={isFetching}
+                            onClick={() => setHistoryItem(row)}
+                            aria-label={msg('History for {0}', row.sku)}
+                            className="flex items-center justify-center gap-1 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs font-medium whitespace-nowrap text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                          >
+                            <History size={14} />
+                            {msg('History')}
                           </button>
                         </div>
                       )}
@@ -462,6 +499,12 @@ export function InventoryView() {
           item={levelItem}
           close={closeLevel}
           finish={(result) => finishLevel(levelItem, result)}
+        />
+      )}
+      {historyItem && (
+        <MovementHistoryDialog
+          item={historyItem}
+          close={() => setHistoryItem(undefined)}
         />
       )}
     </section>

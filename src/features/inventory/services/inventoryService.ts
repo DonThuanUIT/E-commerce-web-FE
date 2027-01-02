@@ -22,6 +22,18 @@ export interface Movement {
   quantity: number;
   reason: string;
 }
+export interface MovementEntry {
+  id: string;
+  typeCode: string;
+  typeName: string;
+  delta: number;
+  refType: string | null;
+  refId: string | null;
+  reason: string | null;
+  staffId: string | null;
+  staffName: string | null;
+  createdAt: string | null;
+}
 
 const base = '/v1/admin/inventory';
 function unwrap<T>(body: ApiResponse<T>) {
@@ -37,6 +49,17 @@ export async function listInventory(
   const res = await staffAxios.get<ApiResponse<PageResponse<Variant>>>(
     base + '/variants',
     { params: { q, page, size: 10 }, signal },
+  );
+  return unwrap(res.data);
+}
+export async function listMovements(
+  variantId: string,
+  page: number,
+  signal: AbortSignal,
+) {
+  const res = await staffAxios.get<ApiResponse<PageResponse<MovementEntry>>>(
+    base + '/' + encodeURIComponent(variantId) + '/movements',
+    { params: { page, size: 10 }, signal },
   );
   return unwrap(res.data);
 }
