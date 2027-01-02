@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  findProvinceByName,
+  normalizeDivisionName,
+  VIETNAM_PROVINCES,
+} from '../src/features/address/data/vietnamProvinces.ts';
+import {
   hasAddressErrors,
   validateAddressPayload,
 } from '../src/features/address/utils/addressValidation.ts';
@@ -44,4 +49,21 @@ test('validateAddressPayload accepts +84 format and rejects invalid phone', () =
   assert.ok(invalid.district);
   assert.ok(invalid.ward);
   assert.ok(invalid.addressLine);
+});
+
+test('vietnamProvinces contains all 63 provinces with districts and wards', () => {
+  assert.equal(VIETNAM_PROVINCES.length, 63);
+  for (const province of VIETNAM_PROVINCES) {
+    assert.ok(province.code);
+    assert.ok(province.name);
+    assert.ok(province.districts.length > 0);
+  }
+  const hcm = findProvinceByName('TP. Hồ Chí Minh');
+  assert.ok(hcm);
+  assert.equal(hcm.code, '79');
+  assert.ok(hcm.districts.length >= 20);
+  assert.equal(
+    normalizeDivisionName('Thành phố Hồ Chí Minh'),
+    normalizeDivisionName('TP. Ho Chi Minh'),
+  );
 });

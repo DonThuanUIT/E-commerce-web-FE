@@ -1,7 +1,10 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useMemo, useState } from 'react';
 import { Dialog } from '../../../shared/components/Dialog';
-import { VIETNAM_PROVINCES } from '../data/vietnamProvinces';
+import {
+  findProvinceByName,
+  VIETNAM_PROVINCES,
+} from '../data/vietnamProvinces';
 import type {
   CreateAddressPayload,
   CustomerAddress,
@@ -56,7 +59,7 @@ export const AddressFormModal: React.FC<AddressFormModalProps> = ({
   const [errors, setErrors] = useState<AddressFormErrors>({});
 
   const selectedProvince = useMemo(
-    () => VIETNAM_PROVINCES.find((p) => p.name === province),
+    () => findProvinceByName(province),
     [province],
   );
   const districtOptions = useMemo(

@@ -24,7 +24,7 @@ export function RelatedProducts({ product }: { product: ProductDetail }) {
   return (
     <section
       aria-labelledby="related-products"
-      className="pt-14 sm:pt-18 desk:pt-22"
+      className="mt-12 border-t border-line pt-10 sm:mt-16 sm:pt-14 desk:mt-20 desk:pt-16"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 pb-[19px]">
         <h2 id="related-products" className="shop-h2">

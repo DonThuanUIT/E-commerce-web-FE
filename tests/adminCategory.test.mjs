@@ -3,6 +3,7 @@ import test from 'node:test';
 import axios from 'axios';
 import { setupResponseInterceptor } from '../src/config/interceptors/responseInterceptor.ts';
 import { createAdminCategoryService } from '../src/features/adminCategory/services/adminCategoryService.ts';
+import { createCategoryImageUploadService } from '../src/features/adminCategory/services/categoryImageUploadService.ts';
 import {
   buildParentOptions,
   buildSiblingReorder,
@@ -395,4 +396,30 @@ test('service rejects backend failures as ApiRequestError with the code', async 
       error.status === 409 &&
       error.code === 'CATEGORY_SLUG_ALREADY_EXISTS',
   );
+});
+
+test('category image upload service requests a signed ticket from the category endpoint', async () => {
+  const calls = [];
+  const ticket = {
+    uploadUrl: 'https://api.cloudinary.com/v1_1/demo/image/upload',
+    fields: {
+      allowed_formats: 'jpg,png,webp',
+      api_key: '1234',
+      folder: 'cnweb/categories',
+      signature: 'sig',
+      timestamp: '1700000000',
+    },
+  };
+  const service = createCategoryImageUploadService(
+    createMockClient(async (config) => {
+      calls.push({ method: config.method, url: config.url });
+      return ok(config, ticket);
+    }),
+  );
+
+  const result = await service.createTicket();
+  assert.deepEqual(result, ticket);
+  assert.deepEqual(calls, [
+    { method: 'post', url: '/v1/admin/categories/image-uploads/signature' },
+  ]);
 });
