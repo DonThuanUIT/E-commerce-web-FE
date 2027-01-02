@@ -5,6 +5,7 @@ import {
   ExternalLink,
   Pencil,
   Power,
+  Trash2,
 } from 'lucide-react';
 import type { AdminBanner } from '../../banner/types/bannerType';
 import {
@@ -24,9 +25,11 @@ interface AdminBannerTableProps {
   totalPages: number;
   totalElements: number;
   togglingBannerId?: string | null;
+  deletingBannerId?: string | null;
   onRetry: () => void;
   onEdit: (banner: AdminBanner) => void;
   onToggleActive: (banner: AdminBanner) => void;
+  onDelete: (banner: AdminBanner) => void;
   onPageChange: (nextPage: number) => void;
 }
 
@@ -39,9 +42,11 @@ export function AdminBannerTable({
   totalPages,
   totalElements,
   togglingBannerId,
+  deletingBannerId,
   onRetry,
   onEdit,
   onToggleActive,
+  onDelete,
   onPageChange,
 }: AdminBannerTableProps) {
   if (isLoading && banners.length === 0) {
@@ -252,6 +257,16 @@ export function AdminBannerTable({
                                 ? msg('Disable')
                                 : msg('Enable')}
                           </span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingBannerId === banner.id}
+                          onClick={() => onDelete(banner)}
+                          aria-label={msg('Delete banner {0}', banner.title)}
+                          className="inline-flex whitespace-nowrap items-center gap-1 rounded-md border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>{msg('Delete')}</span>
                         </button>
                       </div>
                     </td>

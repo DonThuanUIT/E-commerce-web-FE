@@ -1,3 +1,4 @@
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import { useState, type FormEvent } from 'react';
 import { Image as ImageIcon, Plus, RotateCcw, Search } from 'lucide-react';
@@ -11,6 +12,7 @@ import {
   useAdminBanners,
   useAdminBannerStats,
   useCreateBanner,
+  useDeleteBanner,
   useDisableBanner,
   useEnableBanner,
   useUpdateBanner,
@@ -53,6 +55,9 @@ export function AdminBannerManagement({
 
   const [modalMode, setModalMode] = useState<'create' | 'edit' | null>(null);
   const [editingBanner, setEditingBanner] = useState<AdminBanner | null>(null);
+  const [deletingBanner, setDeletingBanner] = useState<AdminBanner | null>(
+    null,
+  );
   const [togglingBannerId, setTogglingBannerId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
@@ -71,6 +76,7 @@ export function AdminBannerManagement({
   const updateMutation = useUpdateBanner();
   const disableMutation = useDisableBanner();
   const enableMutation = useEnableBanner();
+  const deleteMutation = useDeleteBanner();
 
   const isModalOpen = modalMode !== null;
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
@@ -175,6 +181,28 @@ export function AdminBannerManagement({
       },
       onSettled: () => {
         setTogglingBannerId(null);
+      },
+    });
+  }
+
+  function handleConfirmDelete() {
+    if (!deletingBanner || deleteMutation.isPending) return;
+    const target = deletingBanner;
+    setFeedback(null);
+    deleteMutation.mutate(target.id, {
+      onSuccess: () => {
+        setDeletingBanner(null);
+        setFeedback({
+          type: 'success',
+          message: msg('Deleted banner "{0}".', target.title),
+        });
+      },
+      onError: (err) => {
+        setDeletingBanner(null);
+        setFeedback({
+          type: 'error',
+          message: localizeApiError(err, msg('Could not delete banner')),
+        });
       },
     });
   }
@@ -333,9 +361,13 @@ export function AdminBannerManagement({
         totalPages={pageData?.totalPages ?? 0}
         totalElements={pageData?.totalElements ?? 0}
         togglingBannerId={togglingBannerId}
+        deletingBannerId={
+          deleteMutation.isPending ? (deletingBanner?.id ?? null) : null
+        }
         onRetry={() => bannersQuery.refetch()}
         onEdit={openEditModal}
         onToggleActive={handleToggleActive}
+        onDelete={setDeletingBanner}
         onPageChange={setPage}
       />
 
@@ -348,6 +380,58 @@ export function AdminBannerManagement({
           onClose={closeModal}
           onSubmit={handleModalSubmit}
         />
+      )}
+
+      {deletingBanner && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="delete-banner-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(event) => {
+            if (
+              event.target === event.currentTarget &&
+              !deleteMutation.isPending
+            ) {
+              setDeletingBanner(null);
+            }
+          }}
+        >
+          <div className="w-full max-w-md rounded-xl border border-neutral-200 bg-white p-6 shadow-xl">
+            <h2
+              id="delete-banner-title"
+              className="text-lg font-semibold text-neutral-900"
+            >
+              {msg('Confirm banner deletion')}
+            </h2>
+            <p className="mt-2 text-sm text-neutral-600">
+              {msg(
+                'Are you sure you want to permanently delete banner "{0}"?',
+                deletingBanner.title,
+              )}
+            </p>
+            <div className="mt-6 flex justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deleteMutation.isPending}
+                onClick={() => setDeletingBanner(null)}
+                className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-50"
+              >
+                {msg('Cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={deleteMutation.isPending}
+                onClick={handleConfirmDelete}
+                className="rounded-lg bg-rose-700 px-4 py-2 text-xs font-medium text-white hover:bg-rose-800 disabled:opacity-50"
+              >
+                {deleteMutation.isPending
+                  ? msg('Deleting...')
+                  : msg('Delete banner')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -75,3 +75,9 @@ export function useEnableBanner() {
     adminBannerService.enableBanner(bannerId),
   );
 }
+
+export function useDeleteBanner() {
+  return useBannerMutation((bannerId: string) =>
+    adminBannerService.deleteBanner(bannerId),
+  );
+}

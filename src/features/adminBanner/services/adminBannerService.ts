@@ -114,4 +114,15 @@ export const adminBannerService = {
       response.data?.error?.message || msg('Could not enable banner'),
     );
   },
+
+  async deleteBanner(bannerId: string): Promise<void> {
+    const response = await staffAxios.delete<ApiResponse<void>>(
+      `/v1/admin/banners/${encodeURIComponent(bannerId)}`,
+    );
+    if (!response.data?.success) {
+      throw new Error(
+        response.data?.error?.message || msg('Could not delete banner'),
+      );
+    }
+  },
 };

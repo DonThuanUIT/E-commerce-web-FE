@@ -3221,4 +3221,11 @@ export const vietnamese = {
   Change: 'Thay đổi',
   'Performed by': 'Người thực hiện',
   '{0} movements · Page {1}/{2}': '{0} biến động · Trang {1}/{2}',
+  'Could not delete banner': 'Không thể xóa ảnh bìa',
+  'Delete banner': 'Xóa ảnh bìa',
+  'Delete banner {0}': 'Xóa ảnh bìa {0}',
+  'Confirm banner deletion': 'Xác nhận xóa ảnh bìa',
+  'Deleted banner "{0}".': 'Đã xóa ảnh bìa "{0}".',
+  'Are you sure you want to permanently delete banner "{0}"?':
+    'Bạn có chắc muốn xóa vĩnh viễn ảnh bìa "{0}" không?',
 } as const;

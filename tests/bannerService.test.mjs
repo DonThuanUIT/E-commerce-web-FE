@@ -197,6 +197,39 @@ test('banner HTTP contracts cover public active list, admin CRUD/toggle, and 400
       });
     }
 
+    if (
+      config.url === `/v1/admin/banners/${bannerId}` &&
+      config.method === 'delete'
+    ) {
+      return jsonResponse(config, {
+        success: true,
+        data: null,
+        error: null,
+      });
+    }
+
+    if (
+      config.url === '/v1/admin/banners/missing-id' &&
+      config.method === 'delete'
+    ) {
+      return jsonResponse(
+        config,
+        {
+          success: false,
+          data: null,
+          error: {
+            status: 404,
+            code: 'BANNER_NOT_FOUND',
+            message: 'Banner not found',
+            timestamp: '2026-12-18T12:00:00Z',
+            path: config.url,
+            fieldErrors: [],
+          },
+        },
+        404,
+      );
+    }
+
     return jsonResponse(
       config,
       {
@@ -235,6 +268,15 @@ test('banner HTTP contracts cover public active list, admin CRUD/toggle, and 400
     `/v1/admin/banners/${bannerId}/disable`,
   );
   assert.equal(disabledRes.data.data.displayStatus, 'DISABLED');
+
+  const deletedRes = await client.delete(`/v1/admin/banners/${bannerId}`);
+  assert.equal(deletedRes.status, 200);
+  assert.equal(deletedRes.data.success, true);
+
+  await assert.rejects(
+    client.delete('/v1/admin/banners/missing-id'),
+    (err) => err instanceof ApiRequestError && err.code === 'BANNER_NOT_FOUND',
+  );
 
   await assert.rejects(
     client.post('/v1/admin/banners', {
