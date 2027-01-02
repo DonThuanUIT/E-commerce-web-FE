@@ -111,7 +111,8 @@ export function ProductEditDialog({
   onSaved,
   onDeleted,
 }: ProductEditDialogProps) {
-  const detailQuery = useAdminProductDetail(product.id);
+  const [isDeletingOrDeleted, setIsDeletingOrDeleted] = useState(false);
+  const detailQuery = useAdminProductDetail(product.id, !isDeletingOrDeleted);
   const categoriesQuery = useCategoryTree(true);
   const chartsQuery = useSizeCharts(SIZE_CHART_LOOKUP);
 
@@ -250,6 +251,7 @@ export function ProductEditDialog({
             onClose={onClose}
             onSaved={onSaved}
             onDeleted={onDeleted}
+            onDeletingChange={setIsDeletingOrDeleted}
           />
         )}
       </div>
@@ -281,6 +283,7 @@ interface ProductEditFormProps {
   onClose: () => void;
   onSaved: (updated: ProductAdminDetail) => void;
   onDeleted: (name: string) => void;
+  onDeletingChange: (deleting: boolean) => void;
 }
 
 function ProductEditForm({
@@ -290,6 +293,7 @@ function ProductEditForm({
   onClose,
   onSaved,
   onDeleted,
+  onDeletingChange,
 }: ProductEditFormProps) {
   const updateMutation = useUpdateAdminProduct();
   const statusMutation = useUpdateProductStatus();
@@ -519,8 +523,10 @@ function ProductEditForm({
 
   function handleConfirmDelete() {
     setValidationError('');
+    onDeletingChange(true);
     deleteMutation.mutate(detail.id, {
       onSuccess: () => onDeleted(detail.name),
+      onError: () => onDeletingChange(false),
     });
   }
 
@@ -1240,7 +1246,11 @@ function ProductEditForm({
             </button>
 
             {confirmDelete ? (
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-error/40 bg-error-container/30 px-2.5 py-1.5 text-xs">
+              <div
+                role="alertdialog"
+                aria-label={msg('Confirm product deletion')}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-error/40 bg-error-container/30 px-2.5 py-1.5 text-xs"
+              >
                 <span className="font-medium text-error">
                   {msg('Confirm delete?')}
                 </span>

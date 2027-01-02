@@ -16,12 +16,11 @@ import {
 } from '../utils/searchHistory';
 
 const POPULAR_SEARCHES = [
-  'Áo dài Tết',
-  'Áo dài cách tân',
-  'Áo dài nam',
   'Áo polo',
-  'Blazer',
-  'Hàng mới về',
+  'Áo thun',
+  'Áo thun basic',
+  'Quần short',
+  'Áo khoác',
 ];
 
 function loadSearchHistory(): {

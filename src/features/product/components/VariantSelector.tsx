@@ -194,30 +194,26 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
   };
 
   const colorLabel = attributeLabel(selectedColor);
-  const feedback = (
-    <>
-      {wishlistFeedback && (
-        <div
-          role="status"
-          className="shop-in flex flex-wrap items-center justify-between gap-x-4 bg-ground px-4 py-3 text-sm leading-5"
-        >
-          <p>{wishlistFeedback}</p>
-          {!isAuthenticated && (
-            <Link to="/auth/login" className="shop-link -my-3">
-              {msg('Sign in now')}
-            </Link>
-          )}
-        </div>
+  const wishlistOnlyFeedback = wishlistFeedback && (
+    <div
+      role="status"
+      className="shop-in flex flex-wrap items-center justify-between gap-x-4 bg-ground px-4 py-3 text-sm leading-5"
+    >
+      <p>{wishlistFeedback}</p>
+      {!isAuthenticated && (
+        <Link to="/auth/login" className="shop-link -my-3">
+          {msg('Sign in now')}
+        </Link>
       )}
-      {addError && (
-        <p
-          role="alert"
-          className="shop-in border border-alert px-4 py-3 text-sm leading-5 wrap-anywhere text-alert"
-        >
-          {addError}
-        </p>
-      )}
-    </>
+    </div>
+  );
+  const addErrorAlert = addError && (
+    <p
+      role="alert"
+      className="shop-in col-span-full border border-alert bg-alert/5 px-4 py-3 text-sm leading-5 font-medium wrap-anywhere text-alert"
+    >
+      {addError}
+    </p>
   );
 
   return (
@@ -234,7 +230,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <ColorOptions
             options={colorOptions}
             selected={selectedColor}
-            onSelect={setSelectedColor}
+            onSelect={(color) => {
+              setAddError(null);
+              setSelectedColor(color);
+            }}
           />
         )}
 
@@ -245,7 +244,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               selected={selectedSize}
               colorLabel={colorLabel}
               stockOfSize={stockOfSize}
-              onSelect={setSelectedSize}
+              onSelect={(size) => {
+                setAddError(null);
+                setSelectedSize(size);
+              }}
             />
             <ChestBySize
               sizeChartId={product.sizeChartId}
@@ -288,7 +290,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                     type="button"
                     disabled={isSoldOut}
                     aria-pressed={v.id === activeVariant?.id}
-                    onClick={() => setSelectedVariantId(v.id)}
+                    onClick={() => {
+                      setAddError(null);
+                      setSelectedVariantId(v.id);
+                    }}
                     className="min-h-11 cursor-pointer border border-field px-3.5 text-sm hover:border-ink disabled:cursor-default disabled:bg-ground disabled:text-ink-soft disabled:hover:border-field aria-pressed:border-ink aria-pressed:ring-1 aria-pressed:ring-ink"
                   >
                     {variantLabel(v)}
@@ -309,7 +314,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             <button
               type="button"
               disabled={isOutOfStock || clampedQuantity <= 1}
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              onClick={() => {
+                setAddError(null);
+                setQuantity((q) => Math.max(1, q - 1));
+              }}
               aria-label={msg('Decrease quantity')}
               className="shop-icon-btn"
             >
@@ -323,9 +331,10 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
               disabled={
                 isOutOfStock || clampedQuantity >= maxSelectableQuantity
               }
-              onClick={() =>
-                setQuantity((q) => Math.min(maxSelectableQuantity, q + 1))
-              }
+              onClick={() => {
+                setAddError(null);
+                setQuantity((q) => Math.min(maxSelectableQuantity, q + 1));
+              }}
               aria-label={msg('Increase quantity')}
               className="shop-icon-btn"
             >
@@ -363,6 +372,8 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
             </p>
           )}
 
+          {addErrorAlert}
+
           <div className="col-span-full grid grid-cols-2 gap-2 sm:max-desk:grid-cols-1">
             <button
               type="button"
@@ -397,7 +408,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         </div>
 
         <div className="mt-4 grid gap-2 empty:hidden max-sm:hidden">
-          {feedback}
+          {wishlistOnlyFeedback}
         </div>
 
         <ProductTerms sku={activeVariant?.sku} />
@@ -405,7 +416,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
 
       {/* Phones: price and cart button stay within reach. */}
       <div className="sticky bottom-0 z-10 order-last border-t border-line bg-white sm:hidden">
-        {feedback}
+        {wishlistOnlyFeedback}
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
           <p className="min-w-0">
             <span

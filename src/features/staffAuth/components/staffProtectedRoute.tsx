@@ -1,6 +1,7 @@
 import { roleLabel } from '../../../shared/i18n/labels.ts';
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Navigate,
   Outlet,
@@ -22,6 +23,7 @@ export const StaffProtectedRoute: React.FC<StaffProtectedRouteProps> = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const isAuthenticated = useStaffAuthStore((state) => state.isAuthenticated);
   const staff = useStaffAuthStore((state) => state.staff);
   const logout = useStaffAuthStore((state) => state.logout);
@@ -71,7 +73,9 @@ export const StaffProtectedRoute: React.FC<StaffProtectedRouteProps> = ({
               <button
                 type="button"
                 onClick={async () => {
+                  await queryClient.cancelQueries();
                   await logout();
+                  queryClient.clear();
                   navigate('/admin/login', { replace: true });
                 }}
                 className="w-full py-2 px-4 border border-[#e5e7eb] hover:bg-surface-container font-label-sm text-secondary uppercase tracking-wider rounded-lg transition cursor-pointer"

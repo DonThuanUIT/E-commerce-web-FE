@@ -24,8 +24,7 @@ export function usePlaceOrder() {
     onSuccess: (placedOrder) => {
       placedOrderStorage.save(placedOrder);
       guestCartTokenStorage.clear();
-      queryClient.setQueryData(['cart', 'customer'], EMPTY_CART);
-      queryClient.setQueryData(['cart', 'guest'], EMPTY_CART);
+      queryClient.setQueriesData({ queryKey: ['cart'] }, EMPTY_CART);
       queryClient.invalidateQueries({ queryKey: ['cart'] });
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
     },

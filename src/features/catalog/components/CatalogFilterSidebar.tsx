@@ -54,19 +54,28 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
   const [maxInput, setMaxInput] = useState(
     initialMax !== null && initialMax !== undefined ? String(initialMax) : '',
   );
+  const [priceError, setPriceError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedMin = minInput.trim() ? Number(minInput.trim()) : null;
     const parsedMax = maxInput.trim() ? Number(maxInput.trim()) : null;
-    onApply(
+    const validMin =
       parsedMin !== null && !Number.isNaN(parsedMin) && parsedMin >= 0
         ? parsedMin
-        : null,
+        : null;
+    const validMax =
       parsedMax !== null && !Number.isNaN(parsedMax) && parsedMax >= 0
         ? parsedMax
-        : null,
-    );
+        : null;
+    if (validMin !== null && validMax !== null && validMin > validMax) {
+      setPriceError(
+        msg('Minimum price must not be greater than maximum price.'),
+      );
+      return;
+    }
+    setPriceError(null);
+    onApply(validMin, validMax);
   };
 
   return (
@@ -80,7 +89,10 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
           type="text"
           inputMode="numeric"
           value={formatVndInput(minInput)}
-          onChange={(e) => setMinInput(stripVndInput(e.target.value))}
+          onChange={(e) => {
+            setPriceError(null);
+            setMinInput(stripVndInput(e.target.value));
+          }}
           placeholder="0"
           className="shop-input"
         />
@@ -94,11 +106,19 @@ const PriceRangeForm: React.FC<PriceRangeFormProps> = ({
           type="text"
           inputMode="numeric"
           value={formatVndInput(maxInput)}
-          onChange={(e) => setMaxInput(stripVndInput(e.target.value))}
+          onChange={(e) => {
+            setPriceError(null);
+            setMaxInput(stripVndInput(e.target.value));
+          }}
           placeholder="5.000.000"
           className="shop-input"
         />
       </div>
+      {priceError && (
+        <p role="alert" className="col-span-2 text-sm leading-5 text-alert">
+          {priceError}
+        </p>
+      )}
       <button
         type="submit"
         className="shop-btn shop-btn-outline col-span-2 w-full"

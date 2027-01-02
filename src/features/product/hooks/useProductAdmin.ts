@@ -119,11 +119,12 @@ export function useUpdateProductSizeChart() {
   });
 }
 
-export function useAdminProductDetail(id: string | undefined) {
+export function useAdminProductDetail(id: string | undefined, enabled = true) {
   return useQuery({
     queryKey: productAdminKeys.detail(id ?? ''),
     queryFn: ({ signal }) => productAdminService.getProduct(id!, signal),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
+    retry: false,
   });
 }
 
@@ -175,7 +176,13 @@ export function useDeleteAdminProduct() {
     mutationFn: (id: string) => productAdminService.deleteProduct(id),
     retry: false,
     onSuccess: async (_data, id) => {
-      queryClient.removeQueries({ queryKey: productAdminKeys.detail(id) });
+      await queryClient.cancelQueries({
+        queryKey: productAdminKeys.detail(id),
+      });
+      queryClient.removeQueries({
+        queryKey: productAdminKeys.detail(id),
+        type: 'inactive',
+      });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: productAdminKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: productKeys.all }),

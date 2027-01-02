@@ -2,6 +2,7 @@ import { roleLabel } from '../../shared/i18n/labels.ts';
 import { LanguagePicker } from '../../shared/i18n/languagePicker';
 import { msg } from '../../shared/i18n/language.ts';
 import React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -89,6 +90,7 @@ function AdminNavigation({
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const staff = useStaffAuthStore((state) => state.staff);
   const logout = useStaffAuthStore((state) => state.logout);
   const permissions = staff?.permissions || [];
@@ -342,7 +344,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
               <button
                 type="button"
                 onClick={async () => {
+                  await queryClient.cancelQueries();
                   await logout();
+                  queryClient.clear();
                   navigate('/admin/login', { replace: true });
                 }}
                 title={msg('Sign Out')}
