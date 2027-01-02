@@ -1,6 +1,7 @@
 import { msg } from '../../../shared/i18n/language.ts';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { normalizeDivisionName } from '../data/vietnamProvinces';
 
 interface OptionItem {
   code: string;
@@ -52,9 +53,11 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   }, []);
 
   const filteredOptions = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+    const normalized = normalizeDivisionName(query);
     if (!normalized) return options;
-    return options.filter((opt) => opt.name.toLowerCase().includes(normalized));
+    return options.filter((opt) =>
+      normalizeDivisionName(opt.name).includes(normalized),
+    );
   }, [options, query]);
 
   const handleToggle = () => {

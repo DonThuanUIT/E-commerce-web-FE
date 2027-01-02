@@ -1,6 +1,19 @@
 import { msg } from '../../../shared/i18n/language.ts';
-import { useMemo, useState, type FormEvent } from 'react';
-import { FolderTree, X } from 'lucide-react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
+import { FolderTree, Loader2, Trash2, Upload, X } from 'lucide-react';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
+import {
+  getProductImageFileError,
+  productImageTypes,
+} from '../../product/utils/productImageUpload.ts';
+import { categoryImageUploadService } from '../services/categoryImageUploadService.ts';
 import type {
   AdminCategoryNode,
   CategoryFormErrors,
@@ -65,6 +78,16 @@ export function AdminCategoryFormModal({
   );
   const [errors, setErrors] = useState<CategoryFormErrors>({});
   const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(
+    () => () => {
+      uploadControllerRef.current?.abort();
+    },
+    [],
+  );
 
   const isEdit = category !== null;
   const parentOptions = useMemo(
@@ -88,8 +111,50 @@ export function AdminCategoryFormModal({
     }
   }
 
+  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const fileError = getProductImageFileError(file);
+    if (fileError) {
+      setErrors((prev) => ({ ...prev, imageUrl: fileError }));
+      return;
+    }
+
+    uploadControllerRef.current?.abort();
+    const controller = new AbortController();
+    uploadControllerRef.current = controller;
+    setIsUploadingImage(true);
+    setErrors((prev) => ({ ...prev, imageUrl: undefined }));
+
+    try {
+      const uploadedUrl = await categoryImageUploadService.uploadCategoryImage(
+        file,
+        controller.signal,
+      );
+      setFailedPreviewUrl(null);
+      update('imageUrl', uploadedUrl);
+    } catch (error: unknown) {
+      if (controller.signal.aborted) return;
+      setErrors((prev) => ({
+        ...prev,
+        imageUrl: localizeApiError(
+          error,
+          msg('Could not upload category image. Please try again.'),
+        ),
+      }));
+    } finally {
+      if (uploadControllerRef.current === controller) {
+        uploadControllerRef.current = null;
+        setIsUploadingImage(false);
+      }
+    }
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isUploadingImage) return;
     const nextErrors = validateCategoryForm(values);
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -233,35 +298,97 @@ export function AdminCategoryFormModal({
                 htmlFor="category-image"
                 className="mb-1 block text-sm font-medium text-neutral-800"
               >
-                {msg('Image URL')}
+                {msg('Category image')}
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3">
                 {canPreviewImage ? (
                   <img
                     src={imageUrl}
                     alt={msg('Category image preview')}
                     onError={() => setFailedPreviewUrl(imageUrl)}
-                    className="h-10 w-10 shrink-0 rounded-lg border border-neutral-200 object-cover"
+                    className="h-14 w-14 shrink-0 rounded-lg border border-neutral-200 object-cover"
                   />
                 ) : (
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
-                    <FolderTree className="h-4 w-4" />
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 text-neutral-400">
+                    <FolderTree className="h-5 w-5" />
                   </span>
                 )}
-                <input
-                  id="category-image"
-                  type="text"
-                  value={values.imageUrl}
-                  onChange={(e) => update('imageUrl', e.target.value)}
-                  placeholder={msg('https://... or /images/...')}
-                  aria-invalid={Boolean(errors.imageUrl)}
-                  aria-describedby={
-                    errors.imageUrl ? 'category-image-error' : undefined
-                  }
-                  className={inputClass(Boolean(errors.imageUrl))}
-                />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept={productImageTypes.join(',')}
+                      onChange={handleFileSelect}
+                      className="sr-only"
+                      aria-label={msg('Upload category image')}
+                    />
+                    <button
+                      type="button"
+                      disabled={isSubmitting || isUploadingImage}
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isUploadingImage ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          {msg('Uploading image...')}
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-3.5 w-3.5" />
+                          {msg('Upload from computer')}
+                        </>
+                      )}
+                    </button>
+                    {imageUrl && (
+                      <button
+                        type="button"
+                        disabled={isSubmitting || isUploadingImage}
+                        onClick={() => {
+                          setFailedPreviewUrl(null);
+                          update('imageUrl', '');
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        {msg('Remove image')}
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="category-image"
+                    type="text"
+                    value={values.imageUrl}
+                    disabled={isUploadingImage}
+                    onChange={(e) => {
+                      setFailedPreviewUrl(null);
+                      update('imageUrl', e.target.value);
+                    }}
+                    placeholder={msg('Or paste image URL (https://...)')}
+                    aria-invalid={Boolean(errors.imageUrl)}
+                    aria-describedby={
+                      errors.imageUrl
+                        ? 'category-image-error'
+                        : 'category-image-hint'
+                    }
+                    className={inputClass(Boolean(errors.imageUrl))}
+                  />
+                </div>
               </div>
-              <FieldError id="category-image-error" message={errors.imageUrl} />
+              {errors.imageUrl ? (
+                <FieldError
+                  id="category-image-error"
+                  message={errors.imageUrl}
+                />
+              ) : (
+                <p
+                  id="category-image-hint"
+                  className="mt-1 text-xs text-neutral-500"
+                >
+                  {msg('JPG, PNG or WebP up to 10 MB, or paste a direct URL.')}
+                </p>
+              )}
             </div>
 
             <div>
@@ -321,7 +448,7 @@ export function AdminCategoryFormModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingImage}
               data-testid="category-submit-button"
               className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
