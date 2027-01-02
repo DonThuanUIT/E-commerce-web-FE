@@ -19,6 +19,7 @@ import {
   History,
   Settings,
   Store,
+  ExternalLink,
   LogOut,
   MessageSquare,
   Image as ImageIcon,
@@ -311,14 +312,22 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
           {/* Aside Footer */}
           <div className="p-space-md border-t border-[#1f2937] flex flex-col gap-3">
-            {/* Storefront return link */}
-            <NavLink
-              to="/"
-              className="flex items-center gap-2 px-space-sm py-1.5 rounded-lg font-body-sm text-[#9ca3af] hover:text-white hover:bg-[#1f2937] transition-colors"
+            {/* Storefront return link (opens in a new tab) */}
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center justify-between gap-2 px-space-sm py-1.5 rounded-lg font-body-sm text-[#9ca3af] hover:text-white hover:bg-[#1f2937] transition-colors"
             >
-              <Store className="h-4 w-4 text-[#9ca3af]" />
-              <span>{msg('Storefront Front-Desk')}</span>
-            </NavLink>
+              <span className="flex items-center gap-2 truncate">
+                <Store className="h-4 w-4 shrink-0 text-[#9ca3af] group-hover:text-white transition-colors" />
+                <span className="truncate">{msg('Storefront Front-Desk')}</span>
+              </span>
+              <ExternalLink
+                className="h-3.5 w-3.5 shrink-0 text-[#6b7280] group-hover:text-white transition-colors"
+                aria-hidden="true"
+              />
+            </a>
 
             {/* Current Staff Card */}
             <div className="flex items-center justify-between p-2 rounded-lg bg-[#1a2234] border border-[#2d3748]">

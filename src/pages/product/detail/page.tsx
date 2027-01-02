@@ -108,17 +108,18 @@ export const ProductDetailPage: React.FC = () => {
       <main className={`${FRAME} max-sm:flex max-sm:flex-col`}>
         {/* Keyed so another product starts with its own selection. */}
         <div key={product.id} className={`${COLUMNS} max-sm:contents`}>
-          <ImageGallery images={product.images} productName={product.name}>
+          <ImageGallery images={product.images} productName={product.name} />
+          <VariantSelector product={product} />
+          <div className="min-w-0 max-sm:contents sm:col-start-1 sm:row-start-2">
             {(product.description || product.material) && (
               <ProductText product={product} />
             )}
-          </ImageGallery>
-          <VariantSelector product={product} />
-          <ProductReviews
-            key={location.key}
-            product={product}
-            showReviews={showReviews}
-          />
+            <ProductReviews
+              key={location.key}
+              product={product}
+              showReviews={showReviews}
+            />
+          </div>
         </div>
 
         <div className="pb-4 max-sm:order-4 max-sm:px-4 sm:pb-18 desk:pb-22">

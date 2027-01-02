@@ -5,3 +5,4 @@ coverage/
 .husky/_/
 package-lock.json
 *.tsbuildinfo
+src/features/address/data/vietnamProvinces.json

@@ -3206,4 +3206,14 @@ export const vietnamese = {
   Draft: 'Bản nháp',
   'Product list': 'Danh sách sản phẩm',
   'Page {0} of {1}': 'Trang {0} / {1}',
+  'Could not upload category image. Please try again.':
+    'Không thể tải ảnh danh mục lên. Vui lòng thử lại.',
+  'Category image': 'Ảnh đại diện danh mục',
+  'Upload category image': 'Tải ảnh đại diện danh mục',
+  'Uploading image...': 'Đang tải ảnh lên...',
+  'Upload from computer': 'Tải ảnh từ máy tính',
+  'Or paste image URL (https://...)': 'Hoặc dán đường dẫn ảnh (https://...)',
+  'JPG, PNG or WebP up to 10 MB, or paste a direct URL.':
+    'Hỗ trợ JPG, PNG hoặc WebP tối đa 10 MB, hoặc dán trực tiếp đường dẫn ảnh.',
+  'Product details': 'Thông tin sản phẩm',
 } as const;
