@@ -109,12 +109,36 @@ export interface ProductAdminSummary extends Pick<
 > {
   /** Name of the assigned size chart, or null when there is none. */
   sizeChartName: string | null;
+  /** Primary image URL for admin thumbnail display. */
+  primaryImageUrl?: string | null;
+  /** Assigned category ID. */
+  categoryId?: string | null;
+  /** Assigned category display name. */
+  categoryName?: string | null;
+  /** Base price in whole VND. */
+  basePrice?: number;
+  /** Total configured variant count. */
+  variantCount?: number;
+  /** ISO creation timestamp. */
+  createdAt?: string | null;
+  /** ISO last-update timestamp. */
+  updatedAt?: string | null;
 }
 
 /** Staff catalog search; every value affects the response and the cache key. */
 export interface ProductAdminQueryParams {
   /** Part of a name, slug or variant SKU; omitted to list every product. */
   keyword?: string;
+  /** Optional category UUID (matches the category and all its descendants). */
+  categoryId?: string;
+  /** Optional status filter: 1 ACTIVE, 2 DRAFT, 3 ARCHIVED, 4 OUT_OF_STOCK. */
+  status?: 1 | 2 | 3 | 4;
+  /** Optional ISO start timestamp for createdAt filter. */
+  createdFrom?: string;
+  /** Optional ISO end timestamp for createdAt filter. */
+  createdTo?: string;
+  /** Optional sort spec (e.g. `createdAt,desc`, `basePrice,asc`, `name,asc`). */
+  sort?: string;
   /** Zero-based page index. */
   page: number;
   /** Page capacity, from 1 to 100. */
@@ -127,9 +151,10 @@ export interface VariantUpdateInput {
   price: number;
   compareAtPrice?: number | null;
   active: boolean;
+  imageUrl?: string | null;
 }
 
-/** Updates an existing product's core fields and variant pricing/active state. */
+/** Updates an existing product's core fields, images, and variants. */
 export interface UpdateProductCommand {
   name: string;
   slug: string;
@@ -139,6 +164,8 @@ export interface UpdateProductCommand {
   categoryId: string;
   sizeChartId?: string | null;
   variants?: VariantUpdateInput[];
+  images?: ImageInput[];
+  newVariants?: VariantInput[];
 }
 
 /** Changes an existing product's status: 1 ACTIVE, 2 DRAFT, 3 ARCHIVED. */

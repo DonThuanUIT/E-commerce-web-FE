@@ -2,21 +2,23 @@ import { msg } from '../../../shared/i18n/language.ts';
 import { sortSizes } from '../../../shared/utils/sizeOrder.ts';
 import type { ProductAttributeOption } from '../types/productAttribute';
 
-const SIZE_ATTRIBUTE_ID = '33333333-3333-3333-3333-333333333332';
+export const SIZE_ATTRIBUTE_ID = '33333333-3333-3333-3333-333333333332';
+export const COLOR_ATTRIBUTE_ID = '33333333-3333-3333-3333-333333333331';
 
-/** Shape returned for each attribute group by `GET /api/v1/products/filters`. */
+/** Shape returned for each attribute group by backend attribute endpoints. */
 export interface RemoteProductAttribute {
   id: string;
   name: string;
   values: {
     id: string;
     value: string;
+    colorHex?: string | null;
   }[];
 }
 
 /**
  * Fallback lookup matching the companion backend's seed migrations.
- * Merged with live values from `GET /api/v1/products/filters` in the create form
+ * Merged with live values from `GET /api/v1/admin/products/attributes`
  * so every size and color in the database is selectable while an empty database
  * still has working defaults.
  */
@@ -31,11 +33,19 @@ export const productAttributeOptions: ProductAttributeOption[] = [
     ],
   },
   {
-    id: '33333333-3333-3333-3333-333333333331',
+    id: COLOR_ATTRIBUTE_ID,
     name: msg('Color'),
     values: [
-      { id: '44444444-4444-4444-4444-444444444441', label: msg('Black') },
-      { id: '44444444-4444-4444-4444-444444444442', label: msg('White') },
+      {
+        id: '44444444-4444-4444-4444-444444444441',
+        label: msg('Black'),
+        colorHex: '#1A1A1A',
+      },
+      {
+        id: '44444444-4444-4444-4444-444444444442',
+        label: msg('White'),
+        colorHex: '#FFFFFF',
+      },
     ],
   },
 ];
@@ -55,7 +65,7 @@ function sortAttributeValues(
 
 /**
  * Merges fallback seed attributes with live attribute values returned by the backend,
- * deduplicating by value UUID and sorting sizes in standard order.
+ * deduplicating by value UUID, preserving swatch hex codes, and sorting sizes cleanly.
  */
 export function mergeProductAttributeOptions(
   fallback: readonly ProductAttributeOption[],
@@ -63,14 +73,23 @@ export function mergeProductAttributeOptions(
 ): ProductAttributeOption[] {
   const merged = new Map<
     string,
-    { id: string; name: string; values: Map<string, string> }
+    {
+      id: string;
+      name: string;
+      values: Map<string, { label: string; colorHex?: string | null }>;
+    }
   >();
 
   for (const attr of fallback) {
     merged.set(attr.id, {
       id: attr.id,
       name: attr.name,
-      values: new Map(attr.values.map((v) => [v.id, v.label])),
+      values: new Map(
+        attr.values.map((v) => [
+          v.id,
+          { label: v.label, colorHex: v.colorHex ?? null },
+        ]),
+      ),
     });
   }
 
@@ -78,15 +97,29 @@ export function mergeProductAttributeOptions(
     const existing = merged.get(attr.id);
     if (existing) {
       for (const v of attr.values) {
-        if (!existing.values.has(v.id)) {
-          existing.values.set(v.id, v.value);
+        const current = existing.values.get(v.id);
+        if (!current) {
+          existing.values.set(v.id, {
+            label: v.value,
+            colorHex: v.colorHex ?? null,
+          });
+        } else if (!current.colorHex && v.colorHex) {
+          existing.values.set(v.id, {
+            label: current.label,
+            colorHex: v.colorHex,
+          });
         }
       }
     } else {
       merged.set(attr.id, {
         id: attr.id,
         name: attr.name,
-        values: new Map(attr.values.map((v) => [v.id, v.value])),
+        values: new Map(
+          attr.values.map((v) => [
+            v.id,
+            { label: v.value, colorHex: v.colorHex ?? null },
+          ]),
+        ),
       });
     }
   }
@@ -96,7 +129,11 @@ export function mergeProductAttributeOptions(
     name: attr.name,
     values: sortAttributeValues(
       attr.id,
-      Array.from(attr.values.entries()).map(([id, label]) => ({ id, label })),
+      Array.from(attr.values.entries()).map(([id, entry]) => ({
+        id,
+        label: entry.label,
+        colorHex: entry.colorHex,
+      })),
     ),
   }));
 }
