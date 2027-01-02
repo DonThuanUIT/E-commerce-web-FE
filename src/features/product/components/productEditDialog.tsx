@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Archive,
   CheckCircle2,
@@ -29,6 +30,7 @@ import {
   useUpdateAdminProduct,
   useUpdateProductStatus,
 } from '../hooks/useProductAdmin';
+import { productAdminKeys } from '../hooks/productKeys.ts';
 import { useProductImageUpload } from '../hooks/useProductImageUpload';
 import {
   COLOR_ATTRIBUTE_ID,
@@ -295,6 +297,7 @@ function ProductEditForm({
   onDeleted,
   onDeletingChange,
 }: ProductEditFormProps) {
+  const queryClient = useQueryClient();
   const updateMutation = useUpdateAdminProduct();
   const statusMutation = useUpdateProductStatus();
   const publishMutation = usePublishProduct();
@@ -525,7 +528,15 @@ function ProductEditForm({
     setValidationError('');
     onDeletingChange(true);
     deleteMutation.mutate(detail.id, {
-      onSuccess: () => onDeleted(detail.name),
+      onSuccess: () => {
+        onDeleted(detail.name);
+        queueMicrotask(() => {
+          queryClient.removeQueries({
+            queryKey: productAdminKeys.detail(detail.id),
+            type: 'inactive',
+          });
+        });
+      },
       onError: () => onDeletingChange(false),
     });
   }

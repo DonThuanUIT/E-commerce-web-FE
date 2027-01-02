@@ -179,10 +179,6 @@ export function useDeleteAdminProduct() {
       await queryClient.cancelQueries({
         queryKey: productAdminKeys.detail(id),
       });
-      queryClient.removeQueries({
-        queryKey: productAdminKeys.detail(id),
-        type: 'inactive',
-      });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: productAdminKeys.lists() }),
         queryClient.invalidateQueries({ queryKey: productKeys.all }),
