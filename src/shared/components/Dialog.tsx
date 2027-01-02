@@ -106,9 +106,10 @@ export function Dialog({
               ? 'shop-dialog-top'
               : ''
       }`}
-      // Browsers let `cancel` be prevented once; a second Escape would close it anyway.
       onKeyDown={(event) => {
-        if (busy && event.key === 'Escape') event.preventDefault();
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        if (!busy) onClose();
       }}
       onCancel={(event) => {
         // A file picker inside the dialog also fires `cancel`, and it bubbles.

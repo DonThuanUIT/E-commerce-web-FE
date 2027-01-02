@@ -26,14 +26,7 @@ const MORE_LINKS = [
  * The store menu, a sheet from the top of the screen: one top category at a time, a search box
  * and links to other pages.
  */
-export function CategoryMenu({
-  focusSearch = false,
-  onClose,
-}: {
-  /** Starts in the search box. */
-  focusSearch?: boolean;
-  onClose: () => void;
-}) {
+export function CategoryMenu({ onClose }: { onClose: () => void }) {
   const { data: tree = [] } = useCategoryTree();
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState(tree[0]?.id);
@@ -97,7 +90,6 @@ export function CategoryMenu({
         >
           <input
             type="search"
-            data-autofocus={focusSearch || undefined}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={msg('Search products...')}

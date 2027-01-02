@@ -6,6 +6,12 @@ import { buildCatalogQueryString } from '../src/features/catalog/utils/catalogQu
 import { ApiRequestError } from '../src/shared/api/apiRequestError.ts';
 import { normalizeSearchText } from '../src/shared/utils/formatters.ts';
 import { orderCategories } from '../src/features/catalog/utils/categoryOrder.ts';
+import { selectHeaderCategories } from '../src/features/catalog/utils/headerCategories.ts';
+import {
+  addSearchHistory,
+  parseSearchHistory,
+  removeSearchHistory,
+} from '../src/features/catalog/utils/searchHistory.ts';
 
 test('sorts siblings at each level, preserving API ties and cached arrays', () => {
   const node = (id, sortOrder, children = []) => ({ id, sortOrder, children });
@@ -22,6 +28,31 @@ test('sorts siblings at each level, preserving API ties and cached arrays', () =
   );
   assert.deepEqual(tree[1].children, children);
   assert.deepEqual(orderCategories([]), []);
+});
+
+test('header navigation includes only up to three short root categories in API order', () => {
+  const category = (name, slug, children = []) => ({
+    id: slug,
+    name,
+    slug,
+    children,
+  });
+  const categories = [
+    category('Áo Polo Nam', 'ao-polo-nam'),
+    category('Nữ', 'nu'),
+    category('Quần Short Nam', 'quan-short-nam'),
+    category('Nam', 'nam'),
+    category('Áo Thun Nam', 'ao-thun-nam'),
+    category('Áo dài', 'ao-dai', [
+      category('Áo dài truyền thống', 'ao-dai-truyen-thong'),
+    ]),
+    category('Áo khoác', 'ao-khoac'),
+  ];
+
+  assert.deepEqual(
+    selectHeaderCategories(categories).map(({ name }) => name),
+    ['Nữ', 'Nam', 'Áo dài'],
+  );
 });
 
 function createClient(adapter) {
@@ -74,6 +105,51 @@ test('normalizeSearchText strips Vietnamese accents and đ/Đ consistently', () 
     'ao khoac da nu den',
   );
   assert.equal(normalizeSearchText('Đồ Thể Thao Nam'), 'do the thao nam');
+});
+
+test('search history trims, de-duplicates and keeps only the six latest searches', () => {
+  const history = parseSearchHistory(
+    JSON.stringify([
+      '  Áo polo  ',
+      'ao polo',
+      'Blazer',
+      'Quần',
+      'Áo dài',
+      'Váy',
+      'Áo khoác',
+      'Túi',
+    ]),
+  );
+
+  assert.deepEqual(history, [
+    'Áo polo',
+    'Blazer',
+    'Quần',
+    'Áo dài',
+    'Váy',
+    'Áo khoác',
+  ]);
+  assert.deepEqual(addSearchHistory(history, '  AO POLO '), [
+    'AO POLO',
+    'Blazer',
+    'Quần',
+    'Áo dài',
+    'Váy',
+    'Áo khoác',
+  ]);
+  assert.deepEqual(removeSearchHistory(history, 'blazer'), [
+    'Áo polo',
+    'Quần',
+    'Áo dài',
+    'Váy',
+    'Áo khoác',
+  ]);
+});
+
+test('search history ignores malformed storage and blank searches', () => {
+  assert.deepEqual(parseSearchHistory('{not json'), []);
+  assert.deepEqual(parseSearchHistory(JSON.stringify({ term: 'polo' })), []);
+  assert.deepEqual(addSearchHistory(['Polo'], '  '), ['Polo']);
 });
 
 test('catalog HTTP contracts handle category tree, product pagination, category filters, and errors', async () => {

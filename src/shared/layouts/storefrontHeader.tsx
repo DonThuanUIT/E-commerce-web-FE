@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import {
   ChevronLeft,
   Heart,
@@ -8,11 +8,12 @@ import {
   ShoppingBag,
   User,
 } from 'lucide-react';
-import { CustomerLogoutButton } from '../../features/auth/components/customerLogoutButton';
 import { customerTokenStorage } from '../../features/auth/utils/customerTokenStorage';
 import { useCart } from '../../features/cart/hooks/useCart';
 import { CategoryMenu } from '../../features/catalog/components/categoryMenu';
+import { SearchOverlay } from '../../features/catalog/components/searchOverlay';
 import { useCategoryTree } from '../../features/catalog/hooks/useCatalog';
+import { selectHeaderCategories } from '../../features/catalog/utils/headerCategories';
 import { categoryLabel } from '../i18n/labels.ts';
 import { msg } from '../i18n/language.ts';
 import { LanguageMenu } from '../i18n/languageMenu';
@@ -23,16 +24,6 @@ import { bump } from '../utils/motion.ts';
  * leads back to the cart.
  */
 export type StorefrontHeaderVariant = 'default' | 'overlay' | 'checkout';
-
-const ACCOUNT_LINKS = [
-  { label: msg('My profile'), to: '/account/profile' },
-  { label: msg('Body measurements'), to: '/account/measurements' },
-  { label: msg('Address book'), to: '/account/addresses' },
-  { label: msg('Order history'), to: '/account/orders' },
-  { label: msg('Returns & refunds'), to: '/account/returns' },
-  { label: msg('Customer support'), to: '/account/support' },
-  { label: msg('Wishlist'), to: '/account/wishlist' },
-];
 
 const ICON = { className: 'size-6', strokeWidth: 1.6, 'aria-hidden': true };
 
@@ -108,15 +99,9 @@ function Brand() {
 }
 
 function FullHeader({ overlay }: { overlay: boolean }) {
-  const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
   const [menu, setMenu] = useState<'menu' | 'search' | null>(null);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const account = useRef<HTMLDivElement>(null);
-  const accountButton = useRef<HTMLButtonElement>(null);
 
   const isAuthenticated = Boolean(customerTokenStorage.getAccessToken());
-  const customer = customerTokenStorage.getCustomerProfile();
   const { data: categoryTree = [] } = useCategoryTree();
   const { itemCount: cartItemCount, isLoading: cartLoading } = useCart();
   const badge = useRef<HTMLSpanElement>(null);
@@ -128,48 +113,10 @@ function FullHeader({ overlay }: { overlay: boolean }) {
     lastCount.current = cartItemCount;
   }, [cartItemCount, cartLoading]);
 
-  const navLinks = [
-    { label: msg('All products'), to: '/products', extra: false },
-    ...categoryTree.slice(0, 4).map((category) => ({
-      label: categoryLabel(category.name),
-      to: `/categories/${category.slug}`,
-      extra: false,
-    })),
-    // The menu has this link too, for windows with no room for it here.
-    { label: msg('Track order'), to: '/track-order', extra: true },
-  ];
-
-  useEffect(() => {
-    if (!accountOpen) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !account.current?.contains(event.target)
-      )
-        setAccountOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setAccountOpen(false);
-      accountButton.current?.focus();
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [accountOpen]);
-
-  const closeAccount = () => setAccountOpen(false);
-
-  const handleSearchSubmit = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = searchQuery.trim();
-    navigate(
-      trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : '/products',
-    );
-  };
+  const navLinks = selectHeaderCategories(categoryTree).map((category) => ({
+    label: categoryLabel(category.name),
+    to: `/categories/${category.slug}`,
+  }));
 
   const onPhoto = useOverPhoto(overlay);
   const buttonHover = onPhoto ? 'hover:bg-white/20' : '';
@@ -205,7 +152,7 @@ function FullHeader({ overlay }: { overlay: boolean }) {
                 to={item.to}
                 end
                 className={({ isActive }) =>
-                  `relative inline-flex min-h-11 items-center ${item.extra ? 'max-[1199px]:hidden' : ''} px-2 text-[13px] whitespace-nowrap uppercase focus-visible:-outline-offset-2 after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 xl:px-2.5 xl:text-[13.5px] xl:after:inset-x-2.5 ${
+                  `relative inline-flex min-h-11 items-center px-2 text-[13px] whitespace-nowrap uppercase focus-visible:-outline-offset-2 after:absolute after:inset-x-2 after:bottom-1 after:h-0.5 after:origin-left after:bg-current after:transition-[scale] after:duration-200 hover:after:scale-x-100 xl:px-2.5 xl:text-[13.5px] xl:after:inset-x-2.5 ${
                     isActive ? '' : 'after:scale-x-0'
                   } ${
                     onPhoto
@@ -222,29 +169,31 @@ function FullHeader({ overlay }: { overlay: boolean }) {
           </nav>
 
           <div className="-mr-2.5 flex min-w-0 flex-1 items-center justify-end desk:gap-1">
-            <form
+            <div
               role="search"
-              onSubmit={handleSearchSubmit}
-              className={`mr-2 hidden h-11 max-w-[260px] min-w-36 flex-1 items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink desk:flex xl:mr-3 ${
+              className={`mr-2 hidden h-11 min-w-[260px] max-w-[420px] flex-1 items-center rounded-full text-ink focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-ink desk:flex xl:mr-3 ${
                 onPhoto ? 'bg-white' : 'bg-ground'
               }`}
             >
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder={msg('Search products...')}
-                aria-label={msg('Search products')}
-                className="h-11 w-0 min-w-0 flex-1 bg-transparent pl-[18px] outline-none placeholder:text-ink-soft placeholder:opacity-100 focus-visible:outline-none"
-              />
               <button
-                type="submit"
-                aria-label={msg('Search')}
-                className="shop-icon-btn"
+                type="button"
+                aria-label={msg('Search products')}
+                aria-haspopup="dialog"
+                onClick={() => setMenu('search')}
+                className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full pl-[18px] text-left focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
               >
-                <Search className="size-[22px]" strokeWidth={1.6} aria-hidden />
+                <span className="min-w-0 flex-1 truncate text-ink-soft">
+                  {msg('Search products...')}
+                </span>
+                <span className="shop-icon-btn">
+                  <Search
+                    className="size-[22px]"
+                    strokeWidth={1.6}
+                    aria-hidden
+                  />
+                </span>
               </button>
-            </form>
+            </div>
             <button
               type="button"
               aria-label={msg('Search')}
@@ -262,58 +211,13 @@ function FullHeader({ overlay }: { overlay: boolean }) {
               <Heart {...ICON} />
             </Link>
 
-            <div ref={account} className="relative">
-              <button
-                ref={accountButton}
-                type="button"
-                aria-label={msg('Account')}
-                aria-expanded={accountOpen}
-                onClick={() => setAccountOpen(!accountOpen)}
-                className={iconButton}
-              >
-                <User {...ICON} />
-              </button>
-              <div
-                data-open={accountOpen}
-                className="shop-pop shop-pop-box absolute top-13 right-0 max-h-[calc(100dvh-6rem)] w-66 max-[400px]:-right-11"
-              >
-                {isAuthenticated ? (
-                  <>
-                    <p className="border-b border-line px-5 pt-2.5 pb-3 font-semibold wrap-anywhere">
-                      {customer?.fullName || msg('ATELIER customer')}
-                    </p>
-                    {ACCOUNT_LINKS.map((item) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={closeAccount}
-                        className="shop-pop-row"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                    <CustomerLogoutButton className="shop-pop-row border-t border-line" />
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/auth/login"
-                      onClick={closeAccount}
-                      className="shop-pop-row"
-                    >
-                      {msg('Sign in')}
-                    </Link>
-                    <Link
-                      to="/auth/register"
-                      onClick={closeAccount}
-                      className="shop-pop-row"
-                    >
-                      {msg('Register')}
-                    </Link>
-                  </>
-                )}
-              </div>
-            </div>
+            <Link
+              to={isAuthenticated ? '/account/profile' : '/auth/login'}
+              aria-label={msg('Account')}
+              className={iconButton}
+            >
+              <User {...ICON} />
+            </Link>
 
             <Link
               to="/cart"
@@ -350,10 +254,11 @@ function FullHeader({ overlay }: { overlay: boolean }) {
         </div>
       </div>
 
-      {menu && (
-        <CategoryMenu
-          focusSearch={menu === 'search'}
+      {menu === 'menu' && <CategoryMenu onClose={() => setMenu(null)} />}
+      {menu === 'search' && (
+        <SearchOverlay
           onClose={() => setMenu(null)}
+          onOpenCategories={() => setMenu('menu')}
         />
       )}
     </header>
