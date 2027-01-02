@@ -2,6 +2,7 @@ import { msg, uiLocale } from '../../../shared/i18n/language.ts';
 import type {
   AdminBannerQueryParams,
   BannerDisplayStatus,
+  BannerPlacement,
 } from '../types/bannerType.ts';
 
 function isSafeUrl(raw: string, required: boolean): boolean {
@@ -66,6 +67,7 @@ export function fromDateTimeLocalValue(localValue: string): string {
 
 export interface BannerFormValues {
   videoMode?: boolean;
+  placement?: BannerPlacement;
   videoUrl?: string;
   mobileVideoUrl?: string;
   title: string;

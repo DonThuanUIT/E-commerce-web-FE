@@ -2,6 +2,8 @@ import { msg } from '../../../shared/i18n/language.ts';
 export type BannerDisplayStatus =
   'ACTIVE' | 'SCHEDULED' | 'EXPIRED' | 'DISABLED';
 
+export type BannerPlacement = 'HERO' | 'FEED_BANNER';
+
 export type BannerStatusFilter = 'ALL' | BannerDisplayStatus;
 
 export interface PublicBanner {
@@ -17,6 +19,7 @@ export interface PublicBanner {
   displayOrder: number;
   startsAt: string;
   endsAt: string;
+  placement?: BannerPlacement;
 }
 
 export interface AdminBanner {
@@ -38,6 +41,7 @@ export interface AdminBanner {
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;
+  placement?: BannerPlacement;
 }
 
 export interface AdminBannerStats {
@@ -60,6 +64,7 @@ export interface AdminBannerPageResponse {
 
 export interface BannerUpsertPayload {
   mediaMode?: 'IMAGE' | 'VIDEO';
+  placement?: BannerPlacement;
   title: string;
   subtitle?: string | null;
   imageUrl: string;
