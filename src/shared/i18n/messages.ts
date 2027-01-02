@@ -2241,7 +2241,7 @@ export const vietnamese = {
   'Condition:': 'Tình trạng:',
   'Replacement:': 'Đổi sang biến thể:',
   ' — New price: {0}': ' — Giá mới: {0}',
-  'Submitted photos (': 'Ảnh bằng chứng đã gửi (',
+  'Submitted photos ({0})': 'Ảnh bằng chứng đã gửi ({0})',
   'Could not submit return. Try again.':
     'Không thể gửi yêu cầu đổi trả. Vui lòng thử lại.',
   'Manufacturing defect / damage': 'Sản phẩm lỗi / Hư hỏng từ nhà sản xuất',
@@ -3228,4 +3228,11 @@ export const vietnamese = {
   'Deleted banner "{0}".': 'Đã xóa ảnh bìa "{0}".',
   'Are you sure you want to permanently delete banner "{0}"?':
     'Bạn có chắc muốn xóa vĩnh viễn ảnh bìa "{0}" không?',
+  'Refunded amount': 'Số tiền đã hoàn',
+  'Update category': 'Cập nhật danh mục',
+  'Change category status': 'Đổi trạng thái danh mục',
+  'Reorder categories': 'Sắp xếp lại danh mục',
+  'Update banner': 'Cập nhật ảnh bìa',
+  'Enable banner': 'Bật ảnh bìa',
+  'Disable banner': 'Tắt ảnh bìa',
 } as const;

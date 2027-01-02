@@ -181,7 +181,11 @@ export const ReturnListView: React.FC = () => {
                 <div className="flex flex-none flex-col items-stretch gap-0.5 sm:items-end">
                   {item.refundAmount > 0 ? (
                     <>
-                      <p className="shop-sub">{msg('Estimated refund')}</p>
+                      <p className="shop-sub">
+                        {item.status === 'COMPLETED'
+                          ? msg('Refunded amount')
+                          : msg('Estimated refund')}
+                      </p>
                       <p className="shop-price text-ok">
                         {formatVND(item.refundAmount)}
                       </p>

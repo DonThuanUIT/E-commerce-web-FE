@@ -109,6 +109,11 @@ export const StaffManagement: React.FC = () => {
   const totalCount = stats?.totalCount ?? (data?.totalElements || 0);
   const activeCount = stats?.activeCount ?? 0;
   const lockedCount = stats?.lockedCount ?? 0;
+  const visibleRoles = roles.filter(
+    (role) =>
+      role.code !== 'STAFF' ||
+      data?.items.some((member) => member.roleCode === 'STAFF'),
+  );
 
   return (
     <div className="p-4 sm:p-8 space-y-6 max-w-7xl mx-auto">
@@ -117,7 +122,7 @@ export const StaffManagement: React.FC = () => {
         totalCount={totalCount}
         activeCount={activeCount}
         lockedCount={lockedCount}
-        rolesCount={roles.length}
+        rolesCount={visibleRoles.length}
         onOpenAddModal={() => setIsDrawerOpen(true)}
       />
 
@@ -129,7 +134,7 @@ export const StaffManagement: React.FC = () => {
         onStatusChange={handleStatusChange}
         roleId={roleId}
         onRoleIdChange={handleRoleIdChange}
-        roles={roles}
+        roles={visibleRoles}
         onReset={handleResetFilters}
       />
 

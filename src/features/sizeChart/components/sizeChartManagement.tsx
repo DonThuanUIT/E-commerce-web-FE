@@ -13,7 +13,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { ApiRequestError } from '../../../shared/api/apiRequestError';
+import { localizeApiError } from '../../../shared/api/localizeApiError.ts';
 import { Can } from '../../staffAuth/components/can';
 import {
   useCreateSizeChart,
@@ -62,9 +62,7 @@ export const SizeChartManagement: React.FC = () => {
   };
 
   const extractErrorMessage = (err: unknown, fallback: string): string => {
-    if (err instanceof ApiRequestError) return err.message || fallback;
-    if (err instanceof Error) return err.message;
-    return fallback;
+    return localizeApiError(err, fallback);
   };
 
   const handleSearchSubmit = (e: React.FormEvent) => {

@@ -57,7 +57,7 @@ export const StaffHeader: React.FC<StaffHeaderProps> = ({
             <button
               type="button"
               onClick={onOpenAddModal}
-              className="h-[42px] px-space-lg bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider flex items-center gap-2 rounded-lg transition-colors shadow-sm cursor-pointer"
+              className="h-[42px] px-space-lg bg-primary hover:bg-neutral-800 text-on-primary font-label-md uppercase tracking-wider flex items-center gap-2 rounded-lg transition-colors shadow-sm cursor-pointer whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
               <span>{msg('Add New Staff')}</span>

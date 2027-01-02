@@ -49,6 +49,11 @@ export const AuditLogFilters: React.FC<AuditLogFiltersProps> = ({
     { label: msg('Receive return'), value: 'RETURN_RECEIVED' },
     { label: msg('Complete return'), value: 'RETURN_COMPLETED' },
     { label: msg('Reject return'), value: 'RETURN_REJECTED' },
+    { label: msg('Create category'), value: 'CATEGORY_CREATE' },
+    { label: msg('Update category'), value: 'CATEGORY_UPDATE' },
+    { label: msg('Change category status'), value: 'CATEGORY_STATUS_CHANGE' },
+    { label: msg('Reorder categories'), value: 'CATEGORY_REORDER' },
+    { label: msg('Delete category'), value: 'CATEGORY_DELETE' },
   ];
 
   const hasActiveFilters = Boolean(
