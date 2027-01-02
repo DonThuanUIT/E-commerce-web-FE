@@ -5,6 +5,7 @@ export type {
   AdminBannerPageResponse,
   BannerUpsertPayload,
   BannerDisplayStatus,
+  BannerPlacement,
   BannerStatusFilter,
   AdminBannerQueryParams,
 } from './types/bannerType';
@@ -23,3 +24,4 @@ export {
 export { bannerService } from './services/bannerService';
 export { useActiveBanners } from './hooks/useActiveBanners';
 export { HomePromoBannerCarousel } from './components/HomePromoBannerCarousel';
+export { HomeEditorialBanners } from './components/HomeEditorialBanners';

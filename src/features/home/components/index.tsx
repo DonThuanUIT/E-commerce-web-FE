@@ -4,6 +4,7 @@ import { Reveal } from '../../../shared/components/Reveal';
 import { msg } from '../../../shared/i18n/language.ts';
 import { StorefrontLayout } from '../../../shared/layouts/StorefrontLayout';
 import {
+  HomeEditorialBanners,
   HomePromoBannerCarousel,
   isSafeBannerImageUrl,
   isSafeBannerLinkUrl,
@@ -62,12 +63,16 @@ const Home = () => {
           isSafeBannerImageUrl(banner.imageUrl, true) &&
           isSafeBannerLinkUrl(banner.linkUrl),
       );
+  const heroBanners = visibleBanners.filter(
+    (banner) => banner.placement !== 'FEED_BANNER',
+  );
+  const editorialBanners = visibleBanners.filter(
+    (banner) => banner.placement === 'FEED_BANNER',
+  );
   const featuredProducts = productPage?.items ?? [];
 
   return (
-    <StorefrontLayout
-      header={visibleBanners.length > 0 ? 'overlay' : 'default'}
-    >
+    <StorefrontLayout header={heroBanners.length > 0 ? 'overlay' : 'default'}>
       <main>
         <LogoutNotice />
         <h1 className="sr-only">{msg('Atelier fashion')}</h1>
@@ -78,7 +83,7 @@ const Home = () => {
             className="shop-skeleton h-[calc(clamp(460px,84svh,620px)-3.5rem)] sm:h-[calc(clamp(460px,84svh,720px)-3.5rem)] desk:h-[calc(clamp(480px,84svh,810px)-4.5rem)]"
           />
         ) : (
-          <HomePromoBannerCarousel banners={visibleBanners} />
+          <HomePromoBannerCarousel banners={heroBanners} />
         )}
 
         <Reveal>
@@ -129,7 +134,11 @@ const Home = () => {
           </section>
         </Reveal>
 
-        <EverydayBand />
+        {editorialBanners.length > 0 ? (
+          <HomeEditorialBanners banners={editorialBanners} />
+        ) : (
+          <EverydayBand />
+        )}
 
         <Reveal>
           <section aria-label={msg('Services')} className="bg-ground">

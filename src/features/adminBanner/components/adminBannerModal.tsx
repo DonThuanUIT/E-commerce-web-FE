@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Image as ImageIcon, X, Film, Monitor, Smartphone } from 'lucide-react';
 import type {
   AdminBanner,
+  BannerPlacement,
   BannerUpsertPayload,
 } from '../../banner/types/bannerType';
 import {
@@ -32,6 +33,7 @@ function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
   if (banner) {
     return {
       title: banner.title,
+      placement: banner.placement ?? 'HERO',
       videoMode: Boolean(banner.videoUrl),
       videoUrl: banner.videoUrl ?? '',
       mobileVideoUrl: banner.mobileVideoUrl ?? '',
@@ -53,6 +55,7 @@ function buildInitialValues(banner?: AdminBanner | null): BannerFormValues {
 
   return {
     title: '',
+    placement: 'HERO',
     subtitle: '',
     imageUrl: '/images/atelier-hero.png',
     mobileImageUrl: '',
@@ -129,6 +132,7 @@ export function AdminBannerModal({
 
     onSubmit({
       mediaMode: values.videoMode ? 'VIDEO' : 'IMAGE',
+      placement: values.placement ?? 'HERO',
       videoUrl: values.videoMode ? values.videoUrl : null,
       mobileVideoUrl: values.videoMode ? values.mobileVideoUrl || null : null,
       title: values.title.trim(),
@@ -186,6 +190,38 @@ export function AdminBannerModal({
         >
           <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:gap-x-7">
             <section className="min-w-0 space-y-3">
+              <div>
+                <p className="mb-1.5 text-xs font-semibold text-neutral-700">
+                  {msg('Display placement')}
+                </p>
+                <div className="flex rounded-lg bg-neutral-100 p-1">
+                  {(
+                    [
+                      { value: 'HERO', label: msg('Top hero carousel') },
+                      {
+                        value: 'FEED_BANNER',
+                        label: msg('Homepage vertical feed'),
+                      },
+                    ] as ReadonlyArray<{
+                      value: BannerPlacement;
+                      label: string;
+                    }>
+                  ).map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      disabled={busy}
+                      aria-pressed={
+                        (values.placement ?? 'HERO') === option.value
+                      }
+                      onClick={() => updateField('placement', option.value)}
+                      className="flex flex-1 items-center justify-center rounded-md px-2 py-2 text-xs font-medium text-neutral-600 sm:text-sm aria-pressed:bg-white aria-pressed:text-black aria-pressed:shadow-sm"
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="flex rounded-lg bg-neutral-100 p-1">
                 {[false, true].map((mode) => (
                   <button

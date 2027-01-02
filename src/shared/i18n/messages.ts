@@ -1327,6 +1327,12 @@ export const vietnamese = {
   'Use at least 8 characters including uppercase, lowercase and a digit.':
     'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ thường và số.',
   'Homepage promotions': 'Ảnh bìa khuyến mãi trang chủ',
+  'Editorial banners': 'Banner quảng cáo trang chủ',
+  'Display placement': 'Vị trí hiển thị',
+  'Top hero carousel': 'Đầu trang (Hero)',
+  'Homepage vertical feed': 'Quảng cáo cuộn dọc',
+  Hero: 'Đầu trang',
+  'Vertical feed': 'Quảng cáo dọc',
   'Promotional banners': 'Danh sách ảnh bìa khuyến mãi',
   'Select banner {0}: {1}': 'Chọn ảnh bìa {0}: {1}',
   'Previous banner': 'Ảnh bìa trước',
